@@ -47,6 +47,16 @@ used. The pair gate: every cell row's (cell, sentence) is its data row's own
 cell or has an `ok` verdict in the readings file, each with the hash of the
 texts the pair ships with.
 
+#385 adds a fourth source, sentences written by people from openly licensed
+corpora (`ell-corpus.tsv`, BabyLM-ell first), each tied to its document and
+that document's own licence (`ell-corpus-documents.tsv`). They rank after
+Tatoeba and Wiktionary and before generated rows, serve their own cell on
+their own `check` and another cell only with an `ok` verdict; the corpus
+gate (0134, "Corpus sentences", Checks 1 to 9) fails the build, and
+`NC_ALLOWED` lets the NonCommercial rows ship. A corpus row's cell keeps a
+fallback: its generated row, another sentence or its skip line, which counts
+only while no sentence ships for the cell (kyukhin 2026-11-28).
+
 Usage (from the repository root):
     python3 Scripts/build_examples.py --self-check
         offline, on Scripts/fixtures/tatoeba-sample/: builds twice, compares
@@ -85,6 +95,7 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Callable, Iterable
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -195,6 +206,10 @@ SAMPLES = {"ell": ("γράφω", "είμαι", "σπίτι", "καλός", "μέ
 # Drill examples (#364). Sources by sentence id (0134, "Where it lives").
 WIKTIONARY_IDS = 1_000_000_000  # + n, #365
 GENERATED_IDS = 2_000_000_000  # + n, #365
+CORPUS_IDS = 3_000_000_000  # + n, #385
+TATOEBA_SOURCE, WIKTIONARY, GENERATED, CORPUS = 0, 1, 2, 3  # `source_of`
+# The choice's order of the sources (#385): people's sentences before generated ones, Tatoeba first.
+SOURCE_RANK = {TATOEBA_SOURCE: 0, WIKTIONARY: 1, CORPUS: 2, GENERATED: 3}
 # Bytes installed: the cell rows and the sentences only they use (kyukhin 2026-11-22: 3.5 MB; #371, after the
 # pilot, kyukhin 2026-11-26: 11 MB).
 DRILL_BUDGET = 11_000_000
@@ -268,6 +283,91 @@ GENERATED_SOURCE = {
     "license": "CC BY-SA 4.0",
     "url": "https://github.com/kyukhin/dict-app/tree/master/Scripts/data/drill-examples",
 }
+
+# #385: corpus sentences (0134, "Corpus sentences"). The data files are the pin: `original` holds each text, the
+# documents file each document's licence; the BabyLM-ell parquet (gated) is not committed.
+CORPUS_FILE, DOCUMENTS_FILE = "ell-corpus.tsv", "ell-corpus-documents.tsv"
+CORPUS_COLUMNS = ("id", "cell", "doc", "original", "text", "eng", "rus", "model", "check", "checked_by",
+                  "texts_sha256")
+DOCUMENT_COLUMNS = ("doc", "collection", "work", "licence", "statement", "url", "checked_by")
+BABYLM_REVISION = "5a8f8df0fc19"  # BabyLM-community/babylm-ell on Hugging Face, data/train-00000-of-00001.parquet
+# The licences that ship (kyukhin 2026-11-27: never ND, never a bare permission to copy): `pd` or the
+# `CreditLicense.id` of the app's Credits, with the name Credits gives it. Order: the data_source row's.
+CORPUS_LICENCES = {
+    "pd": "public domain",
+    "cc_by_3_0": "CC BY 3.0", "cc_by_4_0": "CC BY 4.0",
+    "cc_by_sa_3_0": "CC BY-SA 3.0", "cc_by_sa_4_0": "CC BY-SA 4.0",
+    "cc_by_nc_3_0": "CC BY-NC 3.0", "cc_by_nc_4_0": "CC BY-NC 4.0",
+    "cc_by_nc_sa_3_0": "CC BY-NC-SA 3.0", "cc_by_nc_sa_4_0": "CC BY-NC-SA 4.0",
+}
+NONCOMMERCIAL = frozenset(k for k in CORPUS_LICENCES if "_nc_" in k)
+# NonCommercial rows ship while LibreDict is free, with no ads and no purchases (kyukhin 2026-11-27). A change to
+# the app's business model turns this off first; the NC rows then drop and each of their cells falls back to its
+# next sentence (its generated row) or, for a cell a writer skipped, to its skip line, which `ell-skipped.tsv`
+# keeps (kyukhin 2026-11-28: an excluded corpus row never leaves its cell empty; the fallback gate checks it).
+NC_ALLOWED = True
+# A statement that names NoDerivatives, or only grants copying or distribution, never ships (belt and braces
+# against a mislabel like BabyLM's column: 0134, Checks 6).
+NO_DERIVATIVES = re.compile(r"\bND\b|NoDerivatives|No Derivatives|No ?Derivs|Όχι παράγωγα", re.IGNORECASE)
+COPY_ONLY = re.compile(r"Ελεύθερη αναπαραγωγή|Ελεύθερη διάθεση", re.IGNORECASE)
+# Public domain needs its basis: the author died more than 70 years ago (Greek law 2121/1993), so by 1955 in 2026.
+PD_DIED_BY = 1955
+# A statement that names a Creative Commons licence must say the licence the structured ID does: the same
+# NonCommercial and ShareAlike parts, and the same version when it gives one (Latin tokens only: the Greek
+# statements carry them too, "Creative Commons BY-NC (…)").
+STATEMENT_CC = re.compile(r"Creative Commons|\bCC[- ]BY|\bBY\b", re.IGNORECASE)
+STATEMENT_OFFER_SPLIT = re.compile(r"\s+or\s+|\s+\u03ae\s+", re.IGNORECASE)  # "CC BY-NC 3.0 or CC BY-SA 4.0": two offers
+OFFER_DENIAL = re.compile(r"\b(?:not|never|no)\b[^.;]{0,30}(?:licen[sc]\w*|Creative Commons|\bCC\b)", re.IGNORECASE)
+STATEMENT_NC = re.compile(r"\bNC\b|BY-NC|Non[- ]?Commercial", re.IGNORECASE)
+STATEMENT_SA = re.compile(r"-SA\b|\bSA\b|Share[- ]?Alike", re.IGNORECASE)
+STATEMENT_VERSION = re.compile(r"(?<![\d.])(\d\.\d)(?![\d.]*\d)")
+# A statement that restricts translation or derivative use, in English or Greek (the Greek stems as \u escapes).
+TRANSLATION_BAR = re.compile(
+    r"\b(?:no|not|without|never|prohibit\w*|forbid\w*)\b[^.;]{0,40}\b(?:translat|derivativ|adaptation)\w*"
+    r"|\b(?:translat|derivativ|adaptation)\w*[^.;]{0,40}\b(?:not|never|prohibited|forbidden)\b"
+    r"|\u03b1\u03c0\u03b1\u03b3\u03bf\u03c1[^.;]{0,40}\u03bc\u03b5\u03c4\u03ac?\u03c6\u03c1"
+    # a prohibition on modifying the work: "You may not modify the work", "without modification", and in Greek
+    # "forbidden ... modification" and "without modification" (the stems as \u escapes)
+    r"|\b(?:no|not|without|never|prohibit\w*|forbid\w*)\b[^.;]{0,40}\b(?:modif|alter)\w*"
+    r"|\b(?:modif|alter)\w*[^.;]{0,40}\b(?:not|never|prohibited|forbidden)\b"
+    r"|(?:\u03b1\u03c0\u03b1\u03b3\u03bf\u03c1|\u03c7\u03c9\u03c1\u03af\u03c2)[^.;]{0,40}\u03c4\u03c1\u03bf\u03c0\u03bf\u03c0",
+    re.IGNORECASE)
+STATEMENT_FAMILY = re.compile(r"\bBY\b|Attribution", re.IGNORECASE)  # an offer names a licence family, not just "Creative Commons"
+LIFE = re.compile(r"\b\d{4}\s*[–-]\s*(\d{4})\b")
+CORPUS_SOURCE = {
+    "id": "corpus-ell-drill",
+    "kind": "example_sentences",
+    "display_name": "Greek texts via BabyLM-ell (drill examples)",
+    "version": f"babylm-ell {BABYLM_REVISION}",
+    "url": "https://github.com/kyukhin/dict-app/blob/master/Scripts/data/drill-examples/ell-corpus-documents.tsv",
+}
+# Gate 4, the edits a corpus text may have: a leading speaker tag, dash, or exercise number or letter; a
+# look-alike character (µ, ∆, a Latin letter inside a Greek word, the digit 0 for Ο); the first letter's case;
+# punctuation, quotation marks and spacing. An elision apostrophe and the comma of ό,τι belong to the word. A
+# speaker tag is a name of one or two words before a colon, as plays and transcripts write them (*ΜΑ:, ΠΑΙΔΙ 6:,
+# Ο Εβραίος:, (Ο τελωνειακός):, Σ.:), or a narrator's part without one (Αφηγητής). A name's words are each
+# capitalised or in capitals, a number may follow (ΠΑΙΔΙ-1), and a tag in parentheses may hold any words; so a
+# clause before a colon («Δεν μιλάω:», CodeRabbit on #387) is no tag (`SPEAKER_TAG`, `is_speaker_tag`).
+SPEAKER_TAG = re.compile(r"^\s*(?P<open>\()?\*?(?P<first>[^\W\d_]+)\.?"
+                         r"(?:[ -](?:(?P<second>[^\W\d_]+)\.?|\d{1,2}))?(?(open)\))\s*:\s*")
+LEADING_EDIT = re.compile(r"^\s*(?:(?:Αφηγητής|Αφηγήτρια)(?=\s)"
+                          r"|[-–—]+(?!\d)|\(?\d{1,3}[^\W\d_]?[.)]?\)?(?=\s)|\(?[^\W\d_][.)](?=\s))\s*")
+# Apostrophe look-alikes, and the increment sign ∆ (no letter, so mapped before the words are cut).
+APOSTROPHE_LIKE = str.maketrans({"’": "'", "ʼ": "'", "`": "'", "´": "'", "΄": "'", "‘": "'", "∆": "Δ"})
+# Apostrophes as quotation marks ('Ναι' είπε; CodeRabbit on #387): one that opens a word, not after a letter or
+# digit, and the next apostrophe, which closes a word of two or more letters (or a final mark) and is not followed
+# by a letter. They count as quotation marks, not as part of a word. A word-initial elision with no such partner
+# ('πείσαν, να 'ναι), or one before a one-letter elision (σ', μ', τ'), stays an elision.
+QUOTE_LETTER = re.compile(r"(?<!\w)'([^\W\d_])'(?![^\W\d_])")  # 'Α': one letter between the marks
+QUOTE_PAIR = re.compile(r"(?<!\w)'(?=[^\W\d_])([^']*?(?:[^\W\d_]{2}|[.!?,;…]))'(?![^\W\d_])")
+# An elision apostrophe keeps to its word across a space: σ' ένα, σ'ένα; να 'ναι, να' ναι.
+APOSTROPHE_SPACE = re.compile(r"(?<=[^\W\d_])'\s+(?=[^\W\d_])|(?<=[^\W\d_])\s+'(?=[^\W\d_])")
+LOOKALIKES = str.maketrans({"µ": "μ", "A": "Α", "B": "Β", "E": "Ε", "H": "Η", "I": "Ι", "K": "Κ",
+                            "M": "Μ", "N": "Ν", "O": "Ο", "P": "Ρ", "T": "Τ", "X": "Χ", "Y": "Υ", "Z": "Ζ",
+                            "o": "ο"})
+GATE_WORD = re.compile(r"[όΌ],τι|'?[^\W\d_]+(?:'[^\W\d_]+)*'?|(?:(?<![\w.,:/\u2013\u2014-])[-\u2212+])?\d+(?:[.,:/\u2013\u2014-]\d+)*")
+# Gate 5, the final ν: δε, μη and τη never before a vowel or κ, π, τ, ξ, ψ, μπ, ντ, γκ, τσ, τζ.
+MISSING_NU = re.compile(r"(?<!\w)(δε|μη|τη)\s+(?=[αεηιουωάέήίόύώϊϋΐΰκπτξψ]|μπ|ντ|γκ|τσ|τζ)", re.IGNORECASE)
 
 # Tatoeba's tags that keep a sentence or translation out. Maintenance tags
 # (every tag starting with "@") say the sentence, its language or a link
@@ -802,22 +902,23 @@ def homographs(cells: list[drill_cells.DrillCell]) -> Homographs:
 
 
 def source_of(sid: int) -> int:
-    """A sentence's source by its id (0134): 0 Tatoeba, 1 Wiktionary, 2 generated."""
-    return 0 if sid < WIKTIONARY_IDS else 1 if sid < GENERATED_IDS else 2
+    """A sentence's source by its id (0134): 0 Tatoeba, 1 Wiktionary, 2 generated, 3 corpus (#385)."""
+    return (TATOEBA_SOURCE if sid < WIKTIONARY_IDS else WIKTIONARY if sid < GENERATED_IDS
+            else GENERATED if sid < CORPUS_IDS else CORPUS)
 
 
 def cell_order(sid: int, form_index: int, rank: tuple, own: bool = False, twin: bool = False) -> tuple:
-    """The choice's order of a sentence for a cell, lowest first: real
-    sentences first (Tatoeba, Wiktionary, then generated), the cell's first
-    form (the option shown as right) before another, a data row written or
-    translated for the cell (`own`, #365) before one written for another,
-    then the source's own rank (Tatoeba: step 5's; Wiktionary and
-    generated: 3 to 10 words, fewer words, the id). In a cell spelt like its
-    twin (`twin`, #390) the first form comes first, then a row written for
-    the cell, then the sources and their rank."""
+    """The choice's order of a sentence for a cell, lowest first: sentences
+    written by people first (Tatoeba, Wiktionary, then a corpus, #385), then
+    generated ones; the cell's first form (the option shown as right) before
+    another, a data row written or translated for the cell (`own`, #365)
+    before one written for another, then the source's own rank (Tatoeba:
+    step 5's; the data rows: 3 to 10 words, fewer words, the id). In a cell
+    spelt like its twin (`twin`, #390) the first form comes first, then a row
+    written for the cell, then the sources and their rank."""
     if twin:
-        return (min(form_index, 1), 0 if own else 1, source_of(sid)) + tuple(rank)
-    return (source_of(sid), min(form_index, 1), 0 if own else 1) + tuple(rank)
+        return (min(form_index, 1), 0 if own else 1, SOURCE_RANK[source_of(sid)]) + tuple(rank)
+    return (SOURCE_RANK[source_of(sid)], min(form_index, 1), 0 if own else 1) + tuple(rank)
 
 
 @dataclass(frozen=True)
@@ -871,20 +972,36 @@ class Drill:
     found: dict[str, int]  # cell key -> sentences that hold it
     waiting: dict[str, int]  # cell key -> sentences held only through another reading, without an ok verdict
     data: dict[int, Candidate] = field(default_factory=dict)  # #365: the Wiktionary and generated rows, by id
+    # #385: (cell, corpus id) pairs a corpus row holds besides its own cell, without an ok verdict: not taken.
+    corpus_waiting: list[tuple[str, int]] = field(default_factory=list)
+
+
+def aspect_candidates(found: list[tuple], key: str, twins: Iterable[str],
+                      aspect: dict[tuple[str, int], tuple[str, str]] | None) -> list[tuple]:
+    """A twin cell's candidates (cell order tuples, the sentence id second) that have an `ok` aspect verdict
+    (#390), when `aspect` is given: the choice then falls to the next one, or the cell stays open, instead of
+    showing a sentence the aspect gate would stop the build on (CodeRabbit on #387)."""
+    if aspect is None or key not in twins:
+        return found
+    return [f for f in found if aspect.get((key, f[1]), ("",))[0] == "ok"]
 
 
 def build_drill(pool: list, cells: list[drill_cells.DrillCell], candidates: dict[int, Candidate],
                 infinitives: frozenset[str], verdicts: dict[tuple[str, int], str] | None = None,
                 data: dict[int, Candidate] | None = None, own: dict[int, str] | None = None,
-                skipped: Iterable[str] = ()) -> Drill:
+                skipped: Iterable[str] = (), aspect: dict[tuple[str, int], tuple[str, str]] | None = None) -> Drill:
     """One sentence per cell (0134, "Choice"), from the Tatoeba candidates
     and the data files' rows (`data`, #365; `own` gives each row's cell). A
     `no` verdict of the second pass keeps that sentence out of that cell,
     whatever the cell is. A spelling of another reading counts only with an
     `ok` verdict for (cell, sentence); without one the cell stays open. A
     `skipped` cell (`ell-skipped.tsv`) stays without a sentence, even when
-    one is found (kyukhin 2026-11-22). A cell spelt like its twin (#390)
-    takes the sentence in `cell_order`'s twin order."""
+    one is found (kyukhin 2026-11-22), unless its own corpus row ships: the
+    skip line is its fallback (kyukhin 2026-11-28). A corpus row (#385)
+    serves another cell than its own only with an `ok` verdict; without one
+    the pair waits (`corpus_waiting`). A cell spelt like its twin (#390)
+    takes the sentence in `cell_order`'s twin order, and only one with an `ok`
+    aspect verdict when `aspect` is given (`aspect_candidates`)."""
     verdicts, data, own, skipped = verdicts or {}, data or {}, own or {}, frozenset(skipped)
     twins = frozenset(key for pair in twin_pairs(pool, cells) for key in (pair.first.key, pair.second.key))
     homo = homographs(cells)
@@ -894,6 +1011,7 @@ def build_drill(pool: list, cells: list[drill_cells.DrillCell], candidates: dict
             by_last[form.rsplit(" ", 1)[-1]].add(i)
     occurrences: dict[str, list[tuple]] = collections.defaultdict(list)
     waiting: collections.Counter = collections.Counter()
+    corpus_waiting: list[tuple[str, int]] = []
     everything = {**candidates, **data}
     for sid in sorted(everything):
         candidate = everything[sid]
@@ -902,10 +1020,15 @@ def build_drill(pool: list, cells: list[drill_cells.DrillCell], candidates: dict
             c, blocked = cells[i], False
             if verdicts.get((c.key, sid)) == "no":
                 continue  # decided: never this sentence for this cell
+            # #385: a corpus row serves another cell only with an ok verdict (Open question 30).
+            foreign = source_of(sid) == CORPUS and own.get(sid) != c.key and verdicts.get((c.key, sid)) != "ok"
             for form_index, form in enumerate(c.forms):
                 span = find_form(toks, form, infinitives)
                 if span is None:
                     continue
+                if foreign:
+                    corpus_waiting.append((c.key, sid))
+                    break
                 if (c.key, form) in homo.reading and verdicts.get((c.key, sid)) != "ok":
                     blocked = True
                     continue
@@ -916,9 +1039,16 @@ def build_drill(pool: list, cells: list[drill_cells.DrillCell], candidates: dict
             else:
                 if blocked:
                     waiting[c.key] += 1
-    rows = {key: min(found)[1:] for key, found in occurrences.items() if key not in skipped}
+    rows = {}
+    for key, found in occurrences.items():
+        if key in skipped:  # #385: only the cell's own corpus row ships over its skip line
+            found = [f for f in found if source_of(f[1]) == CORPUS and own.get(f[1]) == key]
+        found = aspect_candidates(found, key, twins, aspect)
+        if found:
+            rows[key] = min(found)[1:]
     return Drill(pool, cells, homo, rows, {key: len(found) for key, found in occurrences.items()},
-                 {key: n for key, n in waiting.items() if key not in rows and key not in skipped}, data)
+                 {key: n for key, n in waiting.items() if key not in rows and key not in skipped}, data,
+                 sorted(corpus_waiting))
 
 
 @dataclass
@@ -1062,6 +1192,43 @@ class DataRow:
         return self.text, self.eng, self.rus
 
 
+@dataclass(frozen=True)
+class CorpusRow:
+    """A row of `ell-corpus.tsv` (#385, 0134 "Corpus sentences", Data files)."""
+    id: int
+    cell: str  # the cell key it was checked for; one row per cell
+    doc: str  # its document, a row of `ell-corpus-documents.tsv`
+    original: str  # the sentence as the document has it, runs of whitespace as one space
+    text: str  # what ships, NFC: `original` with only the allowed edits (gate 4)
+    eng: str
+    rus: str
+    model: str  # pass 1: it judged the pair, made `text` and translated
+    check: str  # ok: pass 2 passed it as written or as fixed
+    checked_by: str
+    texts_sha256: str = ""
+
+    @property
+    def texts(self) -> tuple[str, str, str]:
+        return self.text, self.eng, self.rus
+
+    @property
+    def adapted(self) -> bool:
+        """LibreDict changed punctuation, capitals, a look-alike letter or a speaker tag (the byline's "adapted")."""
+        return self.text != nfc(self.original)
+
+
+@dataclass(frozen=True)
+class Document:
+    """A row of `ell-corpus-documents.tsv`: a document a corpus row cites, with its licence check (#385)."""
+    doc: str
+    collection: str  # as the byline names it: openbook.gr, CLARIN:EL, Global Storybooks, Vikidia
+    work: str  # the byline's first part: "author, «title»", a corpus record's title, "author, translator"
+    licence: str  # `pd` or a key of CORPUS_LICENCES
+    statement: str  # the licence as the document or its record states it, verbatim; for pd its basis
+    url: str
+    checked_by: str  # who read `statement` at `url`, and the date
+
+
 @dataclass
 class DrillData:
     """The data files, read."""
@@ -1074,6 +1241,9 @@ class DrillData:
     wiktionary_version: str  # the kaikki subset's dump
     version: str  # the data file's date: the latest in its generated rows
     aspect: dict[tuple[str, int], tuple[str, str, str]] = field(default_factory=dict)  # #390: (cell, sentence id) -> (ok or no, texts_sha256, checked_by) of the aspect lines
+    corpus: list[CorpusRow] = field(default_factory=list)  # #385
+    documents: dict[str, Document] = field(default_factory=dict)  # #385: by `doc`
+    document_rows: list[Document] = field(default_factory=list)  # #385: as the file has them
 
     def credits(self) -> list[dict]:
         """The two `data_source` rows (0134, "Credits and `data_source`")."""
@@ -1161,10 +1331,18 @@ def read_drill_data(folder: Path, pin: dict[str, tuple[int, str, str]], wiktiona
               for r in reading_rows
               if (r["verdict"], r["reason"] == ASPECT_REASON, r["reason"].startswith(ASPECT_REASON + ":"))
               in (("ok", True, False), ("no", False, True))}
+    corpus, documents = [], []
+    if (folder / CORPUS_FILE).is_file():  # #385
+        for r in read_tsv(folder / CORPUS_FILE, CORPUS_COLUMNS):
+            if not r["id"].isdigit():
+                raise RuntimeError(f"{CORPUS_FILE}: id {r['id']!r} is not a number")
+            corpus.append(CorpusRow(**{**r, "id": int(r["id"])}))
+        documents = [Document(**r) for r in read_tsv(folder / DOCUMENTS_FILE, DOCUMENT_COLUMNS)]
     return DrillData(rows, {(r["cell"], int(r["sentence_id"])): (r["verdict"], r["texts_sha256"]) for r in reading_rows},
                      reading_rows,
                      {r["cell"]: r["reason"] for r in skipped_rows}, skipped_rows, pin,
-                     f"enwiktionary {wiktionary_version}", max(dates, default="none"), aspect)
+                     f"enwiktionary {wiktionary_version}", max(dates, default="none"), aspect,
+                     corpus, {d.doc: d for d in documents}, documents)
 
 
 def data_candidates(data: DrillData, cells: dict[str, drill_cells.DrillCell]) -> dict[int, Candidate]:
@@ -1195,7 +1373,7 @@ def data_verdicts(data: DrillData, texts: dict[int, tuple[str, str, str]]) -> di
     (a built file read after an edit carries the old ones); the readings
     file's verdicts come on top of it."""
     current = {sid: texts_hash(*shipped) for sid, shipped in texts.items()}
-    own = {(r.cell, r.id): "ok" for r in data.rows
+    own = {(r.cell, r.id): "ok" for r in [*data.rows, *data.corpus]
            if r.check == "ok" and r.texts_sha256 == texts_hash(*r.texts) == current.get(r.id)}
     return {**own, **{key: verdict for key, (verdict, digest) in data.readings.items()
                       if current.get(key[1]) == digest}}
@@ -1221,6 +1399,212 @@ def unread_twin_pairs(rows: Rows, twins: set[str],
     that it is right."""
     return sorted((w[1], w[3]) for w in rows.words
                   if is_cell(w[1]) and w[1] in twins and aspect.get((w[1], w[3]), ("",))[0] != "ok")
+
+
+# ---------------------------------------------------------------------------
+# Corpus sentences (#385): sentences written by people, each under its
+# document's own licence
+# ---------------------------------------------------------------------------
+
+def gate_words(text: str) -> list[str]:
+    """Gate 4's words of a text: runs of letters with an elision apostrophe
+    kept ('πείσαν, σ'), ό,τι as one word, and runs of digits with their separators (1,5 is not 1–5); a look-alike
+    letter mapped to the Greek one inside a word with Greek letters, or
+    alone (a Latin O for the article Ο, the digit 0 too). A pair of
+    apostrophes used as quotation marks ('Ναι', `QUOTE_PAIR`) is no part of
+    its words."""
+    words = []
+    unquoted = QUOTE_PAIR.sub(r" \1 ", QUOTE_LETTER.sub(r" \1 ", nfc(text).translate(APOSTROPHE_LIKE)))
+    for w in GATE_WORD.findall(APOSTROPHE_SPACE.sub("'", unquoted)):
+        lookalike = GREEK_LETTER.search(w) or "µ" in w or (len(w) == 1 and ord(w) in LOOKALIKES)
+        words.append("Ο" if w == "0" else w.translate(LOOKALIKES) if lookalike else w.replace("\u2212", "-"))
+    return words
+
+
+def is_name(word: str) -> bool:
+    """A word of a speaker tag's name: capitalised (Γιώργος, Ο) or in
+    capitals, a stray small letter allowed (ΜΑρΘΑ, νΑΤΑΣΑ)."""
+    return word[:1].isupper() or 2 * sum(ch.isupper() for ch in word) > len(word)
+
+
+def is_speaker_tag(m: re.Match) -> bool:
+    """A leading `SPEAKER_TAG` match is a speaker tag (0134, Checks 4): in
+    parentheses, or its words names (`is_name`), a number allowed as the
+    second. "Δεν μιλάω:" is a clause, not a tag (CodeRabbit on #387)."""
+    return bool(m.group("open")) or (is_name(m.group("first"))
+                                     and (m.group("second") is None or is_name(m.group("second"))))
+
+
+def same_words(original: str, text: str) -> bool:
+    """Gate 4, "never a word": `text` has the words of `original`, in order,
+    once the allowed edits are undone (a leading speaker tag, dash or
+    exercise label dropped; a look-alike letter; the first letter's case;
+    punctuation, quotation marks and spacing). A changed, added, dropped or
+    reordered word, or a moved accent, fails; so does ότι made ό,τι, and a
+    clause before a colon dropped as if it were a speaker tag."""
+    def first_case(words: list[str]) -> list[str]:
+        return [words[0][:1].lower() + words[0][1:]] + words[1:] if words else words
+    shipped = first_case(gate_words(text))
+    trimmed = original
+    while True:
+        if first_case(gate_words(trimmed)) == shipped:
+            return True
+        tag = SPEAKER_TAG.match(trimmed)
+        cut = trimmed[tag.end():] if tag and is_speaker_tag(tag) else LEADING_EDIT.sub("", trimmed, count=1)
+        if cut == trimmed:
+            return False
+        trimmed = cut
+
+
+def offer_matches(offer: str, licence: str) -> bool:
+    """One licence offer of a statement ("CC BY-NC 3.0", "Creative Commons Attribution 4.0") names the structured
+    `licence` whole: the same NonCommercial and ShareAlike parts, and its version when it gives one."""
+    versions = set(STATEMENT_VERSION.findall(offer))
+    return (not OFFER_DENIAL.search(offer) and bool(STATEMENT_FAMILY.search(offer))
+            and bool(STATEMENT_NC.search(offer)) == (licence in NONCOMMERCIAL)
+            and bool(STATEMENT_SA.search(offer)) == ("_sa_" in licence)
+            and (len(versions) != 1 or f"{licence[-3]}.0" in versions))
+
+
+def licence_problems(d: Document | None) -> list[str]:
+    """Gate 6 on a document: in the documents file with a `checked_by`; its
+    licence `pd` or a CC BY, BY-SA, BY-NC or BY-NC-SA of CORPUS_LICENCES; a
+    statement that names no NoDerivatives and is no bare grant to copy or
+    distribute; public domain with its basis (a life that ended by
+    PD_DIED_BY). NC_ALLOWED is not checked here: an NC row then drops."""
+    if d is None:
+        return ["not in the documents file"]
+    problems = []
+    if not d.checked_by.strip():
+        problems.append("no checked_by")
+    if d.licence not in CORPUS_LICENCES:
+        problems.append(f"licence {d.licence!r} is not one that ships")
+    if not d.statement.strip():
+        problems.append("no recorded licence statement")
+    if d.licence in CORPUS_LICENCES and d.licence != "pd":
+        if not STATEMENT_CC.search(d.statement):
+            problems.append("the statement names no Creative Commons licence")
+        else:
+            if not any(offer_matches(o, d.licence) for o in STATEMENT_OFFER_SPLIT.split(d.statement)
+                       if STATEMENT_CC.search(o)):
+                problems.append(f"the statement names another licence than {CORPUS_LICENCES[d.licence]}")
+    if TRANSLATION_BAR.search(d.statement):
+        problems.append("the statement restricts translation or derivative use")
+    if NO_DERIVATIVES.search(d.statement):
+        problems.append("the statement names NoDerivatives")
+    if COPY_ONLY.search(d.statement):
+        problems.append("the statement only grants copying or distribution")
+    if d.licence == "pd" and not any(int(died) <= PD_DIED_BY for died in LIFE.findall(d.statement)):
+        problems.append(f"public domain without its basis (an author who died by {PD_DIED_BY})")
+    if any("|" in s for s in (d.work, d.collection)):
+        problems.append("a | in the work or collection")  # gate 8: the `author` field's separator
+    if not d.work.strip() or not d.collection.strip() or not d.url.strip():
+        problems.append("no work, collection or url")
+    return problems
+
+
+def corpus_author(r: CorpusRow, d: Document) -> str:
+    """The `author` field of a corpus sentence (0134, "How it ships"):
+    `<work>|<collection>|<licence>|<change>`, change `adapted` when the text
+    is not the original."""
+    return "|".join((d.work, d.collection, d.licence, "adapted" if r.adapted else ""))
+
+
+def corpus_status(data: DrillData, cells: dict[str, drill_cells.DrillCell], nc_allowed: bool = NC_ALLOWED
+                  ) -> dict[int, str]:
+    """Why each corpus row does not ship, by id ("" when it is a candidate):
+    a cell the drill no longer asks or a check given on other texts (stale:
+    reported, never used; its cell falls back, gate 7), or a NonCommercial
+    document while `nc_allowed` is off (licence)."""
+    status = {}
+    for r in data.corpus:
+        d = data.documents.get(r.doc)
+        if r.cell not in cells:
+            status[r.id] = "stale: no drill cell"
+        elif r.check != "ok" or not r.checked_by.strip() or r.texts_sha256 != texts_hash(*r.texts):
+            status[r.id] = "stale: checked on other texts"
+        elif d is not None and d.licence in NONCOMMERCIAL and not nc_allowed:
+            status[r.id] = "licence: NonCommercial while NC_ALLOWED is off"
+        else:
+            status[r.id] = ""
+    return status
+
+
+def corpus_candidates(data: DrillData, cells: dict[str, drill_cells.DrillCell],
+                      nc_allowed: bool = NC_ALLOWED) -> dict[int, Candidate]:
+    """The corpus rows as candidates of the choice: those not stale and
+    allowed by `nc_allowed`. Author: the structured field; translations by
+    LibreDict; rank as a data row's (3 to 10 words, fewer words, the id)."""
+    status = corpus_status(data, cells, nc_allowed)
+    out = {}
+    for r in data.corpus:
+        d = data.documents.get(r.doc)
+        if status[r.id] or d is None:
+            continue
+        toks = tokens(r.text)
+        short = 0 if SHORT_WORDS[0] <= len(toks) <= SHORT_WORDS[1] else 1
+        out[r.id] = Candidate(r.id, r.text, corpus_author(r, d), toks,
+                              {"eng": (r.id, r.eng, GENERATED_AUTHOR), "rus": (r.id, r.rus, GENERATED_AUTHOR)},
+                              False, (short, len(toks), r.id))
+    return out
+
+
+def corpus_failures(data: DrillData, cells: dict[str, drill_cells.DrillCell],
+                    infinitives: frozenset[str]) -> list[str]:
+    """The corpus gate (0134, "Corpus sentences", Checks 1 to 6 and 8; 7
+    makes a row stale, `corpus_status`; 9, the fallback, is checked on the
+    choice, `corpus_without_fallback`): the build fails on each."""
+    problems, last, seen = [], 0, set()
+    for r in data.corpus:
+        where = f"{CORPUS_FILE} {r.id} {r.cell}"
+        if not CORPUS_IDS < r.id < CORPUS_IDS + WIKTIONARY_IDS:
+            problems.append(f"{where}: id outside 3,000,000,001…3,999,999,999")
+        if r.id <= last:
+            problems.append(f"{where}: ids must be unique and ascending")
+        last = max(last, r.id)
+        if r.cell in seen:
+            problems.append(f"{where}: a second row for the cell")
+        seen.add(r.cell)
+        if any(not t.strip() or t != nfc(t) for t in (r.text, r.eng, r.rus)):
+            problems.append(f"{where}: a text, eng or rus empty or not NFC (spaces alone are empty)")
+        if not r.original or "\t" in r.original:
+            problems.append(f"{where}: no original")
+        if len(tokens(r.text)) > MAX_WORDS:
+            problems.append(f"{where}: over {MAX_WORDS} words")
+        if not same_words(r.original, r.text):
+            problems.append(f"{where}: its words are not the original's (gate 4)")
+        if MISSING_NU.search(r.text):
+            problems.append(f"{where}: δε, μη or τη without its final ν (gate 5)")
+        if not TEXTS_HASH.fullmatch(r.texts_sha256):
+            problems.append(f"{where}: texts_sha256 {r.texts_sha256!r} is not 16 hex digits")
+        if not r.model:
+            problems.append(f"{where}: no model")
+        problems += [f"{where}: document {r.doc}: {p}" for p in licence_problems(data.documents.get(r.doc))]
+        cell = cells.get(r.cell)
+        if cell is not None and not any(find_form(drill_tokens(r.text), form, infinitives) for form in cell.forms):
+            problems.append(f"{where}: does not hold its cell by the match rule ({' / '.join(cell.forms)})")
+    cited = {r.doc for r in data.corpus}
+    docs_seen = set()
+    for d in data.document_rows:
+        if d.doc in docs_seen:
+            problems.append(f"{DOCUMENTS_FILE} {d.doc}: twice")
+        docs_seen.add(d.doc)
+        if d.doc not in cited:
+            problems.append(f"{DOCUMENTS_FILE} {d.doc}: no corpus row cites it")
+    return problems
+
+
+def corpus_credit(candidates: dict[int, Candidate], rows: Rows) -> list[dict]:
+    """The `corpus-ell-drill` data_source row when corpus rows ship: the
+    licences of their documents, by name, in CORPUS_LICENCES' order. Only
+    the candidates stored in `rows` count: one that loses its cell, or
+    waits for a verdict, credits nothing (CodeRabbit on #387)."""
+    stored = {s[0] for s in rows.sentences}
+    used = {c.author.split("|")[2] for c in candidates.values() if source_of(c.id) == CORPUS and c.id in stored}
+    if not used:
+        return []
+    names = "; ".join(name for key, name in CORPUS_LICENCES.items() if key in used)
+    return [{**CORPUS_SOURCE, "license": f"{names} (each document's own)"}]
 
 
 def data_failures(data: DrillData, cells: dict[str, drill_cells.DrillCell], infinitives: frozenset[str],
@@ -1250,8 +1634,8 @@ def data_failures(data: DrillData, cells: dict[str, drill_cells.DrillCell], infi
         texts.add(r.text)
         if r.check != "ok" or not r.checked_by or not r.model:
             problems.append(f"{where}: check {r.check!r}, checked_by {r.checked_by!r}, model {r.model!r}")
-        if any(not t or t != nfc(t) for t in (r.text, r.eng, r.rus)):
-            problems.append(f"{where}: a text, eng or rus empty or not NFC")
+        if any(not t.strip() or t != nfc(t) for t in (r.text, r.eng, r.rus)):
+            problems.append(f"{where}: a text, eng or rus empty or not NFC (spaces alone are empty)")
         if not TEXTS_HASH.fullmatch(r.texts_sha256):
             problems.append(f"{where}: texts_sha256 {r.texts_sha256!r} is not 16 hex digits")
         if len(tokens(r.text)) > MAX_WORDS:
@@ -1302,10 +1686,14 @@ def in_scope(c: drill_cells.DrillCell, scope: tuple[int, int] = SCOPE) -> bool:
     return c.verb_level is not None and c.verb_level <= scope[0] and c.tense_level <= scope[1]
 
 
-def skipped_with_rows(rows: Rows, skipped: dict[str, str]) -> list[str]:
+def skipped_with_rows(rows: Rows, skipped: dict[str, str], own: dict[int, str] | None = None) -> list[str]:
     """The skipped cells that have a cell row, checked on the rows as stored:
-    a listed cell stays without an example (kyukhin 2026-11-22)."""
-    return sorted(w[1] for w in rows.words if is_cell(w[1]) and w[1] in skipped)
+    a listed cell stays without an example (kyukhin 2026-11-22), unless the
+    row is the cell's own corpus row (`own`: a corpus id's cell), which
+    ships over the skip line (kyukhin 2026-11-28)."""
+    own = own or {}
+    return sorted(w[1] for w in rows.words if is_cell(w[1]) and w[1] in skipped
+                  and not (source_of(w[3]) == CORPUS and own.get(w[3]) == w[1]))
 
 
 def open_cells(drill: Drill, skipped: dict[str, str], scope: tuple[int, int] = SCOPE) -> list[str]:
@@ -1313,6 +1701,27 @@ def open_cells(drill: Drill, skipped: dict[str, str], scope: tuple[int, int] = S
     are not listed as skipped (kyukhin 2026-11-22: a listed cell is done)."""
     return [c.key for c in drill.cells
             if in_scope(c, scope) and c.key not in drill.rows and c.key not in skipped]
+
+
+def corpus_without_fallback(drill: Drill, without: Drill, skipped: dict[str, str],
+                            scope: tuple[int, int] = SCOPE, twins: frozenset[str] | set[str] = frozenset(),
+                            aspect: dict[tuple[str, int], tuple[str, str]] | None = None,
+                            verdicts: dict[tuple[str, int], str] | None = None) -> list[str]:
+    """The fallback gate (#385; kyukhin 2026-11-28: an excluded corpus row
+    never leaves its cell empty): the cells of the scope that show a corpus
+    row and would be open in `without`, the choice with no corpus row (each
+    stale, or NonCommercial with `NC_ALLOWED` off). A cell that has a
+    sentence or a skip line there keeps one whichever corpus rows drop. In a
+    twin cell (`twins`) that fallback also needs an `ok` aspect verdict
+    (`aspect`), and while `PAIR_GATE` is on an `ok` pair verdict (`verdicts`),
+    or the gates would stop the build once the row drops."""
+    gaps = set(open_cells(without, skipped, scope))
+    if verdicts is not None and PAIR_GATE:
+        gaps |= {key for key, (sid, *_) in without.rows.items() if verdicts.get((key, sid)) != "ok"}
+    if aspect is not None:
+        gaps |= {key for key in twins if key in without.rows
+                 and aspect.get((key, without.rows[key][0]), ("",))[0] != "ok"}
+    return sorted(key for key, (sid, *_) in drill.rows.items() if source_of(sid) == CORPUS and key in gaps)
 
 
 def unchecked_pairs(rows: Rows, verdicts: dict[tuple[str, int], str]) -> list[tuple[str, int]]:
@@ -1527,12 +1936,23 @@ def drill_byline(c: Candidate, lang: str) -> str:
     """A cell sentence's byline (0134, "Byline") with its translation in
     `lang`, as the report shows it."""
     source = source_of(c.id)
-    if source == 0:
+    if source == TATOEBA_SOURCE:
         shown = c.translations.get(lang) or c.translations.get("eng")
         return byline(c.author, shown[2] if shown else None)
-    if source == 1:
+    if source == WIKTIONARY:
         return "Wiktionary" if lang == "eng" else "Wiktionary · translation: LibreDict, generated"
+    if source == CORPUS:
+        return corpus_byline(c.author)
     return "LibreDict, generated"
+
+
+def corpus_byline(author: str) -> str:
+    """A corpus sentence's byline in English (#385, 0134 "Attribution"): the
+    work, the collection, the licence's name, "adapted" when LibreDict
+    changed the text, and the translation's source."""
+    work, collection, licence, change = (author.split("|") + ["", "", "", ""])[:4]
+    parts = [work, collection, CORPUS_LICENCES.get(licence, licence)] + (["adapted"] if change else [])
+    return " · ".join(parts) + " · translation: LibreDict, generated"
 
 
 def list_word_share(data: DrillData, cells: dict[str, drill_cells.DrillCell], greek: GreekWords,
@@ -1569,7 +1989,7 @@ def twin_section(drill: Drill, aspect: dict[tuple[str, int], tuple[str, str]],
     (source, id) with its aspect verdict (reader and date); the gate's count."""
     pairs = twin_pairs(drill.pool, drill.cells)
     rows = drill.rows
-    names = ("Tatoeba", "Wiktionary", "generated")
+    names = ("Tatoeba", "Wiktionary", "generated", "corpus")
 
     def sentence(c: drill_cells.DrillCell) -> str:
         if c.key not in rows:
@@ -1601,25 +2021,103 @@ def twin_section(drill: Drill, aspect: dict[tuple[str, int], tuple[str, str]],
     return out + body
 
 
+def corpus_section(drill: Drill, data: DrillData, status: dict[int, str], without: Drill | None = None) -> list[str]:
+    """#385: the corpus rows by collection and licence, shipped and not with
+    the reason; the adapted rows; the waiting pairs; the generated rows a
+    corpus row supersedes; the documents by licence; with `without` (the
+    choice without corpus rows), the cells that change."""
+    rows = drill.rows
+    shown = {sid for sid, *_ in rows.values()}
+    reasons: dict[int, str] = {}
+    for r in data.corpus:
+        if status.get(r.id):
+            reasons[r.id] = status[r.id]
+        elif r.id in shown:  # stored: for its own cell, or for another through an ok verdict (CodeRabbit on #387)
+            reasons[r.id] = ""
+        elif r.cell in rows:
+            reasons[r.id] = ("its cell takes a " + ("Tatoeba", "Wiktionary", "generated", "another corpus")[
+                source_of(rows[r.cell][0])] + " sentence")
+        else:
+            reasons[r.id] = "a no verdict on its own cell"
+    shipped = [r for r in data.corpus if not reasons[r.id]]
+    groups: dict[tuple[str, str], list[CorpusRow]] = collections.defaultdict(list)
+    for r in data.corpus:
+        d = data.documents.get(r.doc)
+        groups[(d.collection if d else "?", d.licence if d else "?")].append(r)
+    out = ["", f"### Corpus sentences (#385)", "",
+           f"`{CORPUS_FILE}`: {len(data.corpus):,} rows from {len({r.doc for r in data.corpus}):,} documents "
+           f"(`{DOCUMENTS_FILE}`, each with its licence as its document states it); {len(shipped):,} ship, "
+           f"{sum(1 for r in shipped if rows.get(r.cell, (0,))[0] == r.id):,} of them for their own cells; "
+           f"NonCommercial rows allowed: {'yes' if NC_ALLOWED else 'no'} (`NC_ALLOWED`). A "
+           "corpus row ranks after Tatoeba and Wiktionary and before generated rows, and serves another cell "
+           "only with an `ok` verdict.", "",
+           "| Collection | Licence | Documents | Rows | Shipped | Not shipped |", "|---|---|---|---|---|---|"]
+    for (collection, licence), group in sorted(groups.items(), key=lambda g: (-len(g[1]), g[0])):
+        why = collections.Counter(reasons[r.id] for r in group if reasons[r.id])
+        out.append(f"| {cell(collection)} | {CORPUS_LICENCES.get(licence, licence)} | "
+                   f"{len({r.doc for r in group}):,} | {len(group):,} | "
+                   f"{sum(1 for r in group if not reasons[r.id]):,} | "
+                   + (cell(", ".join(f"{n:,} {w}" for w, n in sorted(why.items()))) or "0") + " |")
+    scope_keys = {c.key for c in drill.cells if in_scope(c)}
+    by_licence = collections.Counter(data.documents[r.doc].licence for r in shipped if r.doc in data.documents)
+    docs_by_licence = collections.Counter(d.licence for d in data.document_rows)
+    out += ["", "By licence (documents in the file; rows shipped): " + ", ".join(
+        f"{CORPUS_LICENCES.get(k, k)} {docs_by_licence[k]:,}; {by_licence[k]:,}" for k in CORPUS_LICENCES
+        if docs_by_licence[k]) + f". NonCommercial rows shipped: "
+        f"{sum(n for k, n in by_licence.items() if k in NONCOMMERCIAL):,}.",
+        f"- Adapted (LibreDict changed punctuation, capitals, a look-alike letter or a speaker tag; the byline says "
+        f"\"adapted\"): {sum(1 for r in shipped if r.adapted):,} of the {len(shipped):,} shipped rows",
+        f"- Corpus rows shown by cells in the coverage gate's scope: "
+        f"{len({sid for key, (sid, *_) in rows.items() if key in scope_keys and source_of(sid) == CORPUS}):,}"]
+    generated_own = {r.cell: r.id for r in data.rows if r.source == "generated"}
+    superseded = [generated_own[r.cell] for r in shipped
+                  if r.cell in generated_own and rows.get(r.cell, (0,))[0] == r.id]
+    still = [sid for sid in superseded if sid in shown]
+    out.append(f"- Generated rows superseded by a corpus row (kept in `{DATA_FILE}` as the fallback): "
+               f"{len(superseded):,}; {len(superseded) - len(still):,} no longer ship, {len(still):,} still serve "
+               "another cell through an `ok` verdict")
+    would = [(k, sid) for k, sid in drill.corpus_waiting
+             if k not in rows or source_of(rows[k][0]) == GENERATED]
+    out.append(f"- Waiting pairs (other cells a corpus row holds without an `ok` verdict; no pair round in #385, "
+               f"kyukhin 2026-11-28): {len(drill.corpus_waiting):,} in {len({k for k, _ in drill.corpus_waiting}):,} "
+               f"cells; of them in cells that show a generated sentence or none: {len(would):,} in "
+               f"{len({k for k, _ in would}):,} cells")
+    if without is not None:
+        changed = sorted(k for k in set(rows) | set(without.rows) if rows.get(k) != without.rows.get(k))
+        own = {k for k, (sid, *_) in rows.items() if source_of(sid) == CORPUS}
+        others = sorted(set(changed) - own)
+        out.append(f"- Cells that change against the choice without corpus rows: {len(changed):,}; all of them "
+                   f"cells that show a corpus row: {'no: ' + ', '.join(others[:20]) if others else 'yes'}")
+    out += ["", "The waiting pairs in cells that show a generated sentence or none (cell: corpus ids):", ""]
+    grouped: dict[str, list[int]] = collections.defaultdict(list)
+    for k, sid in would:
+        grouped[k].append(sid)
+    out += [f"- {cell(k)}: {', '.join(str(s) for s in ids)}" for k, ids in sorted(grouped.items())] or ["None."]
+    return out
+
+
 def drill_section(drill: Drill, greek: Result, data: DrillData | None = None, stale: dict | None = None,
                   missing: list[str] = (), share: list[tuple[float, DataRow, list[str]]] = (),
                   unchecked: list[tuple[str, int]] = (), aspect_lines: dict | None = None,
-                  unread: list[tuple[str, int]] = ()) -> list[str]:
+                  unread: list[tuple[str, int]] = (), corpus_status_: dict[int, str] | None = None,
+                  without_corpus: Drill | None = None) -> list[str]:
     """#364, #365: the drill's cells, their sentences and the data files;
     #371: the pairs no check covers and the stale verdicts; #390: the cells
-    spelt like their twin."""
+    spelt like their twin; #385: the corpus sentences, by collection and
+    licence, and what they change."""
     cells, rows = drill.cells, drill.rows
     skipped = data.skipped if data else {}
     stale = stale or {"rows": [], "readings": [], "hashes": [], "own": [], "skipped": []}
     reading = {key for key, _ in drill.homographs.reading}
     aspect = {key for key, _ in drill.homographs.aspect} - reading
-    columns = ("Tatoeba", "Wiktionary", "Generated")
+    columns = ("Tatoeba", "Wiktionary", "Corpus", "Generated")
+    sources = (TATOEBA_SOURCE, WIKTIONARY, CORPUS, GENERATED)  # the columns' `source_of`, in the choice's order
 
     def counts(group: list[drill_cells.DrillCell]) -> str:
         by_source = collections.Counter(source_of(rows[c.key][0]) for c in group if c.key in rows)
         n = len(group)
         covered = " | ".join(f"{by_source[i]:,} ({percent(by_source[i], n)})" if by_source[i] else "0"
-                             for i in range(len(columns)))
+                             for i in sources)
         listed = sum(1 for c in group if c.key not in rows and c.key in skipped)
         none = n - sum(by_source.values()) - listed
         waiting = sum(1 for c in group if c.key in drill.waiting)
@@ -1634,7 +2132,8 @@ def drill_section(drill: Drill, greek: Result, data: DrillData | None = None, st
            f"coverage gate's scope ({SCOPE_NAMES[SCOPE]}) has one sentence or is skipped; the gate does not cover "
            "the cells outside it, such as the B2 tenses', which can have neither a sentence nor a skip entry. "
            "Sources, in this order: Tatoeba "
-           "(#364), Wiktionary usage examples and generated sentences from `Scripts/data/drill-examples/` (#365). "
+           "(#364), Wiktionary usage examples (#365), sentences from openly licensed corpora (#385) and generated "
+           "sentences (#365), the last three from `Scripts/data/drill-examples/`. "
            "\"Skipped\": cells with no natural sentence, listed in `ell-skipped.tsv`, which the coverage gate counts "
            "as done. \"Waiting for a reading verdict\": open cells whose found sentences hold them only through a "
            "spelling of another reading (match rule 5), which takes a sentence only with an `ok` verdict of the "
@@ -1674,14 +2173,20 @@ def drill_section(drill: Drill, greek: Result, data: DrillData | None = None, st
                 f"{len(stale['hashes']):,}; data rows whose own check was given on other texts: "
                 f"{len(stale['own']):,}",
                 f"- `{SKIPPED_FILE}`: {len(skipped):,} cells, {sum(1 for c in scope if c.key in skipped):,} in the "
-                f"gate's scope; of them with a found sentence, left out: "
-                f"{sum(1 for k in skipped if drill.found.get(k)):,}; stale: {len(stale['skipped']):,}",
+                f"gate's scope; of them with their own corpus row, which ships over the skip line (#385): "
+                f"{sum(1 for k in skipped if k in rows):,}; with a found sentence, left out: "
+                f"{sum(1 for k in skipped if drill.found.get(k) and k not in rows):,}; stale: "
+                f"{len(stale['skipped']):,}",
                 f"- The coverage gate's scope ({SCOPE_NAMES[SCOPE]}): {len(scope):,} cells; with a sentence "
                 f"{sum(1 for c in scope if c.key in rows):,}, skipped "
                 f"{sum(1 for c in scope if c.key not in rows and c.key in skipped):,}, open {len(missing):,}"
                 + (": " + ", ".join(missing[:50]) + (" …" if len(missing) > 50 else "") if missing else ""),
                 f"- The data file's date (`libredict-drill-ell`'s version): {data.version}; Wiktionary: "
                 f"{data.wiktionary_version}"]
+        if data.corpus:
+            out.append(f"- `{CORPUS_FILE}` (#385): {len(data.corpus):,} rows, {len(used & {r.id for r in data.corpus}):,} "
+                       f"in the pack; `{DOCUMENTS_FILE}`: {len(data.document_rows):,} documents (\"Corpus sentences\" "
+                       "below)")
 
     out += ["", "### By verb list and tense level", "", "| Verbs, tenses " + header, "|---" + rule + "|"]
     for level in (1, 2, 3):
@@ -1732,6 +2237,8 @@ def drill_section(drill: Drill, greek: Result, data: DrillData | None = None, st
 
     out += ["", "### Stale data rows", "", "Rows of cells the drill no longer asks, which the build skips.", "",
             ", ".join(f"{r.id} {r.cell}" for r in stale["rows"]) or "None."]
+    if data.corpus:
+        out += corpus_section(drill, data, corpus_status_ or {}, without_corpus)
 
     by_source = collections.Counter(source_of(sid) for _, sid in unchecked)
     out += ["", f"### Pairs no check covers ({len(unchecked):,}; #371)", "",
@@ -1739,7 +2246,7 @@ def drill_section(drill: Drill, greek: Result, data: DrillData | None = None, st
             f"`{READINGS_FILE}`, each with the `texts_sha256` of the Greek, English and Russian the pair ships "
             "with: the pair gate fails on each"
             + ("" if PAIR_GATE else " once `PAIR_GATE` is on (until #371's pair checks land, it lists them)")
-            + ". By source: " + ", ".join(f"{name} {by_source[i]:,}" for i, name in enumerate(columns)) + ".", ""]
+            + ". By source: " + ", ".join(f"{name} {by_source[i]:,}" for i, name in zip(sources, columns)) + ".", ""]
     out += [f"- {cell(key)} {sid}" for key, sid in unchecked] or ["None."]
     out += twin_section(drill, aspect_lines or {}, unread)
     out += ["", "### Stale verdicts (#371)", "",
@@ -1765,11 +2272,13 @@ def drill_section(drill: Drill, greek: Result, data: DrillData | None = None, st
 
     out += ["", f"### Skipped cells ({len(skipped):,})", "",
             "The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's reason, those in the "
-            f"coverage gate's scope ({SCOPE_NAMES[SCOPE]}) first.", "", "| Cell | In scope | Reason |", "|---|---|---|"]
+            f"coverage gate's scope ({SCOPE_NAMES[SCOPE]}) first. A cell whose own corpus row ships says so; its "
+            "line is the fallback should the row drop (#385).", "", "| Cell | In scope | Reason |", "|---|---|---|"]
     by_key = {c.key: c for c in cells}
     for key in sorted(skipped, key=lambda k: (not (k in by_key and in_scope(by_key[k])), k)):
+        shows = f" (shows its corpus row {rows[key][0]})" if key in rows else ""
         out.append(f"| {cell(key)} | {'yes' if key in by_key and in_scope(by_key[key]) else 'no'} | "
-                   f"{cell(skipped[key])} |")
+                   f"{cell(skipped[key] + shows)} |")
     return out
 
 
@@ -1934,28 +2443,50 @@ def run(writer: sqlite3.Connection, reader: sqlite3.Connection, cache_dir: Path,
                                   if tok.lower() in english.ambiguous)
 
     # #364: one sentence per drill cell, from the same Greek candidates;
-    # #365: and from the data files' Wiktionary and generated rows.
+    # #365: and from the data files' Wiktionary and generated rows;
+    # #385: and from the corpus rows of cleared documents.
     pool, cells = drill_cells.drill_cells(reader)
     infinitives = aorist_infinitives(reader)
     kaikki, dump_date = kaikki_subset()
     data = read_drill_data(DRILL_DATA, wiktionary_examples(kaikki), dump_date)
     by_key = {c.key: c for c in cells}
     extra = data_candidates(data, by_key)
-    texts = {sid: shipped_texts(c) for sid, c in {**results[0].candidates, **extra}.items()}
+    corpus = corpus_candidates(data, by_key)
+    texts = {sid: shipped_texts(c) for sid, c in {**results[0].candidates, **extra, **corpus}.items()}
     data_problems, stale = data_failures(data, by_key, infinitives, texts)
+    data_problems += corpus_failures(data, by_key, infinitives)
     verdicts = data_verdicts(data, texts)
     aspect = aspect_verdicts(data, texts)
-    drill = build_drill(pool, cells, results[0].candidates, infinitives, verdicts, extra,
-                        {r.id: r.cell for r in data.rows}, data.skipped)
+    own_cells = {**{r.id: r.cell for r in data.rows}, **{r.id: r.cell for r in data.corpus}}
+    drill = build_drill(pool, cells, results[0].candidates, infinitives, verdicts, {**extra, **corpus},
+                        own_cells, data.skipped, aspect)
+    # #385: the choice without the corpus rows, for the report's "cells that change" and gate 9: a cell of a
+    # corpus row keeps a sentence or a skip line whichever corpus rows drop (kyukhin 2026-11-28).
+    without = build_drill(pool, cells, results[0].candidates, infinitives, verdicts, extra, own_cells,
+                          data.skipped, aspect) if corpus else None
+    twin_keys = {c.key for pair in twin_pairs(pool, cells) for c in (pair.first, pair.second)}
+    if without is not None:
+        # The choice with no corpus row at all, and with `NC_ALLOWED` off (the NonCommercial rows dropped, the
+        # others still there): each must leave every cell a checked sentence or its skip line (CodeRabbit on #387).
+        alternatives = [without]
+        if NC_ALLOWED:
+            alternatives.append(build_drill(pool, cells, results[0].candidates, infinitives, verdicts,
+                                            {**extra, **corpus_candidates(data, by_key, nc_allowed=False)},
+                                            own_cells, data.skipped, aspect))
+        data_problems += [f"{CORPUS_FILE} cell {key}: no fallback: without its corpus row it has no sentence, "
+                          f"no ok pair or aspect verdict for the one it has and no line in {SKIPPED_FILE} "
+                          f"(gate 9)" for key in sorted({k for alt in alternatives for k in corpus_without_fallback(
+                              drill, alt, data.skipped, twins=twin_keys, aspect=aspect, verdicts=verdicts)})]
     missing = open_cells(drill, data.skipped)
     print(f"  drill: {len(pool):,} verbs, {len(cells):,} cells, {len(drill.rows):,} with a sentence; data rows "
-          f"{len(data.rows):,}, skipped cells {len(data.skipped):,}, open in the gate's scope {len(missing):,}")
+          f"{len(data.rows):,}, corpus rows {len(data.corpus):,} ({len(corpus):,} candidates), skipped cells "
+          f"{len(data.skipped):,}, open in the gate's scope {len(missing):,}")
 
     word_rows = rows_of(results)
     rows = rows_of(results, drill)
     word_part, drill_part = split_rows(rows)
     word_hashes = rows_hashes(word_part)
-    write_rows(writer, rows, f"export {pins[folder]['export_date']}", data.credits())
+    write_rows(writer, rows, f"export {pins[folder]['export_date']}", data.credits() + corpus_credit(corpus, rows))
     hashes = table_hashes(writer)
     try:
         sizes = {"all": shipped_size(rows), "Greek (ell pack)": shipped_size(rows, "ell"),
@@ -1984,7 +2515,7 @@ def run(writer: sqlite3.Connection, reader: sqlite3.Connection, cache_dir: Path,
     failures.update(drill_failures(rows, cells, infinitives,
                                    collections.ChainMap(*(s.sentences for s in subsets.values()))))
     total = sum(sizes["Word examples (all files)"][0].values())
-    listed = skipped_with_rows(rows, data.skipped)
+    listed = skipped_with_rows(rows, data.skipped, {r.id: r.cell for r in data.corpus})
     unchecked = unchecked_pairs(rows, verdicts)
     twins = {c.key for pair in twin_pairs(pool, cells) for c in (pair.first, pair.second)}
     unread = unread_twin_pairs(rows, twins, aspect)
@@ -2017,9 +2548,11 @@ def run(writer: sqlite3.Connection, reader: sqlite3.Connection, cache_dir: Path,
         ("Drill rows and the sentences only they use, installed", f"{drill_total / 1e6:.2f} MB",
          f"≤ {DRILL_BUDGET / 1e6:.1f} MB", drill_total <= DRILL_BUDGET),
         (f"Drill: every cell of the gate's scope ({SCOPE_NAMES[SCOPE]}) has a sentence or is listed as "
-         "skipped, and no skipped cell has one (#365)", f"{len(missing)} open, {len(listed)} skipped with a sentence",
+         "skipped, and no skipped cell has one but its own corpus row (#365, #385)",
+         f"{len(missing)} open, {len(listed)} skipped with a sentence",
          "0, 0", not missing and not listed),
-        ("Drill: the data files pass the form gate (0134, Checks 1; #365)", f"{len(data_problems)} problems", "0",
+        ("Drill: the data files pass the form gate (0134, Checks 1; #365) and the corpus gate (#385, Checks 1 to 9)",
+         f"{len(data_problems)} problems", "0",
          not data_problems),
         ("Drill: every cell row's (cell, sentence) is its data row's own cell or `ok` in the readings file, each "
          "with the hash of the Greek, English and Russian the pair ships with (#371)",
@@ -2041,7 +2574,8 @@ def run(writer: sqlite3.Connection, reader: sqlite3.Connection, cache_dir: Path,
     share = list_word_share(data, by_key, greek, levels)
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(report(folder, pins, results, english, ambiguity, skipped, verbs, hashes, sizes, gates,
-                                  list_rule, drill_section(drill, results[0], data, stale, missing, share, unchecked, aspect, unread),
+                                  list_rule, drill_section(drill, results[0], data, stale, missing, share, unchecked,
+                                                           aspect, unread, corpus_status(data, by_key), without),
                                   word_hashes, rows_hashes(drill_part)),
                            encoding="utf-8")
 
@@ -2084,13 +2618,22 @@ def new_database(path: str) -> sqlite3.Connection:
 
 
 def standalone(output: Path, source: Path, cache_dir: Path) -> int:
-    output.unlink(missing_ok=True)
-    conn = new_database(str(output))
+    # OUT is replaced only when every gate and VACUUM passed; this run's own file, so another run keeps its own
+    handle, name = tempfile.mkstemp(prefix=output.name + ".", suffix=".tmp", dir=output.parent)
+    os.close(handle)
+    scratch, conn = Path(name), None
     try:
+        conn = new_database(name)
         run(conn, read_only(source), cache_dir)
         conn.execute("VACUUM")
-    finally:
         conn.close()
+        conn = None
+        scratch.replace(output)
+    except BaseException:
+        if conn is not None:
+            conn.close()
+        scratch.unlink(missing_ok=True)
+        raise
     print(f"  wrote {output} ({output.stat().st_size:,} bytes)")
     return 0
 
@@ -2285,6 +2828,77 @@ def synthetic_twin_checks() -> list[tuple[str, bool]]:
          "Tatoeba 5, aspect no (reader 1) |" in section and "4 pairs of 8 cells" in section
          and "a present form under a `keep` row (0136, the aspect flag) 1" in section
          and "Aspect gate: 3 shipped pairs without an `ok` aspect verdict" in section),
+    ]
+
+
+def second_sample_checks(data: DrillData) -> list[tuple[str, bool]]:
+    """#385, the second sample's draw (`drill_examples.py --by-risk`,
+    `--round-base`) on the fixture files: γράφετε is a transcript row (6
+    words), κάνατε old literature (Πηνελόπη Δέλτα's «Τρελαντώνης») of 3
+    words, θα μιλάω 5 words; the re-read rows are the fixture's ell.tsv
+    against a made-up round base."""
+    import drill_examples as tool  # the tool imports this module; here only
+
+    c1, c2, c3 = data.corpus
+    groups = {r.id: tool.corpus_groups(r.text, data.documents.get(r.doc)) for r in data.corpus}
+
+    def corpus_draw(counts: tuple[tuple[str, int], ...]) -> list[tuple[str, list[int]]]:
+        drawn = tool.risk_draw(data.corpus, lambda r: groups[r.id], counts, 385, lambda r: r.id)
+        return [(name, [r.id for r in rows]) for name, rows in drawn]
+
+    one_each = (("transcripts", 1), ("old literature", 1), ("five words or fewer", 1))
+    rows = [{**{k: str(v) for k, v in vars(r).items()}} for r in data.rows]
+    before = {r["id"]: dict(r) for r in rows}
+    edited, by_reviewer, gone = rows[0]["id"], rows[1]["id"], rows[2]
+    before[edited]["eng"] = "an older English"
+    before[by_reviewer]["text"] = "an older text"
+    reviewed = [dict(r, model=f"{tool.REVIEWER_MARK}, accepted by kyukhin 2026-11-28") if r["id"] == by_reviewer
+                else r for r in rows]
+    now = [r for r in reviewed if r["id"] != gone["id"]]
+    reread = {r["id"]: tool.reread_group(r, before) for r in now}
+    reread_draw = tool.risk_draw(now, lambda r: {reread[r["id"]]}, (("left ok", 2), ("rewritten", 1)), 385,
+                                 lambda r: int(r["id"]))
+    short_draw = tool.risk_draw(now, lambda r: {reread[r["id"]]}, tool.RISK_REREAD, 385, lambda r: int(r["id"]))
+    corpus_before = {str(r.id): {k: str(v) for k, v in vars(r).items()} for r in data.corpus}
+    corpus_now = [dict(corpus_before[str(c1.id)], eng="a fixed English"), corpus_before[str(c2.id)]]
+    counts = tool.round_counts(corpus_before, corpus_now, before, now,
+                               {gone["cell"]: {"cell": gone["cell"], "reason": "r", "checked_by": "x"}})
+    delta, galatsis = data.documents[c2.doc], data.documents[c3.doc]
+    return [
+        ("#385: old literature is Πηνελόπη Δέλτα's works under any licence («Στα μυστικά του βάλτου», CC BY-SA 4.0, "
+         "where the first sample's A29, A33 and A43 came from), not every public-domain document (QA on #387)",
+         "old literature" in tool.corpus_groups("Θα μιλάω πολύ καιρό μαζί σου εδώ.", replace(
+             delta, work="Πηνελόπη Δέλτα, «Στα μυστικά του βάλτου»", licence="cc_by_sa_4_0"))
+         and "old literature" not in tool.corpus_groups("Θα μιλάω πολύ καιρό μαζί σου εδώ.",
+                                                        replace(galatsis, licence="pd"))),
+        ("#385: the second sample's corpus groups: a conversation corpus is a transcript, Πηνελόπη Δέλτα's work old "
+         "literature, five words or fewer from any source",
+         groups == {c1.id: {"transcripts"}, c2.id: {"old literature", "five words or fewer"},
+                    c3.id: {"five words or fewer"}}),
+        ("#385: --by-risk gives each group its count, each from the rows the groups before it did not take "
+         "(κάνατε, old literature, is not drawn again for five words or fewer)",
+         corpus_draw(one_each) == [("transcripts", [c1.id]), ("old literature", [c2.id]),
+                                   ("five words or fewer", [c3.id])]),
+        ("#385: --by-risk: a group short of rows takes all it has (8, 6 and 6 asked of 3 rows)",
+         corpus_draw(tool.RISK_CORPUS) == [("transcripts", [c1.id]), ("old literature", [c2.id]),
+                                           ("five words or fewer", [c3.id])]
+         and [len(g) for _, g in short_draw] == [sum(1 for v in reread.values() if v == "left ok"), 1]),
+        ("#385: the re-read groups against the round's base: texts unchanged are left ok, an edited English is "
+         "rewritten, the reviewer's row (`model`) is in neither; the draw gives each its count",
+         reread[edited] == "rewritten" and reread[by_reviewer] is None
+         and all(v == "left ok" for i, v in reread.items() if i not in (edited, by_reviewer))
+         and [(name, len(g)) for name, g in reread_draw] == [("left ok", 2), ("rewritten", 1)]
+         and [r["id"] for r in reread_draw[1][1]] == [edited]
+         and tool.reread_group(dict(before[edited], model=tool.REVIEWER_MARK), before) is None
+         and tool.risk_draw(now, lambda r: {reread[r["id"]]}, (("left ok", 2), ("rewritten", 1)), 385,
+                            lambda r: int(r["id"])) == reread_draw),
+        ("#385: --round-base counts: a corpus row gone back and one fixed; a re-read row rewritten (the reviewer's), "
+         "one with only its translations changed, one skipped",
+         (counts["corpus"], counts["corpus back"], counts["corpus fixed"]) == (3, 1, 1)
+         and (counts["reread"], counts["reread rewritten"], counts["reread translations"],
+              counts["reread skipped"]) == (len(rows), 1, 1, 1)
+         and (counts["reviewer rewritten"], counts["reviewer translations"], counts["reviewer corpus fixed"])
+         == (1, 0, 0)),
     ]
 
 
@@ -2727,6 +3341,332 @@ def self_check() -> int:
          and not stale["own"]),
     ]
     checks += synthetic_twin_checks()
+    # #385: the corpus rows of the fixture (rows of the real ell-corpus.tsv on the fixture's verbs) and their
+    # documents: the choice's order, own cells and waiting pairs, stale rows, NC_ALLOWED, the corpus gate, the
+    # author field and the data_source row.
+    c1, c2, c3 = data.corpus  # γράφετε (present 2pl, NC), κάνατε (aorist 2pl, pd), θα μιλάω (adapted, BY-SA)
+    corpus = corpus_candidates(data, by_key, nc_allowed=True)
+    corpus_known = {**known, **{sid: shipped_texts(c) for sid, c in corpus.items()}}
+    corpus_verdicts = data_verdicts(data, corpus_known)
+    corpus_own = {**own_cells, **{r.id: r.cell for r in data.corpus}}
+
+    def corpus_build(candidates: dict[int, Candidate] = results[0].candidates, verdicts_: dict | None = None,
+                     rows_: dict[int, Candidate] | None = None) -> Drill:
+        return build_drill(pool, cells, candidates, infinitives, corpus_verdicts if verdicts_ is None else verdicts_,
+                           {**extra, **(corpus if rows_ is None else rows_)}, corpus_own, data.skipped)
+
+    with_corpus = [corpus_build() for _ in range(2)]
+    corpus_rows = [rows_of(results, b) for b in with_corpus]
+    tatoeba_g2 = {**results[0].candidates, 998: Candidate(998, g2.text, "fixture", tokens(g2.text), {}, True, (0,))}
+    over_tatoeba = corpus_build(tatoeba_g2, {**corpus_verdicts, (c1.cell, 998): "ok"})
+    imperative = "γράφω|imperativeContinuous.active|2pl"  # γράφετε's other reading
+    served = corpus_build(verdicts_={**corpus_verdicts, (imperative, c1.id): "ok"})
+    edited = replace(data, corpus=[replace(c1, rus=c1.rus.replace("?", "!")), c2, c3])
+    stale_status = corpus_status(edited, by_key, nc_allowed=True)
+    no_nc = corpus_candidates(data, by_key, nc_allowed=False)
+
+    def corpus_gate(rows_: list | None = None, documents: list | None = None, skipped: dict | None = None) -> list[str]:
+        docs = data.document_rows if documents is None else documents
+        probe = replace(data, corpus=data.corpus if rows_ is None else rows_, document_rows=docs,
+                        documents={d.doc: d for d in docs}, skipped=data.skipped if skipped is None else skipped)
+        return corpus_failures(probe, by_key, infinitives)
+
+    nc_doc = data.documents[c1.doc]
+    corpus_gate_cases = [
+        ("NoDerivatives", corpus_gate(documents=[replace(nc_doc, statement="Creative Commons BY-NC-ND (Αναφορά "
+                                                         "δημιουργού – Μη εμπορική χρήση – Όχι παράγωγα έργα)"),
+                                                 *data.document_rows[1:]])),
+        ("only grants copying", corpus_gate(documents=[replace(nc_doc, statement="Ελεύθερη αναπαραγωγή (με αναφορά "
+                                                               "της πηγής)"), *data.document_rows[1:]])),
+        ("no checked_by", corpus_gate(documents=[replace(nc_doc, checked_by=""), *data.document_rows[1:]])),
+        ("is not one that ships", corpus_gate(documents=[replace(nc_doc, licence="cc_by_nd_4_0"),
+                                                         *data.document_rows[1:]])),
+        ("without its basis", corpus_gate(documents=[nc_doc, replace(data.document_rows[1], statement="Public Domain"),
+                                                     data.document_rows[2]])),
+        ("a | in the work", corpus_gate(documents=[replace(nc_doc, work="Babiniotis|archive"), *data.document_rows[1:]])),
+        ("not in the documents file", corpus_gate(documents=data.document_rows[1:])),
+        ("no corpus row cites it", corpus_gate(rows_=[c2, c3])),
+        ("id outside", corpus_gate(rows_=[replace(c1, id=2_999_999_999), c2, c3])),
+        ("unique and ascending", corpus_gate(rows_=[c2, c1, c3])),
+        ("a second row for the cell", corpus_gate(rows_=[c1, replace(c2, cell=c1.cell), c3])),
+        ("over 15 words", corpus_gate(rows_=[replace(c1, text=" ".join([c1.text] * 3)), c2, c3])),
+        ("final ν", corpus_gate(rows_=[replace(c1, text=c1.text.replace("δεν τους", "δε τους"),
+                                               original=c1.original.replace("δεν τους", "δε τους")), c2, c3])),
+        ("not the original's", corpus_gate(rows_=[replace(c1, text=c1.text.replace("δεν τους", "δεν σας")), c2, c3])),
+        # κι ας + an aorist holds no aorist (match rule 3; the run's "Καλώς τους κι ας αργήσανε!").
+        ("does not hold its cell", corpus_gate(rows_=[c1, replace(c2, cell="μιλάω|aorist.active|3sg",
+                                                                  text="Κι ας μίλησε δυνατά.",
+                                                                  original="Κι ας μίλησε δυνατά."), c3])),
+        ("not NFC", corpus_gate(rows_=[c1, c2, replace(c3, text=unicodedata.normalize("NFD", c3.text))])),
+    ]
+    # Gate 4 ("never a word", 0134 Checks 4): each allowed edit passes, each change of a word fails.
+    allowed_edits = [("ΑΛΙΚΗ: Θα μιλάω με τα ζώα;", "Θα μιλάω με τα ζώα;"), ("*ΜΑ: θα μιλάω", "Θα μιλάω."),
+                     ("ΠΑΙΔΙ 6: Θα μιλάω.", "Θα μιλάω."), ("(Ο τελωνειακός): Θα μιλάω.", "Θα μιλάω."),
+                     ("- Θα μιλάω!", "Θα μιλάω!"), ("14) Θα μιλάω.", "Θα μιλάω."), ("ε. Θα μιλάω.", "Θα μιλάω."),
+                     ("19 Θα μιλάω.", "Θα μιλάω."), ("Ο µαθητής μιλάει.", "Ο μαθητής μιλάει."),
+                     ("O μαθητής μιλάει.", "Ο μαθητής μιλάει."), ("ΜAΘΗΤΗΣ", "ΜΑΘΗΤΗΣ"), ("0 μαθητής", "Ο μαθητής"),
+                     ("∆ε μιλάει.", "Δε μιλάει."), ("θα μιλάω", "Θα μιλάω."), ('"Ναι" είπε', "«Ναι» είπε."),
+                     ("Ναι θα μιλάω", "Ναι, θα μιλάω."), ("σ'αγαπώ", "Σ' αγαπώ."), ("σαν να' ναι", "Σαν να 'ναι."),
+                     # CodeRabbit on #387: apostrophes as quotation marks; both spacings of an elision; the
+                     # speaker tags the spec names.
+                     ("'Ναι' είπε.", "«Ναι» είπε."), ("να' ναι", "να 'ναι"), ("να 'ναι", "να' ναι"),
+                     ("Ο Εβραίος: Θα μιλάω.", "Θα μιλάω."), ("Σ.: Θα μιλάω.", "Θα μιλάω."),
+                     ("Αφηγητής Θα μιλάω.", "Θα μιλάω.")]
+    changed_words = [("Το είπα.", "Το είπε."), ("μόνο", "μονό"), ("Θα μιλάω αύριο.", "Θα μιλάω."),
+                     ("Θα μιλάω.", "Θα μιλάω αύριο."), ("Θα μιλάω αύριο.", "Αύριο θα μιλάω."),
+                     ("ότι ήθελε", "ό,τι ήθελε"), ("'πείσαν", "Πείσαν."), ("Θα σου μιλάω.", "Θα μιλάω."),
+                     # CodeRabbit on #387: a clause before a colon is no speaker tag.
+                     ("Δεν μιλάω: γράφετε.", "Γράφετε.")]
+    credit = corpus_credit(corpus, corpus_rows[0])
+    corpus_conn = new_database(":memory:")
+    write_rows(corpus_conn, corpus_rows[0], "self-check", data.credits() + credit)
+    checks += [
+        ("#385: the fixture's corpus rows pass the corpus gate", not corpus_failures(data, by_key, infinitives)),
+        ("#385: sources by id: 3·10^9 + n is a corpus row, after Tatoeba and Wiktionary and before generated rows",
+         (source_of(2_999_999_999), source_of(3_000_000_001)) == (GENERATED, CORPUS)
+         and cell_order(1_000_000_009, 1, (1, 12, 9)) < cell_order(3_000_000_001, 0, (0, 3, 1), True)
+         < cell_order(2_000_000_001, 0, (0, 3, 1), True)
+         and cell_order(5, 1, (1, 0, 1, 5)) < cell_order(3_000_000_001, 0, (0, 3, 1), True)),
+        ("#385: a corpus row wins over its cell's generated row, and a Tatoeba sentence over it",
+         full_sentence(c1.cell) == g2.id and with_corpus[0].rows[c1.cell][0] == c1.id
+         and over_tatoeba.rows[c1.cell][0] == 998),
+        ("#385: a corpus row serves its own cell of another reading (κάνατε, the aorist) on its own check, never "
+         "the other without a verdict; with an ok verdict it serves (γράφετε, the imperative)",
+         with_corpus[0].rows.get(c2.cell, (0,))[0] == c2.id and "κάνω|imperfect.active|2pl" not in with_corpus[0].rows
+         and ("κάνω|imperfect.active|2pl", c2.id) in with_corpus[0].corpus_waiting
+         and (imperative, c1.id) in with_corpus[0].corpus_waiting and imperative not in with_corpus[0].rows
+         and served.rows.get(imperative, (0,))[0] == c1.id and (imperative, c1.id) not in served.corpus_waiting),
+        ("#385: a corpus row edited after its check (here its Russian) is stale, never used, and its cell falls back "
+         "to its generated row",
+         stale_status[c1.id].startswith("stale") and c1.id not in corpus_candidates(edited, by_key, nc_allowed=True)
+         and corpus_build(rows_=corpus_candidates(edited, by_key, nc_allowed=True)).rows[c1.cell][0] == g2.id
+         and not stale_status[c2.id]),
+        ("#385: NC_ALLOWED off drops the NonCommercial rows (CC BY-NC) and their cells fall back; the others stay",
+         c1.id in corpus and c1.id not in no_nc and {c2.id, c3.id} <= set(no_nc)
+         and corpus_build(rows_=no_nc).rows[c1.cell][0] == g2.id
+         and corpus_status(data, by_key, nc_allowed=False)[c1.id].startswith("licence")),
+        ("#385: the corpus gate catches each kind of bad row and document",
+         all(any(keyword in p for p in problems) for keyword, problems in corpus_gate_cases)),
+        ("#385: gate 4 lets each allowed edit pass (a speaker tag, a dash, an exercise label, µ, a Latin O, the "
+         "first capital, quotation marks, a final mark, a comma, spacing around an elision)",
+         all(same_words(o, t) for o, t in allowed_edits)),
+        ("#385: gate 4 fails a changed letter, a moved accent, a dropped, added or moved word, ότι made ό,τι and a "
+         "dropped elision apostrophe", not any(same_words(o, t) for o, t in changed_words)),
+        ("#385: the author field names the work, collection, licence and change; translations by LibreDict",
+         corpus[c3.id].author == "Γιώργος Γαλάτσης, «Όλαφ, ο μικρός πελαργούλης και ο φίλος του ο Θανάσης»|"
+         "openbook.gr|cc_by_sa_4_0|adapted"
+         and corpus[c2.id].author == "Πηνελόπη Δέλτα, «Τρελαντώνης»|openbook.gr|pd|"
+         and {a for _, a in [(t[0], t[2]) for t in corpus[c1.id].translations.values()]} == {GENERATED_AUTHOR}
+         and set(corpus[c1.id].translations) == {"eng", "rus"}
+         and corpus_byline(corpus[c3.id].author).endswith("· CC BY-SA 4.0 · adapted · translation: LibreDict, "
+                                                          "generated")),
+        ("#385: the corpus-ell-drill data_source row names the licences of the documents that ship, and only "
+         "those of rows stored (CodeRabbit on #387: a candidate that loses its cell credits nothing)",
+         [r["license"] for r in credit] == ["public domain; CC BY-SA 4.0; CC BY-NC 4.0 (each document's own)"]
+         and corpus_credit(no_nc, rows_of(results, corpus_build(rows_=no_nc)))[0]["license"]
+         == "public domain; CC BY-SA 4.0 (each document's own)"
+         and corpus_credit(corpus, Rows([s for s in corpus_rows[0].sentences if s[0] != c1.id], [], []))[0][
+             "license"] == "public domain; CC BY-SA 4.0 (each document's own)"
+         and corpus_conn.execute("SELECT version, url FROM data_source WHERE id = 'corpus-ell-drill'").fetchone()
+         == (f"babylm-ell {BABYLM_REVISION}", CORPUS_SOURCE["url"]) and corpus_credit({}, corpus_rows[0]) == []
+         and corpus_credit(corpus, rows_of(results, corpus_build(rows_={}))) == []),
+        ("#385: two builds with the corpus rows give equal hashes; the drill and output gates hold; the word "
+         "examples do not change",
+         rows_hashes(corpus_rows[0]) == rows_hashes(corpus_rows[1])
+         and not any(drill_failures(corpus_rows[0], cells, infinitives, set(subsets["ell"].sentences)).values())
+         and not any(output_failures(corpus_rows[0], results, subsets, keys).values())
+         and rows_hashes(rows_of(results)) == rows_hashes(split_rows(corpus_rows[0])[0])
+         and not unchecked_pairs(Rows([], [], [w for w in corpus_rows[0].words if source_of(w[3]) == CORPUS]),
+                                 corpus_verdicts)),
+    ]
+
+    # #385 QA (0134 Test plan): an edit of any of the three checked texts, not only the Russian, makes the row
+    # stale and its cell falls back; gate 3 at its bound (15 words pass, 16 fail); gate 5 on a digraph («δε μπορώ»).
+    def falls_back(**edit: str) -> bool:
+        probe = replace(data, corpus=[replace(c1, **edit), c2, c3])
+        status = corpus_status(probe, by_key, nc_allowed=True)
+        return (status[c1.id].startswith("stale") and not status[c2.id] and not status[c3.id]
+                and corpus_build(rows_=corpus_candidates(probe, by_key, nc_allowed=True)).rows[c1.cell][0] == g2.id)
+
+    def words_of(n: int) -> str:  # c1's text padded with its own last word to n words, as text and original
+        base = c1.text.rstrip(";")
+        return base + " ξαναγυρίσουν" * (n - len(tokens(base))) + ";"
+
+    def gate_on(**edit: str) -> list[str]:
+        return corpus_gate(rows_=[replace(c1, **edit), c2, c3])
+
+    checks += [
+        ("#385: a corpus row whose text, English or Russian was edited after its check is stale, and its cell falls "
+         "back to its generated row",
+         falls_back(text=c1.text.replace(";", "!")) and falls_back(eng=c1.eng.replace("?", "!"))
+         and falls_back(rus=c1.rus.replace("?", "!"))),
+        ("#385: gate 3 at its bound: a 15-word row passes, a 16-word row fails",
+         len(tokens(words_of(15))) == 15 and len(tokens(words_of(16))) == 16
+         and not any("words" in p for p in gate_on(text=words_of(15), original=words_of(15)))
+         and any(f"over {MAX_WORDS} words" in p for p in gate_on(text=words_of(16), original=words_of(16)))),
+        ("#385: gate 5 fails «δε μπορώ» (δε before the digraph μπ)",
+         any("final ν" in p for p in gate_on(text=c1.text.replace("δεν τους", "δε μπορώ"),
+                                             original=c1.original.replace("δεν τους", "δε μπορώ")))),
+    ]
+
+    # #385, review of #387 (kyukhin 2026-11-28; CodeRabbit): an excluded corpus row never leaves its cell empty. A
+    # skipped cell keeps its skip line, which counts only while its own corpus row does not ship; gate 9 finds a
+    # corpus row whose cell would be open without it. Every cell counts here (the fixture is no full scope).
+    everything = (3, 3)
+    corpus_ids = {r.id: r.cell for r in data.corpus}
+    skips = {**data.skipped, c1.cell: "fixture"}
+
+    def skip_build(rows_: dict[int, Candidate], extra_: dict[int, Candidate] = extra,
+                   skipped_: dict[str, str] = skips) -> Drill:
+        return build_drill(pool, cells, results[0].candidates, infinitives, corpus_verdicts, {**extra_, **rows_},
+                           corpus_own, skipped_)
+
+    over_skip = skip_build(corpus)
+    fallbacks = {"NC_ALLOWED off": skip_build(no_nc), "stale": skip_build(corpus_candidates(edited, by_key,
+                                                                                         nc_allowed=True)),
+                 "no corpus row": skip_build({})}
+    opened = {why: set(open_cells(b, skips, everything)) - set(open_cells(over_skip, skips, everything))
+              for why, b in fallbacks.items()}
+    no_generated = {sid: c for sid, c in extra.items() if sid != g2.id}  # c1's cell: no generated row, no skip
+    bare = skip_build(corpus, no_generated, data.skipped)
+    bare_without = skip_build({}, no_generated, data.skipped)
+    # A corpus row stored only for another cell (an ok verdict) while a Tatoeba sentence takes its own cell.
+    foreign = corpus_build(tatoeba_g2, {**corpus_verdicts, (c1.cell, 998): "ok", (imperative, c1.id): "ok"})
+    foreign_report = "\n".join(corpus_section(foreign, data, corpus_status(data, by_key, nc_allowed=True)))
+    pd_doc = data.documents[c2.doc]
+    checks += [
+        ("#385: a skipped cell takes its own corpus row over its skip line, and no other sentence; the gate allows "
+         "that row only",
+         over_skip.rows[c1.cell][0] == c1.id and not corpus_failures(replace(data, skipped=skips), by_key, infinitives)
+         and not skipped_with_rows(rows_of(results, over_skip), skips, corpus_ids)
+         and skipped_with_rows(rows_of(results, over_skip), skips) == [c1.cell]
+         and skipped_with_rows(rows_of(results, over_skip), skips, {c1.id: c2.cell}) == [c1.cell]
+         and c1.cell not in skip_build({}, skipped_=skips).rows),
+        ("#385: NC_ALLOWED off or a stale corpus row: the skipped cell falls back to its skip line and no cell "
+         "opens (0 open against the build with the corpus rows); with no corpus row at all, gate 9 names exactly "
+         "the cells that open (the fixture's other two rows have neither a generated row nor a skip line)",
+         all(c1.cell not in b.rows and c1.cell in skips for b in fallbacks.values())
+         and opened["NC_ALLOWED off"] == opened["stale"] == set()
+         and opened["no corpus row"] == {c2.cell, c3.cell}
+         == set(corpus_without_fallback(over_skip, fallbacks["no corpus row"], skips, everything))),
+        ("#385: gate 9 also fails a twin cell whose fallback has no ok aspect verdict (CodeRabbit on #387)",
+         (lambda shown, fallback: corpus_without_fallback(shown, fallback, {}, twins={"k"}, aspect={}) == ["k"]
+          and not corpus_without_fallback(shown, fallback, {}, twins={"k"}, aspect={("k", 5): ("ok", "x")})
+          and not corpus_without_fallback(shown, fallback, {}, twins=set(), aspect={}))(
+             SimpleNamespace(cells=[], rows={"k": (CORPUS_IDS + 1, 0, 1, "f")}),
+             SimpleNamespace(cells=[], rows={"k": (5, 0, 1, "f")}))),
+        ("#385: gate 9 fails a corpus row whose cell has no generated row, no other sentence and no skip line",
+         bare.rows[c1.cell][0] == c1.id and c1.cell in open_cells(bare_without, data.skipped, everything)
+         and c1.cell in corpus_without_fallback(bare, bare_without, data.skipped, everything)
+         and c1.cell not in corpus_without_fallback(with_corpus[0], corpus_build(rows_={}), data.skipped,
+                                                    everything)),
+        ("#385: the report counts a corpus row stored only for another cell (an ok verdict) as shipped "
+         "(CodeRabbit on #387)",
+         foreign.rows[c1.cell][0] == 998 and foreign.rows[imperative][0] == c1.id
+         and "3 ship, 2 of them for their own cells" in foreign_report
+         and f"| CLARIN:EL | {CORPUS_LICENCES[nc_doc.licence]} | 1 | 1 | 1 | 0 |" in foreign_report),
+        (f"#385: public domain needs a life that ended by PD_DIED_BY ({PD_DIED_BY}): 1800–1890 and "
+         f"1874–{PD_DIED_BY} pass, 1874–{PD_DIED_BY + 4} fails (CodeRabbit on #387)",
+         not licence_problems(replace(pd_doc, statement="basis: 1800–1890"))
+         and not licence_problems(replace(pd_doc, statement=f"basis: 1874–{PD_DIED_BY}"))
+         and any("basis" in p for p in licence_problems(replace(pd_doc, statement=f"basis: 1874–{PD_DIED_BY + 4}")))),
+        ("#385: gate 6 fails a blank licence statement; gate 4 keeps a number's separators (1,5 is not 1–5) and "
+         "still ignores punctuation outside numbers (CodeRabbit on #387)",
+         any("statement" in p for p in licence_problems(replace(pd_doc, statement="  ")))
+         and gate_words("Θα γράφω 1,5 σελίδες.") != gate_words("Θα γράφω 1–5 σελίδες.")
+         and gate_words("Θα γράφω 1,5 σελίδες.") == gate_words("Θα γράφω 1,5 σελίδες!")),
+        ("#385: gate 6 fails a statement that names another licence than the ID (CC BY-NC 4.0 under cc_by_4_0, no "
+         "ShareAlike under cc_by_nc_sa_4_0, version 4.0 under cc_by_nc_3_0) and keeps a matching NonCommercial "
+         "record; the corpus gate fails a blank translation (CodeRabbit on #387)",
+         any("another licence" in p for p in licence_problems(replace(nc_doc, licence="cc_by_4_0",
+                                                                      statement="CC BY-NC 4.0")))
+         and any("another licence" in p for p in licence_problems(replace(
+             nc_doc, licence="cc_by_nc_sa_4_0", statement="Creative Commons Attribution Non Commercial 4.0")))
+         and any("another licence" in p for p in licence_problems(replace(nc_doc, licence="cc_by_nc_3_0",
+                                                                          statement="CC BY-NC 4.0")))
+         and not any("another licence" in p for p in licence_problems(replace(
+             nc_doc, licence="cc_by_nc_4_0", statement="Creative Commons Attribution Non Commercial 4.0")))
+         and any("spaces alone" in p for p in corpus_gate(rows_=[replace(c1, eng="   "), c2, c3]))),
+        ("#385: gate 6 reads any explicit licence version (CC BY 2.0 under cc_by_4_0 fails, a statement with no "
+         "version stays valid), wants a Creative Commons statement for a CC ID and refuses one that restricts "
+         "translation or derivative use; gate 4 treats 'A' and «A» alike while σ' αγαπώ stays an elision "
+         "(CodeRabbit on #387)",
+         any("another licence" in p for p in licence_problems(replace(nc_doc, licence="cc_by_4_0",
+                                                                      statement="CC BY 2.0")))
+         and not licence_problems(replace(nc_doc, licence="cc_by_4_0", statement="CC BY (version not stated)"))
+         and not licence_problems(replace(nc_doc, licence="cc_by_4_0", statement="CC BY 4.0"))
+         and any("names no Creative Commons" in p for p in licence_problems(replace(
+             nc_doc, licence="cc_by_4_0", statement="Permission to copy and distribute with attribution only.")))
+         and any("restricts translation" in p for p in licence_problems(replace(
+             nc_doc, licence="cc_by_4_0", statement="CC BY 4.0. Translation is not permitted.")))
+         and not any("restricts" in p for p in licence_problems(replace(
+             nc_doc, licence="cc_by_nc_4_0", statement="Creative Commons Attribution Non Commercial 4.0")))
+         and gate_words("'\u0391' \u03b8\u03b1 \u03b3\u03c1\u03ac\u03c6\u03c9.")
+         == gate_words("\u00ab\u0391\u00bb \u03b8\u03b1 \u03b3\u03c1\u03ac\u03c6\u03c9.")
+         and gate_words("\u03c3' \u03b1\u03b3\u03b1\u03c0\u03ce") != gate_words("\u03c3 \u03b1\u03b3\u03b1\u03c0\u03ce")),
+        ("#385: gate 6 takes each licence offer as a unit (CC BY-NC 3.0 or CC BY-SA 4.0 is not cc_by_nc_sa_4_0, "
+         "but is cc_by_sa_4_0 and cc_by_nc_3_0; an offer with no version matches); gate 4 keeps a number's sign "
+         "(-5 is not 5, a separate dialogue dash is nothing); a whitespace-only work, collection or url fails; a "
+         "twin cell's choice skips a candidate with no ok aspect verdict (CodeRabbit on #387)",
+         not any("another licence" in p for p in licence_problems(replace(
+             nc_doc, licence="cc_by_sa_4_0", statement="CC BY-NC 3.0 or CC BY-SA 4.0")))
+         and not any("another licence" in p for p in licence_problems(replace(
+             nc_doc, licence="cc_by_nc_3_0", statement="CC BY-NC 3.0 or CC BY-SA 4.0")))
+         and any("another licence" in p for p in licence_problems(replace(
+             nc_doc, licence="cc_by_nc_sa_4_0", statement="CC BY-NC 3.0 or CC BY-SA 4.0")))
+         and not licence_problems(replace(nc_doc, licence="cc_by_nc_4_0", statement="CC BY-NC (version not stated)"))
+         and gate_words("Θα γράφω -5 κάθε μέρα.") != gate_words("Θα γράφω 5 κάθε μέρα.")
+         and gate_words("Θα γράφω \u22125 κάθε μέρα.") == gate_words("Θα γράφω -5 κάθε μέρα.")
+         and gate_words("- Θα γράφω 5 κάθε μέρα.") == gate_words("Θα γράφω 5 κάθε μέρα.")
+         and any("no work" in p for p in licence_problems(replace(nc_doc, work="   ")))
+         and any("no work" in p for p in licence_problems(replace(nc_doc, url=" ")))
+         and aspect_candidates([(0, 1), (0, 2)], "k", {"k"}, {("k", 2): ("ok", "x")}) == [(0, 2)]
+         and aspect_candidates([(0, 1), (0, 2)], "k", {"k"}, None) == [(0, 1), (0, 2)]
+         and aspect_candidates([(0, 1), (0, 2)], "j", {"k"}, {}) == [(0, 1), (0, 2)]),
+        ("#385: gate 6 refuses a statement that bars modifying the work (\"You may not modify the work\", Greek "
+         "\"forbidden modification\" and \"without modification\") and an offer with no licence family "
+         "(\"Creative Commons (licence not recorded)\"); \"Creative Commons Attribution\" stays valid "
+         "(CodeRabbit on #387)",
+         any("restricts" in p for p in licence_problems(replace(
+             nc_doc, licence="cc_by_4_0", statement="CC BY 4.0. You may not modify the work.")))
+         and any("restricts" in p for p in licence_problems(replace(
+             nc_doc, licence="cc_by_4_0", statement="CC BY 4.0. \u03b1\u03c0\u03b1\u03b3\u03bf\u03c1\u03b5\u03cd\u03b5\u03c4\u03b1\u03b9 "
+                                                    "\u03b7 \u03c4\u03c1\u03bf\u03c0\u03bf\u03c0\u03bf\u03af\u03b7\u03c3\u03b7")))
+         and any("restricts" in p for p in licence_problems(replace(
+             nc_doc, licence="cc_by_4_0", statement="CC BY 4.0, without modification")))
+         and any("another licence" in p for p in licence_problems(replace(
+             nc_doc, licence="cc_by_4_0", statement="Creative Commons (licence not recorded)")))
+         and not licence_problems(replace(nc_doc, licence="cc_by_4_0", statement="Creative Commons Attribution"))
+         and not licence_problems(replace(nc_doc, licence="cc_by_4_0", statement="CC BY 4.0"))),
+        ("#385: gate 6 names NoDerivs and No Derivs as NoDerivatives and keeps CC BY-NC 3.0 eligible; gate 4 keeps "
+         "the sign of a leading number but still drops a dialogue dash and an exercise label (CodeRabbit on #387)",
+         any("NoDerivatives" in p for p in licence_problems(replace(
+             nc_doc, licence="cc_by_nc_3_0", statement="Attribution-NonCommercial-NoDerivs 3.0 Unported")))
+         and any("NoDerivatives" in p for p in licence_problems(replace(
+             nc_doc, licence="cc_by_nc_3_0", statement="CC BY-NC 3.0 No Derivs")))
+         and not licence_problems(replace(nc_doc, licence="cc_by_nc_3_0", statement="CC BY-NC 3.0"))
+         and not same_words("-5 \u0398\u03b1 \u03b3\u03c1\u03ac\u03c6\u03c9.", "5 \u0398\u03b1 \u03b3\u03c1\u03ac\u03c6\u03c9.")
+         and same_words("- \u0398\u03b1 \u03b3\u03c1\u03ac\u03c6\u03c9.", "\u0398\u03b1 \u03b3\u03c1\u03ac\u03c6\u03c9.")
+         and same_words("14) \u0398\u03b1 \u03b3\u03c1\u03ac\u03c6\u03c9.", "\u0398\u03b1 \u03b3\u03c1\u03ac\u03c6\u03c9.")),
+        ("#385: gate 6 wants a document reviewer with a name (spaces alone are none) and a statement that grants "
+         "the licence (\"Not licensed under CC BY 4.0\" is no CC BY 4.0, \"CC BY 4.0\" and \"[version not "
+         "stated]\" stay valid); a corpus row whose checked_by is spaces is stale (CodeRabbit on #387)",
+         any("no checked_by" in p for p in licence_problems(replace(nc_doc, checked_by="  ")))
+         and any("another licence" in p for p in licence_problems(replace(
+             nc_doc, licence="cc_by_4_0", statement="Not licensed under CC BY 4.0.")))
+         and not licence_problems(replace(nc_doc, licence="cc_by_4_0", statement="CC BY 4.0"))
+         and not licence_problems(replace(nc_doc, licence="cc_by_nc_4_0",
+                                          statement="Creative Commons BY-NC [version not stated]"))
+         and corpus_status(replace(data, corpus=[replace(c1, checked_by="  "), c2, c3]), by_key,
+                           nc_allowed=True)[c1.id].startswith("stale")),
+        ("#385: gate 9 also fails a no-corpus fallback with no ok pair verdict while PAIR_GATE is on "
+         "(CodeRabbit on #387)",
+         (lambda shown, fallback: corpus_without_fallback(shown, fallback, {}, verdicts={}) == ["k"]
+          and not corpus_without_fallback(shown, fallback, {}, verdicts={("k", 5): "ok"}))(
+             SimpleNamespace(cells=[], rows={"k": (CORPUS_IDS + 1, 0, 1, "f")}),
+             SimpleNamespace(cells=[], rows={"k": (5, 0, 1, "f")}))),
+    ]
+    checks += second_sample_checks(data)
     for problem in data_problems:
         print(f"    data files: {problem}")
     failed = [name for name, ok in checks if not ok]
