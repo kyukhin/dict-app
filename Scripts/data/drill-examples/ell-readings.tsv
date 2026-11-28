@@ -97,6 +97,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 αγαπάω|subjunctiveContinuous.active|2sg	2414323	5885478d1cc6a15a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αγαπάω|subjunctiveContinuous.active|3pl	1503276	d2490b5d017bdb1f	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: «σ'αγαπούν» lacks the space after the apostrophe: «σ' αγαπούν».
 αγαπάω|subjunctiveContinuous.active|3pl	2000002016	94bf8c63efe0e94e	ok	claude-opus-5-5 2026-11-26	
+αγαπάω|subjunctiveContinuous.active|3pl	2000022591	c5311365a72aac28	no	claude-opus-5-5 2026-11-30	the subject of αγαπάνε is an unnamed "they" and the English turns it into a passive ("to be loved"), so the learner cannot see whom the αυτοί form refers to; μεταμορφώνεσαι is above the A2 words an A1 verb's sentence should use (the reviewer's read)
 αγαπάω|subjunctiveContinuous.active|3sg	5348683	3b46b4b9ef35bfda	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αγαπάω|subjunctiveSimple.active|3sg	2896182	7f83cb786e471b08	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: ευατό is misspelled; the word is "εαυτό".
 αγαπάω|subjunctiveSimple.active|3sg	11206198	adb4fcf28fd6120d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -315,6 +316,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 αναφέρω|futureContinuous.active|1pl	2000001075	b3a4996214e8dd9c	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 αναφέρω|futureContinuous.active|1pl	2000021238	d916cc861d336a2f	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|futureContinuous.active|1sg	2000001072	f5856999d0249c21	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+αναφέρω|futureContinuous.active|1sg	2000021906	50acc62ceb8c91e4	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|futureContinuous.active|2pl	2000001076	c24ac2821f54b605	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 αναφέρω|futureContinuous.active|2sg	2000001073	ba4c5dde704b5a52	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 αναφέρω|futureContinuous.active|3pl	2000001077	39c4485d1f0704e3	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
@@ -324,12 +326,14 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 αναφέρω|imperativeContinuous.active|2sg	2000004756	f77075feae55d15c	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|imperativeSimple.active|2pl	2000001079	67d74886211cfee3	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|imperativeSimple.active|2sg	2000001078	acfc3d9bf6483632	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|imperativeSimple.active|2sg	3000000180	3b025fdcbc7f29ff	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|imperfect.active|1pl	2000004753	108e7dca2bb8eca5	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|imperfect.active|1sg	2000004750	ae61592bbf023f17	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|imperfect.active|2pl	2000004754	a2f7b333657ab8ea	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|imperfect.active|2sg	2000004751	3c6535e9411e3033	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|imperfect.active|3pl	2000004755	e8e197018e4ba66a	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|imperfect.active|3sg	2000004752	2df655978a8a1b2c	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|imperfect.active|3sg	3000000181	8c9c6ea3c0d293cd	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|present.active|3sg	7763275	71acf1bf763f9b68	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αναφέρω|subjunctiveContinuous.active|1pl	2000001083	9447eb643019dd13	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
 αναφέρω|subjunctiveContinuous.active|1pl	2000021240	b5ee3233a2bc4fe8	ok	claude-opus-5-5 2026-11-29	aspect
@@ -346,7 +350,9 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 αναφέρω|subjunctiveSimple.active|1pl	2000001083	9447eb643019dd13	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|subjunctiveSimple.active|1sg	2000001080	d45d9039c0925482	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|subjunctiveSimple.active|2pl	2000001084	490167e13afc65d7	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|subjunctiveSimple.active|2pl	3000000182	de0d74863bbaf06d	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|subjunctiveSimple.active|2sg	2000001081	dfadb6111bfa11b0	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|subjunctiveSimple.active|2sg	3000000183	8aa95964a6ff0707	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|subjunctiveSimple.active|3pl	2000001085	89a99f4536d119d2	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|subjunctiveSimple.active|3sg	2000001082	e5597be09dd5f662	ok	claude-opus-5-5 2026-11-29	aspect
 αναχωρώ|future.active|3sg	9872002	ce3dfc13a33907c3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -405,6 +411,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 απέχω|imperfect.active|2sg	2000012643	ebd3551beba0acf1	ok	claude-opus-5-5 2026-11-29	aspect
 απέχω|imperfect.active|3pl	2000012646	8894aa8e408167d3	ok	claude-opus-5-5 2026-11-29	aspect
 απέχω|imperfect.active|3sg	2000004898	7d4d6ec81ce8b091	ok	claude-opus-5-5 2026-11-29	aspect
+απέχω|imperfect.active|3sg	3000000263	c01151f811393d0a	ok	claude-opus-5-5 2026-11-29	aspect
 απέχω|present.active|3sg	10165186	6bff9fef7c7aae1c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 απαγορεύω|aorist.active|3pl	11357563	b33be4792030953b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 απαγορεύω|aorist.passive|3sg	11357594	b58fd6bbc6f8f21c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -470,6 +477,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 αποθαρρύνω|futureContinuous.active|1sg	2000005151	217acc8d1ed31f4f	ok	claude-opus-5-5 2026-11-29	aspect
 αποθαρρύνω|futureContinuous.active|2pl	2000005162	a04c082d12e08e02	ok	claude-opus-5-5 2026-11-29	aspect
 αποθαρρύνω|futureContinuous.active|2sg	2000005154	b6f6fd870350b6c2	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+αποθαρρύνω|futureContinuous.active|2sg	2000022003	7694bccecbf160bc	ok	claude-opus-5-5 2026-11-29	aspect
 αποθαρρύνω|futureContinuous.active|3pl	2000020214	d50f7fb60718a74e	ok	claude-opus-5-5 2026-11-29	aspect
 αποθαρρύνω|imperfect.active|1pl	2000004909	f76f87415718458b	ok	claude-opus-5-5 2026-11-29	aspect
 αποθαρρύνω|imperfect.active|1sg	2000004910	b3d1985bc5852349	ok	claude-opus-5-5 2026-11-29	aspect
@@ -573,6 +581,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 αρέσω|present.active|3sg	3053419	07ed51901ba00a1e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αρέσω|subjunctiveContinuous.active|1pl	2000000260	80b4c49381e0a723	no	claude-opus-5-5 2026-11-26	form: making one good impression, the simple να (Russian «понравиться»).
 αρέσω|subjunctiveContinuous.active|1pl	2000021803	a1d8b4d87520f7d4	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|subjunctiveContinuous.active|1pl	3000000348	4ffa7559247cc23b	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|subjunctiveContinuous.active|1sg	2000000258	c5c1e69d509cfd1d	no	claude-opus-5-5 2026-11-26	form: making one good impression, the simple να (Russian «понравиться»).
 αρέσω|subjunctiveContinuous.active|1sg	2000021256	86f7c0cb087c8379	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|subjunctiveContinuous.active|2pl	2000000261	9491cca53ff51e47	no	claude-opus-5-5 2026-11-26	form: making one good impression, the simple να (Russian «понравились»).
@@ -1064,6 +1073,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 γνωρίζω|aorist.passive|3pl	5442913	1924b9e85e0ff0a7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 γνωρίζω|futureContinuous.active|1pl	5437106	a9e2de955579ec53	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 γνωρίζω|imperativeSimple.active|2sg	12992630	6ba0b885e5846625	no	claude-opus-5-5 2026-11-22	Δεν with ποτέ makes γνώρισε an aorist, not an order.
+γνωρίζω|imperativeSimple.passive|2pl	2000023041	8466cdca6734bbee	no	claude-opus-5-5 2026-11-28 (PM check)	form: after όταν γνωριστείτε is the dependent form, not the imperative
 γνωρίζω|imperfect.active|1pl	5450247	42bb48c2e1bc92f3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 γνωρίζω|imperfect.active|1sg	5528601	f4b32e578ae207f8	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: ρώτησησε is a misspelling of ρώτησε.
 γνωρίζω|imperfect.active|1sg	7774596	5ceaa420e024dfb6	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -1089,6 +1099,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 γνωρίζω|subjunctiveSimple.active|1sg	5104546	bcf12c25b95b1d72	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 γνωρίζω|subjunctiveSimple.active|2sg	4839079	03dee24e515858cf	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: Latin letters ("Tom").
 γνωρίζω|subjunctiveSimple.active|3sg	8346460	98362fc19c9c5a82	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+γνωρίζω|subjunctiveSimple.passive|1pl	2000022521	841fa5423c51af9a	ok	claude-opus-5-5 2026-11-28 (PM check)	
 γοητεύω|present.passive|3pl	10165054	8e97b38adf6a89fd	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 γράφω|aorist.active|1pl	3003781	fc21c28925379a3c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 γράφω|aorist.active|1sg	5397538	dedee850f84ec9a0	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -1309,6 +1320,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 διαφέρω|present.active|3pl	7810554	16a82bd572025049	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 διαφέρω|subjunctiveContinuous.active|1pl	2000005150	813c5d47d7ab72d8	ok	claude-opus-5-5 2026-11-29	aspect
 διαφέρω|subjunctiveContinuous.active|1sg	2000020494	f041d109ffe7b4dd	ok	claude-opus-5-5 2026-11-29	aspect
+διαφέρω|subjunctiveContinuous.active|2pl	2000022234	d5e9bf46db931376	ok	claude-opus-5-5 2026-11-29	aspect
 διαφέρω|subjunctiveContinuous.active|2sg	2000005163	f9c0cd2bbdcdcff8	ok	claude-opus-5-5 2026-11-29	aspect
 διαφέρω|subjunctiveContinuous.active|3pl	2000020496	54dd4998e77a8cf5	ok	claude-opus-5-5 2026-11-29	aspect
 διαφέρω|subjunctiveContinuous.active|3sg	2000020495	f278c9f06fabd19b	ok	claude-opus-5-5 2026-11-29	aspect
@@ -1490,6 +1502,8 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 ενδιαφέρω|future.active|2sg	2000003841	d0877286aa38be70	ok	claude-opus-5-5 2026-11-29	aspect
 ενδιαφέρω|future.active|3pl	2000003843	9097f1af09ba81d4	ok	claude-opus-5-5 2026-11-29	aspect
 ενδιαφέρω|future.active|3sg	2000003842	ec50eb36a01ba373	ok	claude-opus-5-5 2026-11-29	aspect
+ενδιαφέρω|futureContinuous.active|1pl	2000022321	aebba6666c907f64	ok	claude-opus-5-5 2026-11-29	aspect
+ενδιαφέρω|futureContinuous.active|1sg	2000022322	7bc1df48b1fd76ea	ok	claude-opus-5-5 2026-11-29	aspect
 ενδιαφέρω|futureContinuous.active|2sg	2000003841	d0877286aa38be70	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 ενδιαφέρω|futureContinuous.active|3pl	2000003843	9097f1af09ba81d4	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 ενδιαφέρω|futureContinuous.active|3pl	2000021259	c6e80837485d820c	ok	claude-opus-5-5 2026-11-29	aspect
@@ -2347,27 +2361,35 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 κουνιέμαι|subjunctiveSimple.passive|3pl	12343156	8d43279174d7ab87	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κουνώ|aorist.active|1sg	5605685	81ed6c4ad46f0ddb	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κουνώ|imperativeContinuous.active|2sg	2000014429	bb5bc502fb5c8001	ok	claude-opus-5-5 2026-11-29	aspect
+κουνώ|imperativeContinuous.active|2sg	3000001264	bb952ef2840c3dd3	no	claude-opus-5-5 2026-11-29	aspect: Κούνα και συ τα χέρια σου is a one-off order with no repetition or duration.
 κουνώ|imperativeSimple.active|2sg	2000005012	a2be3028d2e9e32e	ok	claude-opus-5-5 2026-11-29	aspect
 κουράζομαι|aorist.passive|1pl	11855295	77d19e0d745645a9	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: offensive: sexual content (making love).
 κουράζομαι|aorist.passive|1sg	3743354	1455c0247abd8a2b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κουράζομαι|pluperfect.passive|2pl	2000015159	f64ae0ece416a172	ok	claude-opus-5-5 2026-11-27	
 κρίνω|aorist.active|1pl	2000002098	09f542156996170b	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|aorist.active|1sg	2000002095	2ba1eb737965a59f	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|aorist.active|1sg	3000001286	f7afd79e9766e3ff	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|aorist.active|2pl	2000002099	f786fff0672b8602	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|aorist.active|2sg	2000002096	89eff94a483cd01a	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|aorist.active|2sg	3000001287	33ea099dd3e1751e	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|aorist.active|3pl	2000002100	0449e2025578cfc8	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|aorist.active|3sg	2000002097	0af8bb2050a594c0	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|aorist.active|3sg	3000001288	6f700720caeda94b	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|future.active|1pl	2000002103	c5df9692f167af88	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|future.active|1sg	2000002101	c7fc1d9665a91ecd	no	claude-opus-5-5 2026-11-29	aspect: The shared sentence states a standing principle, which is continuous, not one act.
 κρίνω|future.active|1sg	2000023361	01a7d591faa35545	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|future.active|2pl	2000002104	9481a4ea31efa60a	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|future.active|2sg	2000002102	511c062d260028ba	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|future.active|3pl	2000002105	38b7aa0d665673ea	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|future.active|3pl	3000001289	1eb0d3d541f5aa92	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|future.active|3sg	5349840	482592a6dd2345b6	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|futureContinuous.active|1pl	2000002103	c5df9692f167af88	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+κρίνω|futureContinuous.active|1pl	2000022499	03d77bcbad20a0da	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|futureContinuous.active|1sg	2000002101	c7fc1d9665a91ecd	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|futureContinuous.active|2pl	2000002104	9481a4ea31efa60a	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+κρίνω|futureContinuous.active|2pl	2000022500	1d6e9caf5804b9c5	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|futureContinuous.active|2sg	2000002102	511c062d260028ba	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+κρίνω|futureContinuous.active|2sg	2000022501	362885c5c268c7b7	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|futureContinuous.active|3pl	2000002105	38b7aa0d665673ea	no	claude-opus-5-5 2026-11-26	form: one decision about the best team, the simple future's reading (the Russian «решат» is perfective too).
 κρίνω|futureContinuous.active|3pl	2000021265	dc094886aacd1a43	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|futureContinuous.active|3sg	5349840	482592a6dd2345b6	no	claude-opus-5-5 2026-11-29	aspect: The shared sentence is one verdict of history, a simple act.
@@ -2377,6 +2399,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 κρίνω|imperativeSimple.active|2pl	11577903	e147ac2c0fa01ab3	no	claude-opus-5-5 2026-11-22	Μην κρίνετε is a prohibition, not a positive imperative.
 κρίνω|imperativeSimple.active|2pl	2000002107	05a9a33223077331	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|imperativeSimple.active|2sg	2000002106	e171e6f3e3ab6197	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|imperativeSimple.active|2sg	3000001290	5232c43aa8c8be1b	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|imperfect.active|1pl	2000012824	0e2543521cb6fe15	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|imperfect.active|1sg	2000012821	cf1e32200dd4d67c	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|imperfect.active|2pl	2000012825	ff43a663c5762fbe	ok	claude-opus-5-5 2026-11-29	aspect
@@ -2596,6 +2619,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 λύνω|aorist.active|1sg	5434128	ae1a611fd47e00fa	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 λύνω|aorist.active|3sg	5357818	469c45cafcb39178	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 λύνω|future.active|1sg	11443118	dd8dac9d6598e464	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+λύνω|future.passive|3sg	2000022609	24e64c4cb2da29f4	ok	claude-opus-5-5 2026-11-28 (PM check)	
 λύνω|subjunctiveContinuous.active|1sg	5488369	ed63aaee6199f76e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 λύνω|subjunctiveSimple.active|1sg	7800295	19f29d7264cfa280	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 λύνω|subjunctiveSimple.active|3sg	2969420	bcc4eb6a36d6c4a8	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -2756,6 +2780,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 μετακομίζω|aorist.active|3sg	5541092	986885eaf421b25d	ok	claude-opus-5-5 2026-11-22	The subject Ο Τομ fixes the aorist.
 μετακομίζω|future.active|1sg	3740428	388b280c954b6396	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μετακομίζω|imperativeSimple.active|2sg	5541092	986885eaf421b25d	no	claude-opus-5-5 2026-11-22	The subject Ο Τομ makes μετακόμισε an aorist third person.
+μετακομίζω|perfect.active|1pl	2000023088	3797fe1dce4cf858	ok	claude-opus-5-5 2026-11-28 (PM check)	
 μετακομίζω|subjunctiveSimple.active|1pl	5522430	7403238d2656ae90	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μετακομίζω|subjunctiveSimple.active|3sg	11491759	7d3ea30f08c29880	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μεταφέρω|aorist.active|1pl	3399197	10979cf745c7ebe7	ok	claude-opus-5-5 2026-11-29	aspect
@@ -2764,11 +2789,13 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 μεταφέρω|aorist.active|2sg	2000003282	50f0dbc4f1802b46	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|aorist.active|3pl	11290290	f5837653fe2bd322	no	claude-opus-5-5 2026-11-22	Τον μετέφεραν με φορείο can be the imperfect (were carrying him).
 μεταφέρω|aorist.active|3pl	2000003285	b53f99317b5e222a	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|aorist.active|3pl	3000001426	e458a78c86e63ce6	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|aorist.active|3sg	2000003283	3e0f401b2718b5e4	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|aorist.passive|3pl	4706853	1e085110bef794f9	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μεταφέρω|aorist.passive|3sg	5465956	0a21887e45cfb050	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μεταφέρω|future.active|1pl	2000003288	eb8d659c4a6bcb73	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|future.active|1sg	2000003286	0ab1875212349c67	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|future.active|1sg	3000001428	1970b19f55a62690	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|future.active|2pl	5473997	674c7d7886164c6c	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|future.active|2sg	3776270	df5d45da4b131eaf	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|future.active|3pl	2000003289	376c148ffdf6c3ad	ok	claude-opus-5-5 2026-11-29	aspect
@@ -2789,6 +2816,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 μεταφέρω|imperativeContinuous.active|2sg	2000003290	7df2fe27b625b154	no	claude-opus-5-5 2026-11-26	form: a one-off order, the simple imperative's job, not an order to keep doing something (transfer these photos once).
 μεταφέρω|imperativeSimple.active|2pl	2000003291	4b0eb8eae161cf5e	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|imperativeSimple.active|2sg	2000003290	7df2fe27b625b154	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|imperativeSimple.active|2sg	3000001429	aa7654f6e1df64e8	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|imperfect.active|1pl	2000013373	6c32b64e793dfd6f	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|imperfect.active|1sg	2000013370	3fae1cdb88a8ffd9	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|imperfect.active|2pl	2000005024	b160cd817a9ad1be	ok	claude-opus-5-5 2026-11-29	aspect
@@ -2806,11 +2834,14 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 μεταφέρω|subjunctiveContinuous.active|2pl	2000003296	38bcd8449ffce80a	no	claude-opus-5-5 2026-11-26	form: a one-off request, the simple να (the Russian is perfective too).
 μεταφέρω|subjunctiveContinuous.active|2pl	2000021275	a8f27d2dd9c1b8db	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|subjunctiveContinuous.active|2sg	2000003293	632138de8fdded76	no	claude-opus-5-5 2026-11-26	form: a one-off request, the simple να (the Russian is perfective too).
+μεταφέρω|subjunctiveContinuous.active|2sg	2000022592	fb77eee12aaa9eaf	ok	claude-opus-5-5 2026-11-30	aspect
 μεταφέρω|subjunctiveContinuous.active|3pl	2000003297	0ba3257bda67c592	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
 μεταφέρω|subjunctiveContinuous.active|3pl	2000021276	f9e441ab025ee856	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|subjunctiveContinuous.active|3pl	3000001432	4d43e2c7e55dfe38	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|subjunctiveContinuous.active|3sg	2000003294	db817453e425df60	no	claude-opus-5-5 2026-11-26	form: a capacity with no marker reads as one load (Russian «перевезти» is perfective).
 μεταφέρω|subjunctiveContinuous.active|3sg	2000021277	3685f9a15fe1463a	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|subjunctiveSimple.active|1pl	2000003295	26469c0ce2151c09	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|subjunctiveSimple.active|1pl	3000001433	b68922d871db9539	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|subjunctiveSimple.active|1sg	2000003292	50f48e72823ed52b	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|subjunctiveSimple.active|2pl	2000003296	38bcd8449ffce80a	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|subjunctiveSimple.active|2sg	2000003293	632138de8fdded76	ok	claude-opus-5-5 2026-11-29	aspect
@@ -3666,6 +3697,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 περνάω|imperativeContinuous.active|2sg	5285863	dfd8c932d9eec166	no	claude-opus-5-5 2026-11-26	translation: the Russian «Когда будешь доступен… заскочи» is a one-off perfective invitation and loses the standing "whenever" of the continuous imperative.
 περνάω|imperativeContinuous.active|2sg	2000000581	1f98c60d8471dad4	no	claude-opus-5-5 2026-11-26	translation: the Russian «хорошо проведи отпуск» is perfective, the simple imperative's reading, not the continuous «πέρνα καλά» (e.g. «хорошо отдыхай в отпуске»).
 περνάω|imperativeContinuous.active|2sg	2000021286	58ffc150cb9b0d91	ok	claude-opus-5-5 2026-11-29	aspect
+περνάω|imperativeContinuous.active|2sg	3000001770	ee904025d557968a	ok	claude-opus-5-5 2026-11-29	aspect
 περνάω|imperativeSimple.active|2pl	2778903	04619bb590d49730	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 περνάω|imperativeSimple.active|2sg	2918520	87c50e8776b1d5ba	no	claude-opus-5-5 2026-11-22	The subject Αυτός makes πέρασε an aorist third person.
 περνάω|imperativeSimple.active|2sg	5285863	dfd8c932d9eec166	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: πέρνα is the continuous imperative; the simple imperative is "πέρασε".
@@ -4064,9 +4096,11 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 προσφέρω|futureContinuous.active|1pl	2000001320	2816bec780960703	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 προσφέρω|futureContinuous.active|1pl	2000021287	c54a879a9f6655ae	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|futureContinuous.active|1sg	2000001317	63e359424096b480	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προσφέρω|futureContinuous.active|1sg	2000022886	e19997f6c8dcec9a	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|futureContinuous.active|2pl	2000001321	53eaded7f982f30f	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 προσφέρω|futureContinuous.active|2pl	2000021288	2fa93fefc1b81338	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|futureContinuous.active|2sg	2000001318	c8aca0da36bf2b0b	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προσφέρω|futureContinuous.active|2sg	2000022887	97af3bef39726a6f	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|futureContinuous.active|3pl	2000001322	556ed7e74c0105ca	no	claude-opus-5-5 2026-11-26	translation: the Russian «предложат» is perfective, one offer, not the ongoing winter service the continuous needs.
 προσφέρω|futureContinuous.active|3pl	2000021289	4ea21cb850357f5b	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|futureContinuous.active|3sg	2000001319	fa22deab922d7bf0	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too); no marker makes the offer an ongoing service.
@@ -4097,30 +4131,40 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 προσφέρω|subjunctiveContinuous.active|3sg	2000001325	6f4623d68c5f34ea	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
 προσφέρω|subjunctiveContinuous.active|3sg	2000021295	917ea0930abf97b3	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|subjunctiveSimple.active|1pl	2000001326	f6431bb317c2a275	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|subjunctiveSimple.active|1pl	3000001958	a9e2c41801716f84	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|subjunctiveSimple.active|1sg	5517148	9cca7c5342630df7	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|subjunctiveSimple.active|2pl	2000001327	fe3b420e9a29d0a1	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|subjunctiveSimple.active|2sg	7817656	23cee9d8d78ee23a	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: the teach a man to fish proverb.
 προσφέρω|subjunctiveSimple.active|2sg	2000004393	45dcfd5d362ae1c7	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|subjunctiveSimple.active|3pl	2000001328	0ebca24f4eaea741	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|subjunctiveSimple.active|3sg	2000001325	6f4623d68c5f34ea	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|subjunctiveSimple.active|3sg	3000001959	3635f1ae9c772f8e	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|aorist.active|1pl	2000001777	66596556617352e3	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|aorist.active|1sg	2000001776	90a7229bbf681037	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|aorist.active|1sg	3000001960	c8d749423f878b22	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|aorist.active|2pl	2000001778	807d913ba5ce1eec	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|aorist.active|2sg	6157454	3d5a25837eb3c0be	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|aorist.active|3pl	2000001779	77a49268833b97b3	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|aorist.active|3sg	9625997	845d5a203ce21ee4	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|future.active|1pl	2000001783	20b5b42989ed2951	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|future.active|1sg	2000001780	1199659eba786815	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|future.active|1sg	3000001961	9e867e3fb1b10d15	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|future.active|2pl	2000001784	9174025c72089261	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|future.active|2pl	3000001962	80854c70774aab04	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|future.active|2sg	2000001781	125d28237af0dcb9	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|future.active|3pl	2000001785	5c7153c2cd188bdf	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|future.active|3sg	2000001782	47f85d80547731aa	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|future.active|3sg	3000001963	c3072e1c9c95ad8d	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|futureContinuous.active|1pl	2000001783	20b5b42989ed2951	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 προτείνω|futureContinuous.active|1pl	2000021296	e3ae846dea9d2a55	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|futureContinuous.active|1sg	2000001780	1199659eba786815	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προτείνω|futureContinuous.active|1sg	2000022890	5295941977a5552c	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|futureContinuous.active|2pl	2000001784	9174025c72089261	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προτείνω|futureContinuous.active|2pl	2000022891	665406dea616a9c9	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|futureContinuous.active|2sg	2000001781	125d28237af0dcb9	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προτείνω|futureContinuous.active|2sg	2000022892	4cadbf9d20c8443c	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|futureContinuous.active|3pl	2000001785	5c7153c2cd188bdf	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προτείνω|futureContinuous.active|3pl	2000022893	b6157d3d1dbda166	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|futureContinuous.active|3sg	2000001782	47f85d80547731aa	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 προτείνω|futureContinuous.active|3sg	2000021297	99eb120db3a5b7ea	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|imperativeContinuous.active|2pl	2000005087	9831b25fecaefe63	ok	claude-opus-5-5 2026-11-29	aspect
@@ -4150,6 +4194,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 προτείνω|subjunctiveSimple.active|1pl	2000001789	a0809561b42a8613	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|subjunctiveSimple.active|1sg	7271887	b4fad3f07f15f468	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|subjunctiveSimple.active|2pl	2000001790	618f9843a2de414e	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|subjunctiveSimple.active|2pl	3000001966	84eb22e5ace915b1	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|subjunctiveSimple.active|2sg	2000001788	e1cf117625651d0c	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|subjunctiveSimple.active|3pl	2000001791	267d86876c624063	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|subjunctiveSimple.active|3sg	4353193	4b9481472606b137	ok	claude-opus-5-5 2026-11-29	aspect
@@ -4236,6 +4281,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 σερβίρω|aorist.active|3sg	2000002545	ea5b66f623ee2545	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|future.active|1pl	2000002552	7adb8303327d2bf4	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|future.active|1sg	2000002549	2d204c3814943237	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|future.active|1sg	3000002021	50fd781b4b82f724	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|future.active|2pl	2000002553	2fc44eec1d1cf2f9	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|future.active|2sg	2000002550	98e2f986d30a8baa	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|future.active|3pl	2000002554	c1d8e423e6634e2c	ok	claude-opus-5-5 2026-11-29	aspect
@@ -4245,6 +4291,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 σερβίρω|futureContinuous.active|1sg	2000002549	2d204c3814943237	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 σερβίρω|futureContinuous.active|1sg	2000021303	1cfcd425b84b6267	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|futureContinuous.active|2pl	2000002553	2fc44eec1d1cf2f9	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+σερβίρω|futureContinuous.active|2pl	2000022919	aa1817cce053c4a4	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|futureContinuous.active|2sg	2000002550	98e2f986d30a8baa	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 σερβίρω|futureContinuous.active|2sg	2000021320	6bd569858b190da1	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|futureContinuous.active|3pl	2000002554	c1d8e423e6634e2c	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
@@ -4258,6 +4305,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 σερβίρω|imperfect.active|1sg	2000012815	72d115609e868dd3	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|imperfect.active|2pl	2000012819	398faa2eff55e343	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|imperfect.active|2sg	2000012816	5f0a5b68af2d25ca	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|imperfect.active|2sg	3000002023	ee35f0afd554c029	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|imperfect.active|3pl	2000012820	d1bc45ab72e4a997	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|imperfect.active|3sg	2000012817	0df226bcec263696	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|subjunctiveContinuous.active|1pl	2000002560	694610e5bde3effd	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
@@ -4270,10 +4318,12 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 σερβίρω|subjunctiveContinuous.active|2sg	2000021309	7d704d6716bfc802	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|subjunctiveContinuous.active|3pl	2000002562	19fd8a620dca0422	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too); no marker makes it a standing rule.
 σερβίρω|subjunctiveContinuous.active|3pl	2000021310	358e64f9887239b4	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|subjunctiveContinuous.active|3pl	3000002028	7f0ff9a8e73b0a7c	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|subjunctiveContinuous.active|3sg	2000002559	0f0992716319b0ac	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
 σερβίρω|subjunctiveContinuous.active|3sg	2000021311	683f8e077a115cb1	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|subjunctiveSimple.active|1pl	2000002560	694610e5bde3effd	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|subjunctiveSimple.active|1sg	2000002557	c07470b8496ee3e8	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|subjunctiveSimple.active|1sg	3000002029	d7191af204a3d6dc	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|subjunctiveSimple.active|2pl	2000002561	a2ecab2a97970724	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|subjunctiveSimple.active|2sg	2000002558	1fb0d80179e8d00c	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|subjunctiveSimple.active|3pl	2000002562	19fd8a620dca0422	no	claude-opus-5-5 2026-11-29	aspect: With a generic subject and no occasion it reads as a rule of service, which is continuous.
@@ -4602,6 +4652,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 συζητάω|imperativeSimple.active|2pl	7323814	b5ddf6564c99eef7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 συζητάω|imperativeSimple.active|2sg	6065467	42ee3582f2231218	no	claude-opus-5-5 2026-11-22	A past narrative makes συζήτησε an aorist third person.
 συζητάω|imperativeSimple.active|2sg	2000002895	30c676565934ee13	ok	claude-opus-5-5 2026-11-29	aspect
+συζητάω|imperativeSimple.active|2sg	3000002156	5c9e8cde02be08df	ok	claude-opus-5-5 2026-11-29	aspect
 συζητάω|perfect.active|1pl	5522208	49a53896458fce2a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 συζητάω|present.active|3pl	11612256	9387681d70822e81	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a known quote about great minds.
 συζητάω|subjunctiveContinuous.active|2sg	1340993	b96419dd5e990a3f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
