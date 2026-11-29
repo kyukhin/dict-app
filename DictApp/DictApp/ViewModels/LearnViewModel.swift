@@ -1363,7 +1363,7 @@ final class ConjugationRunViewModel: ObservableObject {
                 // first question the phase stays `.question`, so a question
                 // set before this await would show without its example.
                 let shown = await loadExample(of: built)
-                var shownQuestion = built
+                var shownQuestion = built.following(shown?.sentence)
                 shownQuestion.showsIrregularNote = GrammarLinks.marksIrregular(
                     verb: built.verb, facet: built.facet, links: grammarLinks)
                 question = shownQuestion

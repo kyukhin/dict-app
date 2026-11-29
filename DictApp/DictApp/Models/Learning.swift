@@ -1600,6 +1600,50 @@ struct ConjugationQuestion: Sendable {
     var showsVoice: Bool { facet.voice == .passive && verb.mainVoice == .active }
 }
 
+extension ConjugationQuestion {
+    /// The last word of `text`, lowercased, without punctuation and after an
+    /// elided clitic glued to it (σ'αγαπώ is αγαπώ); accents are kept.
+    private static func lastWord(of text: String) -> String {
+        let word = text.split(whereSeparator: { $0.isWhitespace }).last.map(String.init) ?? ""
+        let tail = word.split(whereSeparator: { "'’ʼ".contains($0) }).last.map(String.init) ?? word
+        return String(String.UnicodeScalarView(tail.unicodeScalars.filter { CharacterSet.letters.contains($0) })).lowercased()
+    }
+
+    /// The one of `rightForms` the sentence's highlight shows (#389): the form
+    /// whose last word is the span's last word, ignoring case. nil when the
+    /// span is empty or outside the text, or no form or several match.
+    func shownForm(in sentence: ExampleSentence) -> String? {
+        Self.shownForm(in: sentence, among: rightForms)
+    }
+
+    static func shownForm(in sentence: ExampleSentence, among forms: [String]) -> String? {
+        let scalars = Array(sentence.text.unicodeScalars)
+        guard sentence.form.lowerBound >= 0, sentence.form.lowerBound < sentence.form.upperBound,
+              sentence.form.upperBound <= scalars.count else { return nil }
+        var span = String.UnicodeScalarView()
+        span.append(contentsOf: scalars[sentence.form])
+        let shown = lastWord(of: String(span))
+        guard !shown.isEmpty else { return nil }
+        let matches = forms.filter { lastWord(of: $0) == shown }
+        return matches.count == 1 ? matches[0] : nil
+    }
+
+    /// A copy whose right option is the form the sentence shows (#389).
+    /// Unchanged for no sentence, no shown form, or the form already asked;
+    /// the distractors, `rightIndex` and `optionSlots` stay as built.
+    func following(_ sentence: ExampleSentence?) -> ConjugationQuestion {
+        guard let sentence, let form = shownForm(in: sentence), options.indices.contains(rightIndex),
+              options[rightIndex] != form else { return self }
+        var copy = options
+        copy[rightIndex] = form
+        var question = ConjugationQuestion(verb: verb, facet: facet, person: person, options: copy,
+                                           rightIndex: rightIndex, rightForms: rightForms,
+                                           tenseRows: tenseRows, optionSlots: optionSlots)
+        question.showsIrregularNote = showsIrregularNote
+        return question
+    }
+}
+
 /// Builds the drill's questions (0132, "Questions and options"). Pure.
 enum ConjugationQuestionBuilder {
     typealias Person = ParadigmLayout.Person
