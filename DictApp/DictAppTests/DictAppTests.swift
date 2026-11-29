@@ -25479,6 +25479,7 @@ final class ConjugationQuestionTests: XCTestCase {
         }
     }
 
+    /// #389: with no example, the right option is the first form.
     func testRightOptionIsTheFirstForm() async throws {
         let grafo = try await Fixture.verb("γράφω")
         for seed in UInt64(0)..<30 {
@@ -25487,6 +25488,50 @@ final class ConjugationQuestionTests: XCTestCase {
             XCTAssertEqual(question.options[question.rightIndex], "έγραψαν")
             XCTAssertTrue(Set(question.options).isDisjoint(with: ["γράψαν", "γράψανε"]))
         }
+    }
+
+    /// #389: the right option is the variant the example's highlight shows;
+    /// the other three options, `rightIndex` and `optionSlots` stay as built.
+    func testRightOptionIsTheShownForm() async throws {
+        let grafo = try await Fixture.verb("γράφω")
+        func sentence(_ text: String, _ form: Range<Int>) -> ExampleSentence {
+            ExampleSentence(id: 1, lang: "ell", text: text, author: "A", form: form, translations: [])
+        }
+        for seed in UInt64(0)..<10 {
+            let built = try XCTUnwrap(Fixture.build(grafo, .aorist, .thirdPlural, level: .a1, seed: seed))
+            let text = "Τα γράψανε χθες."
+            let question = built.following(sentence(text, 3..<10))
+            XCTAssertEqual(question.options[question.rightIndex], "γράψανε")
+            XCTAssertFalse(question.options.contains("έγραψαν"))
+            XCTAssertEqual(question.rightIndex, built.rightIndex)
+            XCTAssertEqual(question.optionSlots, built.optionSlots)
+            for index in built.options.indices where index != built.rightIndex {
+                XCTAssertEqual(question.options[index], built.options[index])
+            }
+            // A capital, and a clitic in the span.
+            XCTAssertEqual(built.following(sentence("Γράψαν τα όλα.", 0..<6)).options[built.rightIndex], "γράψαν")
+            // No sentence, the first form, an unmatched or empty or outside span: as built.
+            XCTAssertEqual(built.following(nil).options, built.options)
+            XCTAssertEqual(built.following(sentence("Έγραψαν χθες.", 0..<7)).options, built.options)
+            XCTAssertEqual(built.following(sentence("Τα γράψαμε.", 3..<10)).options, built.options)
+            XCTAssertEqual(built.following(sentence("Τα γράψανε.", 3..<3)).options, built.options)
+            XCTAssertEqual(built.following(sentence("Τα γράψανε.", 3..<40)).options, built.options)
+        }
+    }
+
+    /// #389: a variant of the real data, βαριόμουνα, and an elided clitic.
+    func testShownFormOfVariantsAndClitics() {
+        func sentence(_ text: String, _ form: Range<Int>) -> ExampleSentence {
+            ExampleSentence(id: 1, lang: "ell", text: text, author: "A", form: form, translations: [])
+        }
+        let text = "Κι είπα να πάω για μπάσκετ αλλά βαριόμουνα."
+        let start = text.unicodeScalars.count - "βαριόμουνα.".unicodeScalars.count
+        XCTAssertEqual(ConjugationQuestion.shownForm(in: sentence(text, start..<start + 10),
+                                                     among: ["βαριόμουν", "βαριόμουνα"]), "βαριόμουνα")
+        XCTAssertEqual(ConjugationQuestion.shownForm(in: sentence("Θα σ' αγαπούμε.", 0..<14),
+                                                     among: ["θα αγαπούμε"]), "θα αγαπούμε")
+        XCTAssertEqual(ConjugationQuestion.shownForm(in: sentence("Άκου· έχω ανάγκη.", 0..<4),
+                                                     among: ["άκουγε", "άκου"]), "άκου")
     }
 
     /// Kirill, 2026-10-22: the same person in another tense, the same tense
@@ -28281,6 +28326,32 @@ final class DrillExampleDataTests: XCTestCase {
         XCTAssertFalse(Self.holds(["έχω", "ήδη", "γράψει"], "έχω γράψει"), "an adverb between")
         XCTAssertFalse(Self.holds(["θα", "μην", "γράψω"], "θα γράψω"), "μη(ν) only after να")
         XCTAssertFalse(Self.holds(["το", "έχω", "γράψει"], "έχω γράψει"), "the span starts at the form's first word")
+    }
+
+    /// #389: every cell row shows exactly one form of its cell, as the app
+    /// reads the highlight.
+    @MainActor
+    func testEveryExampleShowsOneFormOfItsCell() async throws {
+        let cells = try await drillCells()
+        var problems: [String] = []
+        var variants = 0
+        for row in try cellRows() {
+            guard let forms = cells[row.key] else { continue }
+            let scalars = Array(row.text.unicodeScalars)
+            guard let span = row.span, let range = scalars.firstRange(of: Array(span.unicodeScalars)) else {
+                problems.append("\(row.key): no span in \(row.text)")
+                continue
+            }
+            let sentence = ExampleSentence(id: row.sentenceID, lang: "ell", text: row.text, author: row.author,
+                                           form: range, translations: [])
+            guard let shown = ConjugationQuestion.shownForm(in: sentence, among: forms) else {
+                problems.append("\(row.key): «\(span)» shows none or several of \(forms)")
+                continue
+            }
+            if shown != forms.first { variants += 1 }
+        }
+        XCTAssertEqual(problems.prefix(20), [], "\(problems.count) problems")
+        print("#389: \(variants) cells ask a variant")
     }
 
     /// #364: κάνω, imperative εσύ (κάνε, κάμε), has a sentence with Κάνε, an
@@ -40081,6 +40152,101 @@ final class DrillIrregularNoteTests: XCTestCase {
             XCTAssertFalse(marks(thelo, facet, listed), facet.rawValue)
         }
         XCTAssertFalse(noted.contains("present"))
+    }
+}
+
+// MARK: - The asked form follows the example (0132, #389)
+
+extension ConjugationRunViewModelTests {
+    private static let grafoVariantKey = "γράφω|aorist.active|3pl"
+    private static let grafoNoRowKey = "γράφω|aorist.active|1pl"
+
+    /// Reopens the service with one cell row under `ell`: γράφω's aorist
+    /// τρίτο πληθυντικό, its sentence showing the second form, γράψανε.
+    private func attachVariantExample() async throws {
+        let example = TestDictionary.Example(word: Self.grafoVariantKey, ord: 1, id: 9389, text: "Τα γράψανε χθες.",
+                                             author: "glavkos", form: 3..<10,
+                                             translations: [ExampleTranslation(lang: "eng", text: "They wrote them yesterday.",
+                                                                               author: "Hybrid")])
+        var packs = try PackFixtures.all()
+        packs[.ell] = try TestDictionary.make(rows: [], limitedPairs: [], examples: [example],
+                                              at: tempDir.appendingPathComponent("variant-ell.sqlite"))
+        try await db.setup(userPath: tempDir.appendingPathComponent("user.sqlite").path,
+                           dictionaryURL: try TestDictionary.bundledURL(), packFiles: packs)
+    }
+
+    private func variantRun(_ verb: DrillVerb, plan: [String]) -> ConjugationRunViewModel {
+        ConjugationRunViewModel(
+            mode: .verb(verb, level: .a1), db: db, settings: settings,
+            languages: LearningLanguageService(db: db, settings: settings),
+            clock: TestClock("2026-11-04T12:00:00Z").clock,
+            player: FeedbackPlayer(settings: settings, sink: RecordingFeedbackSink()),
+            seed: 389, answerHints: true, length: plan.count, debugPlan: plan)
+    }
+
+    /// The right option of every question the run published, as published.
+    @MainActor
+    private final class RightOptionLog {
+        private(set) var shown: [String] = []
+        func record(_ question: ConjugationQuestion?) {
+            guard let question else { return }
+            shown.append(question.options[question.rightIndex])
+        }
+    }
+
+    /// The row's second form is the right option, published with it (never
+    /// the first form for a moment); right is logged `right`; a wrong choice
+    /// names it in the feedback and the retry asks it again; a cell with no
+    /// row asks its first form.
+    func testRightOptionFollowsTheExample() async throws {
+        let grafo = try await Fixture.verb("γράφω")
+        let facet = ConjugationFacet(.aorist, .active)
+        let built = try XCTUnwrap(Fixture.build(grafo, .aorist, .thirdPlural, level: .a1, seed: 0))
+        XCTAssertEqual(built.rightForms.first, "έγραψαν")
+        XCTAssertTrue(built.rightForms.contains("γράψανε"), "the cell holds the shown form: \(built.rightForms)")
+        try await attachVariantExample()
+
+        // Right answer, then the cell with no row.
+        let vm = variantRun(grafo, plan: [Self.grafoVariantKey, Self.grafoNoRowKey])
+        let log = RightOptionLog()
+        let observer = vm.$question.sink { question in log.record(question) }
+        defer { observer.cancel() }
+        await vm.start()
+        XCTAssertNil(vm.errorMessage)
+        var question = try XCTUnwrap(vm.question)
+        XCTAssertEqual(question.facet, facet)
+        XCTAssertEqual(question.person, .thirdPlural)
+        XCTAssertEqual(question.options[question.rightIndex], "γράψανε")
+        XCTAssertFalse(question.options.contains("έγραψαν"), "the cell's first form is never offered")
+        XCTAssertEqual(Set(question.options.map(ConjugationQuestionBuilder.fold)).count, 4)
+        XCTAssertEqual(vm.example?.sentence.text, "Τα γράψανε χθες.")
+        await vm.choose(question.rightIndex)
+        XCTAssertEqual(vm.feedback?.outcome, .right)
+        XCTAssertEqual(vm.feedback?.rightAnswer, "γράψανε")
+        await vm.next()
+        question = try XCTUnwrap(vm.question)
+        XCTAssertEqual(question.person, .firstPlural)
+        XCTAssertNil(vm.example, "no row")
+        XCTAssertEqual(question.options[question.rightIndex], question.rightForms[0], "with no row, the first form")
+        await vm.choose(question.rightIndex)
+        await vm.next()
+        XCTAssertEqual(vm.phase, .summary)
+        XCTAssertEqual(log.shown.first, "γράψανε", "published with the shown form at once")
+        XCTAssertFalse(log.shown.dropLast().contains("έγραψαν"), "the cell's first form was never the right option: \(log.shown)")
+        let rights = try await rows("SELECT facet, detail, outcome FROM learn_review ORDER BY id")
+        XCTAssertEqual(rights, ["aorist.active|3pl|right", "aorist.active|1pl|right"])
+
+        // Wrong answer: the bar names the shown form. (The retry asks another
+        // person of the facet, `ConjugationPlanner.afterWrong`, so not this cell.)
+        let wrong = variantRun(grafo, plan: [Self.grafoVariantKey])
+        await wrong.start()
+        let asked = try XCTUnwrap(wrong.question)
+        XCTAssertEqual(asked.options[asked.rightIndex], "γράψανε")
+        let other = (asked.rightIndex + 1) % asked.options.count
+        await wrong.choose(other)
+        XCTAssertEqual(wrong.feedback?.outcome, .wrong)
+        XCTAssertEqual(wrong.feedback?.rightAnswer, "γράψανε")
+        XCTAssertEqual(wrong.feedback?.chosen?.text, asked.options[other])
     }
 }
 
