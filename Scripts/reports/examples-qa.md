@@ -58,10 +58,11 @@ Verb ranking (QA only): `frequencywords/el_50k.txt`, sha256 `7ec8f6de52c38f36a04
 | Drill: every cell row's span holds its cell's form by the match rule | 0 problems | 0 | pass |
 | Drill: every cell key is a drill cell, one row each (`ord` 1); every Tatoeba id below 10^9 | 0 problems | 0 | pass |
 | Drill: the word examples do not change (the hash of the word rows) | equal | equal | pass |
-| Drill rows and the sentences only they use, installed | 8.54 MB | ≤ 11.0 MB | pass |
+| Drill rows and the sentences only they use, installed | 8.56 MB | ≤ 11.0 MB | pass |
 | Drill: every cell of the gate's scope (Verbs up to B1, tenses up to B1 (2.1)) has a sentence or is listed as skipped, and no skipped cell has one (#365) | 0 open, 0 skipped with a sentence | 0, 0 | pass |
 | Drill: the data files pass the form gate (0134, Checks 1; #365) | 0 problems | 0 | pass |
 | Drill: every cell row's (cell, sentence) is its data row's own cell or `ok` in the readings file, each with the hash of the Greek, English and Russian the pair ships with (#371) | 0 unchecked, 0 stale verdicts | 0 unchecked | pass |
+| Drill: every cell spelt like its twin shows a sentence with an `ok` aspect line in the readings file (reason `aspect`, the hash of what the pair ships with; #390) | 0 unread of 565 | 0 unread | pass |
 
 ## Greek
 
@@ -322,37 +323,37 @@ The 60 most frequent of the 306 tokens whose inferred keys are skipped, with the
 The cells: every cell the conjugation drill can ask (`drill_cells.py`, a port of 0132's rules: the three Greek lists' verbs, every tense up to B2, both voices). A cell's sentence holds the cell's whole form by 0134's match rule and is keyed `<word>|<facet>|<person>` in `example_word`. Every cell of the coverage gate's scope (Verbs up to B1, tenses up to B1 (2.1)) has one sentence or is skipped; the gate does not cover the cells outside it, such as the B2 tenses', which can have neither a sentence nor a skip entry. Sources, in this order: Tatoeba (#364), Wiktionary usage examples and generated sentences from `Scripts/data/drill-examples/` (#365). "Skipped": cells with no natural sentence, listed in `ell-skipped.tsv`, which the coverage gate counts as done. "Waiting for a reading verdict": open cells whose found sentences hold them only through a spelling of another reading (match rule 5), which takes a sentence only with an `ok` verdict of the second pass.
 
 - The pool: 595 verbs: A1 196, A2 66, B1 333; 102 with passive forms only, 4 impersonal
-- Cells: 56,728; with a sentence: 25,832 (45.5%); sentences: 25,568, of them already word examples: 1,801, new: 23,767
-- Homographs: aspect-only cells (one sentence serves both) 345; cells with a spelling of another reading 4,285, of them with a sentence through that spelling (an `ok` verdict, or a data row written for the cell) 2,159, through another of their forms 296, waiting for a reading verdict 238; reading verdicts in `ell-readings.tsv`: ok 3,726, no 1,347
+- Cells: 56,728; with a sentence: 25,832 (45.5%); sentences: 25,609, of them already word examples: 1,793, new: 23,816
+- Homographs: aspect-only cells (one sentence serves both) 321; cells with a spelling of another reading 4,285, of them with a sentence through that spelling (an `ok` verdict, or a data row written for the cell) 2,160, through another of their forms 295, waiting for a reading verdict 238; reading verdicts in `ell-readings.tsv`: ok 4,174, no 1,405
 - Spellings in the cells of two verbs (43): έχει φερθεί, έχεις φερθεί, έχετε φερθεί, έχουμε φερθεί, έχουν φερθεί, έχω φερθεί, είχα φερθεί, είχαμε φερθεί, είχαν φερθεί, είχατε φερθεί, είχε φερθεί, είχες φερθεί, θα έχει φερθεί, θα έχεις φερθεί, θα έχετε φερθεί, θα έχουμε φερθεί, θα έχουν φερθεί, θα έχω φερθεί, θα φερθεί, θα φερθείς, θα φερθείτε, θα φερθούμε, θα φερθούν, θα φερθούνε, θα φερθώ, να φερθεί, να φερθείς, να φερθείτε, να φερθούμε, να φερθούν, να φερθούνε, να φερθώ, πέστε, πιέστε, φέρθηκα, φέρθηκαν, φέρθηκε, φέρθηκες, φερθήκαμε, φερθήκαν, φερθήκανε, φερθήκατε, φερθείτε.
 
 ### Data files (#365)
 
-- `ell.tsv`: wiktionary 351 rows, 351 in the pack, generated 21,784 rows, 21,774 in the pack; stale (cells the drill no longer asks, skipped): 2
-- `ell-readings.tsv`: 5,073 verdicts (ok 3,726, no 1,347); stale (no drill cell, or no candidate sentence): 176; stale (the sentence's text or a translation changed since the check, #371): 0; data rows whose own check was given on other texts: 0
+- `ell.tsv`: wiktionary 351 rows, 351 in the pack, generated 21,841 rows, 21,828 in the pack; stale (cells the drill no longer asks, skipped): 2
+- `ell-readings.tsv`: 5,579 verdicts (ok 4,174, no 1,405); stale (no drill cell, or no candidate sentence): 176; stale (the sentence's text or a translation changed since the check, #371): 0; data rows whose own check was given on other texts: 0
 - `ell-skipped.tsv`: 6,406 cells, 6,343 in the gate's scope; of them with a found sentence, left out: 7; stale: 63
 - The coverage gate's scope (Verbs up to B1, tenses up to B1 (2.1)): 31,769 cells; with a sentence 25,426, skipped 6,343, open 0
-- The data file's date (`libredict-drill-ell`'s version): 2026-11-27; Wiktionary: enwiktionary 2026-10-01
+- The data file's date (`libredict-drill-ell`'s version): 2026-11-29; Wiktionary: enwiktionary 2026-10-01
 
 ### By verb list and tense level
 
 | Verbs, tenses | Cells | Tatoeba | Wiktionary | Generated | Skipped | None | Waiting for a reading verdict |
 |---|---|---|---|---|---|---|---|
-| A1 verbs, A1 tenses | 4,296 | 1,646 (38.3%) | 84 (2.0%) | 2,514 (58.5%) | 52 | 0 (0.0%) | 0 |
+| A1 verbs, A1 tenses | 4,296 | 1,640 (38.2%) | 84 (2.0%) | 2,520 (58.7%) | 52 | 0 (0.0%) | 0 |
 | A1 verbs, A2 tenses | 1,151 | 231 (20.1%) | 25 (2.2%) | 574 (49.9%) | 321 | 0 (0.0%) | 0 |
-| A1 verbs, B1 tenses | 5,106 | 471 (9.2%) | 37 (0.7%) | 3,312 (64.9%) | 1,286 | 0 (0.0%) | 0 |
+| A1 verbs, B1 tenses | 5,106 | 434 (8.5%) | 37 (0.7%) | 3,349 (65.6%) | 1,286 | 0 (0.0%) | 0 |
 | A1 verbs, B2 tenses | 8,459 | 233 (2.8%) | 28 (0.3%) | 20 (0.2%) | 0 | 8,178 (96.7%) | 93 |
 | A2 verbs, A1 tenses | 1,439 | 223 (15.5%) | 24 (1.7%) | 1,110 (77.1%) | 82 | 0 (0.0%) | 0 |
 | A2 verbs, A2 tenses | 392 | 50 (12.8%) | 7 (1.8%) | 244 (62.2%) | 91 | 0 (0.0%) | 0 |
-| A2 verbs, B1 tenses | 1,695 | 49 (2.9%) | 5 (0.3%) | 1,120 (66.1%) | 521 | 0 (0.0%) | 0 |
+| A2 verbs, B1 tenses | 1,695 | 44 (2.6%) | 5 (0.3%) | 1,125 (66.4%) | 521 | 0 (0.0%) | 0 |
 | A2 verbs, B2 tenses | 2,776 | 31 (1.1%) | 6 (0.2%) | 2 (0.1%) | 0 | 2,737 (98.6%) | 26 |
 | B1 verbs, A1 tenses | 6,331 | 333 (5.3%) | 81 (1.3%) | 5,690 (89.9%) | 227 | 0 (0.0%) | 0 |
 | B1 verbs, A2 tenses | 2,891 | 204 (7.1%) | 33 (1.1%) | 2,029 (70.2%) | 625 | 0 (0.0%) | 0 |
-| B1 verbs, B1 tenses | 8,468 | 84 (1.0%) | 23 (0.3%) | 5,223 (61.7%) | 3,138 | 0 (0.0%) | 0 |
+| B1 verbs, B1 tenses | 8,468 | 80 (0.9%) | 23 (0.3%) | 5,227 (61.7%) | 3,138 | 0 (0.0%) | 0 |
 | B1 verbs, B2 tenses | 13,724 | 67 (0.5%) | 11 (0.1%) | 8 (0.1%) | 0 | 13,638 (99.4%) | 119 |
-| **A1 and A2 verbs, tenses up to A2 (2.0)** | 7,278 | 2,150 (29.5%) | 140 (1.9%) | 4,442 (61.0%) | 546 | 0 (0.0%) | 0 |
-| **Verbs up to B1, tenses up to B1 (2.1)** | 31,769 | 3,291 (10.4%) | 319 (1.0%) | 21,816 (68.7%) | 6,343 | 0 (0.0%) | 0 |
-| **All** | 56,728 | 3,622 (6.4%) | 364 (0.6%) | 21,846 (38.5%) | 6,343 | 24,553 (43.3%) | 238 |
+| **A1 and A2 verbs, tenses up to A2 (2.0)** | 7,278 | 2,144 (29.5%) | 140 (1.9%) | 4,448 (61.1%) | 546 | 0 (0.0%) | 0 |
+| **Verbs up to B1, tenses up to B1 (2.1)** | 31,769 | 3,239 (10.2%) | 319 (1.0%) | 21,868 (68.8%) | 6,343 | 0 (0.0%) | 0 |
+| **All** | 56,728 | 3,570 (6.3%) | 364 (0.6%) | 21,898 (38.6%) | 6,343 | 24,553 (43.3%) | 238 |
 
 ### By tense and voice
 
@@ -364,15 +365,15 @@ All verbs and tense levels. Main voice: the active, or the passive of a verb wit
 | present | passive | 1,970 | 68 (3.5%) | 32 (1.6%) | 995 (50.5%) | 875 | 0 (0.0%) | 0 |
 | imperfect | main | 3,532 | 227 (6.4%) | 32 (0.9%) | 3,196 (90.5%) | 77 | 0 (0.0%) | 0 |
 | imperfect | passive | 1,822 | 2 (0.1%) | 2 (0.1%) | 0 | 0 | 1,818 (99.8%) | 101 |
-| aorist | main | 3,488 | 716 (20.5%) | 60 (1.7%) | 2,597 (74.5%) | 115 | 0 (0.0%) | 0 |
+| aorist | main | 3,488 | 715 (20.5%) | 60 (1.7%) | 2,598 (74.5%) | 115 | 0 (0.0%) | 0 |
 | aorist | passive | 1,949 | 58 (3.0%) | 16 (0.8%) | 7 (0.4%) | 0 | 1,868 (95.8%) | 6 |
 | future | main | 3,549 | 377 (10.6%) | 42 (1.2%) | 2,986 (84.1%) | 144 | 0 (0.0%) | 0 |
 | future | passive | 1,977 | 10 (0.5%) | 2 (0.1%) | 2 (0.1%) | 0 | 1,963 (99.3%) | 6 |
-| imperativeContinuous | main | 875 | 22 (2.5%) | 0 | 422 (48.2%) | 431 | 0 (0.0%) | 0 |
+| imperativeContinuous | main | 875 | 8 (0.9%) | 0 | 436 (49.8%) | 431 | 0 (0.0%) | 0 |
 | imperativeContinuous | passive | 314 | 0 | 0 | 0 | 0 | 314 (100.0%) | 118 |
-| imperativeSimple | main | 989 | 176 (17.8%) | 10 (1.0%) | 708 (71.6%) | 95 | 0 (0.0%) | 0 |
+| imperativeSimple | main | 989 | 175 (17.7%) | 10 (1.0%) | 709 (71.7%) | 95 | 0 (0.0%) | 0 |
 | imperativeSimple | passive | 606 | 8 (1.3%) | 1 (0.2%) | 2 (0.3%) | 0 | 595 (98.2%) | 1 |
-| futureContinuous | main | 3,488 | 44 (1.3%) | 2 (0.1%) | 2,359 (67.6%) | 1,083 | 0 (0.0%) | 0 |
+| futureContinuous | main | 3,488 | 27 (0.8%) | 2 (0.1%) | 2,376 (68.1%) | 1,083 | 0 (0.0%) | 0 |
 | futureContinuous | passive | 1,943 | 2 (0.1%) | 0 | 473 (24.3%) | 1,468 | 0 (0.0%) | 0 |
 | perfect | main | 3,488 | 180 (5.2%) | 14 (0.4%) | 7 (0.2%) | 0 | 3,287 (94.2%) | 0 |
 | perfect | passive | 1,950 | 12 (0.6%) | 4 (0.2%) | 0 | 0 | 1,934 (99.2%) | 0 |
@@ -380,9 +381,9 @@ All verbs and tense levels. Main voice: the active, or the passive of a verb wit
 | pluperfect | passive | 1,950 | 2 (0.1%) | 0 | 1 (0.1%) | 0 | 1,947 (99.8%) | 0 |
 | futurePerfect | main | 3,488 | 3 (0.1%) | 2 (0.1%) | 0 | 0 | 3,483 (99.9%) | 0 |
 | futurePerfect | passive | 1,950 | 0 | 0 | 0 | 0 | 1,950 (100.0%) | 0 |
-| subjunctiveContinuous | main | 3,488 | 300 (8.6%) | 30 (0.9%) | 2,582 (74.0%) | 576 | 0 (0.0%) | 0 |
+| subjunctiveContinuous | main | 3,488 | 285 (8.2%) | 30 (0.9%) | 2,597 (74.5%) | 576 | 0 (0.0%) | 0 |
 | subjunctiveContinuous | passive | 1,943 | 9 (0.5%) | 1 (0.1%) | 623 (32.1%) | 1,310 | 0 (0.0%) | 0 |
-| subjunctiveSimple | main | 3,549 | 640 (18.0%) | 50 (1.4%) | 2,740 (77.2%) | 119 | 0 (0.0%) | 0 |
+| subjunctiveSimple | main | 3,549 | 636 (17.9%) | 50 (1.4%) | 2,744 (77.3%) | 119 | 0 (0.0%) | 0 |
 | subjunctiveSimple | passive | 1,977 | 29 (1.5%) | 2 (0.1%) | 4 (0.2%) | 0 | 1,942 (98.2%) | 6 |
 
 ### Samples
@@ -433,6 +434,337 @@ Cell rows whose (cell, sentence) is neither its data row's own cell nor `ok` in 
 
 None.
 
+### Cells spelt like their twin (321 pairs; #390)
+
+A cell's twin is the cell of the same verb, voice and person in the other aspect of its tense (the continuous future and the future, the continuous and the simple subjunctive, the continuous and the simple imperative, the imperfect and the aorist). The pair shares a form. In such a cell a checked row written for it comes before Tatoeba and Wiktionary, after the cell's first form (0134, "The choice in a twin cell"), and every shipped sentence needs an `ok` aspect line in `ell-readings.tsv` (reason `aspect`, the hash of what the pair ships with): the aspect gate fails on each pair below with none.
+
+- 321 pairs of 642 cells, 72 verbs: a one-word verb 144, one imperative for both aspects 76, a present form under a `keep` row (0136, the aspect flag) 12, an imperfect spelt as the aorist 89
+- Aspect gate: 0 shipped pairs without an `ok` aspect verdict
+
+| Pair (cell / the twin's tense) | Shared forms | Kind | First cell: sentence, verdict | Twin cell: sentence, verdict |
+|---|---|---|---|---|
+| κάνω\|imperfect.active\|1sg / aorist | έκανα | an imperfect spelt as the aorist | generated 2000015346, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000008, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|imperfect.active\|2sg / aorist | έκανες | an imperfect spelt as the aorist | generated 2000015347, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000009, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|imperfect.active\|3sg / aorist | έκανε | an imperfect spelt as the aorist | generated 2000015348, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 2456721, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|imperfect.active\|1pl / aorist | κάναμε | an imperfect spelt as the aorist | generated 2000015349, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000010, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|imperfect.active\|2pl / aorist | κάνατε | an imperfect spelt as the aorist | generated 2000015350, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000011, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|imperfect.active\|3pl / aorist | έκαναν / κάναν / κάνανε | an imperfect spelt as the aorist | generated 2000015351, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5284307, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|imperativeContinuous.active\|2sg / imperativeSimple | κάνε | one imperative for both aspects | generated 2000023351, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 3033726, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|futureContinuous.active\|1sg / future | θα κάνω | a one-word verb | generated 2000023346, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5573639, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|futureContinuous.active\|2sg / future | θα κάνεις | a one-word verb | generated 2000023348, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 1521928, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|futureContinuous.active\|3sg / future | θα κάνει | a one-word verb | generated 2000023350, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 7782870, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|futureContinuous.active\|1pl / future | θα κάνουμε | a one-word verb | generated 2000023345, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 2762694, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|futureContinuous.active\|2pl / future | θα κάνετε | a one-word verb | generated 2000023347, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5563099, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|futureContinuous.active\|3pl / future | θα κάνουν / θα κάνουνε | a one-word verb | generated 2000023349, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5576711, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|subjunctiveContinuous.active\|1sg / subjunctiveSimple | να κάνω | a one-word verb | generated 2000023353, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5307078, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|subjunctiveContinuous.active\|2sg / subjunctiveSimple | να κάνεις | a one-word verb | generated 2000023355, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5636103, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|subjunctiveContinuous.active\|3sg / subjunctiveSimple | να κάνει | a one-word verb | generated 2000023357, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 3227726, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|subjunctiveContinuous.active\|1pl / subjunctiveSimple | να κάνουμε | a one-word verb | generated 2000023352, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5496646, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|subjunctiveContinuous.active\|2pl / subjunctiveSimple | να κάνετε | a one-word verb | generated 2000023354, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5636104, aspect ok (claude-opus-5-5 2026-11-29) |
+| κάνω\|subjunctiveContinuous.active\|3pl / subjunctiveSimple | να κάνουν / να κάνουνε | a one-word verb | generated 2000023356, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 7854197, aspect ok (claude-opus-5-5 2026-11-29) |
+| πηγαίνω\|imperativeContinuous.active\|2sg / imperativeSimple | πήγαινε | one imperative for both aspects | generated 2000005068, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000004336, aspect ok (claude-opus-5-5 2026-11-29) |
+| πηγαίνω\|imperativeContinuous.active\|2pl / imperativeSimple | πηγαίνετε | one imperative for both aspects | generated 2000005067, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000004337, aspect ok (claude-opus-5-5 2026-11-29) |
+| μιλάω\|imperativeContinuous.active\|2sg / imperativeSimple | μίλα | one imperative for both aspects | Tatoeba 5371450, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000083, aspect ok (claude-opus-5-5 2026-11-29) |
+| ακούω\|imperativeContinuous.active\|2sg / imperativeSimple | άκου | one imperative for both aspects | generated 2000023396, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 2878122, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|imperfect.active\|1sg / aorist | περίμενα | an imperfect spelt as the aorist | Tatoeba 3017158, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 1503112, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|imperfect.active\|2sg / aorist | περίμενες | an imperfect spelt as the aorist | Tatoeba 5524025, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5579667, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|imperfect.active\|3sg / aorist | περίμενε | an imperfect spelt as the aorist | Tatoeba 13302048, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 1538365, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|imperfect.active\|1pl / aorist | περιμέναμε | an imperfect spelt as the aorist | Tatoeba 2436529, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5512839, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|imperfect.active\|2pl / aorist | περιμένατε | an imperfect spelt as the aorist | Tatoeba 5524028, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5579668, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|imperfect.active\|3pl / aorist | περίμεναν / περιμέναν / περιμένανε | an imperfect spelt as the aorist | generated 2000015744, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000004456, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|imperativeContinuous.active\|2sg / imperativeSimple | περίμενε | one imperative for both aspects | generated 2000005058, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 2907159, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|imperativeContinuous.active\|2pl / imperativeSimple | περιμένετε | one imperative for both aspects | generated 2000015745, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 1499749, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|futureContinuous.active\|1sg / future | θα περιμένω | a one-word verb | generated 2000021280, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5422699, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|futureContinuous.active\|2sg / future | θα περιμένεις | a one-word verb | generated 2000021281, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 1607497, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|futureContinuous.active\|3sg / future | θα περιμένει | a one-word verb | generated 2000021282, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5523675, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|futureContinuous.active\|1pl / future | θα περιμένουμε | a one-word verb | generated 2000021279, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5482284, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|futureContinuous.active\|2pl / future | θα περιμένετε | a one-word verb | Tatoeba 9088100, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5613266, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|futureContinuous.active\|3pl / future | θα περιμένουν / θα περιμένουνε | a one-word verb | generated 2000023398, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 11256815, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|subjunctiveContinuous.active\|1sg / subjunctiveSimple | να περιμένω | a one-word verb | Tatoeba 5506995, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 2836266, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|subjunctiveContinuous.active\|2sg / subjunctiveSimple | να περιμένεις | a one-word verb | generated 2000023371, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5524376, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|subjunctiveContinuous.active\|3sg / subjunctiveSimple | να περιμένει | a one-word verb | Tatoeba 5454398, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 1663164, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|subjunctiveContinuous.active\|1pl / subjunctiveSimple | να περιμένουμε | a one-word verb | generated 2000023386, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5483331, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|subjunctiveContinuous.active\|2pl / subjunctiveSimple | να περιμένετε | a one-word verb | generated 2000021283, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5429320, aspect ok (claude-opus-5-5 2026-11-29) |
+| περιμένω\|subjunctiveContinuous.active\|3pl / subjunctiveSimple | να περιμένουν / να περιμένουνε | a one-word verb | generated 2000021284, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5422736, aspect ok (claude-opus-5-5 2026-11-29) |
+| παρακαλώ\|imperativeContinuous.active\|2sg / imperativeSimple | παρακάλα | one imperative for both aspects | generated 2000005049, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000178, aspect ok (claude-opus-5-5 2026-11-29) |
+| φοράω\|imperativeContinuous.active\|2sg / imperativeSimple | φόρα | one imperative for both aspects | Tatoeba 5470665, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000215, aspect ok (claude-opus-5-5 2026-11-29) |
+| βοηθάω\|imperativeContinuous.active\|2sg / imperativeSimple | βοήθα | one imperative for both aspects | generated 2000021258, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000220, aspect ok (claude-opus-5-5 2026-11-29) |
+| σταματάω\|imperativeContinuous.active\|2sg / imperativeSimple | σταμάτα | one imperative for both aspects | generated 2000021779, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 4357330, aspect ok (claude-opus-5-5 2026-11-29) |
+| περνάω\|imperativeContinuous.active\|2sg / imperativeSimple | πέρνα | one imperative for both aspects | generated 2000021286, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000238, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|imperfect.active\|1sg / aorist | άρεσα | an imperfect spelt as the aorist | generated 2000012725, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000247, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|imperfect.active\|2sg / aorist | άρεσες | an imperfect spelt as the aorist | generated 2000012726, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000248, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|imperfect.active\|3sg / aorist | άρεσε | an imperfect spelt as the aorist | generated 2000004918, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000249, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|imperfect.active\|1pl / aorist | αρέσαμε | an imperfect spelt as the aorist | generated 2000004917, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000250, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|imperfect.active\|2pl / aorist | αρέσατε | an imperfect spelt as the aorist | generated 2000012727, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000251, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|imperfect.active\|3pl / aorist | άρεσαν / αρέσαν / αρέσανε | an imperfect spelt as the aorist | generated 2000012728, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000252, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|futureContinuous.active\|1sg / future | θα αρέσω | a one-word verb | generated 2000021253, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000253, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|futureContinuous.active\|2sg / future | θα αρέσεις | a one-word verb | generated 2000021254, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000254, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|futureContinuous.active\|3sg / future | θα αρέσει | a one-word verb | generated 2000023342, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 3043806, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|futureContinuous.active\|1pl / future | θα αρέσουμε | a one-word verb | none | generated 2000000255, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|futureContinuous.active\|2pl / future | θα αρέσετε | a one-word verb | none | generated 2000000256, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|futureContinuous.active\|3pl / future | θα αρέσουν / θα αρέσουνε | a one-word verb | generated 2000021255, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000257, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|subjunctiveContinuous.active\|1sg / subjunctiveSimple | να αρέσω | a one-word verb | generated 2000021256, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000258, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|subjunctiveContinuous.active\|2sg / subjunctiveSimple | να αρέσεις | a one-word verb | generated 2000021257, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000023382, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|subjunctiveContinuous.active\|3sg / subjunctiveSimple | να αρέσει | a one-word verb | Tatoeba 7776446, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000023343, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|subjunctiveContinuous.active\|1pl / subjunctiveSimple | να αρέσουμε | a one-word verb | generated 2000021803, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000260, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|subjunctiveContinuous.active\|2pl / subjunctiveSimple | να αρέσετε | a one-word verb | generated 2000021797, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000261, aspect ok (claude-opus-5-5 2026-11-29) |
+| αρέσω\|subjunctiveContinuous.active\|3pl / subjunctiveSimple | να αρέσουν / να αρέσουνε | a one-word verb | Tatoeba 11253746, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000023383, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρατάω\|imperativeContinuous.active\|2sg / imperativeSimple | κράτα | one imperative for both aspects | Tatoeba 5346464, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000315, aspect ok (claude-opus-5-5 2026-11-29) |
+| αγαπάω\|imperativeContinuous.active\|2sg / imperativeSimple | αγάπα | one imperative for both aspects | Tatoeba 5450064, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000379, aspect ok (claude-opus-5-5 2026-11-29) |
+| ζητάω\|imperativeContinuous.active\|2sg / imperativeSimple | ζήτα | one imperative for both aspects | generated 2000023344, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000395, aspect ok (claude-opus-5-5 2026-11-29) |
+| ξεχνάω\|imperativeContinuous.active\|2sg / imperativeSimple | ξέχνα | one imperative for both aspects | generated 2000023369, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000581, aspect ok (claude-opus-5-5 2026-11-29) |
+| ρωτάω\|imperativeContinuous.active\|2sg / imperativeSimple | ρώτα | one imperative for both aspects | generated 2000023395, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000591, aspect ok (claude-opus-5-5 2026-11-29) |
+| χτυπάω\|imperativeContinuous.active\|2sg / imperativeSimple | χτύπα | one imperative for both aspects | generated 2000021316, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000720, aspect ok (claude-opus-5-5 2026-11-29) |
+| ξεκινάω\|imperativeContinuous.active\|2sg / imperativeSimple | ξεκίνα | one imperative for both aspects | generated 2000023368, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000752, aspect ok (claude-opus-5-5 2026-11-29) |
+| τηλεφωνώ\|imperativeContinuous.active\|2sg / imperativeSimple | τηλεφώνα | one imperative for both aspects | generated 2000021313, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000867, aspect ok (claude-opus-5-5 2026-11-29) |
+| ακολουθώ\|imperativeContinuous.active\|2sg / imperativeSimple | ακολούθα | one imperative for both aspects | generated 2000014876, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000934, aspect ok (claude-opus-5-5 2026-11-29) |
+| οδηγώ\|imperativeContinuous.active\|2sg / imperativeSimple | οδήγα | one imperative for both aspects | Tatoeba 5451067, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000000949, aspect ok (claude-opus-5-5 2026-11-29) |
+| πουλάω\|imperativeContinuous.active\|2sg / imperativeSimple | πούλα | one imperative for both aspects | generated 2000005076, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001055, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|imperfect.active\|1sg / aorist | ανέφερα / ανάφερα | an imperfect spelt as the aorist | generated 2000004750, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001066, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|imperfect.active\|2sg / aorist | ανέφερες / ανάφερες | an imperfect spelt as the aorist | generated 2000004751, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001067, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|imperfect.active\|3sg / aorist | ανέφερε / ανάφερε | an imperfect spelt as the aorist | generated 2000004752, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001068, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|imperfect.active\|1pl / aorist | αναφέραμε | an imperfect spelt as the aorist | generated 2000004753, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001069, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|imperfect.active\|2pl / aorist | αναφέρατε | an imperfect spelt as the aorist | generated 2000004754, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001070, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|imperfect.active\|3pl / aorist | ανέφεραν / αναφέραν / αναφέρανε / ανάφεραν | an imperfect spelt as the aorist | generated 2000004755, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001071, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|imperativeContinuous.active\|2sg / imperativeSimple | ανάφερε | one imperative for both aspects | generated 2000004756, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001078, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|imperativeContinuous.active\|2pl / imperativeSimple | αναφέρετε | one imperative for both aspects | generated 2000004757, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001079, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|futureContinuous.active\|1sg / future | θα αναφέρω | a one-word verb | none | generated 2000001072, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|futureContinuous.active\|2sg / future | θα αναφέρεις | a one-word verb | none | generated 2000001073, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|futureContinuous.active\|3sg / future | θα αναφέρει | a one-word verb | none | generated 2000001074, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|futureContinuous.active\|1pl / future | θα αναφέρουμε | a one-word verb | generated 2000021238, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001075, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|futureContinuous.active\|2pl / future | θα αναφέρετε | a one-word verb | none | generated 2000001076, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|futureContinuous.active\|3pl / future | θα αναφέρουν / θα αναφέρουνε | a one-word verb | generated 2000021239, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001077, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|subjunctiveContinuous.active\|1sg / subjunctiveSimple | να αναφέρω | a one-word verb | generated 2000021241, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001080, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|subjunctiveContinuous.active\|2sg / subjunctiveSimple | να αναφέρεις | a one-word verb | generated 2000021243, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001081, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|subjunctiveContinuous.active\|3sg / subjunctiveSimple | να αναφέρει | a one-word verb | generated 2000021245, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001082, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|subjunctiveContinuous.active\|1pl / subjunctiveSimple | να αναφέρουμε | a one-word verb | generated 2000021240, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001083, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|subjunctiveContinuous.active\|2pl / subjunctiveSimple | να αναφέρετε | a one-word verb | generated 2000021242, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001084, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναφέρω\|subjunctiveContinuous.active\|3pl / subjunctiveSimple | να αναφέρουν / να αναφέρουνε | a one-word verb | generated 2000021244, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001085, aspect ok (claude-opus-5-5 2026-11-29) |
+| ξυπνάω\|imperativeContinuous.active\|2sg / imperativeSimple | ξύπνα | one imperative for both aspects | generated 2000023370, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5358104, aspect ok (claude-opus-5-5 2026-11-29) |
+| παρακολουθώ\|imperativeContinuous.active\|2sg / imperativeSimple | παρακολούθα | one imperative for both aspects | generated 2000005051, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001179, aspect ok (claude-opus-5-5 2026-11-29) |
+| μετράω\|imperativeContinuous.active\|2sg / imperativeSimple | μέτρα | one imperative for both aspects | generated 2000023367, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001203, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|imperfect.active\|1sg / aorist | προσέφερα / πρόσφερα | an imperfect spelt as the aorist | generated 2000013302, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001311, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|imperfect.active\|2sg / aorist | προσέφερες / πρόσφερες | an imperfect spelt as the aorist | generated 2000013303, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001312, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|imperfect.active\|3sg / aorist | προσέφερε / πρόσφερε | an imperfect spelt as the aorist | generated 2000013304, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001313, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|imperfect.active\|1pl / aorist | προσφέραμε | an imperfect spelt as the aorist | generated 2000013305, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001314, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|imperfect.active\|2pl / aorist | προσφέρατε | an imperfect spelt as the aorist | generated 2000013306, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001315, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|imperfect.active\|3pl / aorist | προσέφεραν / προσφέραν / προσφέρανε / πρόσφεραν | an imperfect spelt as the aorist | generated 2000013307, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001316, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|imperativeContinuous.active\|2sg / imperativeSimple | πρόσφερε | one imperative for both aspects | generated 2000005086, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001323, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|imperativeContinuous.active\|2pl / imperativeSimple | προσφέρετε | one imperative for both aspects | generated 2000005085, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001324, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|futureContinuous.active\|1sg / future | θα προσφέρω | a one-word verb | none | generated 2000001317, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|futureContinuous.active\|2sg / future | θα προσφέρεις | a one-word verb | none | generated 2000001318, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|futureContinuous.active\|3sg / future | θα προσφέρει | a one-word verb | generated 2000021290, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000023392, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|futureContinuous.active\|1pl / future | θα προσφέρουμε | a one-word verb | generated 2000021287, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001320, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|futureContinuous.active\|2pl / future | θα προσφέρετε | a one-word verb | generated 2000021288, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001321, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|futureContinuous.active\|3pl / future | θα προσφέρουν / θα προσφέρουνε | a one-word verb | generated 2000021289, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000023376, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|subjunctiveContinuous.active\|1sg / subjunctiveSimple | να προσφέρω | a one-word verb | generated 2000023377, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5517148, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|subjunctiveContinuous.active\|2sg / subjunctiveSimple | να προσφέρεις | a one-word verb | generated 2000021293, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000004393, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|subjunctiveContinuous.active\|3sg / subjunctiveSimple | να προσφέρει | a one-word verb | generated 2000021295, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001325, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|subjunctiveContinuous.active\|1pl / subjunctiveSimple | να προσφέρουμε | a one-word verb | generated 2000021291, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001326, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|subjunctiveContinuous.active\|2pl / subjunctiveSimple | να προσφέρετε | a one-word verb | generated 2000021292, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001327, aspect ok (claude-opus-5-5 2026-11-29) |
+| προσφέρω\|subjunctiveContinuous.active\|3pl / subjunctiveSimple | να προσφέρουν / να προσφέρουνε | a one-word verb | generated 2000021294, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001328, aspect ok (claude-opus-5-5 2026-11-29) |
+| περπατάω\|imperativeContinuous.active\|2sg / imperativeSimple | περπάτα | one imperative for both aspects | Tatoeba 3004630, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001432, aspect ok (claude-opus-5-5 2026-11-29) |
+| χαλάω\|imperativeContinuous.active\|2sg / imperativeSimple | χάλα | one imperative for both aspects | none | none |
+| κολλάω\|imperativeContinuous.active\|2sg / imperativeSimple | κόλλα | one imperative for both aspects | generated 2000021264, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001610, aspect ok (claude-opus-5-5 2026-11-29) |
+| γελάω\|imperativeContinuous.active\|2sg / imperativeSimple | γέλα | one imperative for both aspects | generated 2000023397, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| τραγουδάω\|imperativeContinuous.active\|2sg / imperativeSimple | τραγούδα | one imperative for both aspects | generated 2000015025, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001766, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|imperfect.active\|1sg / aorist | πρότεινα / προέτεινα | an imperfect spelt as the aorist | generated 2000012673, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001776, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|imperfect.active\|2sg / aorist | πρότεινες / προέτεινες | an imperfect spelt as the aorist | generated 2000012674, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 6157454, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|imperfect.active\|3sg / aorist | πρότεινε / προέτεινε | an imperfect spelt as the aorist | generated 2000012675, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 9625997, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|imperfect.active\|1pl / aorist | προτείναμε | an imperfect spelt as the aorist | generated 2000005089, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001777, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|imperfect.active\|2pl / aorist | προτείνατε | an imperfect spelt as the aorist | generated 2000005090, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001778, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|imperfect.active\|3pl / aorist | πρότειναν / προτείναν / προτείνανε / προέτειναν | an imperfect spelt as the aorist | generated 2000012676, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001779, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|imperativeContinuous.active\|2sg / imperativeSimple | πρότεινε | one imperative for both aspects | generated 2000005088, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001786, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|imperativeContinuous.active\|2pl / imperativeSimple | προτείνετε | one imperative for both aspects | generated 2000005087, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001787, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|futureContinuous.active\|1sg / future | θα προτείνω | a one-word verb | none | generated 2000001780, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|futureContinuous.active\|2sg / future | θα προτείνεις | a one-word verb | none | generated 2000001781, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|futureContinuous.active\|3sg / future | θα προτείνει | a one-word verb | generated 2000021297, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001782, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|futureContinuous.active\|1pl / future | θα προτείνουμε | a one-word verb | generated 2000021296, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001783, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|futureContinuous.active\|2pl / future | θα προτείνετε | a one-word verb | none | generated 2000001784, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|futureContinuous.active\|3pl / future | θα προτείνουν / θα προτείνουνε | a one-word verb | none | generated 2000001785, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|subjunctiveContinuous.active\|1sg / subjunctiveSimple | να προτείνω | a one-word verb | generated 2000023393, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 7271887, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|subjunctiveContinuous.active\|2sg / subjunctiveSimple | να προτείνεις | a one-word verb | generated 2000021300, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001788, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|subjunctiveContinuous.active\|3sg / subjunctiveSimple | να προτείνει | a one-word verb | generated 2000023378, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 4353193, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|subjunctiveContinuous.active\|1pl / subjunctiveSimple | να προτείνουμε | a one-word verb | generated 2000021298, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001789, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|subjunctiveContinuous.active\|2pl / subjunctiveSimple | να προτείνετε | a one-word verb | generated 2000021299, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001790, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτείνω\|subjunctiveContinuous.active\|3pl / subjunctiveSimple | να προτείνουν / να προτείνουνε | a one-word verb | generated 2000021301, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000001791, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|imperfect.active\|1sg / aorist | έκρινα | an imperfect spelt as the aorist | generated 2000012821, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002095, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|imperfect.active\|2sg / aorist | έκρινες | an imperfect spelt as the aorist | generated 2000012822, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002096, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|imperfect.active\|3sg / aorist | έκρινε | an imperfect spelt as the aorist | generated 2000012823, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002097, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|imperfect.active\|1pl / aorist | κρίναμε | an imperfect spelt as the aorist | generated 2000012824, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002098, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|imperfect.active\|2pl / aorist | κρίνατε | an imperfect spelt as the aorist | generated 2000012825, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002099, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|imperfect.active\|3pl / aorist | έκριναν / κρίναν / κρίνανε | an imperfect spelt as the aorist | generated 2000012826, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002100, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|imperativeContinuous.active\|2sg / imperativeSimple | κρίνε | one imperative for both aspects | generated 2000021266, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002106, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|imperativeContinuous.active\|2pl / imperativeSimple | κρίνετε | one imperative for both aspects | none | generated 2000002107, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|futureContinuous.active\|1sg / future | θα κρίνω | a one-word verb | generated 2000002101, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000023361, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|futureContinuous.active\|2sg / future | θα κρίνεις | a one-word verb | none | generated 2000002102, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|futureContinuous.active\|3sg / future | θα κρίνει | a one-word verb | generated 2000023362, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5349840, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|futureContinuous.active\|1pl / future | θα κρίνουμε | a one-word verb | none | generated 2000002103, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|futureContinuous.active\|2pl / future | θα κρίνετε | a one-word verb | none | generated 2000002104, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|futureContinuous.active\|3pl / future | θα κρίνουν / θα κρίνουνε | a one-word verb | generated 2000021265, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002105, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|subjunctiveContinuous.active\|1sg / subjunctiveSimple | να κρίνω | a one-word verb | Tatoeba 9147407, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000023364, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|subjunctiveContinuous.active\|2sg / subjunctiveSimple | να κρίνεις | a one-word verb | Tatoeba 7774409, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000023365, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|subjunctiveContinuous.active\|3sg / subjunctiveSimple | να κρίνει | a one-word verb | Wiktionary 1000000312, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000005184, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|subjunctiveContinuous.active\|1pl / subjunctiveSimple | να κρίνουμε | a one-word verb | generated 2000002109, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000023363, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|subjunctiveContinuous.active\|2pl / subjunctiveSimple | να κρίνετε | a one-word verb | generated 2000021267, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002110, aspect ok (claude-opus-5-5 2026-11-29) |
+| κρίνω\|subjunctiveContinuous.active\|3pl / subjunctiveSimple | να κρίνουν / να κρίνουνε | a one-word verb | generated 2000021268, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002111, aspect ok (claude-opus-5-5 2026-11-29) |
+| προτιμάω\|imperativeContinuous.active\|2sg / imperativeSimple | προτίμα | one imperative for both aspects | generated 2000014941, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002131, aspect ok (claude-opus-5-5 2026-11-29) |
+| συμμετέχω\|imperfect.active\|1sg / aorist | συμμετείχα | an imperfect spelt as the aorist | generated 2000013990, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002270, aspect ok (claude-opus-5-5 2026-11-29) |
+| συμμετέχω\|imperfect.active\|2sg / aorist | συμμετείχες | an imperfect spelt as the aorist | generated 2000013991, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002271, aspect ok (claude-opus-5-5 2026-11-29) |
+| συμμετέχω\|imperfect.active\|3sg / aorist | συμμετείχε | an imperfect spelt as the aorist | generated 2000013992, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000004444, aspect ok (claude-opus-5-5 2026-11-29) |
+| μελετάω\|imperativeContinuous.active\|2sg / imperativeSimple | μελέτα | one imperative for both aspects | generated 2000005022, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5441094, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|imperfect.active\|1sg / aorist | σέρβιρα | an imperfect spelt as the aorist | generated 2000012815, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002543, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|imperfect.active\|2sg / aorist | σέρβιρες | an imperfect spelt as the aorist | generated 2000012816, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002544, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|imperfect.active\|3sg / aorist | σέρβιρε | an imperfect spelt as the aorist | generated 2000012817, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002545, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|imperfect.active\|1pl / aorist | σερβίραμε | an imperfect spelt as the aorist | generated 2000012818, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002546, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|imperfect.active\|2pl / aorist | σερβίρατε | an imperfect spelt as the aorist | generated 2000012819, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002547, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|imperfect.active\|3pl / aorist | σέρβιραν / σερβίραν / σερβίρανε | an imperfect spelt as the aorist | generated 2000012820, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002548, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|imperativeContinuous.active\|2sg / imperativeSimple | σέρβιρε | one imperative for both aspects | generated 2000005093, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002555, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|imperativeContinuous.active\|2pl / imperativeSimple | σερβίρετε | one imperative for both aspects | none | generated 2000002556, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|futureContinuous.active\|1sg / future | θα σερβίρω | a present form under a `keep` row (0136, the aspect flag) | generated 2000021303, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002549, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|futureContinuous.active\|2sg / future | θα σερβίρεις | a present form under a `keep` row (0136, the aspect flag) | generated 2000021320, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002550, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|futureContinuous.active\|3sg / future | θα σερβίρει | a present form under a `keep` row (0136, the aspect flag) | generated 2000021305, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002551, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|futureContinuous.active\|1pl / future | θα σερβίρουμε | a present form under a `keep` row (0136, the aspect flag) | generated 2000021302, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002552, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|futureContinuous.active\|2pl / future | θα σερβίρετε | a present form under a `keep` row (0136, the aspect flag) | none | generated 2000002553, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|futureContinuous.active\|3pl / future | θα σερβίρουν / θα σερβίρουνε | a present form under a `keep` row (0136, the aspect flag) | generated 2000021304, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002554, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|subjunctiveContinuous.active\|1sg / subjunctiveSimple | να σερβίρω | a present form under a `keep` row (0136, the aspect flag) | generated 2000021307, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002557, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|subjunctiveContinuous.active\|2sg / subjunctiveSimple | να σερβίρεις | a present form under a `keep` row (0136, the aspect flag) | generated 2000021309, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002558, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|subjunctiveContinuous.active\|3sg / subjunctiveSimple | να σερβίρει | a present form under a `keep` row (0136, the aspect flag) | generated 2000021311, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002559, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|subjunctiveContinuous.active\|1pl / subjunctiveSimple | να σερβίρουμε | a present form under a `keep` row (0136, the aspect flag) | generated 2000021306, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002560, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|subjunctiveContinuous.active\|2pl / subjunctiveSimple | να σερβίρετε | a present form under a `keep` row (0136, the aspect flag) | generated 2000021308, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002561, aspect ok (claude-opus-5-5 2026-11-29) |
+| σερβίρω\|subjunctiveContinuous.active\|3pl / subjunctiveSimple | να σερβίρουν / να σερβίρουνε | a present form under a `keep` row (0136, the aspect flag) | generated 2000021310, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000023379, aspect ok (claude-opus-5-5 2026-11-29) |
+| χαιρετάω\|imperativeContinuous.active\|2sg / imperativeSimple | χαιρέτα | one imperative for both aspects | generated 2000005134, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002515, aspect ok (claude-opus-5-5 2026-11-29) |
+| κολυμπάω\|imperativeContinuous.active\|2sg / imperativeSimple | κολύμπα | one imperative for both aspects | generated 2000005010, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002535, aspect ok (claude-opus-5-5 2026-11-29) |
+| απαντάω\|imperativeContinuous.active\|2sg / imperativeSimple | απάντα | one imperative for both aspects | generated 2000004901, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002854, aspect ok (claude-opus-5-5 2026-11-29) |
+| συζητάω\|imperativeContinuous.active\|2sg / imperativeSimple | συζήτα | one imperative for both aspects | generated 2000015010, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000002895, aspect ok (claude-opus-5-5 2026-11-29) |
+| πετάω\|imperativeContinuous.active\|2sg / imperativeSimple | πέτα | one imperative for both aspects | generated 2000023387, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003059, aspect ok (claude-opus-5-5 2026-11-29) |
+| φιλάω\|imperativeContinuous.active\|2sg / imperativeSimple | φίλα | one imperative for both aspects | generated 2000023381, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003270, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|imperfect.active\|1sg / aorist | μετέφερα | an imperfect spelt as the aorist | generated 2000013370, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 9441020, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|imperfect.active\|2sg / aorist | μετέφερες | an imperfect spelt as the aorist | generated 2000013371, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003282, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|imperfect.active\|3sg / aorist | μετέφερε | an imperfect spelt as the aorist | generated 2000013372, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003283, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|imperfect.active\|1pl / aorist | μεταφέραμε | an imperfect spelt as the aorist | generated 2000013373, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 3399197, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|imperfect.active\|2pl / aorist | μεταφέρατε | an imperfect spelt as the aorist | generated 2000005024, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003284, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|imperfect.active\|3pl / aorist | μετέφεραν / μεταφέραν / μεταφέρανε | an imperfect spelt as the aorist | generated 2000005025, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003285, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|imperativeContinuous.active\|2sg / imperativeSimple | μετάφερε | one imperative for both aspects | none | generated 2000003290, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|imperativeContinuous.active\|2pl / imperativeSimple | μεταφέρετε | one imperative for both aspects | generated 2000021407, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003291, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|futureContinuous.active\|1sg / future | θα μεταφέρω | a one-word verb | generated 2000021270, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003286, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|futureContinuous.active\|2sg / future | θα μεταφέρεις | a one-word verb | generated 2000023366, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 3776270, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|futureContinuous.active\|3sg / future | θα μεταφέρει | a one-word verb | generated 2000021272, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003287, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|futureContinuous.active\|1pl / future | θα μεταφέρουμε | a one-word verb | generated 2000021269, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003288, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|futureContinuous.active\|2pl / future | θα μεταφέρετε | a one-word verb | generated 2000023384, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5473997, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|futureContinuous.active\|3pl / future | θα μεταφέρουν / θα μεταφέρουνε | a one-word verb | generated 2000021271, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003289, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|subjunctiveContinuous.active\|1sg / subjunctiveSimple | να μεταφέρω | a one-word verb | generated 2000021274, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003292, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|subjunctiveContinuous.active\|2sg / subjunctiveSimple | να μεταφέρεις | a one-word verb | none | generated 2000003293, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|subjunctiveContinuous.active\|3sg / subjunctiveSimple | να μεταφέρει | a one-word verb | generated 2000021277, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003294, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|subjunctiveContinuous.active\|1pl / subjunctiveSimple | να μεταφέρουμε | a one-word verb | generated 2000021273, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003295, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|subjunctiveContinuous.active\|2pl / subjunctiveSimple | να μεταφέρετε | a one-word verb | generated 2000021275, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003296, aspect ok (claude-opus-5-5 2026-11-29) |
+| μεταφέρω\|subjunctiveContinuous.active\|3pl / subjunctiveSimple | να μεταφέρουν / να μεταφέρουνε | a one-word verb | generated 2000021276, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003297, aspect ok (claude-opus-5-5 2026-11-29) |
+| ενδιαφέρω\|imperfect.active\|1sg / aorist | ενδιέφερα | an imperfect spelt as the aorist | generated 2000004965, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| ενδιαφέρω\|imperfect.active\|2sg / aorist | ενδιέφερες | an imperfect spelt as the aorist | generated 2000012760, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| ενδιαφέρω\|imperfect.active\|3sg / aorist | ενδιέφερε | an imperfect spelt as the aorist | generated 2000012761, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003839, aspect ok (claude-opus-5-5 2026-11-29) |
+| ενδιαφέρω\|imperfect.active\|1pl / aorist | ενδιαφέραμε | an imperfect spelt as the aorist | generated 2000012762, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| ενδιαφέρω\|imperfect.active\|2pl / aorist | ενδιαφέρατε | an imperfect spelt as the aorist | generated 2000012763, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| ενδιαφέρω\|imperfect.active\|3pl / aorist | ενδιέφεραν / ενδιαφέραν / ενδιαφέρανε | an imperfect spelt as the aorist | generated 2000012764, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003840, aspect ok (claude-opus-5-5 2026-11-29) |
+| ενδιαφέρω\|futureContinuous.active\|1sg / future | θα ενδιαφέρω | a one-word verb | none | none |
+| ενδιαφέρω\|futureContinuous.active\|2sg / future | θα ενδιαφέρεις | a one-word verb | none | generated 2000003841, aspect ok (claude-opus-5-5 2026-11-29) |
+| ενδιαφέρω\|futureContinuous.active\|3sg / future | θα ενδιαφέρει | a one-word verb | generated 2000021260, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003842, aspect ok (claude-opus-5-5 2026-11-29) |
+| ενδιαφέρω\|futureContinuous.active\|1pl / future | θα ενδιαφέρουμε | a one-word verb | none | none |
+| ενδιαφέρω\|futureContinuous.active\|2pl / future | θα ενδιαφέρετε | a one-word verb | none | none |
+| ενδιαφέρω\|futureContinuous.active\|3pl / future | θα ενδιαφέρουν / θα ενδιαφέρουνε | a one-word verb | generated 2000021259, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003843, aspect ok (claude-opus-5-5 2026-11-29) |
+| ενδιαφέρω\|subjunctiveContinuous.active\|1sg / subjunctiveSimple | να ενδιαφέρω | a one-word verb | generated 2000021261, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003844, aspect ok (claude-opus-5-5 2026-11-29) |
+| ενδιαφέρω\|subjunctiveContinuous.active\|2sg / subjunctiveSimple | να ενδιαφέρεις | a one-word verb | none | none |
+| ενδιαφέρω\|subjunctiveContinuous.active\|3sg / subjunctiveSimple | να ενδιαφέρει | a one-word verb | generated 2000021263, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003845, aspect ok (claude-opus-5-5 2026-11-29) |
+| ενδιαφέρω\|subjunctiveContinuous.active\|1pl / subjunctiveSimple | να ενδιαφέρουμε | a one-word verb | none | generated 2000003846, aspect ok (claude-opus-5-5 2026-11-29) |
+| ενδιαφέρω\|subjunctiveContinuous.active\|2pl / subjunctiveSimple | να ενδιαφέρετε | a one-word verb | none | generated 2000003847, aspect ok (claude-opus-5-5 2026-11-29) |
+| ενδιαφέρω\|subjunctiveContinuous.active\|3pl / subjunctiveSimple | να ενδιαφέρουν / να ενδιαφέρουνε | a one-word verb | generated 2000021262, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003848, aspect ok (claude-opus-5-5 2026-11-29) |
+| φυσάω\|imperativeContinuous.active\|2sg / imperativeSimple | φύσα | one imperative for both aspects | generated 2000021314, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000003928, aspect ok (claude-opus-5-5 2026-11-29) |
+| κοιτάω\|imperativeContinuous.active\|2sg / imperativeSimple | κοίτα | one imperative for both aspects | generated 2000023360, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 3437508, aspect ok (claude-opus-5-5 2026-11-29) |
+| παρατάω\|imperativeContinuous.active\|2sg / imperativeSimple | παράτα | one imperative for both aspects | generated 2000023385, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 1300903, aspect ok (claude-opus-5-5 2026-11-29) |
+| προχωράω\|imperativeContinuous.active\|2sg / imperativeSimple | προχώρα | one imperative for both aspects | generated 2000023394, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 3750390, aspect ok (claude-opus-5-5 2026-11-29) |
+| κυνηγάω\|imperativeContinuous.active\|2sg / imperativeSimple | κυνήγα | one imperative for both aspects | generated 2000013791, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000005469, aspect ok (claude-opus-5-5 2026-11-29) |
+| νικάω\|imperativeContinuous.active\|2sg / imperativeSimple | νίκα | one imperative for both aspects | none | generated 2000005030, aspect ok (claude-opus-5-5 2026-11-29) |
+| πατάω\|imperativeContinuous.active\|2sg / imperativeSimple | πάτα | one imperative for both aspects | generated 2000021278, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000005056, aspect ok (claude-opus-5-5 2026-11-29) |
+| χαμογελάω\|imperativeContinuous.active\|2sg / imperativeSimple | χαμογέλα | one imperative for both aspects | generated 2000021315, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5104701, aspect ok (claude-opus-5-5 2026-11-29) |
+| ακουμπάω\|imperativeContinuous.active\|2sg / imperativeSimple | ακούμπα | one imperative for both aspects | generated 2000012863, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000004876, aspect ok (claude-opus-5-5 2026-11-29) |
+| κερνάω\|imperativeContinuous.active\|2sg / imperativeSimple | κέρνα | one imperative for both aspects | none | generated 2000007640, aspect ok (claude-opus-5-5 2026-11-29) |
+| αναζητάω\|imperativeContinuous.active\|2sg / imperativeSimple | αναζήτα | one imperative for both aspects | generated 2000015176, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000004883, aspect ok (claude-opus-5-5 2026-11-29) |
+| παρέχω\|imperfect.active\|1sg / aorist | παρείχα | an imperfect spelt as the aorist | generated 2000013271, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000009378, aspect ok (claude-opus-5-5 2026-11-29) |
+| παρέχω\|imperfect.active\|2sg / aorist | παρείχες | an imperfect spelt as the aorist | generated 2000013272, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000005047, aspect ok (claude-opus-5-5 2026-11-29) |
+| παρέχω\|imperfect.active\|3sg / aorist | παρείχε | an imperfect spelt as the aorist | generated 2000013273, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000009381, aspect ok (claude-opus-5-5 2026-11-29) |
+| παρέχω\|imperfect.active\|3pl / aorist | παρείχαν | an imperfect spelt as the aorist | generated 2000013276, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000009380, aspect ok (claude-opus-5-5 2026-11-29) |
+| τσιμπάω\|imperativeContinuous.active\|2sg / imperativeSimple | τσίμπα | one imperative for both aspects | generated 2000005122, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000005123, aspect ok (claude-opus-5-5 2026-11-29) |
+| απέχω\|imperfect.active\|1sg / aorist | απείχα | an imperfect spelt as the aorist | generated 2000004897, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| απέχω\|imperfect.active\|2sg / aorist | απείχες | an imperfect spelt as the aorist | generated 2000012643, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000008481, aspect ok (claude-opus-5-5 2026-11-29) |
+| απέχω\|imperfect.active\|3sg / aorist | απείχε | an imperfect spelt as the aorist | generated 2000004898, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| απέχω\|imperfect.active\|3pl / aorist | απείχαν | an imperfect spelt as the aorist | generated 2000012646, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| ξεσπάω\|imperativeContinuous.active\|2sg / imperativeSimple | ξέσπα | one imperative for both aspects | generated 2000004585, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000004586, aspect ok (claude-opus-5-5 2026-11-29) |
+| διαφέρω\|imperfect.active\|1sg / aorist | διέφερα | an imperfect spelt as the aorist | generated 2000014361, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| διαφέρω\|imperfect.active\|2sg / aorist | διέφερες | an imperfect spelt as the aorist | generated 2000014362, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| διαφέρω\|imperfect.active\|3sg / aorist | διέφερε | an imperfect spelt as the aorist | generated 2000014363, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| διαφέρω\|imperfect.active\|1pl / aorist | διαφέραμε | an imperfect spelt as the aorist | generated 2000014364, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| διαφέρω\|imperfect.active\|2pl / aorist | διαφέρατε | an imperfect spelt as the aorist | generated 2000014365, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| διαφέρω\|imperfect.active\|3pl / aorist | διέφεραν / διαφέραν / διαφέρανε | an imperfect spelt as the aorist | generated 2000014366, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| διαφέρω\|futureContinuous.active\|1sg / future | θα διαφέρω | a one-word verb | none | none |
+| διαφέρω\|futureContinuous.active\|2sg / future | θα διαφέρεις | a one-word verb | none | none |
+| διαφέρω\|futureContinuous.active\|3sg / future | θα διαφέρει | a one-word verb | generated 2000005157, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000010758, aspect ok (claude-opus-5-5 2026-11-29) |
+| διαφέρω\|futureContinuous.active\|1pl / future | θα διαφέρουμε | a one-word verb | generated 2000020493, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| διαφέρω\|futureContinuous.active\|2pl / future | θα διαφέρετε | a one-word verb | none | none |
+| διαφέρω\|futureContinuous.active\|3pl / future | θα διαφέρουν / θα διαφέρουνε | a one-word verb | generated 2000005165, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000010757, aspect ok (claude-opus-5-5 2026-11-29) |
+| διαφέρω\|subjunctiveContinuous.active\|1sg / subjunctiveSimple | να διαφέρω | a one-word verb | generated 2000020494, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| διαφέρω\|subjunctiveContinuous.active\|2sg / subjunctiveSimple | να διαφέρεις | a one-word verb | generated 2000005163, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| διαφέρω\|subjunctiveContinuous.active\|3sg / subjunctiveSimple | να διαφέρει | a one-word verb | generated 2000020495, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000010762, aspect ok (claude-opus-5-5 2026-11-29) |
+| διαφέρω\|subjunctiveContinuous.active\|1pl / subjunctiveSimple | να διαφέρουμε | a one-word verb | generated 2000005150, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| διαφέρω\|subjunctiveContinuous.active\|2pl / subjunctiveSimple | να διαφέρετε | a one-word verb | none | none |
+| διαφέρω\|subjunctiveContinuous.active\|3pl / subjunctiveSimple | να διαφέρουν / να διαφέρουνε | a one-word verb | generated 2000020496, aspect ok (claude-opus-5-5 2026-11-29) | none |
+| ερευνάω\|imperativeContinuous.active\|2sg / imperativeSimple | ερεύνα | one imperative for both aspects | none | generated 2000006568, aspect ok (claude-opus-5-5 2026-11-29) |
+| κουνώ\|imperativeContinuous.active\|2sg / imperativeSimple | κούνα | one imperative for both aspects | generated 2000014429, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000005012, aspect ok (claude-opus-5-5 2026-11-29) |
+| γλεντάω\|imperativeContinuous.active\|2sg / imperativeSimple | γλέντα | one imperative for both aspects | generated 2000014271, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000004939, aspect ok (claude-opus-5-5 2026-11-29) |
+| κεντάω\|imperativeContinuous.active\|2sg / imperativeSimple | κέντα | one imperative for both aspects | generated 2000005001, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000005002, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|imperfect.active\|1sg / aorist | αποθάρρυνα | an imperfect spelt as the aorist | generated 2000004910, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000004907, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|imperfect.active\|2sg / aorist | αποθάρρυνες | an imperfect spelt as the aorist | generated 2000015766, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000010169, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|imperfect.active\|3sg / aorist | αποθάρρυνε | an imperfect spelt as the aorist | generated 2000015767, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000010171, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|imperfect.active\|1pl / aorist | αποθαρρύναμε | an imperfect spelt as the aorist | generated 2000004909, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000004906, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|imperfect.active\|2pl / aorist | αποθαρρύνατε | an imperfect spelt as the aorist | generated 2000015768, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000004908, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|imperfect.active\|3pl / aorist | αποθάρρυναν / αποθαρρύναν / αποθαρρύνανε | an imperfect spelt as the aorist | generated 2000015769, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000010170, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|imperativeContinuous.active\|2sg / imperativeSimple | αποθάρρυνε | one imperative for both aspects | none | none |
+| αποθαρρύνω\|imperativeContinuous.active\|2pl / imperativeSimple | αποθαρρύνετε | one imperative for both aspects | none | none |
+| αποθαρρύνω\|futureContinuous.active\|1sg / future | θα αποθαρρύνω | a one-word verb | generated 2000005151, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000005148, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|futureContinuous.active\|2sg / future | θα αποθαρρύνεις | a one-word verb | none | generated 2000005154, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|futureContinuous.active\|3sg / future | θα αποθαρρύνει | a one-word verb | none | generated 2000010174, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|futureContinuous.active\|1pl / future | θα αποθαρρύνουμε | a one-word verb | none | generated 2000005161, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|futureContinuous.active\|2pl / future | θα αποθαρρύνετε | a one-word verb | generated 2000005162, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000010172, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|futureContinuous.active\|3pl / future | θα αποθαρρύνουν / θα αποθαρρύνουνε | a one-word verb | generated 2000020214, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000010173, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|subjunctiveContinuous.active\|1sg / subjunctiveSimple | να αποθαρρύνω | a one-word verb | generated 2000020215, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000010187, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|subjunctiveContinuous.active\|2sg / subjunctiveSimple | να αποθαρρύνεις | a one-word verb | generated 2000005147, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000010189, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|subjunctiveContinuous.active\|3sg / subjunctiveSimple | να αποθαρρύνει | a one-word verb | generated 2000020216, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000010190, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|subjunctiveContinuous.active\|1pl / subjunctiveSimple | να αποθαρρύνουμε | a one-word verb | generated 2000020217, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000010186, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|subjunctiveContinuous.active\|2pl / subjunctiveSimple | να αποθαρρύνετε | a one-word verb | generated 2000020218, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000010188, aspect ok (claude-opus-5-5 2026-11-29) |
+| αποθαρρύνω\|subjunctiveContinuous.active\|3pl / subjunctiveSimple | να αποθαρρύνουν / να αποθαρρύνουνε | a one-word verb | generated 2000020219, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000005149, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|imperfect.active\|1sg / aorist | έκλινα | an imperfect spelt as the aorist | generated 2000015662, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000006102, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|imperfect.active\|2sg / aorist | έκλινες | an imperfect spelt as the aorist | generated 2000015663, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000005008, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|imperfect.active\|3sg / aorist | έκλινε | an imperfect spelt as the aorist | generated 2000015664, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000006104, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|imperfect.active\|1pl / aorist | κλίναμε | an imperfect spelt as the aorist | generated 2000005009, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000006101, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|imperfect.active\|2pl / aorist | κλίνατε | an imperfect spelt as the aorist | generated 2000015665, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000005007, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|imperfect.active\|3pl / aorist | έκλιναν / κλίναν / κλίνανε | an imperfect spelt as the aorist | generated 2000015666, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000006103, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|imperativeContinuous.active\|2sg / imperativeSimple | κλίνε | one imperative for both aspects | generated 2000005164, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000006110, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|imperativeContinuous.active\|2pl / imperativeSimple | κλίνετε | one imperative for both aspects | none | generated 2000021778, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|futureContinuous.active\|1sg / future | θα κλίνω | a one-word verb | generated 2000005146, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000005156, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|futureContinuous.active\|2sg / future | θα κλίνεις | a one-word verb | generated 2000018900, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000006107, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|futureContinuous.active\|3sg / future | θα κλίνει | a one-word verb | generated 2000018901, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000006109, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|futureContinuous.active\|1pl / future | θα κλίνουμε | a one-word verb | generated 2000005158, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000006105, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|futureContinuous.active\|2pl / future | θα κλίνετε | a one-word verb | generated 2000005153, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000006106, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|futureContinuous.active\|3pl / future | θα κλίνουν / θα κλίνουνε | a one-word verb | generated 2000005160, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000006108, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|subjunctiveContinuous.active\|1sg / subjunctiveSimple | να κλίνω | a one-word verb | generated 2000018902, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000005159, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|subjunctiveContinuous.active\|2sg / subjunctiveSimple | να κλίνεις | a one-word verb | generated 2000023359, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5518563, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|subjunctiveContinuous.active\|3sg / subjunctiveSimple | να κλίνει | a one-word verb | generated 2000018903, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000005152, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|subjunctiveContinuous.active\|1pl / subjunctiveSimple | να κλίνουμε | a one-word verb | generated 2000005155, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000006118, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|subjunctiveContinuous.active\|2pl / subjunctiveSimple | να κλίνετε | a one-word verb | generated 2000023358, aspect ok (claude-opus-5-5 2026-11-29) | Tatoeba 5518566, aspect ok (claude-opus-5-5 2026-11-29) |
+| κλίνω\|subjunctiveContinuous.active\|3pl / subjunctiveSimple | να κλίνουν / να κλίνουνε | a one-word verb | generated 2000005166, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000006119, aspect ok (claude-opus-5-5 2026-11-29) |
+| βροντάω\|imperativeContinuous.active\|2sg / imperativeSimple | βρόντα | one imperative for both aspects | none | none |
+| λαλώ\|imperativeContinuous.active\|2sg / imperativeSimple | λάλα | one imperative for both aspects | none | none |
+| λησμονώ\|imperativeContinuous.active\|2sg / imperativeSimple | λησμόνα | one imperative for both aspects | none | none |
+| σκουντάω\|imperativeContinuous.active\|2sg / imperativeSimple | σκούντα | one imperative for both aspects | generated 2000005100, aspect ok (claude-opus-5-5 2026-11-29) | generated 2000005101, aspect ok (claude-opus-5-5 2026-11-29) |
+
 ### Stale verdicts (#371)
 
 - No drill cell, or no candidate sentence: 176
@@ -445,10 +777,10 @@ The share of each generated row's words that are words of the Greek lists up to 
 
 | Share | Rows |
 |---|---|
-| 100% | 19,115 |
-| 90 to 99% | 494 |
-| 75 to 89% | 2,128 |
-| 50 to 74% | 45 |
+| 100% | 19,160 |
+| 90 to 99% | 499 |
+| 75 to 89% | 2,134 |
+| 50 to 74% | 46 |
 | below 50% | 0 |
 
 The 20 lowest, with the words outside the lists:
@@ -470,9 +802,9 @@ The 20 lowest, with the words outside the lists:
 - 2000015243 επιλέγω|imperfect.active|2sg (67%): Γιατί επέλεγες πάντα τις πρωινές πτήσεις; — πρωινές, πτήσεις
 - 2000015716 χρησιμοποιώ|imperativeContinuous.active|2pl (67%): Χρησιμοποιείτε τις σκάλες σε περίπτωση φωτιάς. — περίπτωση, φωτιάς
 - 2000015987 τελειώνω|subjunctiveContinuous.active|2sg (67%): Συνήθισε να τελειώνεις ό,τι αρχίζεις. — συνήθισε, ό
+- 2000023391 πηγαίνω|futureContinuous.active|3sg (67%): Φέτος η μικρή Ελένη θα πηγαίνει στον παιδικό σταθμό. — ελένη, παιδικό, σταθμό
 - 2000017506 ξοδεύω|subjunctiveContinuous.active|3sg (70%): Η Μαρία προτιμά να ξοδεύει τα λεφτά της σε ταξίδια. — μαρία, προτιμά, λεφτά
 - 2000017961 μεταφράζω|futureContinuous.active|3pl (70%): Στο φεστιβάλ δύο φοιτητές θα μεταφράζουν για τους ξένους καλεσμένους. — φεστιβάλ, ξένους, καλεσμένους
-- 2000020345 αργώ|subjunctiveContinuous.active|3sg (70%): Ο Κώστας έχει τη συνήθεια να αργεί στις συναντήσεις μας. — κώστας, συνήθεια, συναντήσεις
 
 ### Skipped cells (6,406)
 
@@ -6899,9 +7231,9 @@ Sentences and translations each tag kept out.
 
 | Table | Rows | sha256 of the rows in key order |
 |---|---|---|
-| `example_sentence` | 64,068 | `c4b1a82b9360b35e6cae77f411079fc93e7b7b9804d977b948117b2f9cc7eb79` |
-| `example_translation` | 116,101 | `762832f4e4359b9da2828a3545e22d8915955080764b934d5cdf3200855f8475` |
-| `example_word` | 76,809 | `5dfc54da86855fd0675e35a7733f7da26635ce2ffa6fabb55d944dcd35c804ec` |
+| `example_sentence` | 64,117 | `7b364bf40d84741673b0287c5111ad1cd92ec8ce59a13911c708cbc32dacfcb1` |
+| `example_translation` | 116,204 | `7c721922344312c3b509a4d18c5c2280093a6ecd2e7022f67a77c5c973714300` |
+| `example_word` | 76,809 | `f49e9f6e33aac85b09192b10ac9d88ee38aebbcadbacd1f04f63fddd0d7fe5c9` |
 
 The word examples alone (the rows of word keys, their sentences and translations), which the drill rows leave unchanged (#364):
 
@@ -6915,16 +7247,16 @@ The drill rows (the cell rows, and the sentences and translations only they use,
 
 | Table | Rows | sha256 of the rows in key order |
 |---|---|---|
-| `example_sentence` | 23,767 | `e081dcaad8cb4b18bfb13fb8b65f5053f8785ab6799c4a92a05372f07d7f6bfb` |
-| `example_translation` | 46,130 | `26e3f33f3f51d138c8093fbc656c882870af57752409986b197a64b6a9090243` |
-| `example_word` | 25,832 | `dec324367caedbeacb1db81a7eb28fd1cbb3ed66ac57a676cea8d97a14316b4f` |
+| `example_sentence` | 23,816 | `0863ed5eb9f54a7f60a4ee729399e922e9d0548f36afa4a5a744ea12cb63fbd6` |
+| `example_translation` | 46,233 | `dfa4d5e884b3303a62492356364bc803b8556c4581fa0e0c096875d256cbc356` |
+| `example_word` | 25,832 | `181ead653f2c42186e5c6b34b84cb8fa966e535c318fea0021ff3bcb93f43924` |
 
 | Rows | `example_sentence` | `example_translation` | `example_word` | Installed | Download (xz) |
 |---|---|---|---|---|---|
-| all | 5,312,512 | 9,609,216 | 2,969,600 | 17,891,328 | 4,553,296 |
-| Greek (ell pack) | 3,649,536 | 5,173,248 | 2,093,056 | 10,915,840 | 2,281,348 |
+| all | 5,320,704 | 9,621,504 | 2,969,600 | 17,911,808 | 4,557,924 |
+| Greek (ell pack) | 3,657,728 | 5,177,344 | 2,097,152 | 10,932,224 | 2,285,448 |
 | English (eng-lists pack) | 1,662,976 | 4,440,064 | 880,640 | 6,983,680 | 2,338,624 |
 | Word examples (all files) | 2,629,632 | 5,275,648 | 1,454,080 | 9,359,360 | 2,962,252 |
-| Drill rows and the sentences only they use | 2,686,976 | 4,333,568 | 1,519,616 | 8,540,160 | 1,605,700 |
+| Drill rows and the sentences only they use | 2,695,168 | 4,345,856 | 1,519,616 | 8,560,640 | 1,610,340 |
 
 Bytes from `dbstat` on a VACUUMed file of the rows alone; the xz size is of that file (preset 6), an estimate of each pack's growth.

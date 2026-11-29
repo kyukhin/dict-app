@@ -175,6 +175,23 @@ final class InflectionTableTests: XCTestCase {
         attachScreenshot("περιμένω, the aorist")
     }
 
+    /// #390 (0136, "πηγαίνω's continuous cells"): πηγαίνω's continuous
+    /// future reads θα πηγαίνω and no θα πάω, while the Present still holds
+    /// πάω and the Future θα πάω.
+    func testPigainoContinuous() throws {
+        let page = InflectionTablePage.open("πηγαίνω", source: TestData.Sources.freedictEllEng,
+                                            from: tabBarPage.tapSearchTab(), app: app)
+        XCTAssertEqual(page.cell(IDs.verbCell(slot: "present", person: "1sg")).label, "present, εγώ, πηγαίνω / πάω")
+        XCTAssertEqual(page.cell(IDs.verbCell(slot: "future", person: "1sg")).label, "future, εγώ, θα πάω")
+        page.tapAllForms()
+        let continuous = page.cell(IDs.verbCell(slot: "future_continuous", person: "1sg"))
+        XCTAssertTrue(continuous.waitForExistence(timeout: TestData.Timeouts.medium))
+        XCTAssertEqual(continuous.label, "future continuous, εγώ, θα πηγαίνω")
+        XCTAssertFalse(continuous.label.contains("θα πάω"), "no simple form in the continuous cell")
+        XCTAssertTrue(page.reveal(continuous))
+        attachScreenshot("πηγαίνω, the continuous future")
+    }
+
     /// VoiceOver reads a cell as "column, row, form", and each data cell is
     /// one element.
     func testCellLabel() throws {

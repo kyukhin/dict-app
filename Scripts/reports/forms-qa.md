@@ -15,7 +15,7 @@ Written by `Scripts/build_forms.py` on every build of the forms step ([0136-word
 - Pages: 85,425 (29,449 lemma pages, 55,976 form pages)
 - Lemmas: 27,352 (noun 14,370, adj 5,760, verb 3,934, name 1,813, adv 999, intj 115, num 79, pron 70, conj 53, character 51, symbol 42, prep 41, particle 14, article 7, det 4)
 - Lemmas with a table: 21,998 (noun 13,342, adj 5,569, verb 1,863, name 1,178, pron 24, num 16, det 4, article 2)
-- Table cells: 390,621; lookup rows: 247,484; lookup keys: 236,945, of which ambiguous (more than one lemma): 9,744; tag sets: 975
+- Table cells: 390,621; lookup rows: 247,484; lookup keys: 236,945, of which ambiguous (more than one lemma): 9,744; tag sets: 981
 - Links: alt_of 3,147, form_of 67,463, gloss 461; aspect taken from the gloss: 5,232; unresolved targets: 388 (613 links); link spellings that are no cell of their lemma's table (`form_link`): 8,993
 
 ## Junk caught
@@ -70,7 +70,7 @@ Written by `Scripts/build_forms.py` on every build of the forms step ([0136-word
 - παρά in the table of παράς (noun)
 - παρά → παράς (noun, form_of)
 
-### Table fixes (248, all; `Scripts/data/forms-fixes.tsv`)
+### Table fixes (262, all; `Scripts/data/forms-fixes.tsv`)
 
 - ανέκραξε (drop) in the table of ανακράζω: active imperative perfective second-person singular
 - ανέκραζε (drop) in the table of ανακράζω: active imperative imperfective second-person singular
@@ -208,6 +208,13 @@ Written by `Scripts/build_forms.py` on every build of the forms step ([0136-word
 - περιμένουνε (add) in the table of περιμένω: active dependent indicative perfective plural third-person
 - περιμένει (add) in the table of περιμένω: active infinitive-aorist
 - πετάτγονται → πετάγονται (replace) in the table of πετάω: imperfective indicative passive plural present third-person
+- πάω (present-only) in the table of πηγαίνω: active first-person imperfective indicative present singular
+- πας (present-only) in the table of πηγαίνω: active imperfective indicative present second-person singular
+- πάει (present-only) in the table of πηγαίνω: active imperfective indicative present singular third-person
+- πάμε (present-only) in the table of πηγαίνω: active first-person imperfective indicative plural present
+- πάτε (present-only) in the table of πηγαίνω: active imperfective indicative plural present second-person
+- πάνε (present-only) in the table of πηγαίνω: active imperfective indicative plural present third-person
+- παν (present-only) in the table of πηγαίνω: active imperfective indicative plural present third-person
 - πρέβαλε → πρόβαλε (replace) in the table of προβάλλω: active imperative perfective second-person singular
 - πρέβαλλε (drop) in the table of προβάλλω: active imperative imperfective second-person singular
 - πρέβαλα → πρόβαλα (replace) in the table of προβάλλω: active first-person indicative past perfective singular
@@ -268,6 +275,13 @@ Written by `Scripts/build_forms.py` on every build of the forms step ([0136-word
 - σερβαριστείτε → σερβιριστείτε (replace) in the table of σερβίρω: imperative passive perfective plural second-person
 - σερβαρισμένος → σερβιρισμένος (replace) in the table of σερβίρω: participle passive past
 - σερβαριστεί → σερβιριστεί (replace) in the table of σερβίρω: infinitive-aorist passive
+- σερβίρω (keep) in the table of σερβίρω: active first-person imperfective indicative present singular
+- σερβίρεις (keep) in the table of σερβίρω: active imperfective indicative present second-person singular
+- σερβίρει (keep) in the table of σερβίρω: active imperfective indicative present singular third-person
+- σερβίρουμε (keep) in the table of σερβίρω: active first-person imperfective indicative plural present
+- σερβίρετε (keep) in the table of σερβίρω: active imperfective indicative plural present second-person
+- σερβίρουν (keep) in the table of σερβίρω: active imperfective indicative plural present third-person
+- σερβίρουνε (keep) in the table of σερβίρω: active imperfective indicative plural present third-person
 - έσπευσε (drop) in the table of σπεύδω: active imperative perfective second-person singular
 - έσπευδε (drop) in the table of σπεύδω: active imperative imperfective second-person singular
 - σταμάτησε → σταμάτα (first) in the table of σταματάω: active imperative perfective second-person singular
@@ -364,6 +378,25 @@ The past-form flag and the row of `forms-fixes.tsv` that reviewed it; a flag wit
 - υπέφερε in the table of υποφέρω: active imperative perfective second-person singular: drop
 - υπέφερε in the table of υποφέρω: active imperative imperfective second-person singular: drop
 
+### Present forms spelt like the dependent beside another present form (14, all; #390)
+
+The aspect flag and the row of `forms-fixes.tsv` that reviewed it: θα / να + such a form is a simple form in a continuous cell. A flag without a `present-only` or `keep` row fails the build.
+
+- πάω in the table of πηγαίνω: active first-person imperfective indicative present singular: present-only
+- πας in the table of πηγαίνω: active imperfective indicative present second-person singular: present-only
+- πάει in the table of πηγαίνω: active imperfective indicative present singular third-person: present-only
+- πάμε in the table of πηγαίνω: active first-person imperfective indicative plural present: present-only
+- πάτε in the table of πηγαίνω: active imperfective indicative plural present second-person: present-only
+- πάνε in the table of πηγαίνω: active imperfective indicative plural present third-person: present-only
+- παν in the table of πηγαίνω: active imperfective indicative plural present third-person: present-only
+- σερβίρω in the table of σερβίρω: active first-person imperfective indicative present singular: keep
+- σερβίρεις in the table of σερβίρω: active imperfective indicative present second-person singular: keep
+- σερβίρει in the table of σερβίρω: active imperfective indicative present singular third-person: keep
+- σερβίρουμε in the table of σερβίρω: active first-person imperfective indicative plural present: keep
+- σερβίρετε in the table of σερβίρω: active imperfective indicative plural present second-person: keep
+- σερβίρουν in the table of σερβίρω: active imperfective indicative plural present third-person: keep
+- σερβίρουνε in the table of σερβίρω: active imperfective indicative plural present third-person: keep
+
 ### Unresolved link targets (top 50)
 
 ενδεδειγμένος (11), στρογγύλος (11), αβάς (8), αββάς (8), λυσιτελής (7), παρασύρω (7), γάτος (6), παραβάζω (6), συμπεριλαμβανόμενος (6), αγγαρείας (5), αγυιόπαις (5), εξελίσσομαι (5), πρωτομάρτυς (5), τετρακισεκατομμύριο (5), ψευδώνυμος (5), αποκλήωση (4), επισημαίνομαι (4), καουμπόικος (4), παρασέρνω (4), παρασημοφορούμαι (4), περισπώμενος (4), πο-πό (4), συλλαμβάνομαι (4), υποβάλλομαι (4), φέρι μποτ (4), ψαρής (4), Ωρίωνας (3), ήλιος m (3), αγκιό (3), αγριοτριαντάφυλλο (3), αλατοποθήκη (3), αμυχής (3), αποθεραπεύομαι (3), ασκεψία (3), βοοειδής (3), γκιό (3), δασύλλιο (3), δευτεραγωνιστής (3), διασώζομαι (3), διατίθεμαι (3), εξελίσσω (3), καθυστέρησης (3), κακάρισμα (3), πιόνιο (3), ρέμα (3), σταυρωμένος (3), συμπρωταγωνιστής (3), τριταγωνιστής (3), χαμομίλι (3), ψαρός (3)
@@ -377,8 +410,9 @@ The past-form flag and the row of `forms-fixes.tsv` that reviewed it; a flag wit
 | Top-5,000 findable | 89.2% | ≥ 87% | pass |
 | Stoplisted forms mapping to a verb | 0 | 0 | pass |
 | Forms tables | 24.3 MB | ≤ 25 MB | pass |
-| Table fixes (forms-fixes.tsv) that apply: the wrong form in its cell of the subset; an `add`'s verb with a table, its cell without the form (#378); a `keep` on a flag | 248 of 248 | all | pass |
+| Table fixes (forms-fixes.tsv) that apply: the wrong form in its cell of the subset; an `add`'s verb with a table, its cell without the form (#378); a `keep` on a flag; a `present-only` on the aspect flag | 262 of 262 | all | pass |
 | Imperative cells spelt like a past form (#362) with a drop or keep row | 38 of 38 | all | pass |
+| Present forms spelt like the dependent beside another present form (#390) with a present-only or keep row | 14 of 14 | all | pass |
 
 **Top-500 verbs**: covered 482 of 500 (96.4%): own table 437, via a linked lemma 45. Missing (18): συμβαίνει, συμβαίνω, υποθέτω, πυροβολώ, ξαναβλέπω, μέλλων, χαρούμενος, προηγούμενος, παρελθών, μεγαλώνω, λειτουργώ, αναλαμβάνω, μεθυσμένος, καταραμένος, επιτίθεμαι, έστω, ξεφεύγω, ξεπερνάω.
 
@@ -399,8 +433,8 @@ The past-form flag and the row of `forms-fixes.tsv` that reviewed it; a flag wit
 | Table | Rows | Bytes (dbstat) | sha256 of the rows in key order |
 |---|---|---|---|
 | `lemma` | 27,352 | 3,170,304 | `e57399c4ea3ee798431d4fcfff0333a16314ed4a7f39fd1c791df0213f55e963` |
-| `tagset` | 975 | 106,496 | `697154b65f892ebc60d05d16d118cc25f120b7cb8421042472800f970d3a9bcb` |
-| `paradigm` | 390,621 | 12,967,936 | `40a763d9c3032cc3dca0b041330fef817b17ffed312c66d125cdc9dca5bf31d6` |
-| `form_lookup` | 247,484 | 7,806,976 | `8bce6da1594c53baf40c43ff3d485b5f010f33fe5e826cb80a4b36eb9bfb3ea1` |
+| `tagset` | 981 | 106,496 | `58c2165adf614389fbf7981d52d5acf4ef47dd7cdea8bc7cc718a21fcdf1b1ec` |
+| `paradigm` | 390,621 | 12,967,936 | `2908be688fcc632ec209047beaa0f23ba65141f795f17b4a8f0c8bf3f737d38f` |
+| `form_lookup` | 247,484 | 7,806,976 | `6ec1994213bc7fc656ed086751fe6cf6332c9aa0801bcb70bfcfb2665cff8a68` |
 | `form_link` | 8,993 | 249,856 | `1731aa15873488b41f2572d27f7291e9a6e1afed6d5e2d2f82a8336f036b5c8d` |
 | total | | 24,301,568 | |

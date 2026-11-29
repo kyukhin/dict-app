@@ -16,11 +16,13 @@ and the step checks it before use. The step works offline; only the
 frequency list of the QA report is downloaded (pinned, to the cache).
 `Scripts/data/forms-fixes.tsv` fixes typos of Wiktionary's tables cell by
 cell (#365), reviews its imperative cells (#362: a past form dropped or
-kept, a rare form tagged) and adds forms a verb's cell lacks (#378: `add`);
+kept, a rare form tagged), adds forms a verb's cell lacks (#378: `add`) and
+tags a present form that makes no continuous form (#390: `present-only`);
 a fix whose wrong form is no longer in the subset, or an `add` whose form
 its cell already holds, fails a gate, and so does an imperative cell spelt
 like a past form of its verb (the past-form flag) without a `drop` or
-`keep` row.
+`keep` row, and a present form spelt like the dependent beside another
+present form (the aspect flag) without a `present-only` or `keep` row.
 
 Usage (from the repository root):
     python3 Scripts/build_forms.py --self-check
@@ -72,14 +74,19 @@ ALLOWLIST = SCRIPTS_DIR / "data" / "forms-allowlist.tsv"
 # lacks (#378).
 FIXES = SCRIPTS_DIR / "data" / "forms-fixes.tsv"
 FIX_COLUMNS = ("lemma", "tags", "wrong", "right", "kind")
-FIX_KINDS = ("replace", "first", "drop", "keep", "rare", "add")
-# The kinds that name no right form: `-` in its column (#362).
-NO_RIGHT_KINDS = frozenset({"drop", "keep", "rare"})
+FIX_KINDS = ("replace", "first", "drop", "keep", "rare", "add", "present-only")
+# The kinds that name no right form: `-` in its column (#362, #390).
+NO_RIGHT_KINDS = frozenset({"drop", "keep", "rare", "present-only"})
 NO_RIGHT = "-"
 # The kind that names no wrong form: `-` in its column (#378).
 NO_WRONG_KINDS = frozenset({"add"})
 # The kinds that review a past-form flag (#362).
 FLAG_KINDS = frozenset({"drop", "keep"})
+# The tag `present-only` puts on a present form that makes no θα / να + present
+# form (#390): LibreDict's, never Wiktextract's. The kinds that review an
+# aspect flag (#390).
+PRESENT_ONLY = "present-only"
+ASPECT_FLAG_KINDS = frozenset({PRESENT_ONLY, "keep"})
 
 DUMP_URL = "https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz"
 DUMP_PAGE = "https://kaikki.org/dictionary/rawdata.html"
@@ -297,7 +304,9 @@ class Fix:
     moving a `right` that follows it. With `-` as `right` (#362): `drop`
     takes `wrong` out of the cell, `keep` changes nothing (a reviewed
     past-form flag), `rare` tags `wrong` rare, which hides it from the
-    tables and the drill and keeps it searchable. With `-` as `wrong`
+    tables and the drill and keeps it searchable, `present-only` (#390) tags
+    the present form `wrong` `present-only`, so θα / να + present leave it
+    out and it stays in its cell. With `-` as `wrong`
     (#378): `add` puts `right` in a verb's cell that lacks it, after the
     lemma's last cell."""
     lemma: str
@@ -397,6 +406,11 @@ def apply_fixes(word: str, cells: list[tuple], fixes: list[Fix], forms: Forms,
             # drill; form_lookup keeps it (#362: ιδές).
             rare = (fix.wrong, tuple(sorted(set(fix.tags) | {"rare"})))
             cells = [rare if c == cell else c for c in cells]
+        elif fix.kind == PRESENT_ONLY:
+            # The form stays in its present cell, with the tag the generated
+            # θα / να + present forms read (#390: πάω).
+            tagged = (fix.wrong, tuple(sorted(set(fix.tags) | {PRESENT_ONLY})))
+            cells = [tagged if c == cell else c for c in cells]
         # `keep` changes nothing: a reviewed past-form flag (#362).
         forms.fixed.add(fix)
         forms.fix_uses.append(fix_use(fix, word))
@@ -460,6 +474,41 @@ def unreviewed_flags(forms: Forms) -> list[tuple]:
     return [flag for flag in forms.flags if flag[3] not in FLAG_KINDS]
 
 
+def aspect_flags(cells: list[tuple]) -> list[tuple]:
+    """The aspect flag (#390), on a verb's cells after the fixes: a present
+    form (either voice) is flagged when the dependent cell of the same voice
+    and person holds the same spelling (NFC, lowercase) and the present cell
+    holds another form that the dependent cell does not. θα / να + that form
+    is then a simple form inside a continuous cell. A one-word verb is not
+    flagged (κάνω: the present and the dependent are both κάνω). A
+    `present-only` tag is read off, so a form flags before and after its row.
+    Returns (form, tags) pairs, tags without `present-only`, in table order,
+    each once."""
+    present, dependent = {}, collections.defaultdict(set)
+    for form, tags in cells:
+        plain = tuple(tag for tag in tags if tag != PRESENT_ONLY)
+        match = verb_slot(frozenset(plain))
+        if not match or match[1][0] != "finite" or match[1][1] not in ("present", "dependent"):
+            continue
+        key = (match[0], match[1][2])
+        if match[1][1] == "present":
+            present.setdefault(key, []).append((form, plain))
+        else:
+            dependent[key].add(nfc(form).lower())
+    flags = []
+    for key, forms in present.items():
+        spelt = [(form, tags) for form, tags in forms if nfc(form).lower() in dependent[key]]
+        if len(spelt) < len(forms):
+            flags += [flag for flag in spelt if flag not in flags]
+    order = {(form, tuple(t for t in tags if t != PRESENT_ONLY)): i for i, (form, tags) in reversed(list(enumerate(cells)))}
+    return sorted(flags, key=lambda flag: order[flag])
+
+
+def unreviewed_aspect_flags(forms: Forms) -> list[tuple]:
+    """The gate of #390: the aspect flags without a `present-only` or `keep` row."""
+    return [flag for flag in forms.aspect_flags if flag[3] not in ASPECT_FLAG_KINDS]
+
+
 # ---------------------------------------------------------------------------
 # The step
 # ---------------------------------------------------------------------------
@@ -489,6 +538,7 @@ class Forms:
         self.fix_uses: list[str] = []
         self.stale_fixes: list = []                    # fixes whose wrong form is in no table
         self.flags: list[tuple] = []                   # #362: (lemma, form, tags, the reviewing row's kind or None)
+        self.aspect_flags: list[tuple] = []            # #390: the same, for the aspect flag
         self.unresolved = collections.Counter()
         self.link_kinds = collections.Counter()
         self.link_aspects = 0                          # links whose aspect comes from the gloss
@@ -670,6 +720,12 @@ def collect(lines, allowlist: set, fixes: list[Fix] = ()) -> Forms:
         raise RuntimeError(f"{FIXES.name}: an `add` row's tag set is no cell's of the subset: "
                            + "; ".join(f"{f.right} of {f.lemma} ({' '.join(f.tags)})" for f in unknown))
 
+    # The tag `present-only` is LibreDict's: a subset cell that has it fails (#390).
+    carrying = sorted({f"{form}@{lemma_info[i][0]}" for i, cells in subset_cells.items()
+                       for form, tags in cells if PRESENT_ONLY in tags})
+    if carrying:
+        raise RuntimeError(f"the subset has cells tagged `{PRESENT_ONLY}`, LibreDict's own tag: " + ", ".join(carrying))
+
     for lemma_id, cells in subset_cells.items():
         word, pos = lemma_info[lemma_id]
         # 2-3. The table fixes, the pronoun template guard, tables of another word.
@@ -679,11 +735,18 @@ def collect(lines, allowlist: set, fixes: list[Fix] = ()) -> Forms:
             flagged = past_form_flags(cells, dropped)
             reviews = {(f.wrong, f.tags): f.kind for f in fixes_of.get(word, []) if f.kind in FLAG_KINDS}
             forms.flags += [(word, form, tags, reviews.get((form, tags))) for form, tags in flagged]
-            # A `keep` reviews a flag; one whose cell the flag no longer
-            # catches (a fix ended it, #378) is stale, like a fix that finds
-            # no cell.
+            # The aspect flag (#390), with the row that reviewed each.
+            aspected = aspect_flags(cells)
+            aspect_reviews = {(f.wrong, f.tags): f.kind for f in fixes_of.get(word, [])
+                              if f.kind in ASPECT_FLAG_KINDS and f in forms.fixed}
+            forms.aspect_flags += [(word, form, tags, aspect_reviews.get((form, tags))) for form, tags in aspected]
+            # A `keep` reviews either flag; one whose cell neither catches (a
+            # fix ended it, #378) is stale, like a fix that finds no cell,
+            # and so is a `present-only` row its flag no longer fires on.
             for fix in fixes_of.get(word, []):
-                if fix.kind == "keep" and fix in forms.fixed and (fix.wrong, fix.tags) not in flagged:
+                at = (fix.wrong, fix.tags)
+                if fix in forms.fixed and ((fix.kind == "keep" and at not in flagged and at not in aspected)
+                                           or (fix.kind == PRESENT_ONLY and at not in aspected)):
                     forms.fixed.discard(fix)
                     forms.fix_uses.remove(fix_use(fix, word))
         if pos == "pron" and len(PERSONS & {t for _, tags in cells for t in tags}) > 1:
@@ -971,6 +1034,11 @@ def report(forms: Forms, qa: dict, hashes: dict, sizes: dict, pins: dict, gates:
               "`drop` or `keep` row fails the build.", ""]
     lines += [f"- {form} in the table of {word}: {' '.join(tags)}: {kind or 'NO ROW'}"
               for word, form, tags, kind in forms.flags] or ["None."]
+    lines += ["", f"### Present forms spelt like the dependent beside another present form ({len(forms.aspect_flags)}, all; #390)",
+              "", "The aspect flag and the row of `forms-fixes.tsv` that reviewed it: θα / να + such a form is a "
+              "simple form in a continuous cell. A flag without a `present-only` or `keep` row fails the build.", ""]
+    lines += [f"- {form} in the table of {word}: {' '.join(tags)}: {kind or 'NO ROW'}"
+              for word, form, tags, kind in forms.aspect_flags] or ["None."]
     lines += ["", "### Unresolved link targets (top 50)", ""]
     top_unresolved = sorted(forms.unresolved.items(), key=lambda x: (-x[1], x[0]))[:50]
     lines += [", ".join(f"{target} ({n})" for target, n in top_unresolved) or "None."]
@@ -1031,6 +1099,7 @@ def run(conn: sqlite3.Connection, cache_dir: Path, headwords_db: sqlite3.Connect
 
     violations = stop_violations(forms, allowlist)
     unreviewed = unreviewed_flags(forms)
+    unaspected = unreviewed_aspect_flags(forms)
     verbs, nouns = qa["top"]["verb"], qa["top"]["noun"]
     findable = qa["classes"]["headword"] + qa["classes"]["via forms"]
     gates = [
@@ -1045,7 +1114,7 @@ def run(conn: sqlite3.Connection, cache_dir: Path, headwords_db: sqlite3.Connect
         ("Forms tables", f"{sum(sizes.values()) / 1e6:.1f} MB", f"≤ {SIZE_BUDGET / 1e6:.0f} MB",
          sum(sizes.values()) <= SIZE_BUDGET),
         (f"Table fixes ({FIXES.name}) that apply: the wrong form in its cell of the subset; an `add`'s "
-         "verb with a table, its cell without the form (#378); a `keep` on a flag",
+         "verb with a table, its cell without the form (#378); a `keep` on a flag; a `present-only` on the aspect flag",
          f"{len(fixes) - len(forms.stale_fixes)} of {len(fixes)}" + "".join(
              f"; stale: {fix_use(f, f.lemma)}" for f in forms.stale_fixes),
          "all", not forms.stale_fixes),
@@ -1053,6 +1122,10 @@ def run(conn: sqlite3.Connection, cache_dir: Path, headwords_db: sqlite3.Connect
          f"{len(forms.flags) - len(unreviewed)} of {len(forms.flags)}" + "".join(
              f"; no row: {form} of {word} ({' '.join(tags)})" for word, form, tags, _ in unreviewed),
          "all", not unreviewed),
+        ("Present forms spelt like the dependent beside another present form (#390) with a present-only or keep row",
+         f"{len(forms.aspect_flags) - len(unaspected)} of {len(forms.aspect_flags)}" + "".join(
+             f"; no row: {form} of {word} ({' '.join(tags)})" for word, form, tags, _ in unaspected),
+         "all", not unaspected),
     ]
     report_pins = {"subset_key": key, "subset": pins[key], "frequency": pins[FREQUENCY_KEY]}
     report_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1511,6 +1584,106 @@ def synthetic_add_checks() -> list[tuple[str, bool]]:
     ]
 
 
+def synthetic_aspect_checks() -> list[tuple[str, bool]]:
+    """The kind `present-only` and the aspect flag of #390, on made-up pages
+    shaped like πηγαίνω's, σερβίρω's and κάνω's: the tag, the form kept in
+    its cell and its lookup row, the flag and its reviews, the stale rows and
+    a subset cell that carries the tag."""
+    def page(word, pos, forms=()):
+        return json.dumps({"word": word, "pos": pos, "lang_code": "el", "senses": [{"glosses": ["a meaning"]}],
+                           "forms": [{"form": f, "tags": list(t), "source": "conjugation"} for f, t in forms]},
+                          ensure_ascii=False)
+
+    def tags(*words):
+        return tuple(sorted(words))
+
+    present1 = tags("active", "first-person", "imperfective", "indicative", "present", "singular")
+    present2 = tags("active", "imperfective", "indicative", "present", "second-person", "singular")
+    dependent1 = tags("active", "dependent", "first-person", "indicative", "perfective", "singular")
+    dependent2 = tags("active", "dependent", "indicative", "perfective", "second-person", "singular")
+    passive1 = tags("first-person", "imperfective", "indicative", "passive", "present", "singular")
+    passive_dependent1 = tags("dependent", "first-person", "indicative", "passive", "perfective", "singular")
+    lines = [
+        # πηγαίνω: πάω is a present variant and the dependent.
+        page("πηγαίνω", "verb", [("πηγαίνω", present1), ("πάω", present1), ("πάω", dependent1),
+                                 ("πηγαίνεις", present2), ("πας", present2), ("πας", dependent2)]),
+        # σερβίρω: the dependent is σερβίρω / σερβιρίσω beside σερβιρίζω.
+        page("σερβίρω", "verb", [("σερβίρω", present1), ("σερβιρίζω", present1), ("σερβίρω", dependent1),
+                                 ("σερβιρίσω", dependent1)]),
+        # κάνω: one form for both aspects.
+        page("κάνω", "verb", [("κάνω", present1), ("κάνω", dependent1), ("κάνεις", present2), ("κάνεις", dependent2)]),
+        # γράφω: the dependent is another spelling.
+        page("γράφω", "verb", [("γράφω", present1), ("γράψω", dependent1)]),
+        # ρέω: a passive present spelt as its dependent beside another one.
+        page("ρέω", "verb", [("ρέομαι", passive1), ("ρέομαι", passive_dependent1), ("ρέγομαι", passive1)]),
+    ]
+    rows = [Fix("πηγαίνω", present1, "πάω", "-", PRESENT_ONLY), Fix("πηγαίνω", present2, "πας", "-", PRESENT_ONLY),
+            Fix("σερβίρω", present1, "σερβίρω", "-", "keep")]
+    reviewed = rows + [Fix("ρέω", passive1, "ρέομαι", "-", PRESENT_ONLY)]
+    fixed = collect(lines, set(), reviewed)
+    bare = collect(lines, set())
+    kept_only = collect(lines, set(), [Fix("πηγαίνω", present1, "πάω", "-", "keep")])
+    gone = Fix("πηγαίνω", present1, "πάτε", "-", PRESENT_ONLY)
+    no_flag = Fix("γράφω", present1, "γράφω", "-", PRESENT_ONLY)
+    wrong_keep = Fix("γράφω", present1, "γράφω", "-", "keep")
+    stale = collect(lines, set(), [gone, no_flag, wrong_keep])
+    own_tag = [json.loads(line) for line in lines[:1]]
+    own_tag[0]["forms"][0]["tags"] = list(present1) + [PRESENT_ONLY]
+    try:
+        collect([json.dumps(entry, ensure_ascii=False) for entry in own_tag], set(), [])
+        own_tag_refused = False
+    except RuntimeError:
+        own_tag_refused = True
+
+    def cells_of(forms, word):
+        ids = [i for i, w, _, _ in forms.lemmas if w == word]
+        return [cell for i in ids for cell in forms.cells.get(i, [])]
+
+    def caption(forms, form, word):
+        lemma_id = next(i for i, w, _, _ in forms.lemmas if w == word)
+        return forms.lookup.get((normalize_greek(form), lemma_id), (None, None))[1]
+
+    def flagged(forms):
+        return [(word, form, kind) for word, form, _, kind in forms.aspect_flags]
+
+    tagged1 = tuple(sorted(set(present1) | {PRESENT_ONLY}))
+    with tempfile.TemporaryDirectory() as folder:
+        fix_file = Path(folder) / "fixes.tsv"
+        def refused(row: str) -> bool:
+            fix_file.write_text("\t".join(FIX_COLUMNS) + "\n" + row + "\n", encoding="utf-8")
+            try:
+                read_fixes(fix_file)
+                return False
+            except RuntimeError:
+                return True
+        read_checks = (refused(f"πηγαίνω\t{' '.join(present1)}\tπάω\tπάω\t{PRESENT_ONLY}")
+                       and not refused(f"πηγαίνω\t{' '.join(present1)}\tπάω\t-\t{PRESENT_ONLY}"))
+
+    return [
+        ("synthetic #390: `present-only` tags its form in its present cell, which keeps it, and its lookup row",
+         ("πάω", tagged1) in cells_of(fixed, "πηγαίνω") and ("πάω", dependent1) in cells_of(fixed, "πηγαίνω")
+         and ("πηγαίνω", present1) in cells_of(fixed, "πηγαίνω") and caption(fixed, "πάω", "πηγαίνω") == tagged1
+         and caption(fixed, "πηγαίνω", "πηγαίνω") == present1),
+        ("synthetic #390: the flag catches a present form spelt as the dependent beside another present form, "
+         "of either voice, and not a one-word verb's single form or another spelling",
+         flagged(bare) == [("πηγαίνω", "πάω", None), ("πηγαίνω", "πας", None), ("ρέω", "ρέομαι", None),
+                           ("σερβίρω", "σερβίρω", None)]),
+        ("synthetic #390: a flag without a `present-only` or `keep` row fails the gate; with one it passes",
+         len(unreviewed_aspect_flags(bare)) == 4 and not unreviewed_aspect_flags(fixed)
+         and flagged(fixed) == [("πηγαίνω", "πάω", PRESENT_ONLY), ("πηγαίνω", "πας", PRESENT_ONLY),
+                                ("ρέω", "ρέομαι", PRESENT_ONLY), ("σερβίρω", "σερβίρω", "keep")]),
+        ("synthetic #390: a `keep` reviews an aspect flag, and changes nothing",
+         cells_of(fixed, "σερβίρω") == cells_of(bare, "σερβίρω") and not fixed.stale_fixes),
+        ("synthetic #390: a `keep` is no `present-only`: the cell stays untagged",
+         ("πάω", present1) in cells_of(kept_only, "πηγαίνω") and not kept_only.stale_fixes),
+        ("synthetic #390: a `present-only` row whose form left its cell, or whose flag does not fire, is stale; "
+         "a `keep` that reviews no flag too",
+         stale.stale_fixes == [gone, no_flag, wrong_keep] and not stale.fixed),
+        ("synthetic #390: the tag is LibreDict's: a subset cell that carries it fails the build", own_tag_refused),
+        ("synthetic #390: `-` is the right form of `present-only`", read_checks),
+    ]
+
+
 def synthetic_template_checks() -> list[tuple[str, bool]]:
     """The rules for Wiktionary template errors and links, on made-up pages:
     notes and ' - ' variants, misspellings, another word's table, bare
@@ -1730,6 +1903,7 @@ def self_check() -> int:
     checks += synthetic_template_checks()
     checks += synthetic_imperative_checks()
     checks += synthetic_add_checks()
+    checks += synthetic_aspect_checks()
     checks += synthetic_link_checks()
     failed = [name for name, ok in checks if not ok]
     for name, ok in checks:
