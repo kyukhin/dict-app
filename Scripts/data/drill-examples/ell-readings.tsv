@@ -73,12 +73,13 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 αγαπάω|futureContinuous.active|1sg	11260916	dbacf6511e61a7bc	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αγαπάω|futureContinuous.active|2sg	11257036	1cb457444fdc6fc5	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αγαπάω|futureContinuous.active|3sg	11256999	1939259d2234c285	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-αγαπάω|imperativeContinuous.active|2sg	5450064	139b5f971a6654ea	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+αγαπάω|imperativeContinuous.active|2sg	5450064	139b5f971a6654ea	ok	claude-opus-5-5 2026-11-29	aspect
 αγαπάω|imperativeSimple.active|2pl	2391184	9a6deabe3d8689e1	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: religion: a Bible quotation (love your enemies).
 αγαπάω|imperativeSimple.active|2pl	5450067	794e57ecd3c0eaea	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αγαπάω|imperativeSimple.active|2sg	5363215	c016ff08ecef1966	no	claude-opus-5-5 2026-11-22	The subject Ο Τομ makes αγάπησε an aorist third person.
 αγαπάω|imperativeSimple.active|2sg	5450064	139b5f971a6654ea	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Αγάπα is the continuous imperative; the simple form is asked.
 αγαπάω|imperativeSimple.active|2sg	7772215	d8bf8f883a42a93a	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Αγάπα is the continuous imperative; the simple one is αγάπησε.
+αγαπάω|imperativeSimple.active|2sg	2000000379	ef8b4197ac2f8a78	ok	claude-opus-5-5 2026-11-29	aspect
 αγαπάω|imperfect.active|1pl	5576443	9e42a81c69d7200c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αγαπάω|imperfect.active|1sg	5636563	5dad2eb2125b8db7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αγαπάω|imperfect.active|2pl	5565379	ff1ab89c1a00b406	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -158,12 +159,16 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 ακολουθώ|future.active|1pl	5633451	9c47e51484c74a87	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ακολουθώ|future.active|1sg	2868908	3df158d6dfc8625c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ακολουθώ|future.active|3sg	2868924	d7e4cc3e84ea7680	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+ακολουθώ|imperativeContinuous.active|2sg	2000014876	51bcc435abf54aa7	ok	claude-opus-5-5 2026-11-29	aspect
 ακολουθώ|imperativeSimple.active|2pl	5358528	e8113813f5156062	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ακολουθώ|imperativeSimple.active|2sg	1515739	cb0f280d67171596	no	claude-opus-5-5 2026-11-22	The subject Αυτός makes ακολούθησε an aorist third person.
+ακολουθώ|imperativeSimple.active|2sg	2000000934	ef7a3d4249407dfb	ok	claude-opus-5-5 2026-11-29	aspect
 ακολουθώ|present.active|3pl	7789444	7160d64a83f398dc	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ακολουθώ|present.active|3sg	5465976	e194964d62c4f25d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ακολουθώ|subjunctiveSimple.active|1sg	11292065	1dabd5754ebae8a1	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: It mixes plural "περπατάτε" with singular "σε" for the same person.
 ακολουθώ|subjunctiveSimple.active|3pl	5464555	5dab03c5cdaf4301	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+ακουμπάω|imperativeContinuous.active|2sg	2000012863	e3ed88e80f1797a4	ok	claude-opus-5-5 2026-11-29	aspect
+ακουμπάω|imperativeSimple.active|2sg	2000004876	176e969fa985e076	ok	claude-opus-5-5 2026-11-29	aspect
 ακούγομαι|aorist.passive|1sg	11358184	516b787f9001bea3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ακούγομαι|aorist.passive|3sg	7773395	a2c3b4e3b09df469	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ακούγομαι|imperfect.passive|3sg	2466607	84e11e917c89d3cb	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -178,9 +183,10 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 ακούω|future.active|2pl	5607089	48a2f358a0132ad3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ακούω|future.active|2sg	5607085	510c3b68d70647d3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ακούω|future.active|3pl	5613174	4912097786d0e159	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-ακούω|imperativeContinuous.active|2sg	5300817	c9091066abd0b0e4	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+ακούω|imperativeContinuous.active|2sg	5300817	c9091066abd0b0e4	no	claude-opus-5-5 2026-11-29	aspect: a one-off call (the reviewer's read)
+ακούω|imperativeContinuous.active|2sg	2000023396	249cec0ed3d1eef3	ok	claude-opus-5-5 2026-11-29	aspect
 ακούω|imperativeSimple.active|2pl	5300816	f3da2db33d6fe4fc	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-ακούω|imperativeSimple.active|2sg	2878122	1f596469b5f3bf20	ok	claude-opus-5-5 2026-11-22	An order to εσύ followed by και θα εξηγήσω: imperative.
+ακούω|imperativeSimple.active|2sg	2878122	1f596469b5f3bf20	ok	claude-opus-5-5 2026-11-29	aspect
 ακούω|imperfect.active|1sg	7798883	6782790b19ab4e9d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ακούω|perfect.active|1sg	5453977	1d25e71d803a9930	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ακούω|perfect.active|2pl	13444522	8201fb1a5b756c78	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -263,7 +269,9 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 αναγνωρίζω|imperativeSimple.active|2sg	2417620	dc28b8c70bc65c03	no	claude-opus-5-5 2026-11-22	Δεν makes αναγνώρισε an aorist statement, not an order.
 αναγνωρίζω|present.active|3sg	1383550	2e36d66855a53ee6	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αναζητάω|future.active|1sg	11550011	0cc52d0f7ef692ef	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+αναζητάω|imperativeContinuous.active|2sg	2000015176	634425722f7d5234	ok	claude-opus-5-5 2026-11-29	aspect
 αναζητάω|imperativeSimple.active|2pl	7705456	4db4aa0b2c271856	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: brand: it names Wikipedia.
+αναζητάω|imperativeSimple.active|2sg	2000004883	97982796900aec7c	ok	claude-opus-5-5 2026-11-29	aspect
 αναζητάω|imperfect.active|1pl	4839056	92c89f5a18648917	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αναζητάω|present.active|3pl	12147170	05100776a515d85a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αναζητάω|present.active|3sg	12455093	20c10cce0a2a4c34	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -291,20 +299,56 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 αναφέρομαι|perfect.passive|3pl	5375417	7eb718b2e3926faf	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αναφέρομαι|present.passive|2sg	5286056	6ebfea4a31da6378	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αναφέρομαι|present.passive|3sg	10165040	dbd4f7e64e8ecd71	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+αναφέρω|aorist.active|1pl	2000001069	8641b94583e02701	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|aorist.active|1sg	2000001066	4f9a73dda56713f1	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|aorist.active|2pl	2000001070	5df926600134d323	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|aorist.active|2sg	2000001067	c55fb0fa64d25b31	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|aorist.active|3pl	2000001071	f70c0edd2f60eb85	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|aorist.active|3sg	5286080	5556e7fa8cbbff46	no	claude-opus-5-5 2026-11-22	No point in time, so ανέφερε can be the imperfect (was citing).
+αναφέρω|aorist.active|3sg	2000001068	d4a138939283cad7	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|future.active|1pl	2000001075	b3a4996214e8dd9c	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|future.active|1sg	2000001072	f5856999d0249c21	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|future.active|2pl	2000001076	c24ac2821f54b605	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|future.active|2sg	2000001073	ba4c5dde704b5a52	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|future.active|3pl	2000001077	39c4485d1f0704e3	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|future.active|3sg	2000001074	30972016842f1002	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|futureContinuous.active|1pl	2000001075	b3a4996214e8dd9c	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+αναφέρω|futureContinuous.active|1pl	2000021238	d916cc861d336a2f	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|futureContinuous.active|1sg	2000001072	f5856999d0249c21	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 αναφέρω|futureContinuous.active|2pl	2000001076	c24ac2821f54b605	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 αναφέρω|futureContinuous.active|2sg	2000001073	ba4c5dde704b5a52	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 αναφέρω|futureContinuous.active|3pl	2000001077	39c4485d1f0704e3	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+αναφέρω|futureContinuous.active|3pl	2000021239	55b9b63f757aac15	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|futureContinuous.active|3sg	2000001074	30972016842f1002	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+αναφέρω|imperativeContinuous.active|2pl	2000004757	635055338e9835c3	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|imperativeContinuous.active|2sg	2000004756	f77075feae55d15c	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|imperativeSimple.active|2pl	2000001079	67d74886211cfee3	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|imperativeSimple.active|2sg	2000001078	acfc3d9bf6483632	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|imperfect.active|1pl	2000004753	108e7dca2bb8eca5	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|imperfect.active|1sg	2000004750	ae61592bbf023f17	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|imperfect.active|2pl	2000004754	a2f7b333657ab8ea	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|imperfect.active|2sg	2000004751	3c6535e9411e3033	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|imperfect.active|3pl	2000004755	e8e197018e4ba66a	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|imperfect.active|3sg	2000004752	2df655978a8a1b2c	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|present.active|3sg	7763275	71acf1bf763f9b68	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αναφέρω|subjunctiveContinuous.active|1pl	2000001083	9447eb643019dd13	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+αναφέρω|subjunctiveContinuous.active|1pl	2000021240	b5ee3233a2bc4fe8	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|subjunctiveContinuous.active|1sg	2000001080	d45d9039c0925482	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+αναφέρω|subjunctiveContinuous.active|1sg	2000021241	0c02fb705f0acf6d	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|subjunctiveContinuous.active|2pl	2000001084	490167e13afc65d7	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+αναφέρω|subjunctiveContinuous.active|2pl	2000021242	4380bf229229b184	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|subjunctiveContinuous.active|2sg	2000001081	dfadb6111bfa11b0	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+αναφέρω|subjunctiveContinuous.active|2sg	2000021243	d9ab4c7e52530397	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|subjunctiveContinuous.active|3pl	2000001085	89a99f4536d119d2	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+αναφέρω|subjunctiveContinuous.active|3pl	2000021244	5f1fabb745e368df	ok	claude-opus-5-5 2026-11-29	aspect
 αναφέρω|subjunctiveContinuous.active|3sg	2000001082	e5597be09dd5f662	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+αναφέρω|subjunctiveContinuous.active|3sg	2000021245	533e76de2a5fd85a	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|subjunctiveSimple.active|1pl	2000001083	9447eb643019dd13	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|subjunctiveSimple.active|1sg	2000001080	d45d9039c0925482	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|subjunctiveSimple.active|2pl	2000001084	490167e13afc65d7	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|subjunctiveSimple.active|2sg	2000001081	dfadb6111bfa11b0	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|subjunctiveSimple.active|3pl	2000001085	89a99f4536d119d2	ok	claude-opus-5-5 2026-11-29	aspect
+αναφέρω|subjunctiveSimple.active|3sg	2000001082	e5597be09dd5f662	ok	claude-opus-5-5 2026-11-29	aspect
 αναχωρώ|future.active|3sg	9872002	ce3dfc13a33907c3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αναχωρώ|present.active|1pl	2456764	bbccfb2d5d366c7f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αναχωρώ|present.active|3sg	2466736	c2a53c6154bf279c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -356,6 +400,11 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 αξίζω|present.active|2sg	4327585	8599da984306621f	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a saying about languages told as a proverb.
 αξίζω|present.active|3pl	4708994	cdba699f17b84773	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αξίζω|present.active|3sg	5514052	71c02d66121cda8c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+απέχω|aorist.active|2sg	2000008481	aa9351674f5b039d	ok	claude-opus-5-5 2026-11-29	aspect
+απέχω|imperfect.active|1sg	2000004897	11d818faa82bf5fe	ok	claude-opus-5-5 2026-11-29	aspect
+απέχω|imperfect.active|2sg	2000012643	ebd3551beba0acf1	ok	claude-opus-5-5 2026-11-29	aspect
+απέχω|imperfect.active|3pl	2000012646	8894aa8e408167d3	ok	claude-opus-5-5 2026-11-29	aspect
+απέχω|imperfect.active|3sg	2000004898	7d4d6ec81ce8b091	ok	claude-opus-5-5 2026-11-29	aspect
 απέχω|present.active|3sg	10165186	6bff9fef7c7aae1c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 απαγορεύω|aorist.active|3pl	11357563	b33be4792030953b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 απαγορεύω|aorist.passive|3sg	11357594	b58fd6bbc6f8f21c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -372,8 +421,10 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 απαντάω|aorist.active|2sg	2858143	349903067d1de76d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 απαντάω|aorist.active|3pl	12249526	46c1e39163be2d65	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 απαντάω|aorist.active|3sg	2939222	65ac03235224eb39	ok	claude-opus-5-5 2026-11-22	The subject Κανένας and δεν fix the aorist.
+απαντάω|imperativeContinuous.active|2sg	2000004901	9994bc7abfbad1a9	ok	claude-opus-5-5 2026-11-29	aspect
 απαντάω|imperativeSimple.active|2pl	2866886	6bc4c21cbf3b6c90	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 απαντάω|imperativeSimple.active|2sg	2939222	65ac03235224eb39	no	claude-opus-5-5 2026-11-22	The subject Κανένας makes απάντησε an aorist third person.
+απαντάω|imperativeSimple.active|2sg	2000002854	708e4b90b83ea4a3	ok	claude-opus-5-5 2026-11-29	aspect
 απαντάω|perfect.active|3sg	2161983	a077c38a9f1a7d55	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 απαντάω|present.active|2pl	5562777	7bd7169c37b1534d	ok	claude-opus-5-5 2026-11-22	A question to εσείς: present.
 απαντάω|present.active|3sg	7055790	7db46413ac255310	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -402,11 +453,44 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 απογοητεύω|aorist.passive|3sg	2466547	d8fca70caf8a4e56	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 απογοητεύω|subjunctiveSimple.active|1sg	11322850	6975d7353dabb3a8	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 απογοητεύω|subjunctiveSimple.active|2sg	4707024	bc8112a942f548dc	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+αποθαρρύνω|aorist.active|1pl	2000004906	2a3e48e7d364c1df	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|aorist.active|1sg	2000004907	ec36099d0a1a6b72	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|aorist.active|2pl	2000004908	c67e445b5b1af61c	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|aorist.active|2sg	2000010169	38d37107738a0f34	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|aorist.active|3pl	2000010170	3986e1b2d897d921	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|aorist.active|3sg	2000010171	206bbc5df26bacdd	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|future.active|1pl	2000005161	2089ee79e3e1c42c	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|future.active|1sg	2000005148	c1e609c356a6977e	ok	claude-opus-5-5 2026-11-29	aspect
 αποθαρρύνω|future.active|2pl	2000005162	a04c082d12e08e02	no	claude-opus-5-5 2026-11-26	form: a repeated or ongoing frame (συνέχεια) reads as the continuous, not this simple cell.
+αποθαρρύνω|future.active|2pl	2000010172	1f489e48c19c3f76	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|future.active|2sg	2000005154	b6f6fd870350b6c2	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|future.active|3pl	2000010173	ead8507b73a2d5c7	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|future.active|3sg	2000010174	62755473b6dacf6d	ok	claude-opus-5-5 2026-11-29	aspect
 αποθαρρύνω|futureContinuous.active|1pl	2000005161	2089ee79e3e1c42c	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+αποθαρρύνω|futureContinuous.active|1sg	2000005151	217acc8d1ed31f4f	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|futureContinuous.active|2pl	2000005162	a04c082d12e08e02	ok	claude-opus-5-5 2026-11-29	aspect
 αποθαρρύνω|futureContinuous.active|2sg	2000005154	b6f6fd870350b6c2	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+αποθαρρύνω|futureContinuous.active|3pl	2000020214	d50f7fb60718a74e	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|imperfect.active|1pl	2000004909	f76f87415718458b	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|imperfect.active|1sg	2000004910	b3d1985bc5852349	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|imperfect.active|2pl	2000015768	71482eee3b609c97	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|imperfect.active|2sg	2000015766	c824a7895230be1d	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|imperfect.active|3pl	2000015769	8497d4cf8f29660d	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|imperfect.active|3sg	2000015767	d860422a2d4583ce	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|subjunctiveContinuous.active|1pl	2000020217	7ef9f9a7617fc692	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|subjunctiveContinuous.active|1sg	2000020215	81d3a2416343477a	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|subjunctiveContinuous.active|2pl	2000020218	776260e296f6aef0	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|subjunctiveContinuous.active|2sg	2000005147	9ab450b379c16af1	ok	claude-opus-5-5 2026-11-29	aspect
 αποθαρρύνω|subjunctiveContinuous.active|3pl	2000005149	d98cc614356c60b3	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too) (one attempt to talk me out of it).
+αποθαρρύνω|subjunctiveContinuous.active|3pl	2000020219	55d985594a8d77e5	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|subjunctiveContinuous.active|3sg	2000020216	96208f07ef5d1f2b	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|subjunctiveSimple.active|1pl	2000010186	0259f300906ce81d	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|subjunctiveSimple.active|1sg	2000010187	33082d68be942a00	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|subjunctiveSimple.active|2pl	2000010188	fc74ad06b667b8ba	ok	claude-opus-5-5 2026-11-29	aspect
 αποθαρρύνω|subjunctiveSimple.active|2sg	2000005147	9ab450b379c16af1	no	claude-opus-5-5 2026-11-26	form: a repeated or ongoing frame (συνέχεια) reads as the continuous, not this simple cell.
+αποθαρρύνω|subjunctiveSimple.active|2sg	2000010189	167694ccf64715af	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|subjunctiveSimple.active|3pl	2000005149	d98cc614356c60b3	ok	claude-opus-5-5 2026-11-29	aspect
+αποθαρρύνω|subjunctiveSimple.active|3sg	2000010190	9c173e0abd850ec9	ok	claude-opus-5-5 2026-11-29	aspect
 αποκτώ|aorist.active|3pl	13760105	3cdb5d2ae3a56bc4	ok	claude-opus-5-5 2026-11-22	Τελικά and one finished event fix the aorist they had.
 αποκτώ|aorist.active|3sg	2212142	c75f1044d490ab41	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: «απ΄τον» uses a tonos for the apostrophe and lacks the space: «απ' τον».
 αποκτώ|aorist.active|3sg	2998359	90e13aaf118d034a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -448,34 +532,66 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 αποφεύγω|subjunctiveSimple.active|2sg	13025597	0a1e38908bebf451	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αποφεύγω|subjunctiveSimple.passive|3sg	12328561	0922cd58cbe4b568	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αράζω|future.active|2sg	7762472	675471e0e51a37d3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+αρέσω|aorist.active|1pl	2000000250	9d14b865cf2640c2	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|aorist.active|1sg	7055773	b29b616ddcdbc4e2	no	claude-opus-5-5 2026-11-22	No time word, so άρεσα can be the imperfect.
+αρέσω|aorist.active|1sg	2000000247	3edb00ed7929420b	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|aorist.active|2pl	11201978	e45de16df95076b5	no	claude-opus-5-5 2026-11-22	No time word, so αρέσατε can be the imperfect.
+αρέσω|aorist.active|2pl	2000000251	55523b219b4563c8	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|aorist.active|2sg	11201973	eacfccad70f78144	no	claude-opus-5-5 2026-11-22	No time word, so άρεσες can be the imperfect.
+αρέσω|aorist.active|2sg	2000000248	d09d6a42405053cc	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|aorist.active|3pl	7766746	ea43db958c0b70ef	no	claude-opus-5-5 2026-11-22	A general liking for puzzles reads as the imperfect.
+αρέσω|aorist.active|3pl	2000000252	9501368d513dbb94	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|aorist.active|3sg	2196052	b4a4d74b080c8a56	no	claude-opus-5-5 2026-11-22	A lasting dislike of travel reads as the imperfect.
-αρέσω|future.active|3sg	3043806	bb0a67f6fd9aa326	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+αρέσω|aorist.active|3sg	2000000249	6b432b733dc1da5f	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|future.active|1pl	2000000255	b536ae444b79381b	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|future.active|1sg	2000000253	285f1e70efc4c249	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|future.active|2pl	2000000256	6b4cf4d3c31aaab5	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|future.active|2sg	2000000254	288d4e623605c721	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|future.active|3pl	2000000257	87563c18d5d46181	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|future.active|3sg	3043806	bb0a67f6fd9aa326	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|futureContinuous.active|1pl	2000000255	b536ae444b79381b	no	claude-opus-5-5 2026-11-26	form: one result on meeting, the simple future (Russian «понравимся»).
 αρέσω|futureContinuous.active|1sg	2000000253	285f1e70efc4c249	no	claude-opus-5-5 2026-11-26	form: whether her parents will like me on meeting is one result, the simple future (Russian «понравлюсь»).
+αρέσω|futureContinuous.active|1sg	2000021253	1fec1b489554707b	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|futureContinuous.active|2pl	2000000256	6b4cf4d3c31aaab5	no	claude-opus-5-5 2026-11-26	form: one result on meeting, the simple future (Russian «понравитесь»).
 αρέσω|futureContinuous.active|2sg	2000000254	288d4e623605c721	no	claude-opus-5-5 2026-11-26	form: one result on meeting, the simple future (Russian «понравишься»).
+αρέσω|futureContinuous.active|2sg	2000021254	18fac47faae835f9	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|futureContinuous.active|3pl	2000000257	87563c18d5d46181	no	claude-opus-5-5 2026-11-26	form: one impression when the sweets are tasted, the simple future (Russian «понравятся»).
-αρέσω|futureContinuous.active|3sg	3043806	bb0a67f6fd9aa326	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+αρέσω|futureContinuous.active|3pl	2000021255	f7fa9cc8d1bfbf25	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|futureContinuous.active|3sg	3043806	bb0a67f6fd9aa326	no	claude-opus-5-5 2026-11-29	aspect: Same sentence in both cells; liking the wine when you taste it is one result.
+αρέσω|futureContinuous.active|3sg	2000023342	1d2e96cc3ea6fb8a	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|imperativeSimple.active|2sg	2196052	b4a4d74b080c8a56	no	claude-opus-5-5 2026-11-22	Δεν του άρεσε is a past statement, not an order to εσύ.
+αρέσω|imperfect.active|1pl	2000004917	b5abcd12d561271e	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|imperfect.active|1sg	2000012725	0d41c1b2a4e7f066	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|imperfect.active|2pl	2000012727	170e01f0a76c889c	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|imperfect.active|2sg	2000012726	88099472dd1f6410	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|imperfect.active|3pl	2000012728	ecb323612deff300	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|imperfect.active|3sg	2000004918	b0390f3b403a24cb	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|present.active|2pl	5466066	c2a709e0c42f982b	ok	claude-opus-5-5 2026-11-22	The clitic μου before the verb makes a present statement.
 αρέσω|present.active|2sg	5466062	9ad6432d4bb6d610	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αρέσω|present.active|3pl	4945615	52e252623b6d329b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αρέσω|present.active|3sg	3031411	3ca9fc91eb2e3ddb	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: final ν or apostrophe spelling (στην, μην, δεν before a vowel or κ π τ ξ ψ μπ ντ γκ τσ τζ; ’ not ΄).
 αρέσω|present.active|3sg	3053419	07ed51901ba00a1e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αρέσω|subjunctiveContinuous.active|1pl	2000000260	80b4c49381e0a723	no	claude-opus-5-5 2026-11-26	form: making one good impression, the simple να (Russian «понравиться»).
+αρέσω|subjunctiveContinuous.active|1pl	2000021803	a1d8b4d87520f7d4	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|subjunctiveContinuous.active|1sg	2000000258	c5c1e69d509cfd1d	no	claude-opus-5-5 2026-11-26	form: making one good impression, the simple να (Russian «понравиться»).
+αρέσω|subjunctiveContinuous.active|1sg	2000021256	86f7c0cb087c8379	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|subjunctiveContinuous.active|2pl	2000000261	9491cca53ff51e47	no	claude-opus-5-5 2026-11-26	form: making one good impression, the simple να (Russian «понравились»).
+αρέσω|subjunctiveContinuous.active|2pl	2000021797	888bf7847a338b5d	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|subjunctiveContinuous.active|2sg	2000000259	0a61dec3508eecaa	no	claude-opus-5-5 2026-11-26	form: no marker of an ongoing state; it reads, and the Russian «понравиться» translates it, as one impression.
+αρέσω|subjunctiveContinuous.active|2sg	2000021257	e4a48ea08e7b0177	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|subjunctiveContinuous.active|3pl	1300864	a6d180e029b7c353	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: «so that people like it» should be «like them»; the pronoun does not agree with movies.
-αρέσω|subjunctiveContinuous.active|3pl	11253746	d11f250743daa107	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-αρέσω|subjunctiveContinuous.active|3sg	7776446	828f13b7b2fe8ff7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+αρέσω|subjunctiveContinuous.active|3pl	11253746	d11f250743daa107	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|subjunctiveContinuous.active|3sg	7776446	828f13b7b2fe8ff7	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|subjunctiveSimple.active|1pl	2000000260	80b4c49381e0a723	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|subjunctiveSimple.active|1sg	2000000258	c5c1e69d509cfd1d	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|subjunctiveSimple.active|2pl	2000000261	9491cca53ff51e47	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|subjunctiveSimple.active|2sg	2000000259	0a61dec3508eecaa	no	claude-opus-5-5 2026-11-29	aspect: The simple example reads as a lasting wish to be liked by everyone, not one occasion.
+αρέσω|subjunctiveSimple.active|2sg	2000023382	00c8814d7e3ea5e1	ok	claude-opus-5-5 2026-11-29	aspect
 αρέσω|subjunctiveSimple.active|3pl	1300864	a6d180e029b7c353	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: «so that people like it» should be «like them»; the pronoun does not agree with movies.
-αρέσω|subjunctiveSimple.active|3pl	11253746	d11f250743daa107	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-αρέσω|subjunctiveSimple.active|3sg	7776446	828f13b7b2fe8ff7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+αρέσω|subjunctiveSimple.active|3pl	11253746	d11f250743daa107	no	claude-opus-5-5 2026-11-29	aspect: Same sentence in both cells; a lasting dislike of olives is a state, not one act.
+αρέσω|subjunctiveSimple.active|3pl	2000023383	3e0587dbd59c2d07	ok	claude-opus-5-5 2026-11-29	aspect
+αρέσω|subjunctiveSimple.active|3sg	7776446	828f13b7b2fe8ff7	no	claude-opus-5-5 2026-11-29	aspect: Same sentence in both cells; epistemic πρέπει να about a present state reads imperfective, not one act.
+αρέσω|subjunctiveSimple.active|3sg	2000023343	36d28cdf75240f08	ok	claude-opus-5-5 2026-11-29	aspect
 αργώ|aorist.active|1pl	7323854	16b3a1ae7a213e9e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αργώ|aorist.active|1sg	4938969	0e25c410f0967b6d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αργώ|aorist.active|2pl	5634671	5d718b097380f7e3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -754,10 +870,12 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 βοηθάω|futureContinuous.active|1sg	7764299	5b0e896a4ed3fdd7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 βοηθάω|imperativeContinuous.active|2sg	7772201	c9cd32a6a5d04755	no	claude-opus-5-5 2026-11-26	form: a one-off request for help with one task, the simple imperative's job.
 βοηθάω|imperativeContinuous.active|2sg	7788418	c3f244d6aa0b781b	no	claude-opus-5-5 2026-11-26	form: a one-off request for help with one task, the simple imperative's job.
+βοηθάω|imperativeContinuous.active|2sg	2000021258	8f5fe8590a50edaf	ok	claude-opus-5-5 2026-11-29	aspect
 βοηθάω|imperativeSimple.active|2pl	5300850	15c4224074ea9685	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 βοηθάω|imperativeSimple.active|2sg	425913	0f7967ca78c4f11d	no	claude-opus-5-5 2026-11-22	The clitic με before the verb makes βοήθησε an aorist, not an order.
 βοηθάω|imperativeSimple.active|2sg	7772201	c9cd32a6a5d04755	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Βοήθα is the continuous imperative; the simple imperative is βοήθησε.
 βοηθάω|imperativeSimple.active|2sg	7788418	c3f244d6aa0b781b	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Βοήθα is the continuous imperative; the simple one is βοήθησε.
+βοηθάω|imperativeSimple.active|2sg	2000000220	ea3531dff1002588	ok	claude-opus-5-5 2026-11-29	aspect
 βοηθάω|perfect.active|2sg	13430366	cf2117cbd2ff342a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 βοηθάω|perfect.active|3sg	5485900	0e559f53764a61d8	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 βοηθάω|present.active|2pl	5576787	af9cf3256dad8fda	ok	claude-opus-5-5 2026-11-22	A question to εσείς: present.
@@ -897,7 +1015,8 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 γελάω|aorist.active|1sg	5358529	7948e39170b09d57	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 γελάω|aorist.active|3pl	5457955	cdba77d6997586cd	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 γελάω|aorist.active|3sg	1556505	cf11719e15760b59	ok	claude-opus-5-5 2026-11-22	The subject Αυτός fixes the aorist.
-γελάω|imperativeContinuous.active|2sg	8239728	020af6aa4c34c9f8	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+γελάω|imperativeContinuous.active|2sg	8239728	020af6aa4c34c9f8	no	claude-opus-5-5 2026-11-29	aspect: a one-off call (the reviewer's read)
+γελάω|imperativeContinuous.active|2sg	2000023397	d51c62da7808a682	ok	claude-opus-5-5 2026-11-29	aspect
 γελάω|imperativeSimple.active|2sg	1556505	cf11719e15760b59	no	claude-opus-5-5 2026-11-22	The subject Αυτός makes γέλασε an aorist third person.
 γελάω|imperfect.active|1pl	2000004934	599e3c0c3ccdc77e	ok	claude-opus-5-5 2026-11-26	
 γελάω|imperfect.active|1sg	11458311	d8d4fb48c065c786	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -935,6 +1054,8 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 γιορτάζω|present.active|3sg	5309221	a2596fed0d7d45f0	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 γκρινιάζω|present.active|3sg	4703666	30aacaf664e2ce81	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 γκρινιάζω|subjunctiveContinuous.active|2sg	4593573	221e7dbd34068e6c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+γλεντάω|imperativeContinuous.active|2sg	2000014271	cbcc3f35e38fac23	ok	claude-opus-5-5 2026-11-29	aspect
+γλεντάω|imperativeSimple.active|2sg	2000004939	a770c7dab3b9ecda	ok	claude-opus-5-5 2026-11-29	aspect
 γνωρίζω|aorist.active|1sg	6159289	7464c512f0039be1	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 γνωρίζω|aorist.active|2sg	1321795	c2441683f3edcc33	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 γνωρίζω|aorist.active|3sg	12992630	6ba0b885e5846625	ok	claude-opus-5-5 2026-11-22	Δεν and ποτέ rule out an imperative: aorist he never knew.
@@ -1173,10 +1294,27 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 διατηρούμαι|present.passive|3sg	7791804	873a8d2109d7aada	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 διατηρούμαι|subjunctiveContinuous.passive|2sg	7768039	ace78660489da9d6	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 διαφέρω|future.active|3pl	2000005165	744b2c3dbe25e6fc	no	claude-opus-5-5 2026-11-26	form: a repeated or ongoing frame (από εβδομάδα σε εβδομάδα) reads as the continuous, not this simple cell.
+διαφέρω|future.active|3pl	2000010757	e3352622d074f378	ok	claude-opus-5-5 2026-11-29	aspect
 διαφέρω|future.active|3sg	2000005157	b8279f733cd21bbc	no	claude-opus-5-5 2026-11-26	form: a repeated or ongoing frame (από μήνα σε μήνα) reads as the continuous, not this simple cell.
+διαφέρω|future.active|3sg	2000010758	1979c55ef8647a77	ok	claude-opus-5-5 2026-11-29	aspect
+διαφέρω|futureContinuous.active|1pl	2000020493	07541a7a96d484dd	ok	claude-opus-5-5 2026-11-29	aspect
+διαφέρω|futureContinuous.active|3pl	2000005165	744b2c3dbe25e6fc	ok	claude-opus-5-5 2026-11-29	aspect
+διαφέρω|futureContinuous.active|3sg	2000005157	b8279f733cd21bbc	ok	claude-opus-5-5 2026-11-29	aspect
+διαφέρω|imperfect.active|1pl	2000014364	c58c5ae7c1ada04d	ok	claude-opus-5-5 2026-11-29	aspect
+διαφέρω|imperfect.active|1sg	2000014361	64198ec5ff3a42b5	ok	claude-opus-5-5 2026-11-29	aspect
+διαφέρω|imperfect.active|2pl	2000014365	ac838cd0fd9e2627	ok	claude-opus-5-5 2026-11-29	aspect
+διαφέρω|imperfect.active|2sg	2000014362	30c0a3a119c1c36f	ok	claude-opus-5-5 2026-11-29	aspect
+διαφέρω|imperfect.active|3pl	2000014366	56cf76240600ee6c	ok	claude-opus-5-5 2026-11-29	aspect
+διαφέρω|imperfect.active|3sg	2000014363	1bcd1f288189625c	ok	claude-opus-5-5 2026-11-29	aspect
 διαφέρω|present.active|3pl	7810554	16a82bd572025049	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+διαφέρω|subjunctiveContinuous.active|1pl	2000005150	813c5d47d7ab72d8	ok	claude-opus-5-5 2026-11-29	aspect
+διαφέρω|subjunctiveContinuous.active|1sg	2000020494	f041d109ffe7b4dd	ok	claude-opus-5-5 2026-11-29	aspect
+διαφέρω|subjunctiveContinuous.active|2sg	2000005163	f9c0cd2bbdcdcff8	ok	claude-opus-5-5 2026-11-29	aspect
+διαφέρω|subjunctiveContinuous.active|3pl	2000020496	54dd4998e77a8cf5	ok	claude-opus-5-5 2026-11-29	aspect
+διαφέρω|subjunctiveContinuous.active|3sg	2000020495	f278c9f06fabd19b	ok	claude-opus-5-5 2026-11-29	aspect
 διαφέρω|subjunctiveSimple.active|1pl	2000005150	813c5d47d7ab72d8	no	claude-opus-5-5 2026-11-26	form: a repeated or ongoing frame (συχνά) reads as the continuous, not this simple cell.
 διαφέρω|subjunctiveSimple.active|2sg	2000005163	f9c0cd2bbdcdcff8	no	claude-opus-5-5 2026-11-26	form: a repeated or ongoing frame (μου αρέσει πάντα να) reads as the continuous, not this simple cell.
+διαφέρω|subjunctiveSimple.active|3sg	2000010762	01896ce1aef41f5b	ok	claude-opus-5-5 2026-11-29	aspect
 διαφωνώ|aorist.active|3sg	5479733	22e0a3039162f3f9	ok	claude-opus-5-5 2026-11-22	The subject Ποιος fixes the aorist.
 διαφωνώ|imperativeSimple.active|2sg	5479733	22e0a3039162f3f9	no	claude-opus-5-5 2026-11-22	The subject Ποιος makes διαφώνησε an aorist third person.
 διαφωνώ|present.active|2pl	5615707	13a8ac0e6a1c461f	ok	claude-opus-5-5 2026-11-22	A question to εσείς: present.
@@ -1346,10 +1484,23 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 εμφανίζομαι|imperfect.passive|3sg	4945586	462fc586d4552db6	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 εμφανίζομαι|present.passive|3pl	11248441	8dfae2a26027c006	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 εμφανίζομαι|present.passive|3sg	5523261	611e79e06424662b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+ενδιαφέρω|aorist.active|3pl	2000003840	07f02d07f17d6991	ok	claude-opus-5-5 2026-11-29	aspect
+ενδιαφέρω|aorist.active|3sg	2000003839	5e1ec824e32cd7ad	ok	claude-opus-5-5 2026-11-29	aspect
 ενδιαφέρω|aorist.passive|3sg	5414397	63c0e89e0cd70399	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+ενδιαφέρω|future.active|2sg	2000003841	d0877286aa38be70	ok	claude-opus-5-5 2026-11-29	aspect
+ενδιαφέρω|future.active|3pl	2000003843	9097f1af09ba81d4	ok	claude-opus-5-5 2026-11-29	aspect
+ενδιαφέρω|future.active|3sg	2000003842	ec50eb36a01ba373	ok	claude-opus-5-5 2026-11-29	aspect
 ενδιαφέρω|futureContinuous.active|2sg	2000003841	d0877286aa38be70	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 ενδιαφέρω|futureContinuous.active|3pl	2000003843	9097f1af09ba81d4	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+ενδιαφέρω|futureContinuous.active|3pl	2000021259	c6e80837485d820c	ok	claude-opus-5-5 2026-11-29	aspect
 ενδιαφέρω|futureContinuous.active|3sg	2000003842	ec50eb36a01ba373	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+ενδιαφέρω|futureContinuous.active|3sg	2000021260	23369cab73001c3d	ok	claude-opus-5-5 2026-11-29	aspect
+ενδιαφέρω|imperfect.active|1pl	2000012762	479735664499ed13	ok	claude-opus-5-5 2026-11-29	aspect
+ενδιαφέρω|imperfect.active|1sg	2000004965	939ef3e450f4b5db	ok	claude-opus-5-5 2026-11-29	aspect
+ενδιαφέρω|imperfect.active|2pl	2000012763	64228a5f993aab69	ok	claude-opus-5-5 2026-11-29	aspect
+ενδιαφέρω|imperfect.active|2sg	2000012760	6141afa3f359cb61	ok	claude-opus-5-5 2026-11-29	aspect
+ενδιαφέρω|imperfect.active|3pl	2000012764	4b5aee0b227a59d4	ok	claude-opus-5-5 2026-11-29	aspect
+ενδιαφέρω|imperfect.active|3sg	2000012761	fccad60e6a324a7d	ok	claude-opus-5-5 2026-11-29	aspect
 ενδιαφέρω|present.active|3pl	3577876	ed194929482e1949	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a line from Cavafy's poem "Μάρτιαι Ειδοί".
 ενδιαφέρω|present.active|3sg	5538005	373732a19df2b01a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ενδιαφέρω|present.passive|1sg	2410479	d617fee4ea042d95	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -1357,9 +1508,17 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 ενδιαφέρω|present.passive|3sg	3040485	04a8c01cfedc916e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ενδιαφέρω|subjunctiveContinuous.active|1pl	2000003846	92b4b2b857207ca9	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
 ενδιαφέρω|subjunctiveContinuous.active|1sg	2000003844	5d24fdc9016ef39f	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too) (get the children interested).
+ενδιαφέρω|subjunctiveContinuous.active|1sg	2000021261	5c76068fa23e51cd	ok	claude-opus-5-5 2026-11-29	aspect
 ενδιαφέρω|subjunctiveContinuous.active|2pl	2000003847	ba6c47868837280e	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too) (get the children interested).
 ενδιαφέρω|subjunctiveContinuous.active|3pl	2000003848	e569a89b550ea2d0	no	claude-opus-5-5 2026-11-26	translation: the English "will interest" and the Russian «заинтересуют» give a one-time result, not the lasting property of the continuous.
+ενδιαφέρω|subjunctiveContinuous.active|3pl	2000021262	110a12096259d47b	ok	claude-opus-5-5 2026-11-29	aspect
 ενδιαφέρω|subjunctiveContinuous.active|3sg	2000003845	7aedc5d8bc648337	no	claude-opus-5-5 2026-11-26	form: a bare possibility with no marker reads as one result (Russian «заинтересовать» is perfective).
+ενδιαφέρω|subjunctiveContinuous.active|3sg	2000021263	be6355114d89fe2c	ok	claude-opus-5-5 2026-11-29	aspect
+ενδιαφέρω|subjunctiveSimple.active|1pl	2000003846	92b4b2b857207ca9	ok	claude-opus-5-5 2026-11-29	aspect
+ενδιαφέρω|subjunctiveSimple.active|1sg	2000003844	5d24fdc9016ef39f	ok	claude-opus-5-5 2026-11-29	aspect
+ενδιαφέρω|subjunctiveSimple.active|2pl	2000003847	ba6c47868837280e	ok	claude-opus-5-5 2026-11-29	aspect
+ενδιαφέρω|subjunctiveSimple.active|3pl	2000003848	e569a89b550ea2d0	ok	claude-opus-5-5 2026-11-29	aspect
+ενδιαφέρω|subjunctiveSimple.active|3sg	2000003845	7aedc5d8bc648337	ok	claude-opus-5-5 2026-11-29	aspect
 ενημερώνω|present.active|3pl	2369305	c092aad7b59bc9da	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 εννοώ|imperfect.active|3sg	7785033	687a8653f4254385	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: The Greek is past imperfect but the English is present tense, and με αυτό is dropped.
 εννοώ|present.active|1pl	9211806	989ca02294decd69	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: δεν εννοούμε is present, but the English says didn't mean.
@@ -1523,6 +1682,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 εργάζομαι|subjunctiveSimple.passive|2sg	4462724	356377836a3a2324	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 εργάζομαι|subjunctiveSimple.passive|3pl	5530473	5318d8c1dccd0b54	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 εργάζομαι|subjunctiveSimple.passive|3sg	5459885	defd58adf1100458	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+ερευνάω|imperativeSimple.active|2sg	2000006568	e1ac4e03446b05c6	ok	claude-opus-5-5 2026-11-29	aspect
 ερευνάω|present.active|3pl	11543764	40d22413a759b5d9	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ερευνάω|present.active|3sg	11553816	c724186f2313c235	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ερωτεύομαι|aorist.passive|1sg	11360719	dac787f13c54abc4	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -1567,11 +1727,13 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 ζητάω|aorist.active|3sg	2830656	c04137fa99ae550c	ok	claude-opus-5-5 2026-11-22	The subject Αυτή fixes the aorist.
 ζητάω|aorist.passive|3sg	4707005	25265624190e591b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ζητάω|future.active|1sg	7795395	10b1cdbe57b853b3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-ζητάω|imperativeContinuous.active|2sg	5410111	13c0f40acef9048e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+ζητάω|imperativeContinuous.active|2sg	5410111	13c0f40acef9048e	no	claude-opus-5-5 2026-11-29	aspect: A one-off request to ask Tom once, not a habit or general instruction.
+ζητάω|imperativeContinuous.active|2sg	2000023344	5796f120b3991b3b	ok	claude-opus-5-5 2026-11-29	aspect
 ζητάω|imperativeSimple.active|2pl	5410112	cfb5f85cb6de25cf	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ζητάω|imperativeSimple.active|2sg	2830656	c04137fa99ae550c	no	claude-opus-5-5 2026-11-22	The subject Αυτή makes ζήτησε an aorist third person.
 ζητάω|imperativeSimple.active|2sg	5410111	13c0f40acef9048e	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Ζήτα is the continuous imperative; the simple form is asked.
 ζητάω|imperativeSimple.active|2sg	9941409	98c1d88a02596cf7	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Ζήτα is the continuous imperative; the simple one is ζήτησε.
+ζητάω|imperativeSimple.active|2sg	2000000395	38bbfb554a4d2f42	ok	claude-opus-5-5 2026-11-29	aspect
 ζητάω|perfect.active|1sg	3765700	f92c4fa5852ab6f5	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ζητάω|perfect.active|3pl	10670422	60f2d121638e52a9	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ζητάω|perfect.active|3sg	5517178	6e4c128843b27c83	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -1727,26 +1889,43 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 κάθομαι|subjunctiveSimple.passive|3pl	9136622	8c57d9ab9543cc2f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κάθομαι|subjunctiveSimple.passive|3sg	7782681	2f8353d09820b506	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κάνω|aorist.active|1pl	3450488	25fecb5037267cc0	no	claude-opus-5-5 2026-11-22	No point in time, so κάναμε can be the imperfect (we were doing what we could).
+κάνω|aorist.active|1pl	2000000010	427dca48cbf0c8a2	ok	claude-opus-5-5 2026-11-29	aspect
 κάνω|aorist.active|1sg	3695698	d6e15577112fdb34	no	claude-opus-5-5 2026-11-22	No time word, so έκανα can be the imperfect as well.
+κάνω|aorist.active|1sg	2000000008	08e8c61fe3c11d97	ok	claude-opus-5-5 2026-11-29	aspect
 κάνω|aorist.active|2pl	3895515	2ebd0d50f19baf6f	no	claude-opus-5-5 2026-11-22	Τι κάνατε can mean what you did or what you were doing.
+κάνω|aorist.active|2pl	2000000011	134373ddc871d1cb	ok	claude-opus-5-5 2026-11-29	aspect
 κάνω|aorist.active|2sg	2022434	28cd3943f6bc1670	no	claude-opus-5-5 2026-11-22	No point in time, so έκανες can be read as the imperfect (you kept doing).
-κάνω|aorist.active|3pl	5284307	d69df224d731dc15	ok	claude-opus-5-5 2026-11-22	A single result with the perfective να αλλάξω fixes the aorist.
-κάνω|aorist.active|3sg	2456721	42bac3ad516a9f00	ok	claude-opus-5-5 2026-11-22	One definite mistake made once fixes the aorist.
-κάνω|future.active|1pl	2762694	4d5e2bfcf2b11c69	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|future.active|1sg	5573639	8b8dc4f5bca9cd83	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|future.active|2pl	5563099	fdea46b983f6bee7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|future.active|2sg	1521928	0b27ce34559d029c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|future.active|3pl	5576711	f96ee3f8e53dadb1	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|future.active|3sg	7782870	f6c9368a738d64a7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|futureContinuous.active|1pl	2762694	4d5e2bfcf2b11c69	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|futureContinuous.active|1sg	5573639	8b8dc4f5bca9cd83	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|futureContinuous.active|2pl	5563099	fdea46b983f6bee7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|futureContinuous.active|2sg	1521928	0b27ce34559d029c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|futureContinuous.active|3pl	5576711	f96ee3f8e53dadb1	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|futureContinuous.active|3sg	7782870	f6c9368a738d64a7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|imperativeContinuous.active|2sg	3033726	65dbf76e0de066ec	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κάνω|aorist.active|2sg	2000000009	bed88cca85cd7ca7	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|aorist.active|3pl	5284307	d69df224d731dc15	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|aorist.active|3sg	2456721	42bac3ad516a9f00	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|future.active|1pl	2762694	4d5e2bfcf2b11c69	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|future.active|1sg	5573639	8b8dc4f5bca9cd83	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|future.active|2pl	5563099	fdea46b983f6bee7	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|future.active|2sg	1521928	0b27ce34559d029c	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|future.active|3pl	5576711	f96ee3f8e53dadb1	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|future.active|3sg	7782870	f6c9368a738d64a7	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|futureContinuous.active|1pl	2762694	4d5e2bfcf2b11c69	no	claude-opus-5-5 2026-11-29	aspect: One visit, one act.
+κάνω|futureContinuous.active|1pl	2000023345	a42cf2a93bc36eab	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|futureContinuous.active|1sg	5573639	8b8dc4f5bca9cd83	no	claude-opus-5-5 2026-11-29	aspect: One promised act with no marker of habit or duration.
+κάνω|futureContinuous.active|1sg	2000023346	ddf43ae493ca1dbd	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|futureContinuous.active|2pl	5563099	fdea46b983f6bee7	no	claude-opus-5-5 2026-11-29	aspect: One promised act with no marker of habit or duration.
+κάνω|futureContinuous.active|2pl	2000023347	0ce462856514de0d	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|futureContinuous.active|2sg	1521928	0b27ce34559d029c	no	claude-opus-5-5 2026-11-29	aspect: One favour, one act.
+κάνω|futureContinuous.active|2sg	2000023348	ecbe5b5a1b47eee1	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|futureContinuous.active|3pl	5576711	f96ee3f8e53dadb1	no	claude-opus-5-5 2026-11-29	aspect: One act with no marker of habit or duration.
+κάνω|futureContinuous.active|3pl	2000023349	48332b3043a77837	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|futureContinuous.active|3sg	7782870	f6c9368a738d64a7	no	claude-opus-5-5 2026-11-29	aspect: One injection, one act.
+κάνω|futureContinuous.active|3sg	2000023350	e51b084ebd346caf	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|imperativeContinuous.active|2sg	3033726	65dbf76e0de066ec	no	claude-opus-5-5 2026-11-29	aspect: Bare request in both cells with no marker of habit or duration.
+κάνω|imperativeContinuous.active|2sg	2000023351	26a7770d5293c64a	ok	claude-opus-5-5 2026-11-29	aspect
 κάνω|imperativeSimple.active|2pl	5304345	1829d5b75638218b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|imperativeSimple.active|2sg	3033726	65dbf76e0de066ec	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κάνω|imperativeSimple.active|2sg	3033726	65dbf76e0de066ec	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|imperfect.active|1pl	2000015349	ba62e4187a45c3b5	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|imperfect.active|1sg	2000015346	aad7cc7272f12b7d	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|imperfect.active|2pl	2000015350	1f88c5d4ef3e7f8b	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|imperfect.active|2sg	2000015347	8785e9802a695641	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|imperfect.active|3pl	2000015351	2400eedb157e7cc0	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|imperfect.active|3sg	2000015348	81b684daa2934558	ok	claude-opus-5-5 2026-11-29	aspect
 κάνω|perfect.active|1pl	5371614	e809195571a00f7b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κάνω|perfect.active|1sg	5397310	57d97aa71285be2a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κάνω|perfect.active|2pl	2428072	46320e904a987262	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -1760,18 +1939,24 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 κάνω|present.active|2sg	1503750	ac5db862504ee60a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κάνω|present.active|3pl	2855815	74069d0c7feebdc4	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κάνω|present.active|3sg	1498286	a32a020bdb683b81	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|subjunctiveContinuous.active|1pl	5496646	7584c8def0773d9b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|subjunctiveContinuous.active|1sg	5307078	83fbbe1820bb17b8	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|subjunctiveContinuous.active|2pl	5636104	518a8a73f523bdfa	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|subjunctiveContinuous.active|2sg	5636103	d62021799a7203a3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|subjunctiveContinuous.active|3pl	7854197	0c97502e8dd8210e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|subjunctiveContinuous.active|3sg	3227726	5ef148bfb23c8acd	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|subjunctiveSimple.active|1pl	5496646	7584c8def0773d9b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|subjunctiveSimple.active|1sg	5307078	83fbbe1820bb17b8	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|subjunctiveSimple.active|2pl	5636104	518a8a73f523bdfa	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|subjunctiveSimple.active|2sg	5636103	d62021799a7203a3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|subjunctiveSimple.active|3pl	7854197	0c97502e8dd8210e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κάνω|subjunctiveSimple.active|3sg	3227726	5ef148bfb23c8acd	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κάνω|subjunctiveContinuous.active|1pl	5496646	7584c8def0773d9b	no	claude-opus-5-5 2026-11-29	aspect: One act with no marker of habit or duration.
+κάνω|subjunctiveContinuous.active|1pl	2000023352	e6a63d25902fb78f	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|subjunctiveContinuous.active|1sg	5307078	83fbbe1820bb17b8	no	claude-opus-5-5 2026-11-29	aspect: Finding a way to do it is one act.
+κάνω|subjunctiveContinuous.active|1sg	2000023353	2f77738eefbb0593	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|subjunctiveContinuous.active|2pl	5636104	518a8a73f523bdfa	no	claude-opus-5-5 2026-11-29	aspect: Neutral clause with no marker of habit or duration.
+κάνω|subjunctiveContinuous.active|2pl	2000023354	af6aabd7912db32a	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|subjunctiveContinuous.active|2sg	5636103	d62021799a7203a3	no	claude-opus-5-5 2026-11-29	aspect: Neutral clause with no marker of habit or duration.
+κάνω|subjunctiveContinuous.active|2sg	2000023355	131cceb502c20899	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|subjunctiveContinuous.active|3pl	7854197	0c97502e8dd8210e	no	claude-opus-5-5 2026-11-29	aspect: One decision with no marker of habit or duration.
+κάνω|subjunctiveContinuous.active|3pl	2000023356	a9a3d4b755b2142b	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|subjunctiveContinuous.active|3sg	3227726	5ef148bfb23c8acd	no	claude-opus-5-5 2026-11-29	aspect: One act he did not want to do.
+κάνω|subjunctiveContinuous.active|3sg	2000023357	c702463ab21be093	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|subjunctiveSimple.active|1pl	5496646	7584c8def0773d9b	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|subjunctiveSimple.active|1sg	5307078	83fbbe1820bb17b8	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|subjunctiveSimple.active|2pl	5636104	518a8a73f523bdfa	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|subjunctiveSimple.active|2sg	5636103	d62021799a7203a3	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|subjunctiveSimple.active|3pl	7854197	0c97502e8dd8210e	ok	claude-opus-5-5 2026-11-29	aspect
+κάνω|subjunctiveSimple.active|3sg	3227726	5ef148bfb23c8acd	ok	claude-opus-5-5 2026-11-29	aspect
 καίω|aorist.active|1sg	2632999	ce92ceb3df938f2a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 καίω|aorist.active|3pl	5343809	e29e81f1aa55362c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 καίω|aorist.passive|3pl	1390578	5e53a1c5cfd6f6e9	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -1910,6 +2095,8 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 κατηγορώ|subjunctiveSimple.active|2sg	10670891	3d7a41c3290c3123	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κατοικώ|present.active|3sg	7766797	354f1df2fea3d4be	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: final ν or apostrophe spelling (στην, μην, δεν before a vowel or κ π τ ξ ψ μπ ντ γκ τσ τζ; ’ not ΄).
 κατοικώ|present.passive|3pl	10006804	3678f195bc1920e7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κεντάω|imperativeContinuous.active|2sg	2000005001	ff90e82043b15879	ok	claude-opus-5-5 2026-11-29	aspect
+κεντάω|imperativeSimple.active|2sg	2000005002	fe9f476de21f93e5	ok	claude-opus-5-5 2026-11-29	aspect
 κερδίζω|aorist.active|1pl	5531475	a797941bcd9a4c30	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κερδίζω|aorist.active|1sg	5518441	8a0125ca8344a131	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κερδίζω|aorist.active|2pl	5590093	2ecacfa1fc11d398	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -1931,6 +2118,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 κερδίζω|subjunctiveSimple.active|1sg	5615549	4ea0eeae47cf0e3d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κερδίζω|subjunctiveSimple.active|3sg	5597219	3ac987fdd455c132	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κερνάω|future.active|1sg	5605785	e19135ce7d7b0150	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κερνάω|imperativeSimple.active|2sg	2000007640	83f153d6b951baf9	ok	claude-opus-5-5 2026-11-29	aspect
 κινδυνεύω|present.active|3sg	3834210	1b35d5264614c333	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: politics: "our country is in danger".
 κινούμαι|present.passive|1pl	7763224	b01662f7d5e88a60	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κινούμαι|present.passive|3pl	9951886	b560ac105f5192ca	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -1950,18 +2138,55 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 κλέβω|subjunctiveSimple.active|3pl	5487770	eaa0a606de106530	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: a crime, stealing a car.
 κλέβω|subjunctiveSimple.active|3pl	5487771	23d7b8b038007433	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: crime, wanting to steal a car.
 κλέβω|subjunctiveSimple.active|3pl	5487773	085791dd0c7f6e9a	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: a crime, stealing a car.
+κλίνω|aorist.active|1pl	2000006101	f6c79b9df3865169	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|aorist.active|1sg	2000006102	48b82346367b03eb	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|aorist.active|2pl	2000005007	fc4376843b3bb74e	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|aorist.active|2sg	2000005008	894beee41a1f5704	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|aorist.active|3pl	2000006103	0f6af6f9e302df75	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|aorist.active|3sg	2000006104	7c1dcacb210a207b	ok	claude-opus-5-5 2026-11-29	aspect
 κλίνω|future.active|1pl	2000005158	507fe0228a62ea67	no	claude-opus-5-5 2026-11-26	form: a repeated or ongoing frame (όλη την επόμενη εβδομάδα) reads as the continuous, not this simple cell.
+κλίνω|future.active|1pl	2000006105	236bee7faa7c34e3	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|future.active|1sg	2000005156	951494e9b3d1a249	ok	claude-opus-5-5 2026-11-29	aspect
 κλίνω|future.active|2pl	2000005153	925089196a8fed56	no	claude-opus-5-5 2026-11-26	form: a repeated or ongoing frame (σε κάθε μάθημα) reads as the continuous, not this simple cell.
+κλίνω|future.active|2pl	2000006106	6b963049e583bc18	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|future.active|2sg	2000006107	4fa54e8b09520ebb	ok	claude-opus-5-5 2026-11-29	aspect
 κλίνω|future.active|3pl	2000005160	8d96291849eccd9b	no	claude-opus-5-5 2026-11-26	form: a repeated or ongoing frame (μία ώρα την ημέρα) reads as the continuous, not this simple cell.
+κλίνω|future.active|3pl	2000006108	53350875fc519eec	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|future.active|3sg	2000006109	5932270eb79eb22e	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|futureContinuous.active|1pl	2000005158	507fe0228a62ea67	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|futureContinuous.active|1sg	2000005146	a604ceb523a00c2e	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|futureContinuous.active|2pl	2000005153	925089196a8fed56	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|futureContinuous.active|2sg	2000018900	570011543296810a	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|futureContinuous.active|3pl	2000005160	8d96291849eccd9b	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|futureContinuous.active|3sg	2000018901	e8acc96c6b34f901	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|imperativeContinuous.active|2sg	2000005164	1aa4584bf09c9321	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|imperativeSimple.active|2pl	2000021778	8851fc765ced7387	ok	claude-opus-5-5 2026-11-29	aspect
 κλίνω|imperativeSimple.active|2sg	2000005164	1aa4584bf09c9321	no	claude-opus-5-5 2026-11-26	form: a repeated or ongoing frame (κάθε νέο ρήμα, a general instruction) reads as the continuous, not this simple cell.
+κλίνω|imperativeSimple.active|2sg	2000006110	8f012b2b54954932	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|imperfect.active|1pl	2000005009	90006fe13a461dd1	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|imperfect.active|1sg	2000015662	bb6ac9859b637f76	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|imperfect.active|2pl	2000015665	25378b30b3152ecf	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|imperfect.active|2sg	2000015663	6b119048d112fc0e	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|imperfect.active|3pl	2000015666	bca6a52644dd4efc	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|imperfect.active|3sg	2000015664	56a00746f54ac481	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|subjunctiveContinuous.active|1pl	2000005155	3015586e74bef360	ok	claude-opus-5-5 2026-11-29	aspect
 κλίνω|subjunctiveContinuous.active|1sg	2000005159	c88b8f24986a4fad	no	claude-opus-5-5 2026-11-26	form: a one-off request, the simple να (the Russian «проспрягаю» is perfective too).
-κλίνω|subjunctiveContinuous.active|2pl	5518566	5bee8a81fe37acef	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κλίνω|subjunctiveContinuous.active|2sg	5518563	09ffaae3c78b509e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κλίνω|subjunctiveContinuous.active|1sg	2000018902	d97af446bf3f1f0c	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|subjunctiveContinuous.active|2pl	5518566	5bee8a81fe37acef	no	claude-opus-5-5 2026-11-29	aspect: The shared question asks for one verb to be conjugated once, a simple act.
+κλίνω|subjunctiveContinuous.active|2pl	2000023358	ce4e4a6d361a7087	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|subjunctiveContinuous.active|2sg	5518563	09ffaae3c78b509e	no	claude-opus-5-5 2026-11-29	aspect: The shared question asks for one verb to be conjugated once, a simple act.
+κλίνω|subjunctiveContinuous.active|2sg	2000023359	895b37f79d074d2b	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|subjunctiveContinuous.active|3pl	2000005166	0333666f1a9af2b6	ok	claude-opus-5-5 2026-11-29	aspect
 κλίνω|subjunctiveContinuous.active|3sg	2000005152	9db53120b70f0f3b	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+κλίνω|subjunctiveContinuous.active|3sg	2000018903	7673b3a4ddcb3340	ok	claude-opus-5-5 2026-11-29	aspect
 κλίνω|subjunctiveSimple.active|1pl	2000005155	3015586e74bef360	no	claude-opus-5-5 2026-11-26	form: a repeated or ongoing frame (the phase verb συνεχίζουμε να) reads as the continuous, not this simple cell.
-κλίνω|subjunctiveSimple.active|2pl	5518566	5bee8a81fe37acef	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κλίνω|subjunctiveSimple.active|2sg	5518563	09ffaae3c78b509e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κλίνω|subjunctiveSimple.active|1pl	2000006118	3f9fa23dc11821b1	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|subjunctiveSimple.active|1sg	2000005159	c88b8f24986a4fad	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|subjunctiveSimple.active|2pl	5518566	5bee8a81fe37acef	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|subjunctiveSimple.active|2sg	5518563	09ffaae3c78b509e	ok	claude-opus-5-5 2026-11-29	aspect
 κλίνω|subjunctiveSimple.active|3pl	2000005166	0333666f1a9af2b6	no	claude-opus-5-5 2026-11-26	form: a repeated or ongoing frame (κάθε πρωί) reads as the continuous, not this simple cell.
+κλίνω|subjunctiveSimple.active|3pl	2000006119	3327940e7d06e1f6	ok	claude-opus-5-5 2026-11-29	aspect
+κλίνω|subjunctiveSimple.active|3sg	2000005152	9db53120b70f0f3b	ok	claude-opus-5-5 2026-11-29	aspect
 κλαίω|aorist.active|3sg	5450076	0b81ae6fd6c1615c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κλαίω|future.active|1sg	2427408	4fa5a6b2cac07cb5	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: «δωμάτιο μου» lacks the enclitic accent: «δωμάτιό μου».
 κλαίω|future.active|3sg	5606906	f580f7baee819759	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -2049,9 +2274,10 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 κοιτάω|aorist.passive|2sg	11363938	85f47820e9e22ff5	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κοιτάω|future.active|1sg	5102928	3a31e768ded40046	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κοιτάω|futureContinuous.active|3sg	3158775	8399512764c75fc4	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: Ποιός must not carry an accent; the spelling is "Ποιος".
-κοιτάω|imperativeContinuous.active|2sg	3236344	044fb18676a931ad	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κοιτάω|imperativeContinuous.active|2sg	3236344	044fb18676a931ad	no	claude-opus-5-5 2026-11-29	aspect: Κοίτα στον ουρανό is a one-off order with no repetition or duration.
+κοιτάω|imperativeContinuous.active|2sg	2000023360	ba0a2c74300b5770	ok	claude-opus-5-5 2026-11-29	aspect
 κοιτάω|imperativeSimple.active|2pl	2466847	ee878aece67b1b35	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κοιτάω|imperativeSimple.active|2sg	3437508	d6e2fc494a86ae73	ok	claude-opus-5-5 2026-11-22	A one-word exclamation: an order to εσύ.
+κοιτάω|imperativeSimple.active|2sg	3437508	d6e2fc494a86ae73	ok	claude-opus-5-5 2026-11-29	aspect
 κοιτάω|imperativeSimple.passive|2sg	2778967	c1fe8d7c1c4dfd92	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κοιτάω|imperfect.active|3pl	3236355	3a0a5424cf7d508a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κοιτάω|imperfect.active|3sg	1297814	a41a1fd8b2d7e4a7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -2070,9 +2296,11 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 κολλάω|aorist.active|3sg	12312088	1b8c0b2379021745	ok	claude-opus-5-5 2026-11-22	The subject Το φορτηγό μου fixes the aorist.
 κολλάω|imperativeContinuous.active|2sg	1291186	5d18da41cbd97871	no	claude-opus-5-5 2026-11-26	form: «Κόλλα πέντε!» is the one-off idiom "high five", not a continuous imperative of κολλάω "stick".
 κολλάω|imperativeContinuous.active|2sg	6157459	ba3f1687c1828225	no	claude-opus-5-5 2026-11-26	form: «Κόλλα το» is the one-off idiom "give me five", not a continuous imperative of κολλάω "stick".
+κολλάω|imperativeContinuous.active|2sg	2000021264	c258a2229016954a	ok	claude-opus-5-5 2026-11-29	aspect
 κολλάω|imperativeSimple.active|2sg	1291186	5d18da41cbd97871	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Κόλλα is the continuous imperative; the simple one is κόλλησε.
 κολλάω|imperativeSimple.active|2sg	6157459	ba3f1687c1828225	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Κόλλα is the continuous imperative; the simple imperative is κόλλησε.
 κολλάω|imperativeSimple.active|2sg	12312088	1b8c0b2379021745	no	claude-opus-5-5 2026-11-22	The subject Το φορτηγό μου makes κόλλησε an aorist third person.
+κολλάω|imperativeSimple.active|2sg	2000001610	1257088955215853	ok	claude-opus-5-5 2026-11-29	aspect
 κολλάω|perfect.active|3sg	12312115	ec30215cef9e5910	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κολλάω|present.active|1pl	1342980	dc1010172795382b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κολλάω|present.active|3sg	1395265	e70a7b653ac90100	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a proverb (strike while the iron is hot).
@@ -2084,7 +2312,9 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 κολυμπάω|future.active|1sg	5576694	b9a136861405ee34	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κολυμπάω|futureContinuous.active|2sg	2000004722	b71db094ac081ed9	ok	claude-opus-5-5 2026-11-26	
 κολυμπάω|futureContinuous.active|2sg	2000016628	d8ddb9ae0c5a2875	ok	claude-opus-5-5 2026-11-27	
+κολυμπάω|imperativeContinuous.active|2sg	2000005010	cf164ae1e51153ce	ok	claude-opus-5-5 2026-11-29	aspect
 κολυμπάω|imperativeSimple.active|2sg	5457603	557bba083819b6e8	no	claude-opus-5-5 2026-11-22	The subject Ο Τομ makes κολύμπησε an aorist third person.
+κολυμπάω|imperativeSimple.active|2sg	2000002535	d2a1ca0ab010f506	ok	claude-opus-5-5 2026-11-29	aspect
 κολυμπάω|imperfect.active|1pl	8240594	6085b70151005d3d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κολυμπάω|imperfect.active|1sg	1518183	9197b15781847c2b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κολυμπάω|imperfect.active|3pl	1518182	657de8353763b42a	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: «πως» (that) should be «πώς» (how).
@@ -2116,35 +2346,71 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 κουνιέμαι|subjunctiveContinuous.passive|2sg	7795425	a5fab4c7cd71010b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κουνιέμαι|subjunctiveSimple.passive|3pl	12343156	8d43279174d7ab87	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κουνώ|aorist.active|1sg	5605685	81ed6c4ad46f0ddb	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κουνώ|imperativeContinuous.active|2sg	2000014429	bb5bc502fb5c8001	ok	claude-opus-5-5 2026-11-29	aspect
+κουνώ|imperativeSimple.active|2sg	2000005012	a2be3028d2e9e32e	ok	claude-opus-5-5 2026-11-29	aspect
 κουράζομαι|aorist.passive|1pl	11855295	77d19e0d745645a9	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: offensive: sexual content (making love).
 κουράζομαι|aorist.passive|1sg	3743354	1455c0247abd8a2b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κουράζομαι|pluperfect.passive|2pl	2000015159	f64ae0ece416a172	ok	claude-opus-5-5 2026-11-27	
-κρίνω|future.active|3sg	5349840	482592a6dd2345b6	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κρίνω|aorist.active|1pl	2000002098	09f542156996170b	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|aorist.active|1sg	2000002095	2ba1eb737965a59f	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|aorist.active|2pl	2000002099	f786fff0672b8602	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|aorist.active|2sg	2000002096	89eff94a483cd01a	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|aorist.active|3pl	2000002100	0449e2025578cfc8	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|aorist.active|3sg	2000002097	0af8bb2050a594c0	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|future.active|1pl	2000002103	c5df9692f167af88	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|future.active|1sg	2000002101	c7fc1d9665a91ecd	no	claude-opus-5-5 2026-11-29	aspect: The shared sentence states a standing principle, which is continuous, not one act.
+κρίνω|future.active|1sg	2000023361	01a7d591faa35545	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|future.active|2pl	2000002104	9481a4ea31efa60a	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|future.active|2sg	2000002102	511c062d260028ba	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|future.active|3pl	2000002105	38b7aa0d665673ea	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|future.active|3sg	5349840	482592a6dd2345b6	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|futureContinuous.active|1pl	2000002103	c5df9692f167af88	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
-κρίνω|futureContinuous.active|1sg	2000002101	c7fc1d9665a91ecd	ok	claude-opus-5-5 2026-11-26	
+κρίνω|futureContinuous.active|1sg	2000002101	c7fc1d9665a91ecd	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|futureContinuous.active|2pl	2000002104	9481a4ea31efa60a	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 κρίνω|futureContinuous.active|2sg	2000002102	511c062d260028ba	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 κρίνω|futureContinuous.active|3pl	2000002105	38b7aa0d665673ea	no	claude-opus-5-5 2026-11-26	form: one decision about the best team, the simple future's reading (the Russian «решат» is perfective too).
-κρίνω|futureContinuous.active|3sg	5349840	482592a6dd2345b6	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κρίνω|futureContinuous.active|3pl	2000021265	dc094886aacd1a43	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|futureContinuous.active|3sg	5349840	482592a6dd2345b6	no	claude-opus-5-5 2026-11-29	aspect: The shared sentence is one verdict of history, a simple act.
+κρίνω|futureContinuous.active|3sg	2000023362	a70562dbadebc35b	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|imperativeContinuous.active|2sg	2000002106	e171e6f3e3ab6197	no	claude-opus-5-5 2026-11-26	form: a one-off order, the simple imperative's job, not an order to keep doing something (judge the food after one tasting).
+κρίνω|imperativeContinuous.active|2sg	2000021266	ea31946f23ddb720	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|imperativeSimple.active|2pl	11577903	e147ac2c0fa01ab3	no	claude-opus-5-5 2026-11-22	Μην κρίνετε is a prohibition, not a positive imperative.
+κρίνω|imperativeSimple.active|2pl	2000002107	05a9a33223077331	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|imperativeSimple.active|2sg	2000002106	e171e6f3e3ab6197	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|imperfect.active|1pl	2000012824	0e2543521cb6fe15	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|imperfect.active|1sg	2000012821	cf1e32200dd4d67c	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|imperfect.active|2pl	2000012825	ff43a663c5762fbe	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|imperfect.active|2sg	2000012822	f1b6349b15f4e5d1	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|imperfect.active|3pl	2000012826	c0711aeb1bff6f40	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|imperfect.active|3sg	2000012823	0561674b0d8964f1	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|present.active|2pl	11577903	e147ac2c0fa01ab3	no	claude-opus-5-5 2026-11-22	Μην κρίνετε is a prohibition, not a present statement.
 κρίνω|present.active|2sg	12305021	9f6c44bef236ff76	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κρίνω|present.active|3sg	7336922	ad3f2f2b1c86c116	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: final ν or apostrophe spelling (στην, μην, δεν before a vowel or κ π τ ξ ψ μπ ντ γκ τσ τζ; ’ not ΄).
-κρίνω|subjunctiveContinuous.active|1pl	2000002109	1f37d042f56d7e65	ok	claude-opus-5-5 2026-11-26	
-κρίνω|subjunctiveContinuous.active|1sg	9147407	56c86fc170ab4f9f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κρίνω|subjunctiveContinuous.active|1pl	2000002109	1f37d042f56d7e65	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|subjunctiveContinuous.active|1pl	2000023363	c923844b499a69bf	no	claude-opus-5-5 2026-11-29	aspect: Judging one proposal is a single bounded act, so it reads as the simple να.
+κρίνω|subjunctiveContinuous.active|1sg	9147407	56c86fc170ab4f9f	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|subjunctiveContinuous.active|2pl	2000002110	6ac4ed4ecc2a07e6	no	claude-opus-5-5 2026-11-26	form: one judgment after reading the book, the simple να's reading.
-κρίνω|subjunctiveContinuous.active|2sg	7774409	3bebec273276cde6	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κρίνω|subjunctiveContinuous.active|2pl	2000021267	f4065ccd2dca0e84	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|subjunctiveContinuous.active|2sg	7774409	3bebec273276cde6	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|subjunctiveContinuous.active|3pl	2000002111	ab5dc9fa747c6257	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect; it reads as one judgment of you.
-κρίνω|subjunctiveSimple.active|1sg	9147407	56c86fc170ab4f9f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κρίνω|subjunctiveSimple.active|2sg	7774409	3bebec273276cde6	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κρίνω|subjunctiveContinuous.active|3pl	2000021268	167748a76bb3bda0	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|subjunctiveContinuous.active|3sg	1000000312	00d36e64c54bd526	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|subjunctiveSimple.active|1pl	2000002109	1f37d042f56d7e65	no	claude-opus-5-5 2026-11-29	aspect: The shared sentence is a general rule, which is continuous, not one act.
+κρίνω|subjunctiveSimple.active|1pl	2000023363	c923844b499a69bf	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|subjunctiveSimple.active|1sg	9147407	56c86fc170ab4f9f	no	claude-opus-5-5 2026-11-29	aspect: The shared sentence is a general habit, which is continuous, not one act.
+κρίνω|subjunctiveSimple.active|1sg	2000023364	45f100f1ff08ea7a	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|subjunctiveSimple.active|2pl	2000002110	6ac4ed4ecc2a07e6	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|subjunctiveSimple.active|2sg	7774409	3bebec273276cde6	no	claude-opus-5-5 2026-11-29	aspect: After the phase verb σταματάω the να-clause is continuous, not one act.
+κρίνω|subjunctiveSimple.active|2sg	2000023365	18bee16ca3ecb5cd	ok	claude-opus-5-5 2026-11-29	aspect
+κρίνω|subjunctiveSimple.active|3pl	2000002111	ab5dc9fa747c6257	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|subjunctiveSimple.active|3sg	1000000312	00d36e64c54bd526	no	Claude's read in a separate session, accepted by kyukhin 2026-11-26	the sentence states a general competence, so να κρίνει reads as the continuous form; right for the continuous cell, wrong for the simple one
+κρίνω|subjunctiveSimple.active|3sg	2000005184	58d7e71ca24dc4df	ok	claude-opus-5-5 2026-11-29	aspect
 κρίνω|subjunctiveSimple.passive|2pl	11577903	e147ac2c0fa01ab3	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: religion: a Bible verse ("Judge not, that ye be not judged").
 κρατάω|aorist.active|1sg	4357357	04e9308ca8bf87c2	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κρατάω|aorist.active|3sg	5410407	ee3c81244e60fd7c	ok	claude-opus-5-5 2026-11-22	The possessive της points to a third-person subject: she kept, aorist.
 κρατάω|future.active|3sg	7579852	399683c0ba359c66	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κρατάω|futureContinuous.active|2pl	9102676	5e7337dc12e7476e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-κρατάω|imperativeContinuous.active|2sg	5346464	411c3c6b7722a29f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κρατάω|imperativeContinuous.active|2sg	5346464	411c3c6b7722a29f	ok	claude-opus-5-5 2026-11-29	aspect
 κρατάω|imperativeSimple.active|2pl	5358630	50b9067a60c1d826	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κρατάω|imperativeSimple.active|2sg	1306444	1b8d6a016e5a1907	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Κράτα is the continuous imperative; the simple form is asked.
 κρατάω|imperativeSimple.active|2sg	1547565	f999325c499e3737	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Κράτα is the continuous imperative; the simple form is asked.
@@ -2168,6 +2434,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 κρατάω|imperativeSimple.active|2sg	9946571	2125aeeab918f0a2	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: κράτα is the continuous imperative; the simple form is asked.
 κρατάω|imperativeSimple.active|2sg	11578740	d2f137ac707b0ec8	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Κράτα is the continuous imperative; the simple form is asked.
 κρατάω|imperativeSimple.active|2sg	12147112	89c2c4afc9f3b014	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Κράτα is the continuous imperative; the simple form is asked.
+κρατάω|imperativeSimple.active|2sg	2000000315	4d0fcaba7975b0da	ok	claude-opus-5-5 2026-11-29	aspect
 κρατάω|imperativeSimple.passive|2pl	2000000742	c9979225204ce84a	ok	claude-opus-5-5 2026-11-26	
 κρατάω|present.active|1pl	1297513	b38ffa69bb32ef0c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κρατάω|present.active|2pl	5512512	e10b3c709061341d	ok	claude-opus-5-5 2026-11-22	A question to εσείς: present.
@@ -2207,6 +2474,8 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 κρύβω|present.active|3sg	5487782	7c152739f6574fc6	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κρύβω|subjunctiveSimple.active|1sg	5425249	fa07d70f76a7f913	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κρύβω|subjunctiveSimple.active|3sg	4651556	a6a323ac461b5d1b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κυνηγάω|imperativeContinuous.active|2sg	2000013791	8f2fd9234b990b75	ok	claude-opus-5-5 2026-11-29	aspect
+κυνηγάω|imperativeSimple.active|2sg	2000005469	1ff20de1a6a6b17b	ok	claude-opus-5-5 2026-11-29	aspect
 κυνηγάω|imperfect.active|3pl	5414521	32fd6c9117bf506e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κυνηγάω|present.active|3sg	11989160	64dc5b3f13d5a9f9	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κυριαρχώ|present.active|3sg	1387074	ccc39b3badbd3c6f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -2467,8 +2736,9 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 μελετάω|aorist.active|3sg	5441094	4ebe0369fed12c09	no	claude-opus-5-5 2026-11-22	Σε παρακαλώ makes μελέτησε an order to εσύ, not an aorist.
 μελετάω|future.active|1sg	4560044	6fd3aec596e15518	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: Language names are lowercase in Greek: "γερμανικά", not "Γερμανικά".
 μελετάω|futureContinuous.active|1sg	9921803	d2f8ffa676d7b908	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+μελετάω|imperativeContinuous.active|2sg	2000005022	d6b48827ecf10c96	ok	claude-opus-5-5 2026-11-29	aspect
 μελετάω|imperativeSimple.active|2pl	5441093	ae7b35b36fdf485b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-μελετάω|imperativeSimple.active|2sg	5441094	4ebe0369fed12c09	ok	claude-opus-5-5 2026-11-22	Σε παρακαλώ addresses εσύ: an order.
+μελετάω|imperativeSimple.active|2sg	5441094	4ebe0369fed12c09	ok	claude-opus-5-5 2026-11-29	aspect
 μελετάω|imperfect.active|1pl	5444901	fd3a58751c486da0	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μελετάω|imperfect.active|3sg	11201554	14cd634da2f0420a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μελετάω|perfect.active|1sg	12969287	55d71a9586e923e4	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -2488,30 +2758,64 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 μετακομίζω|imperativeSimple.active|2sg	5541092	986885eaf421b25d	no	claude-opus-5-5 2026-11-22	The subject Ο Τομ makes μετακόμισε an aorist third person.
 μετακομίζω|subjunctiveSimple.active|1pl	5522430	7403238d2656ae90	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μετακομίζω|subjunctiveSimple.active|3sg	11491759	7d3ea30f08c29880	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-μεταφέρω|aorist.active|1pl	3399197	10979cf745c7ebe7	ok	claude-opus-5-5 2026-11-22	One completed move of the project to a new server: aorist.
-μεταφέρω|aorist.active|1sg	9441020	217eefb0a41089b2	ok	claude-opus-5-5 2026-11-22	One completed move of an appointment to a set hour: aorist.
+μεταφέρω|aorist.active|1pl	3399197	10979cf745c7ebe7	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|aorist.active|1sg	9441020	217eefb0a41089b2	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|aorist.active|2pl	2000003284	545afe01469a59aa	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|aorist.active|2sg	2000003282	50f0dbc4f1802b46	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|aorist.active|3pl	11290290	f5837653fe2bd322	no	claude-opus-5-5 2026-11-22	Τον μετέφεραν με φορείο can be the imperfect (were carrying him).
+μεταφέρω|aorist.active|3pl	2000003285	b53f99317b5e222a	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|aorist.active|3sg	2000003283	3e0f401b2718b5e4	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|aorist.passive|3pl	4706853	1e085110bef794f9	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μεταφέρω|aorist.passive|3sg	5465956	0a21887e45cfb050	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-μεταφέρω|future.active|2pl	5473997	674c7d7886164c6c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-μεταφέρω|future.active|2sg	3776270	df5d45da4b131eaf	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+μεταφέρω|future.active|1pl	2000003288	eb8d659c4a6bcb73	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|future.active|1sg	2000003286	0ab1875212349c67	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|future.active|2pl	5473997	674c7d7886164c6c	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|future.active|2sg	3776270	df5d45da4b131eaf	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|future.active|3pl	2000003289	376c148ffdf6c3ad	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|future.active|3sg	2000003287	c37e53b64241fc41	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|futureContinuous.active|1pl	2000003288	eb8d659c4a6bcb73	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+μεταφέρω|futureContinuous.active|1pl	2000021269	d79b6159de929ff8	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|futureContinuous.active|1sg	2000003286	0ab1875212349c67	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
-μεταφέρω|futureContinuous.active|2pl	5473997	674c7d7886164c6c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-μεταφέρω|futureContinuous.active|2sg	3776270	df5d45da4b131eaf	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+μεταφέρω|futureContinuous.active|1sg	2000021270	20abf3962a0eb645	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|futureContinuous.active|2pl	5473997	674c7d7886164c6c	no	claude-opus-5-5 2026-11-29	aspect: The shared sentence asks for one message to be passed on once, a simple act.
+μεταφέρω|futureContinuous.active|2pl	2000023384	ca73f2aaca92468e	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|futureContinuous.active|2sg	3776270	df5d45da4b131eaf	no	claude-opus-5-5 2026-11-29	aspect: The shared sentence asks for one message to be passed on once, a simple act.
+μεταφέρω|futureContinuous.active|2sg	2000023366	93df602b03f77f75	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|futureContinuous.active|3pl	2000003289	376c148ffdf6c3ad	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+μεταφέρω|futureContinuous.active|3pl	2000021271	20cb3efef14a41ff	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|futureContinuous.active|3sg	2000003287	c37e53b64241fc41	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+μεταφέρω|futureContinuous.active|3sg	2000021272	7b56ddd4e06e25e5	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|imperativeContinuous.active|2pl	2000021407	097f393616c4161e	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|imperativeContinuous.active|2sg	2000003290	7df2fe27b625b154	no	claude-opus-5-5 2026-11-26	form: a one-off order, the simple imperative's job, not an order to keep doing something (transfer these photos once).
+μεταφέρω|imperativeSimple.active|2pl	2000003291	4b0eb8eae161cf5e	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|imperativeSimple.active|2sg	2000003290	7df2fe27b625b154	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|imperfect.active|1pl	2000013373	6c32b64e793dfd6f	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|imperfect.active|1sg	2000013370	3fae1cdb88a8ffd9	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|imperfect.active|2pl	2000005024	b160cd817a9ad1be	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|imperfect.active|2sg	2000013371	78dbe5cdbedd7b66	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|imperfect.active|3pl	2000005025	15565e72cd86ffb8	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|imperfect.active|3sg	2000013372	27cf95976a4b85b9	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|perfect.passive|1pl	10674358	e132b2f7e6a229a2	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μεταφέρω|pluperfect.active|3sg	12301314	61508ebe44b321cb	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μεταφέρω|present.active|3pl	2489966	626c6badbccd423f	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a literary quotation about books and bees.
 μεταφέρω|present.active|3sg	9940573	398ecc24c27b0c1d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μεταφέρω|subjunctiveContinuous.active|1pl	2000003295	26469c0ce2151c09	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+μεταφέρω|subjunctiveContinuous.active|1pl	2000021273	a67b6d1622bf955b	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|subjunctiveContinuous.active|1sg	2000003292	50f48e72823ed52b	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+μεταφέρω|subjunctiveContinuous.active|1sg	2000021274	57aea58fc3c8cb6f	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|subjunctiveContinuous.active|2pl	2000003296	38bcd8449ffce80a	no	claude-opus-5-5 2026-11-26	form: a one-off request, the simple να (the Russian is perfective too).
+μεταφέρω|subjunctiveContinuous.active|2pl	2000021275	a8f27d2dd9c1b8db	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|subjunctiveContinuous.active|2sg	2000003293	632138de8fdded76	no	claude-opus-5-5 2026-11-26	form: a one-off request, the simple να (the Russian is perfective too).
 μεταφέρω|subjunctiveContinuous.active|3pl	2000003297	0ba3257bda67c592	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+μεταφέρω|subjunctiveContinuous.active|3pl	2000021276	f9e441ab025ee856	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφέρω|subjunctiveContinuous.active|3sg	2000003294	db817453e425df60	no	claude-opus-5-5 2026-11-26	form: a capacity with no marker reads as one load (Russian «перевезти» is perfective).
+μεταφέρω|subjunctiveContinuous.active|3sg	2000021277	3685f9a15fe1463a	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|subjunctiveSimple.active|1pl	2000003295	26469c0ce2151c09	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|subjunctiveSimple.active|1sg	2000003292	50f48e72823ed52b	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|subjunctiveSimple.active|2pl	2000003296	38bcd8449ffce80a	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|subjunctiveSimple.active|2sg	2000003293	632138de8fdded76	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|subjunctiveSimple.active|3pl	2000003297	0ba3257bda67c592	ok	claude-opus-5-5 2026-11-29	aspect
+μεταφέρω|subjunctiveSimple.active|3sg	2000003294	db817453e425df60	ok	claude-opus-5-5 2026-11-29	aspect
 μεταφράζω|aorist.active|1pl	2414341	3f267974f19bf4ff	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μεταφράζω|aorist.active|1sg	5515354	65c07e5084ea7c3e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μεταφράζω|aorist.active|3sg	5607932	00332ae5c7ad706e	ok	claude-opus-5-5 2026-11-22	The subject Ο Τομ fixes the aorist.
@@ -2532,11 +2836,13 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 μετράω|future.active|1sg	6855870	49235237242e4ec9	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: τρια is missing its accent and should be τρία.
 μετράω|future.active|3sg	5554019	a6e72815663d016f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μετράω|imperativeContinuous.active|2sg	1562546	b0fc4dcb8cbf2222	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: «μέτρα» here is the noun metres, not an imperative of μετράω (both cells fail).
-μετράω|imperativeContinuous.active|2sg	2429697	bb9083b9a0a6e96c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+μετράω|imperativeContinuous.active|2sg	2429697	bb9083b9a0a6e96c	no	claude-opus-5-5 2026-11-29	aspect: Same sentence in both cells; one countdown from ten to zero is a bounded act.
+μετράω|imperativeContinuous.active|2sg	2000023367	ab2055029464acd4	ok	claude-opus-5-5 2026-11-29	aspect
 μετράω|imperativeSimple.active|2pl	5460526	0bc0f24ce4a6d3b4	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μετράω|imperativeSimple.active|2sg	1562546	b0fc4dcb8cbf2222	no	claude-opus-5-5 2026-11-26	form: «μέτρα» is here the noun "metres", not the imperative of μετράω.
-μετράω|imperativeSimple.active|2sg	2429697	bb9083b9a0a6e96c	ok	claude-opus-5-5 2026-11-26	
+μετράω|imperativeSimple.active|2sg	2429697	bb9083b9a0a6e96c	ok	claude-opus-5-5 2026-11-29	aspect
 μετράω|imperativeSimple.active|2sg	12044955	941f9563f563b2ea	no	claude-opus-5-5 2026-11-22	The subject Το αγόρι makes μέτρησε an aorist third person.
+μετράω|imperativeSimple.active|2sg	2000001203	aa1b19275683d08d	ok	claude-opus-5-5 2026-11-29	aspect
 μετράω|present.active|3sg	5466044	bc0ed7ae297045b2	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μετράω|present.passive|3sg	11196622	699ecc60bc67c6c9	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μετράω|subjunctiveContinuous.active|2pl	12201651	527f96583e1c1fad	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -2554,7 +2860,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 μιλάω|futureContinuous.active|1pl	7775593	a7157b85309ed37f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μιλάω|imperativeContinuous.active|2sg	2848039	ebaf3029eca313c8	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: για σε ακούσουν lacks "να": it must be "για να σε ακούσουν".
 μιλάω|imperativeContinuous.active|2sg	4357316	99daf3afd46c635c	no	claude-opus-5-5 2026-11-26	form: «Πήγαινε μίλα στην Ιωάννα» is a one-off order to go and talk to her, the simple imperative's job.
-μιλάω|imperativeContinuous.active|2sg	5371450	573b52a1350d7c47	ok	claude-opus-5-5 2026-11-26	
+μιλάω|imperativeContinuous.active|2sg	5371450	573b52a1350d7c47	ok	claude-opus-5-5 2026-11-29	aspect
 μιλάω|imperativeContinuous.active|2sg	5551793	88df716eae00bfbf	no	claude-opus-5-5 2026-11-26	form: a one-off order to speak up before it is too late, not an order to keep doing something.
 μιλάω|imperativeSimple.active|2pl	2842604	5e26d19e14f54af0	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μιλάω|imperativeSimple.active|2sg	1290851	0066c1728ea37e23	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Μίλα is the continuous imperative; the simple form is asked.
@@ -2572,6 +2878,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 μιλάω|imperativeSimple.active|2sg	7272074	e72995d5fc2c339c	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Μίλα is the continuous imperative; the simple form is asked.
 μιλάω|imperativeSimple.active|2sg	8672497	9aa1ea4e6dd4b4c4	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Μίλα is the continuous imperative; the simple form is asked.
 μιλάω|imperativeSimple.active|2sg	11278359	9ba17409df65ccf9	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Μίλα is the continuous imperative; the simple form is asked.
+μιλάω|imperativeSimple.active|2sg	2000000083	9abfed368876a996	ok	claude-opus-5-5 2026-11-29	aspect
 μιλάω|imperfect.active|1pl	5496561	8de0fdf9bc4a0092	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μιλάω|imperfect.active|1sg	5467644	ba625232fb50943d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 μιλάω|imperfect.active|2pl	5634693	2c91c910c261145d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -2691,6 +2998,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 νικάω|aorist.active|3pl	5633474	7acfa62011b6baa7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 νικάω|future.active|1pl	5613142	0c6be74cb3766005	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 νικάω|future.active|3sg	5613109	a6ccbacd467cd4e1	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+νικάω|imperativeSimple.active|2sg	2000005030	7f2bc210e724c828	ok	claude-opus-5-5 2026-11-29	aspect
 νικάω|present.active|3sg	2950627	027c0f85f65d336d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 νικάω|subjunctiveSimple.active|1pl	5536807	41803e5a4e34904d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 νικάω|subjunctiveSimple.active|1sg	5615550	657f4e7ba71c6eb3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -2766,10 +3074,12 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 ξεκινάω|future.active|1pl	5611756	e4f5090f122888b8	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξεκινάω|future.active|1sg	7790647	cdba58cb9cf0011e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξεκινάω|future.active|3sg	3248691	624d36b775f1011d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-ξεκινάω|imperativeContinuous.active|2sg	2456775	8506145d906db458	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+ξεκινάω|imperativeContinuous.active|2sg	2456775	8506145d906db458	no	claude-opus-5-5 2026-11-29	aspect: A one-off order to start, with no habit or duration.
+ξεκινάω|imperativeContinuous.active|2sg	2000023368	883eb152b0e34e4f	ok	claude-opus-5-5 2026-11-29	aspect
 ξεκινάω|imperativeSimple.active|2pl	9922222	ed5f4190a08a4bd9	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξεκινάω|imperativeSimple.active|2sg	2363407	9afb6e850348feb6	no	claude-opus-5-5 2026-11-22	The subject Αυτός makes ξεκίνησε an aorist third person.
 ξεκινάω|imperativeSimple.active|2sg	2456775	8506145d906db458	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: ξεκίνα is the continuous imperative; the simple form is asked.
+ξεκινάω|imperativeSimple.active|2sg	2000000752	4cb0b0b44dee0795	ok	claude-opus-5-5 2026-11-29	aspect
 ξεκινάω|perfect.active|1sg	5565147	fed9788e154bb3ee	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξεκινάω|perfect.active|3sg	7271796	3ae326829b753bd2	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξεκινάω|present.active|1pl	4353163	aadf7006f6840905	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -2786,6 +3096,8 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 ξεκουράζομαι|subjunctiveSimple.passive|2sg	5634715	d05cd2512c485239	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξεκουράζω|aorist.active|1sg	1000000054	7627323befbe9e84	ok	claude-opus-5-5 2026-11-26	
 ξεσπάω|aorist.active|1sg	3743497	31b9746ce5da843c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+ξεσπάω|imperativeContinuous.active|2sg	2000004585	e9d73f58f440442e	ok	claude-opus-5-5 2026-11-29	aspect
+ξεσπάω|imperativeSimple.active|2sg	2000004586	99f2da26c7a5b9f0	ok	claude-opus-5-5 2026-11-29	aspect
 ξεχνάω|aorist.active|1pl	5590087	d267e42b7105887f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξεχνάω|aorist.active|1sg	4703687	6ea1688607c4dba7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξεχνάω|aorist.active|2pl	5512650	432f3227d78ec59d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -2795,13 +3107,15 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 ξεχνάω|future.active|1pl	3107362	d2f8a37573e7b354	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξεχνάω|future.active|1sg	4651463	182262f34bd06308	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξεχνάω|future.active|3sg	11984761	3a459773b5b4fd8e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-ξεχνάω|imperativeContinuous.active|2sg	5457580	5515a918f5f5b3ab	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+ξεχνάω|imperativeContinuous.active|2sg	5457580	5515a918f5f5b3ab	no	claude-opus-5-5 2026-11-29	aspect: A one-off piece of advice, not a habit or general instruction.
+ξεχνάω|imperativeContinuous.active|2sg	2000023369	830a72752d758d4d	ok	claude-opus-5-5 2026-11-29	aspect
 ξεχνάω|imperativeSimple.active|2pl	5457581	e885e332d2238796	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξεχνάω|imperativeSimple.active|2sg	2771327	ee5c6b79a650e28a	no	claude-opus-5-5 2026-11-22	The subject Η Χανάκο makes ξέχασε an aorist third person.
 ξεχνάω|imperativeSimple.active|2sg	4960640	1c09027cc59b24cf	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Ξέχνα is the continuous imperative; the simple one is ξέχασε.
 ξεχνάω|imperativeSimple.active|2sg	5104725	8ce887a259208e9c	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Ξέχνα is the continuous imperative; the simple one is ξέχασε.
 ξεχνάω|imperativeSimple.active|2sg	5457580	5515a918f5f5b3ab	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Ξέχνα is the continuous imperative; the simple form is asked.
 ξεχνάω|imperativeSimple.active|2sg	9445156	77945d4777fc0fd3	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Ξέχνα is the continuous imperative; the simple one is ξέχασε.
+ξεχνάω|imperativeSimple.active|2sg	2000000581	1f98c60d8471dad4	ok	claude-opus-5-5 2026-11-29	aspect
 ξεχνάω|perfect.active|1sg	2950408	4e367e315458a0e0	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξεχνάω|perfect.active|3sg	1023605	ff8c299cfd2021f4	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξεχνάω|present.active|2pl	5483591	fbe54bc74cf98205	no	claude-opus-5-5 2026-11-22	Μην ξεχνάτε is a prohibition, not a present statement.
@@ -2826,10 +3140,11 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 ξυπνάω|aorist.active|1sg	2523520	7b4a3f406fb3b071	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξυπνάω|aorist.active|2sg	7789482	42b02def5a752b8a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξυπνάω|aorist.active|3sg	3017046	d2eadd35fe782117	ok	claude-opus-5-5 2026-11-22	The subject Αυτή fixes the aorist.
-ξυπνάω|imperativeContinuous.active|2sg	5358104	da8eb008d6635e0f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+ξυπνάω|imperativeContinuous.active|2sg	5358104	da8eb008d6635e0f	no	claude-opus-5-5 2026-11-29	aspect: Same sentence in both cells; one wake-up call.
+ξυπνάω|imperativeContinuous.active|2sg	2000023370	3b097fdfc3bc4f66	ok	claude-opus-5-5 2026-11-29	aspect
 ξυπνάω|imperativeSimple.active|2pl	11248549	9c3ae2dd4a2a31be	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξυπνάω|imperativeSimple.active|2sg	3017046	d2eadd35fe782117	no	claude-opus-5-5 2026-11-22	The subject Αυτή makes ξύπνησε an aorist third person.
-ξυπνάω|imperativeSimple.active|2sg	5358104	da8eb008d6635e0f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+ξυπνάω|imperativeSimple.active|2sg	5358104	da8eb008d6635e0f	ok	claude-opus-5-5 2026-11-29	aspect
 ξυπνάω|perfect.active|2sg	7789481	2a3acc7524e1864a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ξυπνάω|pluperfect.active|3sg	2000014249	29343ed76d41061f	ok	claude-opus-5-5 2026-11-27	
 ξυπνάω|present.active|2sg	3697135	4526a635a294643f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -2850,11 +3165,12 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 οδηγώ|future.active|1pl	5606925	19f426c20d6762c6	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 οδηγώ|future.active|2sg	10673781	740296fdc108c7c8	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: ποιό must be "ποιο" (no accent on the monosyllable).
 οδηγώ|future.active|3sg	2795034	64bcd0d1e2cc2b8f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-οδηγώ|imperativeContinuous.active|2sg	5451067	d8ccca458961d274	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+οδηγώ|imperativeContinuous.active|2sg	5451067	d8ccca458961d274	ok	claude-opus-5-5 2026-11-29	aspect
 οδηγώ|imperativeSimple.active|2pl	5451074	0ccfa9d97cdd14a1	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 οδηγώ|imperativeSimple.active|2sg	2366170	f628acccae8f0b4e	no	claude-opus-5-5 2026-11-22	The subject τι makes οδήγησε an aorist third person.
 οδηγώ|imperativeSimple.active|2sg	5451042	ed58560a448725a7	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Οδήγα is the continuous imperative; the simple one is οδήγησε.
 οδηγώ|imperativeSimple.active|2sg	5451067	d8ccca458961d274	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Οδήγα is the continuous imperative; the simple form is asked.
+οδηγώ|imperativeSimple.active|2sg	2000000949	6e33a6e712d844d3	ok	claude-opus-5-5 2026-11-29	aspect
 οδηγώ|imperfect.active|1pl	7791929	388c8625c769a0ba	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: The Greek past imperfect is rendered as the present perfect have driven.
 οδηγώ|imperfect.active|3sg	5389233	705869a0be1f19f0	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 οδηγώ|present.active|2pl	939807	b29ee775752786cc	no	claude-opus-5-5 2026-11-22	Μην οδηγείτε is a prohibition, not a present statement.
@@ -3048,6 +3364,14 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 παράγω|present.active|3pl	7768055	d0de833000a7e882	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 παράγω|present.active|3sg	9941293	56a0a1d6b2de9acb	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 παρέχω|aorist.active|1pl	3000665	cce38aa0bad6e23b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+παρέχω|aorist.active|1sg	2000009378	714ab2642ecd9902	ok	claude-opus-5-5 2026-11-29	aspect
+παρέχω|aorist.active|2sg	2000005047	e09499683c3d5662	ok	claude-opus-5-5 2026-11-29	aspect
+παρέχω|aorist.active|3pl	2000009380	298683333403f965	ok	claude-opus-5-5 2026-11-29	aspect
+παρέχω|aorist.active|3sg	2000009381	7408513300b20cca	ok	claude-opus-5-5 2026-11-29	aspect
+παρέχω|imperfect.active|1sg	2000013271	387c0b12ae7b7174	ok	claude-opus-5-5 2026-11-29	aspect
+παρέχω|imperfect.active|2sg	2000013272	d26454088de50a93	ok	claude-opus-5-5 2026-11-29	aspect
+παρέχω|imperfect.active|3pl	2000013276	4bd4a0d6d8e71efa	ok	claude-opus-5-5 2026-11-29	aspect
+παρέχω|imperfect.active|3sg	2000013273	01cdb353ef244c19	ok	claude-opus-5-5 2026-11-29	aspect
 παρέχω|present.active|1pl	9625885	92fd2879275835ec	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 παραγγέλλω|aorist.active|1pl	5285719	667e7b495bb4234e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 παραγγέλλω|aorist.active|1sg	1708062	63120c1be4559f4a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -3070,7 +3394,9 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 παραδίδω|subjunctiveSimple.active|1pl	7785034	0306296c6dad2b0d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 παραδίδω|subjunctiveSimple.active|2sg	10673770	d313aa05f9478a47	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 παρακαλώ|aorist.active|3sg	2100561	8ca63f927d58a91a	ok	claude-opus-5-5 2026-11-22	The subject Ο πατέρας μου fixes the aorist.
+παρακαλώ|imperativeContinuous.active|2sg	2000005049	cd4395e5368a4b44	ok	claude-opus-5-5 2026-11-29	aspect
 παρακαλώ|imperativeSimple.active|2sg	2100561	8ca63f927d58a91a	no	claude-opus-5-5 2026-11-22	The subject Ο πατέρας μου makes παρακάλεσε an aorist third person.
+παρακαλώ|imperativeSimple.active|2sg	2000000178	24c57f44e367f9c0	ok	claude-opus-5-5 2026-11-29	aspect
 παρακαλώ|imperfect.active|3pl	12353498	95bd66e619b6897a	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: war context, suing for peace.
 παρακαλώ|present.active|1pl	3193099	83dfc449dc594e46	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: broken: a Tatoeba-internal remark about choosing another flag, meaningless without context.
 παρακαλώ|present.active|1pl	2000003235	035c9b40ea7ff78f	ok	Claude's read in a separate session, accepted by kyukhin 2026-11-26	
@@ -3081,7 +3407,9 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 παρακολουθώ|future.active|1sg	5392388	5952162710b52983	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 παρακολουθώ|future.active|3pl	2868819	45ee0eadfcf2b8ba	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 παρακολουθώ|future.active|3sg	2868801	af44c94950686f5b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+παρακολουθώ|imperativeContinuous.active|2sg	2000005051	6ab119df78e170f1	ok	claude-opus-5-5 2026-11-29	aspect
 παρακολουθώ|imperativeSimple.active|2sg	5454769	eee02ce4f6f77b65	no	claude-opus-5-5 2026-11-22	The subject Ο Τομ makes παρακολούθησε an aorist third person.
+παρακολουθώ|imperativeSimple.active|2sg	2000001179	b56cf4dbf35337cf	ok	claude-opus-5-5 2026-11-29	aspect
 παρακολουθώ|imperfect.active|1sg	5482271	fce53f009757b827	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 παρακολουθώ|imperfect.active|2pl	5583233	7c3fb5bfe2fbbae9	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 παρακολουθώ|imperfect.active|2sg	5583232	ce4244f9c8356f3b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -3102,9 +3430,10 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 παραμένω|subjunctiveSimple.active|1pl	11467235	bae886990f449885	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: politics: a referendum vote to remain.
 παρατάω|aorist.active|1sg	9136456	7e26077f4788dfd6	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 παρατάω|future.active|1sg	4704539	52b7706241f60081	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-παρατάω|imperativeContinuous.active|2sg	1300903	07fa64ed8d508160	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+παρατάω|imperativeContinuous.active|2sg	1300903	07fa64ed8d508160	no	claude-opus-5-5 2026-11-29	aspect: Φύγε και παράτα με is a one-off order with no repetition or duration.
+παρατάω|imperativeContinuous.active|2sg	2000023385	8223ad35d4e6d3e3	ok	claude-opus-5-5 2026-11-29	aspect
 παρατάω|imperativeSimple.active|2pl	2413504	6db2e5dea121398f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-παρατάω|imperativeSimple.active|2sg	1300903	07fa64ed8d508160	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+παρατάω|imperativeSimple.active|2sg	1300903	07fa64ed8d508160	ok	claude-opus-5-5 2026-11-29	aspect
 παρατάω|subjunctiveSimple.active|1pl	5514852	410201defcefef28	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 παρατάω|subjunctiveSimple.active|3sg	8325129	d935f62eac20e155	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 παρατηρώ|aorist.active|3sg	7765304	6296b1df6d134517	ok	claude-opus-5-5 2026-11-22	The subject Ο Τομ fixes the aorist.
@@ -3118,9 +3447,11 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 πατάω|aorist.active|2sg	5401473	e969f778d27c2887	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 πατάω|imperativeContinuous.active|2sg	716071	4897292bcf96d86c	no	claude-opus-5-5 2026-11-26	form: «Πάτα το κουμπί εδώ» is a one-off order to press the button now, the simple imperative's job.
 πατάω|imperativeContinuous.active|2sg	7774323	ee8a9b04aa1c9575	no	claude-opus-5-5 2026-11-26	form: a one-off conditional request (αν με χρειαστείς), the simple imperative's job.
+πατάω|imperativeContinuous.active|2sg	2000021278	3006c2d122cbd661	ok	claude-opus-5-5 2026-11-29	aspect
 πατάω|imperativeSimple.active|2pl	11549326	6cf657c19569403f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 πατάω|imperativeSimple.active|2sg	716071	4897292bcf96d86c	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Πάτα is the continuous imperative; the simple one is πάτησε.
 πατάω|imperativeSimple.active|2sg	7774323	ee8a9b04aa1c9575	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Πάτα is the continuous imperative; the simple imperative is πάτησε.
+πατάω|imperativeSimple.active|2sg	2000005056	76a6a8046b727dc2	ok	claude-opus-5-5 2026-11-29	aspect
 πατάω|present.active|2sg	1000000220	c676aeb27680ccdf	ok	claude-opus-5-5 2026-11-26	
 πατάω|subjunctiveSimple.active|1sg	7762554	deac1a5971825dbd	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 πατάω|subjunctiveSimple.active|3pl	11622360	8e322101db84283a	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a literary line ("Fools rush in where angels fear to tread").
@@ -3203,18 +3534,19 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 περιλαμβάνω|present.active|3sg	11177254	abb0455aa9d32a5a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 περιλαμβάνω|present.passive|3sg	11177255	c6847cbde68db529	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 περιλαμβάνω|subjunctiveContinuous.active|3sg	9941353	c4bb616e76d99f1e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-περιμένω|aorist.active|1pl	5512839	0bd837f388cc6888	ok	claude-opus-5-5 2026-11-24	"Until 2:30" bounds the wait: aorist, not imperfect.
-περιμένω|aorist.active|1sg	1503112	c3c57a6b9cb53397	ok	claude-opus-5-5 2026-11-24	Two hours bound the wait: aorist, not imperfect.
-περιμένω|aorist.active|2pl	5579668	5fe83a81209c26f7	ok	claude-opus-5-5 2026-11-24	One occasion the speaker missed: aorist, as "didn't wait" shows.
-περιμένω|aorist.active|2sg	5579667	6c87d9924e1e16f9	ok	claude-opus-5-5 2026-11-24	One occasion the speaker missed: aorist, as "didn't wait" shows.
+περιμένω|aorist.active|1pl	5512839	0bd837f388cc6888	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|aorist.active|1sg	1503112	c3c57a6b9cb53397	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|aorist.active|2pl	5579668	5fe83a81209c26f7	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|aorist.active|2sg	5579667	6c87d9924e1e16f9	ok	claude-opus-5-5 2026-11-29	aspect
 περιμένω|aorist.active|3pl	7796633	2fa4b7483b5b9cd6	no	claude-opus-5-5 2026-11-24	A bare "Όλοι περίμεναν", no bound and no frame: aorist or imperfect.
-περιμένω|aorist.active|3sg	1538365	428f9f900956df84	ok	claude-opus-5-5 2026-11-24	Two hours bound the wait: aorist, not imperfect.
-περιμένω|future.active|1pl	5482284	e25c2d5469962a5f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-περιμένω|future.active|1sg	5422699	e7a35139443a8be1	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-περιμένω|future.active|2pl	5613266	f4763d14d16e63ca	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-περιμένω|future.active|2sg	1607497	6e6acf17e78e6f18	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-περιμένω|future.active|3pl	11256815	b4c9d107490c483f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-περιμένω|future.active|3sg	5523675	899c1719f2be6014	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+περιμένω|aorist.active|3pl	2000004456	0c10462e5a39a966	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|aorist.active|3sg	1538365	428f9f900956df84	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|future.active|1pl	5482284	e25c2d5469962a5f	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|future.active|1sg	5422699	e7a35139443a8be1	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|future.active|2pl	5613266	f4763d14d16e63ca	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|future.active|2sg	1607497	6e6acf17e78e6f18	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|future.active|3pl	11256815	b4c9d107490c483f	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|future.active|3sg	5523675	899c1719f2be6014	ok	claude-opus-5-5 2026-11-29	aspect
 περιμένω|futureContinuous.active|1pl	5454061	4dd0f7410dcbc66d	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect.
 περιμένω|futureContinuous.active|1pl	5482284	e25c2d5469962a5f	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect (the brief's own «Θα σε περιμένω» case).
 περιμένω|futureContinuous.active|1pl	5482285	fdc5f394a9b191ac	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect (the brief's own «Θα σε περιμένω» case).
@@ -3222,6 +3554,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 περιμένω|futureContinuous.active|1pl	11256825	91926b130b534607	no	claude-opus-5-5 2026-11-26	form: a point in time and a place mark no duration; it reads as one meeting at the airport (the English \\\"will be waiting\\\" adds what the Greek lacks).
 περιμένω|futureContinuous.active|1pl	11256827	b75d19c4aad2ea48	no	claude-opus-5-5 2026-11-26	form: a point in time and a place mark no duration; it reads as one meeting at the airport (the English \\\"will be waiting\\\" adds what the Greek lacks).
 περιμένω|futureContinuous.active|1pl	11256829	62b083562749c8d5	no	claude-opus-5-5 2026-11-26	form: a point in time and a place mark no duration; it reads as one meeting at the airport (the English \\\"will be waiting\\\" adds what the Greek lacks).
+περιμένω|futureContinuous.active|1pl	2000021279	04b3047728cc599c	ok	claude-opus-5-5 2026-11-29	aspect
 περιμένω|futureContinuous.active|1sg	2161963	d5189b60c76c5369	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition (στη στάση is a place) counts for neither aspect.
 περιμένω|futureContinuous.active|1sg	5422699	e7a35139443a8be1	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect.
 περιμένω|futureContinuous.active|1sg	5422701	b8a9b5a849d2e6ca	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect.
@@ -3241,24 +3574,31 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 περιμένω|futureContinuous.active|1sg	11467179	253d14760a120c40	no	claude-opus-5-5 2026-11-26	form: a bounded stretch (until a point) reads as the simple aspect, #378's reading rule (kyukhin 2026-11-24); PM correction of the check
 περιμένω|futureContinuous.active|1sg	11467181	4be36919c5559f5e	no	claude-opus-5-5 2026-11-26	form: a bounded stretch (until a point) reads as the simple aspect, #378's reading rule (kyukhin 2026-11-24); PM correction of the check
 περιμένω|futureContinuous.active|1sg	2000001742	d51eb3237e7822a8	no	claude-opus-5-5 2026-11-26	form: "θα σε περιμένω" is a bare clause with no marker of repetition or duration, so it counts for neither aspect.
+περιμένω|futureContinuous.active|1sg	2000021280	0d8103a24b58182c	ok	claude-opus-5-5 2026-11-29	aspect
 περιμένω|futureContinuous.active|2pl	5613266	f4763d14d16e63ca	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect.
-περιμένω|futureContinuous.active|2pl	9088100	29741cf06a15b9ba	ok	claude-opus-5-5 2026-11-26	
+περιμένω|futureContinuous.active|2pl	9088100	29741cf06a15b9ba	ok	claude-opus-5-5 2026-11-29	aspect
 περιμένω|futureContinuous.active|2sg	1607497	6e6acf17e78e6f18	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect; the Russian «Подождёшь?» is perfective.
 περιμένω|futureContinuous.active|2sg	5613264	904cd3d9b5d84c25	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect.
-περιμένω|futureContinuous.active|3pl	11256815	b4c9d107490c483f	ok	claude-opus-5-5 2026-11-26	
+περιμένω|futureContinuous.active|2sg	2000021281	6825e29f48b0f8af	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|futureContinuous.active|3pl	11256815	b4c9d107490c483f	no	claude-opus-5-5 2026-11-29	aspect: Same sentence in both cells; one wait that ends with a call, with no marker of habit or duration.
+περιμένω|futureContinuous.active|3pl	2000023398	c91c5d23101c6a8e	ok	claude-opus-5-5 2026-11-29	aspect
 περιμένω|futureContinuous.active|3sg	5523675	899c1719f2be6014	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect.
 περιμένω|futureContinuous.active|3sg	5537940	1cecc5e957c335b3	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect (the English "will be waiting" adds what the Greek lacks).
 περιμένω|futureContinuous.active|3sg	5561041	67e6bd0b06f67eae	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect.
 περιμένω|futureContinuous.active|3sg	5606877	2bbbaa35234cc2da	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect.
 περιμένω|futureContinuous.active|3sg	5606878	ddd8fb8a20b036ba	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect.
-περιμένω|imperativeSimple.active|2pl	1499749	403034008e78dce4	ok	claude-opus-5-5 2026-11-24	An order to wait a minute: imperative, not the present.
-περιμένω|imperativeSimple.active|2sg	2907159	d25cf9006b89408f	ok	claude-opus-5-5 2026-11-24	An order to wait a little: imperative; both imperatives are one word.
-περιμένω|imperfect.active|1pl	2436529	88be8e39dbd57a9d	ok	claude-opus-5-5 2026-11-24	An expectation, a state: imperfect.
-περιμένω|imperfect.active|1sg	3017158	137caabae53e7a0f	ok	claude-opus-5-5 2026-11-24	An expectation, a state: imperfect.
-περιμένω|imperfect.active|2pl	5524028	0c6cb53a5fb29870	ok	claude-opus-5-5 2026-11-24	What you expected, a state: imperfect.
-περιμένω|imperfect.active|2sg	5524025	03f95e791ac3f7e9	ok	claude-opus-5-5 2026-11-24	What you expected, a state: imperfect.
+περιμένω|futureContinuous.active|3sg	2000021282	7822f67acb6c99ff	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|imperativeContinuous.active|2pl	2000015745	5233cdf8829f94f9	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|imperativeContinuous.active|2sg	2000005058	0ee9eb6f25f25940	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|imperativeSimple.active|2pl	1499749	403034008e78dce4	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|imperativeSimple.active|2sg	2907159	d25cf9006b89408f	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|imperfect.active|1pl	2436529	88be8e39dbd57a9d	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|imperfect.active|1sg	3017158	137caabae53e7a0f	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|imperfect.active|2pl	5524028	0c6cb53a5fb29870	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|imperfect.active|2sg	5524025	03f95e791ac3f7e9	ok	claude-opus-5-5 2026-11-29	aspect
 περιμένω|imperfect.active|3pl	7796633	2fa4b7483b5b9cd6	no	claude-opus-5-5 2026-11-24	A bare "Όλοι περίμεναν", no bound and no frame: aorist or imperfect.
-περιμένω|imperfect.active|3sg	13302048	3e3b01715df6c8bb	ok	claude-opus-5-5 2026-11-24	An expectation, a state: imperfect.
+περιμένω|imperfect.active|3pl	2000015744	5134bd2c44b39f64	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|imperfect.active|3sg	13302048	3e3b01715df6c8bb	ok	claude-opus-5-5 2026-11-29	aspect
 περιμένω|perfect.active|1sg	2509011	7c481e8b68cc0360	no	claude-opus-5-5 2026-11-24	Tatoeba check, greek: γι'αυτήν needs a space after the apostrophe (γι' αυτήν).
 περιμένω|present.active|1pl	2386147	984fdb33deb3b9d3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 περιμένω|present.active|2pl	1499749	403034008e78dce4	no	claude-opus-5-5 2026-11-22	Περιμένετε ένα λεπτό is a request: imperative, not present.
@@ -3272,11 +3612,12 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 περιμένω|subjunctiveContinuous.active|1pl	5653360	6e8a63c7c4fce04b	no	claude-opus-5-5 2026-11-26	form: a bounded stretch (until a point) reads as the simple aspect, #378's reading rule (kyukhin 2026-11-24); PM correction of the check
 περιμένω|subjunctiveContinuous.active|1pl	5653361	67acc850baf3c0ae	no	claude-opus-5-5 2026-11-26	form: a bounded stretch (until a point) reads as the simple aspect, #378's reading rule (kyukhin 2026-11-24); PM correction of the check
 περιμένω|subjunctiveContinuous.active|1pl	5653362	ecce3a046cbced55	no	claude-opus-5-5 2026-11-26	form: a bounded stretch (until a point) reads as the simple aspect, #378's reading rule (kyukhin 2026-11-24); PM correction of the check
-περιμένω|subjunctiveContinuous.active|1pl	7764175	3cf1781064212006	ok	claude-opus-5-5 2026-11-26	
+περιμένω|subjunctiveContinuous.active|1pl	7764175	3cf1781064212006	no	claude-opus-5-5 2026-11-29	aspect: Waiting a little longer is one bounded wait, not a habit or process.
+περιμένω|subjunctiveContinuous.active|1pl	2000023386	1e6dea1639dd86c8	ok	claude-opus-5-5 2026-11-29	aspect
 περιμένω|subjunctiveContinuous.active|1sg	2836266	468796ee6e805040	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect.
 περιμένω|subjunctiveContinuous.active|1sg	5506983	6d63e3c3f9b24d96	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition (εδώ is a place) counts for neither aspect.
 περιμένω|subjunctiveContinuous.active|1sg	5506984	b5c119ec4bfc1a40	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition (εδώ is a place) counts for neither aspect.
-περιμένω|subjunctiveContinuous.active|1sg	5506995	1fe6fe28cab6c63c	ok	claude-opus-5-5 2026-11-26	
+περιμένω|subjunctiveContinuous.active|1sg	5506995	1fe6fe28cab6c63c	ok	claude-opus-5-5 2026-11-29	aspect
 περιμένω|subjunctiveContinuous.active|1sg	5506996	8c4f9d607b5add52	ok	claude-opus-5-5 2026-11-26	
 περιμένω|subjunctiveContinuous.active|1sg	5518942	612f9447e465dff0	ok	claude-opus-5-5 2026-11-26	
 περιμένω|subjunctiveContinuous.active|1sg	5524227	42a9cb7fa25a11ba	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect.
@@ -3289,23 +3630,26 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 περιμένω|subjunctiveContinuous.active|2pl	5516429	2b48c6bab8918315	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect; it reads as one request to wait.
 περιμένω|subjunctiveContinuous.active|2pl	5524378	4018c67446386046	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect; it reads as one request to wait.
 περιμένω|subjunctiveContinuous.active|2pl	5553991	ffb73ff3ae94a3c5	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition (εδώ is a place) counts for neither aspect.
-περιμένω|subjunctiveContinuous.active|2sg	4381965	b8dc5bf5052181e4	ok	claude-opus-5-5 2026-11-26	
+περιμένω|subjunctiveContinuous.active|2pl	2000021283	8b155efea9f8a0ad	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|subjunctiveContinuous.active|2sg	4381965	b8dc5bf5052181e4	no	claude-opus-5-5 2026-11-29	aspect: A bounded wait of a few weeks reads as one act.
 περιμένω|subjunctiveContinuous.active|2sg	5524376	29ce98f697e3b384	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect; it reads as one request to wait.
+περιμένω|subjunctiveContinuous.active|2sg	2000023371	78a39c7638d99ca2	ok	claude-opus-5-5 2026-11-29	aspect
 περιμένω|subjunctiveContinuous.active|3pl	5422736	71a2eb9e6830142f	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect; it reads as one request to wait.
 περιμένω|subjunctiveContinuous.active|3pl	5422737	c59ec3590c954919	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect; it reads as one request to wait.
 περιμένω|subjunctiveContinuous.active|3pl	5422746	1122f5455c533784	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect, and «Τις ζήτησες» should also be the genitive «Τους ζήτησες».
 περιμένω|subjunctiveContinuous.active|3pl	5422747	e61989099cf5d39b	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect, and «Τις ζητήσατε» should be the genitive «Τους ζητήσατε».
 περιμένω|subjunctiveContinuous.active|3pl	9117711	84f9800ce23e96b6	no	claude-opus-5-5 2026-11-26	form: περιμένουν here means \\\"expect\\\" (the same joy this year), not the list sense \\\"wait\\\", and nothing marks duration or repetition.
 περιμένω|subjunctiveContinuous.active|3pl	2000000166	a9a00c66913ce5f3	no	claude-opus-5-5 2026-11-26	form: "να περιμένουν λίγο" asks for one short bounded wait, which reads as the simple aspect (the Russian "подождать" is perfective too).
+περιμένω|subjunctiveContinuous.active|3pl	2000021284	a9838cd323c280f5	ok	claude-opus-5-5 2026-11-29	aspect
 περιμένω|subjunctiveContinuous.active|3sg	1663164	00294fd977c4c6fa	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect; one request, translated with the perfective «подождал».
 περιμένω|subjunctiveContinuous.active|3sg	5434126	0ce1339a72d9388b	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect; it reads as one request to wait.
-περιμένω|subjunctiveContinuous.active|3sg	5454398	789f02717f57c7b1	ok	claude-opus-5-5 2026-11-26	
-περιμένω|subjunctiveSimple.active|1pl	5483331	2841fcad7a72dfc0	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-περιμένω|subjunctiveSimple.active|1sg	2836266	468796ee6e805040	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-περιμένω|subjunctiveSimple.active|2pl	5429320	c03eb7d78eb5de2e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-περιμένω|subjunctiveSimple.active|2sg	5524376	29ce98f697e3b384	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-περιμένω|subjunctiveSimple.active|3pl	5422736	71a2eb9e6830142f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-περιμένω|subjunctiveSimple.active|3sg	1663164	00294fd977c4c6fa	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+περιμένω|subjunctiveContinuous.active|3sg	5454398	789f02717f57c7b1	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|subjunctiveSimple.active|1pl	5483331	2841fcad7a72dfc0	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|subjunctiveSimple.active|1sg	2836266	468796ee6e805040	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|subjunctiveSimple.active|2pl	5429320	c03eb7d78eb5de2e	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|subjunctiveSimple.active|2sg	5524376	29ce98f697e3b384	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|subjunctiveSimple.active|3pl	5422736	71a2eb9e6830142f	ok	claude-opus-5-5 2026-11-29	aspect
+περιμένω|subjunctiveSimple.active|3sg	1663164	00294fd977c4c6fa	ok	claude-opus-5-5 2026-11-29	aspect
 περιποιούμαι|aorist.passive|1pl	1000000205	333f9de2c701e73b	no	claude-opus-5-5 2026-11-26	translation: the English "have … treated" is the perfect and the Russian «ухаживали» the imperfective, so neither gives the aorist.
 περνάω|aorist.active|1pl	5590112	61020a7d894973fc	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 περνάω|aorist.active|1sg	2398829	08601e2941d198d4	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -3321,9 +3665,11 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 περνάω|future.active|3sg	7272777	08370df1a637176d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 περνάω|imperativeContinuous.active|2sg	5285863	dfd8c932d9eec166	no	claude-opus-5-5 2026-11-26	translation: the Russian «Когда будешь доступен… заскочи» is a one-off perfective invitation and loses the standing "whenever" of the continuous imperative.
 περνάω|imperativeContinuous.active|2sg	2000000581	1f98c60d8471dad4	no	claude-opus-5-5 2026-11-26	translation: the Russian «хорошо проведи отпуск» is perfective, the simple imperative's reading, not the continuous «πέρνα καλά» (e.g. «хорошо отдыхай в отпуске»).
+περνάω|imperativeContinuous.active|2sg	2000021286	58ffc150cb9b0d91	ok	claude-opus-5-5 2026-11-29	aspect
 περνάω|imperativeSimple.active|2pl	2778903	04619bb590d49730	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 περνάω|imperativeSimple.active|2sg	2918520	87c50e8776b1d5ba	no	claude-opus-5-5 2026-11-22	The subject Αυτός makes πέρασε an aorist third person.
 περνάω|imperativeSimple.active|2sg	5285863	dfd8c932d9eec166	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: πέρνα is the continuous imperative; the simple imperative is "πέρασε".
+περνάω|imperativeSimple.active|2sg	2000000238	4b1f44a840da66bf	ok	claude-opus-5-5 2026-11-29	aspect
 περνάω|imperfect.active|1sg	1562517	c37b357a961c4115	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: «δωματιό μου» drops the main accent: «δωμάτιό μου».
 περνάω|imperfect.active|1sg	9870315	d80d5c671ee45ed3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 περνάω|imperfect.active|3sg	10682267	ba815355e3013d31	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -3347,11 +3693,12 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 περπατάω|future.active|1sg	5607049	0bc819e5286db8c5	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 περπατάω|future.active|3sg	5606983	d6839ebb6895bae5	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 περπατάω|futureContinuous.active|1pl	11512005	e43d3416f77312c0	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-περπατάω|imperativeContinuous.active|2sg	3004630	eb31d6c569559255	ok	claude-opus-5-5 2026-11-26	
+περπατάω|imperativeContinuous.active|2sg	3004630	eb31d6c569559255	ok	claude-opus-5-5 2026-11-29	aspect
 περπατάω|imperativeSimple.active|2sg	2864459	ad11b179799008a3	no	claude-opus-5-5 2026-11-22	Χθες makes περπάτησε an aorist, not an order.
 περπατάω|imperativeSimple.active|2sg	3004630	eb31d6c569559255	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Περπάτα is the continuous imperative; the simple imperative is "περπάτησε".
 περπατάω|imperativeSimple.active|2sg	5723541	5b1f53936fb7df66	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Περπάτα is the continuous imperative; the simple one is περπάτησε.
 περπατάω|imperativeSimple.active|2sg	7347811	dd0751d64c2077e3	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Περπάτα is the continuous imperative; the simple one is περπάτησε.
+περπατάω|imperativeSimple.active|2sg	2000001432	8897e138a6665d17	ok	claude-opus-5-5 2026-11-29	aspect
 περπατάω|imperfect.active|3sg	12044955	941f9563f563b2ea	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 περπατάω|present.active|2pl	11292065	1dabd5754ebae8a1	no	claude-opus-5-5 2026-11-22	Μην περπατάτε is a prohibition, not a present statement.
 περπατάω|present.active|3pl	3750251	794506dad8bb177e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -3370,11 +3717,13 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 πετάω|aorist.active|3sg	4364465	0994874e50f8d451	ok	claude-opus-5-5 2026-11-22	The possessive του points to a he-subject: aorist.
 πετάω|future.active|1sg	1499101	d51b1a31ab7821f0	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 πετάω|future.active|3sg	2632553	60013e878da0c7bf	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-πετάω|imperativeContinuous.active|2sg	5573190	4a97ea70a120c864	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+πετάω|imperativeContinuous.active|2sg	5573190	4a97ea70a120c864	no	claude-opus-5-5 2026-11-29	aspect: Πέτα την έξω is a one-off order with no repetition or duration.
+πετάω|imperativeContinuous.active|2sg	2000023387	165a526fb93e5c29	ok	claude-opus-5-5 2026-11-29	aspect
 πετάω|imperativeSimple.active|2pl	5573192	bf4e3364db4c7563	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 πετάω|imperativeSimple.active|2sg	4364465	0994874e50f8d451	no	claude-opus-5-5 2026-11-22	The possessive του points to the aorist he threw, not an order.
 πετάω|imperativeSimple.active|2sg	5573190	4a97ea70a120c864	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Πέτα is the continuous imperative; the simple form is asked.
 πετάω|imperativeSimple.active|2sg	5573193	a8e52106cf9d1dc3	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Πέτα is the continuous imperative; the simple one is πέταξε.
+πετάω|imperativeSimple.active|2sg	2000003059	355195f918b53979	ok	claude-opus-5-5 2026-11-29	aspect
 πετάω|imperfect.active|1sg	2000003494	2dfe1930c693621d	ok	claude-opus-5-5 2026-11-26	
 πετάω|imperfect.active|3pl	1663197	1e210f0d550abb31	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 πετάω|present.active|3pl	11178705	4b56f83c70e9e862	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -3406,14 +3755,24 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 πηγαίνω|future.active|2sg	3401636	5b2ff1ac76539e3e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 πηγαίνω|future.active|3pl	5511856	91dbb9a4fc3db209	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 πηγαίνω|future.active|3sg	5304412	3b8de237a691523a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-πηγαίνω|futureContinuous.active|1pl	5389251	ec7dba23b8c60081	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-πηγαίνω|futureContinuous.active|1sg	1513566	6d7ddf09e9b5a800	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-πηγαίνω|futureContinuous.active|2pl	5612566	c2ffd7af37a8ae3e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-πηγαίνω|futureContinuous.active|2sg	3401636	5b2ff1ac76539e3e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-πηγαίνω|futureContinuous.active|3pl	5511856	91dbb9a4fc3db209	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-πηγαίνω|futureContinuous.active|3sg	5304412	3b8de237a691523a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+πηγαίνω|futureContinuous.active|1pl	5389251	ec7dba23b8c60081	no	claude-opus-5-5 2026-11-29	aspect: θα πάμε is the simple future only (continuous θα πηγαίνουμε), and the sentence is one walk.
+πηγαίνω|futureContinuous.active|1pl	2000023388	f5b41916deb25ca4	ok	claude-opus-5-5 2026-11-29	aspect
+πηγαίνω|futureContinuous.active|1sg	1513566	6d7ddf09e9b5a800	no	claude-opus-5-5 2026-11-29	aspect: θα πάω is the simple future only (continuous θα πηγαίνω), and the sentence is one trip.
+πηγαίνω|futureContinuous.active|1sg	2000023372	18903583c19aa555	ok	claude-opus-5-5 2026-11-29	aspect
+πηγαίνω|futureContinuous.active|2pl	5612566	c2ffd7af37a8ae3e	no	claude-opus-5-5 2026-11-29	aspect: θα πάτε is the simple future only (continuous θα πηγαίνετε), and the sentence is one trip.
+πηγαίνω|futureContinuous.active|2pl	2000023389	acbfda2c5e567be9	ok	claude-opus-5-5 2026-11-29	aspect
+πηγαίνω|futureContinuous.active|2sg	3401636	5b2ff1ac76539e3e	no	claude-opus-5-5 2026-11-29	aspect: θα πας is the simple future only (continuous θα πηγαίνεις), and the sentence is one trip.
+πηγαίνω|futureContinuous.active|2sg	2000023390	e3efff0904628789	ok	claude-opus-5-5 2026-11-29	aspect
+πηγαίνω|futureContinuous.active|3pl	5511856	91dbb9a4fc3db209	no	claude-opus-5-5 2026-11-29	aspect: θα πάνε and θα παν are the simple future only (continuous θα πηγαίνουν), and the sentence is one outing.
+πηγαίνω|futureContinuous.active|3pl	2000023373	0ec5e982f3e6bae7	ok	claude-opus-5-5 2026-11-29	aspect
+πηγαίνω|futureContinuous.active|3sg	5304412	3b8de237a691523a	no	claude-opus-5-5 2026-11-29	aspect: θα πάει is the simple future only (continuous θα πηγαίνει), and the sentence is one outing.
+πηγαίνω|futureContinuous.active|3sg	2000023391	6d5437e4298a76ad	ok	claude-opus-5-5 2026-11-29	aspect
+πηγαίνω|imperativeContinuous.active|2pl	2000005067	ca1909f39b16b83c	ok	claude-opus-5-5 2026-11-29	aspect
+πηγαίνω|imperativeContinuous.active|2sg	2000005068	6401147567edbd98	ok	claude-opus-5-5 2026-11-29	aspect
 πηγαίνω|imperativeSimple.active|2pl	1708779	91432f09819ff4db	no	claude-opus-5-5 2026-11-23	Tatoeba check, rus: «Пошли спать!» is let us go (1pl) while the Greek tells you (2pl) to go.
+πηγαίνω|imperativeSimple.active|2pl	2000004337	69c9dff8d10b6808	ok	claude-opus-5-5 2026-11-29	aspect
 πηγαίνω|imperativeSimple.active|2sg	2051897	3191115afe201bfb	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: religion: «Go with God».
+πηγαίνω|imperativeSimple.active|2sg	2000004336	ad1e43d06130f74e	ok	claude-opus-5-5 2026-11-29	aspect
 πηγαίνω|imperfect.active|1pl	5544738	a3e1ef4f721be56a	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: religion: going to church every Sunday as a faith practice.
 πηγαίνω|imperfect.active|1pl	5544740	996837fd732a0b7f	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: religion: going to church every Sunday as worship.
 πηγαίνω|imperfect.active|1pl	12019777	e3105fd4fca96a9a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -3436,9 +3795,11 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 πηγαίνω|subjunctiveContinuous.active|1pl	5480528	b0a55a59390b196e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 πηγαίνω|subjunctiveContinuous.active|1sg	2925244	8b4eeec8b4ad2bb2	no	claude-opus-5-5 2026-11-23	Tatoeba check, rus: The Russian says "have to" ("приходится") where the Greek says "happen to" ("μου τυχαίνει").
 πηγαίνω|subjunctiveContinuous.active|1sg	5414458	c9ccd4ef014c19d7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-πηγαίνω|subjunctiveContinuous.active|2pl	2832588	4ede7751f4db054d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+πηγαίνω|subjunctiveContinuous.active|2pl	2832588	4ede7751f4db054d	no	claude-opus-5-5 2026-11-29	aspect: να πάτε is the simple να only (continuous να πηγαίνετε), and the sentence is one walk.
+πηγαίνω|subjunctiveContinuous.active|2pl	2000023374	01431b71ce8061b6	ok	claude-opus-5-5 2026-11-29	aspect
 πηγαίνω|subjunctiveContinuous.active|2sg	10679097	1c457e68e1eb814b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-πηγαίνω|subjunctiveContinuous.active|3pl	5506752	4ffb7acba7442068	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+πηγαίνω|subjunctiveContinuous.active|3pl	5506752	4ffb7acba7442068	no	claude-opus-5-5 2026-11-29	aspect: να πάνε and να παν are the simple να only (continuous να πηγαίνουν), and the sentence is one trip.
+πηγαίνω|subjunctiveContinuous.active|3pl	2000023375	d0d0b1db9bcfe81b	ok	claude-opus-5-5 2026-11-29	aspect
 πηγαίνω|subjunctiveContinuous.active|3sg	2423176	b65c0cba8021ce07	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 πηγαίνω|subjunctiveSimple.active|1pl	2398743	d65b9dd352bc3ebb	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 πηγαίνω|subjunctiveSimple.active|1sg	5488405	0fbc9e595ac48d1a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -3572,7 +3933,9 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 πουλάω|aorist.active|3pl	11959551	283e3ecd10cc0321	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 πουλάω|aorist.active|3sg	5443054	3474b30b08cecec6	ok	claude-opus-5-5 2026-11-22	The subject Ο Τομ fixes the aorist.
 πουλάω|future.active|3sg	11201578	3feaf7500cd8698b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+πουλάω|imperativeContinuous.active|2sg	2000005076	86626402abd709cd	ok	claude-opus-5-5 2026-11-29	aspect
 πουλάω|imperativeSimple.active|2sg	5443054	3474b30b08cecec6	no	claude-opus-5-5 2026-11-22	The subject Ο Τομ makes πούλησε an aorist third person.
+πουλάω|imperativeSimple.active|2sg	2000001055	ec90ecd798b9fc6c	ok	claude-opus-5-5 2026-11-29	aspect
 πουλάω|perfect.active|3pl	5524195	2a5ae485940de9d7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 πουλάω|present.active|2pl	1503707	c19aef5c2ac70fc3	ok	claude-opus-5-5 2026-11-22	A question to εσείς: present.
 πουλάω|present.active|2sg	4404821	04281691ed0a25fa	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -3682,50 +4045,124 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 προστατεύω|subjunctiveSimple.active|2pl	5359438	e875e4d29ec5cbbd	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 προστατεύω|subjunctiveSimple.active|3sg	5454497	fd6c37e34158c4e9	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 προσφέρω|aorist.active|1pl	5143318	0e20840c8ffc6528	no	claude-opus-5-5 2026-11-22	Τα χρήματα που τους προσφέραμε can be the imperfect (were offering).
+προσφέρω|aorist.active|1pl	2000001314	b0d4d4b8c3ffc000	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|aorist.active|1sg	2000001311	709c14922d8e060c	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|aorist.active|2pl	2000001315	4143bfdd81ac4374	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|aorist.active|2sg	2000001312	484d2a0317529ae5	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|aorist.active|3pl	2000001316	05a2c50d84299adc	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|aorist.active|3sg	2000001313	a95e1dbfa90a3682	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|aorist.passive|3pl	2000006156	b487f5063d87651f	ok	claude-opus-5-5 2026-11-27	
 προσφέρω|aorist.passive|3sg	5512675	2f0d701b9a2da62f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+προσφέρω|future.active|1pl	2000001320	2816bec780960703	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|future.active|1sg	2000001317	63e359424096b480	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|future.active|2pl	2000001321	53eaded7f982f30f	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|future.active|2sg	2000001318	c8aca0da36bf2b0b	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|future.active|3pl	2000001322	556ed7e74c0105ca	no	claude-opus-5-5 2026-11-29	aspect: τον χειμώνα makes the free breakfast a repeated offer over a season.
+προσφέρω|future.active|3pl	2000023376	478d6c4dcee97c3f	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|future.active|3sg	2000001319	fa22deab922d7bf0	no	claude-opus-5-5 2026-11-29	aspect: Free breakfast for everyone reads as the hotel's standing policy, not one act.
+προσφέρω|future.active|3sg	2000023392	3ea8850400b2a766	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|futureContinuous.active|1pl	2000001320	2816bec780960703	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προσφέρω|futureContinuous.active|1pl	2000021287	c54a879a9f6655ae	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|futureContinuous.active|1sg	2000001317	63e359424096b480	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 προσφέρω|futureContinuous.active|2pl	2000001321	53eaded7f982f30f	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προσφέρω|futureContinuous.active|2pl	2000021288	2fa93fefc1b81338	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|futureContinuous.active|2sg	2000001318	c8aca0da36bf2b0b	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 προσφέρω|futureContinuous.active|3pl	2000001322	556ed7e74c0105ca	no	claude-opus-5-5 2026-11-26	translation: the Russian «предложат» is perfective, one offer, not the ongoing winter service the continuous needs.
+προσφέρω|futureContinuous.active|3pl	2000021289	4ea21cb850357f5b	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|futureContinuous.active|3sg	2000001319	fa22deab922d7bf0	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too); no marker makes the offer an ongoing service.
+προσφέρω|futureContinuous.active|3sg	2000021290	620b3ffe5035b296	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|imperativeContinuous.active|2pl	2000005085	78f15269213a7439	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|imperativeContinuous.active|2sg	2000005086	f4064362218b77a4	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|imperativeSimple.active|2pl	2000001324	7d234676ccb0cc6a	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|imperativeSimple.active|2sg	2000001323	e730306331164663	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|imperfect.active|1pl	2000013305	75a4f963acca7bf6	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|imperfect.active|1sg	2000013302	ebd826ae55a26630	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|imperfect.active|2pl	2000013306	84232ca2c4cc5938	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|imperfect.active|2sg	2000013303	9ecdc07b23279ca8	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|imperfect.active|3pl	2000013307	bb11fb05adfbe66e	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|imperfect.active|3sg	2000013304	63fe635156546516	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|present.active|1pl	10029286	d7f82613c08191da	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 προσφέρω|present.active|3pl	11177231	73ffeadfcdd2b749	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 προσφέρω|subjunctiveContinuous.active|1pl	2000001326	f6431bb317c2a275	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
-προσφέρω|subjunctiveContinuous.active|1sg	5517148	9cca7c5342630df7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+προσφέρω|subjunctiveContinuous.active|1pl	2000021291	febadbd0e36c8a52	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|subjunctiveContinuous.active|1sg	5517148	9cca7c5342630df7	no	claude-opus-5-5 2026-11-29	aspect: Same neutral phrase in both cells, with no marker of habit or duration.
+προσφέρω|subjunctiveContinuous.active|1sg	2000023377	9da24983ea872326	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|subjunctiveContinuous.active|2pl	2000001327	fe3b420e9a29d0a1	no	claude-opus-5-5 2026-11-26	form: a one-off request, the simple να (the Russian is perfective too).
+προσφέρω|subjunctiveContinuous.active|2pl	2000021292	ca97f6beaa9b3b4a	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|subjunctiveContinuous.active|2sg	7817656	23cee9d8d78ee23a	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: the teach a man to fish proverb.
 προσφέρω|subjunctiveContinuous.active|2sg	2000004393	45dcfd5d362ae1c7	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+προσφέρω|subjunctiveContinuous.active|2sg	2000021293	6d239da5ec278264	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|subjunctiveContinuous.active|3pl	2000001328	0ebca24f4eaea741	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+προσφέρω|subjunctiveContinuous.active|3pl	2000021294	c1a2d98cdcb4daae	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|subjunctiveContinuous.active|3sg	2000001325	6f4623d68c5f34ea	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
-προσφέρω|subjunctiveSimple.active|1sg	5517148	9cca7c5342630df7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+προσφέρω|subjunctiveContinuous.active|3sg	2000021295	917ea0930abf97b3	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|subjunctiveSimple.active|1pl	2000001326	f6431bb317c2a275	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|subjunctiveSimple.active|1sg	5517148	9cca7c5342630df7	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|subjunctiveSimple.active|2pl	2000001327	fe3b420e9a29d0a1	ok	claude-opus-5-5 2026-11-29	aspect
 προσφέρω|subjunctiveSimple.active|2sg	7817656	23cee9d8d78ee23a	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: the teach a man to fish proverb.
-προτείνω|aorist.active|2sg	6157454	3d5a25837eb3c0be	ok	claude-opus-5-5 2026-11-22	One proposal of a definite thing (το) by εσύ: aorist.
-προτείνω|aorist.active|3sg	9625997	845d5a203ce21ee4	ok	claude-opus-5-5 2026-11-22	The subject Ο Θωμάς and one proposal fix the aorist.
+προσφέρω|subjunctiveSimple.active|2sg	2000004393	45dcfd5d362ae1c7	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|subjunctiveSimple.active|3pl	2000001328	0ebca24f4eaea741	ok	claude-opus-5-5 2026-11-29	aspect
+προσφέρω|subjunctiveSimple.active|3sg	2000001325	6f4623d68c5f34ea	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|aorist.active|1pl	2000001777	66596556617352e3	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|aorist.active|1sg	2000001776	90a7229bbf681037	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|aorist.active|2pl	2000001778	807d913ba5ce1eec	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|aorist.active|2sg	6157454	3d5a25837eb3c0be	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|aorist.active|3pl	2000001779	77a49268833b97b3	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|aorist.active|3sg	9625997	845d5a203ce21ee4	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|future.active|1pl	2000001783	20b5b42989ed2951	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|future.active|1sg	2000001780	1199659eba786815	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|future.active|2pl	2000001784	9174025c72089261	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|future.active|2sg	2000001781	125d28237af0dcb9	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|future.active|3pl	2000001785	5c7153c2cd188bdf	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|future.active|3sg	2000001782	47f85d80547731aa	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|futureContinuous.active|1pl	2000001783	20b5b42989ed2951	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προτείνω|futureContinuous.active|1pl	2000021296	e3ae846dea9d2a55	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|futureContinuous.active|1sg	2000001780	1199659eba786815	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 προτείνω|futureContinuous.active|2pl	2000001784	9174025c72089261	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 προτείνω|futureContinuous.active|2sg	2000001781	125d28237af0dcb9	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 προτείνω|futureContinuous.active|3pl	2000001785	5c7153c2cd188bdf	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 προτείνω|futureContinuous.active|3sg	2000001782	47f85d80547731aa	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προτείνω|futureContinuous.active|3sg	2000021297	99eb120db3a5b7ea	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|imperativeContinuous.active|2pl	2000005087	9831b25fecaefe63	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|imperativeContinuous.active|2sg	2000005088	cc5a804626a83b2a	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|imperativeSimple.active|2pl	2000001787	3710f95c07f86af4	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|imperativeSimple.active|2sg	9625997	845d5a203ce21ee4	no	claude-opus-5-5 2026-11-22	The subject Ο Θωμάς makes πρότεινε an aorist third person.
+προτείνω|imperativeSimple.active|2sg	2000001786	731c00499f52132d	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|imperfect.active|1pl	2000005089	d41a267ad6760687	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|imperfect.active|1sg	2000012673	35c1e47070826022	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|imperfect.active|2pl	2000005090	2b932c1dbaa4eb42	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|imperfect.active|2sg	2000012674	6dd6c5ccbfff3e35	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|imperfect.active|3pl	2000012676	9ffd37c042deb50e	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|imperfect.active|3sg	2000012675	b71a28f0ebeb5752	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|present.active|1pl	1000000276	998d06c40ed113b7	no	Claude's read in a separate session, accepted by kyukhin 2026-11-26	after αν, προτείνουμε is the dependent form (one act), not the present; it cannot serve the Present cell
 προτείνω|subjunctiveContinuous.active|1pl	2000001789	a0809561b42a8613	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
-προτείνω|subjunctiveContinuous.active|1sg	7271887	b4fad3f07f15f468	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+προτείνω|subjunctiveContinuous.active|1pl	2000021298	4f8b292927ba8087	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|subjunctiveContinuous.active|1sg	7271887	b4fad3f07f15f468	no	claude-opus-5-5 2026-11-29	aspect: Same sentence in both cells; one recommendation.
+προτείνω|subjunctiveContinuous.active|1sg	2000023393	2446d2332e74d766	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|subjunctiveContinuous.active|2pl	2000001790	618f9843a2de414e	no	claude-opus-5-5 2026-11-26	form: a one-off request, the simple να (the Russian is perfective too).
+προτείνω|subjunctiveContinuous.active|2pl	2000021299	be679a3f89b6fc50	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|subjunctiveContinuous.active|2sg	2000001788	e1cf117625651d0c	no	claude-opus-5-5 2026-11-26	form: a one-off request, the simple να (the Russian is perfective too).
+προτείνω|subjunctiveContinuous.active|2sg	2000021300	64e969669053389b	ok	claude-opus-5-5 2026-11-29	aspect
 προτείνω|subjunctiveContinuous.active|3pl	2000001791	267d86876c624063	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too); no marker of repetition.
-προτείνω|subjunctiveContinuous.active|3sg	4353193	4b9481472606b137	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-προτείνω|subjunctiveSimple.active|1sg	7271887	b4fad3f07f15f468	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-προτείνω|subjunctiveSimple.active|3sg	4353193	4b9481472606b137	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+προτείνω|subjunctiveContinuous.active|3pl	2000021301	df947a78a52c04c3	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|subjunctiveContinuous.active|3sg	4353193	4b9481472606b137	no	claude-opus-5-5 2026-11-29	aspect: Same sentence in both cells; one recommendation.
+προτείνω|subjunctiveContinuous.active|3sg	2000023378	c71ecfaef1c4c300	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|subjunctiveSimple.active|1pl	2000001789	a0809561b42a8613	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|subjunctiveSimple.active|1sg	7271887	b4fad3f07f15f468	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|subjunctiveSimple.active|2pl	2000001790	618f9843a2de414e	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|subjunctiveSimple.active|2sg	2000001788	e1cf117625651d0c	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|subjunctiveSimple.active|3pl	2000001791	267d86876c624063	ok	claude-opus-5-5 2026-11-29	aspect
+προτείνω|subjunctiveSimple.active|3sg	4353193	4b9481472606b137	ok	claude-opus-5-5 2026-11-29	aspect
+προτιμάω|imperativeContinuous.active|2sg	2000014941	c019117320f3fb0d	ok	claude-opus-5-5 2026-11-29	aspect
+προτιμάω|imperativeSimple.active|2sg	2000002131	319029402053fb9d	ok	claude-opus-5-5 2026-11-29	aspect
 προτιμάω|present.active|1pl	11469986	ea143ca1ede0bde5	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 προτιμάω|present.active|2pl	1663000	efdb5269f6c4fb2d	ok	claude-opus-5-5 2026-11-22	A question to εσείς: present.
 προτιμάω|present.active|2sg	3837014	2803161b4835b76b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 προτιμάω|present.active|3sg	2414331	15cd8ad572f8472c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 προχωράω|aorist.active|3pl	9008820	db69f100af03220b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-προχωράω|imperativeContinuous.active|2sg	3750390	471b44f1076cebe1	ok	claude-opus-5-5 2026-11-26	
-προχωράω|imperativeSimple.active|2sg	3750390	471b44f1076cebe1	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+προχωράω|imperativeContinuous.active|2sg	3750390	471b44f1076cebe1	no	claude-opus-5-5 2026-11-29	aspect: Φυσικά, προχώρα is one-off permission to go ahead, a simple act.
+προχωράω|imperativeContinuous.active|2sg	2000023394	c9a86cbd752367a4	ok	claude-opus-5-5 2026-11-29	aspect
+προχωράω|imperativeSimple.active|2sg	3750390	471b44f1076cebe1	ok	claude-opus-5-5 2026-11-29	aspect
 προχωράω|perfect.active|3sg	12998891	7226325e993ba4ed	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 πρόκειται|imperfect.active|3sg	5450247	42bb48c2e1bc92f3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ράβω|present.active|3sg	1297367	b1d6c4c290aac5f7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -3747,7 +4184,8 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 ρωτάω|aorist.active|2sg	4371540	69e6f25c80fab1a0	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ρωτάω|aorist.active|3sg	4158103	d97a5521e822fcac	ok	claude-opus-5-5 2026-11-22	The subject ποιος and a preverbal clitic fix the aorist.
 ρωτάω|future.active|1sg	5595477	d8d6b9d710001ef2	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-ρωτάω|imperativeContinuous.active|2sg	5414423	f74dd997124432b9	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+ρωτάω|imperativeContinuous.active|2sg	5414423	f74dd997124432b9	no	claude-opus-5-5 2026-11-29	aspect: One request for tomorrow, not a habit or general instruction.
+ρωτάω|imperativeContinuous.active|2sg	2000023395	b8b4c8bbe65b15aa	ok	claude-opus-5-5 2026-11-29	aspect
 ρωτάω|imperativeSimple.active|2pl	5414424	2f7e214114e54095	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ρωτάω|imperativeSimple.active|2sg	4158103	d97a5521e822fcac	no	claude-opus-5-5 2026-11-22	The subject ποιος makes ρώτησε an aorist third person.
 ρωτάω|imperativeSimple.active|2sg	5414423	f74dd997124432b9	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Ρώτα is the continuous imperative; the simple form is asked.
@@ -3758,6 +4196,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 ρωτάω|imperativeSimple.active|2sg	10670444	67e11c542348b19e	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Ρώτα is the continuous imperative; the simple form is asked.
 ρωτάω|imperativeSimple.active|2sg	10670880	f6925443229720f2	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Ρώτα is the continuous imperative; the simple form is asked.
 ρωτάω|imperativeSimple.active|2sg	10674369	a9ace9138d8a4a5f	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Ρώτα is the continuous imperative; the simple one is ρώτησε.
+ρωτάω|imperativeSimple.active|2sg	2000000591	da999c03395756d5	ok	claude-opus-5-5 2026-11-29	aspect
 ρωτάω|pluperfect.active|1sg	3740767	4d95a9e101ac876b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ρωτάω|present.active|2pl	4294513	af5c5a0becbe169d	ok	claude-opus-5-5 2026-11-22	Thanks for asking now: present in a που-clause.
 ρωτάω|present.active|2sg	1284883	d71a0706ad32f412	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -3789,18 +4228,57 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 σβήνω|subjunctiveSimple.active|2pl	5512650	432f3227d78ec59d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 σβήνω|subjunctiveSimple.active|2sg	2410084	42789acef801e63f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 σβήνω|subjunctiveSimple.active|3sg	3235390	685dba59b3f8c26e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+σερβίρω|aorist.active|1pl	2000002546	fa3625f94adb5075	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|aorist.active|1sg	2000002543	3fc51df3e3ce5019	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|aorist.active|2pl	2000002547	69a47ce9b23b872c	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|aorist.active|2sg	2000002544	d21123eaf8ca384b	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|aorist.active|3pl	2000002548	4ce8a41f5639ad68	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|aorist.active|3sg	2000002545	ea5b66f623ee2545	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|future.active|1pl	2000002552	7adb8303327d2bf4	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|future.active|1sg	2000002549	2d204c3814943237	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|future.active|2pl	2000002553	2fc44eec1d1cf2f9	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|future.active|2sg	2000002550	98e2f986d30a8baa	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|future.active|3pl	2000002554	c1d8e423e6634e2c	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|future.active|3sg	2000002551	b7f0e05d8b474c0e	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|futureContinuous.active|1pl	2000002552	7adb8303327d2bf4	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+σερβίρω|futureContinuous.active|1pl	2000021302	8e9695c520cd4948	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|futureContinuous.active|1sg	2000002549	2d204c3814943237	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+σερβίρω|futureContinuous.active|1sg	2000021303	1cfcd425b84b6267	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|futureContinuous.active|2pl	2000002553	2fc44eec1d1cf2f9	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 σερβίρω|futureContinuous.active|2sg	2000002550	98e2f986d30a8baa	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+σερβίρω|futureContinuous.active|2sg	2000021320	6bd569858b190da1	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|futureContinuous.active|3pl	2000002554	c1d8e423e6634e2c	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+σερβίρω|futureContinuous.active|3pl	2000021304	cd629d2a9a448151	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|futureContinuous.active|3sg	2000002551	b7f0e05d8b474c0e	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+σερβίρω|futureContinuous.active|3sg	2000021305	78fa73a073c4a092	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|imperativeContinuous.active|2sg	2000005093	989f0a75c856b961	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|imperativeSimple.active|2pl	2000002556	7f98c0bd2e5867ce	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|imperativeSimple.active|2sg	2000002555	d488e9dc75a43459	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|imperfect.active|1pl	2000012818	b0b60cc959a04fe5	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|imperfect.active|1sg	2000012815	72d115609e868dd3	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|imperfect.active|2pl	2000012819	398faa2eff55e343	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|imperfect.active|2sg	2000012816	5f0a5b68af2d25ca	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|imperfect.active|3pl	2000012820	d1bc45ab72e4a997	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|imperfect.active|3sg	2000012817	0df226bcec263696	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|subjunctiveContinuous.active|1pl	2000002560	694610e5bde3effd	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+σερβίρω|subjunctiveContinuous.active|1pl	2000021306	7c0f77c4cc8cfcae	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|subjunctiveContinuous.active|1sg	2000002557	c07470b8496ee3e8	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+σερβίρω|subjunctiveContinuous.active|1sg	2000021307	477dfddc14774d2c	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|subjunctiveContinuous.active|2pl	2000002561	a2ecab2a97970724	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+σερβίρω|subjunctiveContinuous.active|2pl	2000021308	073f298a032b1f6e	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|subjunctiveContinuous.active|2sg	2000002558	1fb0d80179e8d00c	no	claude-opus-5-5 2026-11-26	form: a one-off request, the simple να (the Russian is perfective too).
+σερβίρω|subjunctiveContinuous.active|2sg	2000021309	7d704d6716bfc802	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|subjunctiveContinuous.active|3pl	2000002562	19fd8a620dca0422	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too); no marker makes it a standing rule.
+σερβίρω|subjunctiveContinuous.active|3pl	2000021310	358e64f9887239b4	ok	claude-opus-5-5 2026-11-29	aspect
 σερβίρω|subjunctiveContinuous.active|3sg	2000002559	0f0992716319b0ac	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+σερβίρω|subjunctiveContinuous.active|3sg	2000021311	683f8e077a115cb1	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|subjunctiveSimple.active|1pl	2000002560	694610e5bde3effd	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|subjunctiveSimple.active|1sg	2000002557	c07470b8496ee3e8	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|subjunctiveSimple.active|2pl	2000002561	a2ecab2a97970724	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|subjunctiveSimple.active|2sg	2000002558	1fb0d80179e8d00c	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|subjunctiveSimple.active|3pl	2000002562	19fd8a620dca0422	no	claude-opus-5-5 2026-11-29	aspect: With a generic subject and no occasion it reads as a rule of service, which is continuous.
+σερβίρω|subjunctiveSimple.active|3pl	2000023379	4d8e031f38c0ebe6	ok	claude-opus-5-5 2026-11-29	aspect
+σερβίρω|subjunctiveSimple.active|3sg	2000002559	0f0992716319b0ac	ok	claude-opus-5-5 2026-11-29	aspect
 σηκώνομαι|aorist.passive|1pl	7762459	27390eeb1f699f17	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 σηκώνομαι|aorist.passive|1sg	3695673	b0835a7e6513af57	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 σηκώνομαι|aorist.passive|2pl	5634648	a7c20220629a899f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -3970,6 +4448,8 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 σκοτώνω|subjunctiveSimple.active|3sg	13366405	fad9d16f41e29cd2	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: a dark line on grief and death; kept out as the violence filter keeps death wishes out (PM call on a borderline ok).
 σκοτώνω|subjunctiveSimple.passive|1sg	5506893	8066ccd7e18ae85d	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: the speaker was almost killed.
 σκοτώνω|subjunctiveSimple.passive|1sg	5579442	fd753cfc14a9725f	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: about being killed.
+σκουντάω|imperativeContinuous.active|2sg	2000005100	bab26cb0bfe945ef	ok	claude-opus-5-5 2026-11-29	aspect
+σκουντάω|imperativeSimple.active|2sg	2000005101	3db4f15a1fbb875b	ok	claude-opus-5-5 2026-11-29	aspect
 σκύβω|subjunctiveSimple.active|1sg	9224178	c973f4aaaaf3438e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 σπάζω|aorist.active|1sg	5609547	fe8db6020e4599f9	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 σπάζω|aorist.active|2pl	5564384	69e258ec3a64365d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -4062,9 +4542,10 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 σταματάω|imperativeContinuous.active|2sg	2000001738	d45a418d2ab08d61	no	claude-opus-5-5 2026-11-26	form: "Σταμάτα" here is a one-off "stop it" with no habitual or keep-doing order, so it does not show the continuous imperative.
 σταματάω|imperativeContinuous.active|2sg	2000009025	412cc014e02a3b8c	no	claude-opus-5-5 2026-11-27	form: nothing marks a habit (πια, συνέχεια, κάθε φορά), so «Σταμάτα να ρωτάς» reads as a one-off order to stop asking now.
 σταματάω|imperativeContinuous.active|2sg	2000017885	fe6c8c2f64760f82	no	claude-opus-5-5 2026-11-27	form: nothing marks a habit (πια, συνέχεια, κάθε φορά), so «Σταμάτα να με προκαλείς!» reads as a one-off order to stop provoking me now.
+σταματάω|imperativeContinuous.active|2sg	2000021779	728c97985d1c9130	ok	claude-opus-5-5 2026-11-29	aspect
 σταματάω|imperativeSimple.active|2pl	5358477	e188238d0263b894	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 σταματάω|imperativeSimple.active|2sg	2848251	aa8c264134f2a525	no	claude-opus-5-5 2026-11-22	The subject Αυτός makes σταμάτησε an aorist third person.
-σταματάω|imperativeSimple.active|2sg	4357330	34b4c13a1820e69c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+σταματάω|imperativeSimple.active|2sg	4357330	34b4c13a1820e69c	ok	claude-opus-5-5 2026-11-29	aspect
 σταματάω|imperativeSimple.active|2sg	4709201	d882b1bd121a394c	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: Missing space after the apostrophe in μ'ενοχλείς (and σταμάτα is the continuous imperative, not the simple σταμάτησε).
 σταματάω|present.active|1pl	13359397	b9560d71b6eca0cd	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: δεν σταματάμε ... και να στραφούμε is a broken coordination; it needs "και δεν στρεφόμαστε" or similar.
 σταματάω|present.active|2pl	5458414	5953292f7bbabd36	no	claude-opus-5-5 2026-11-22	Μη σταματάτε is a prohibition, not a present statement.
@@ -4117,8 +4598,10 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 συζητάω|future.active|1sg	4404785	0cfabd945546faf2	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 συζητάω|future.active|2pl	2868846	cd8f543f3bef282b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 συζητάω|future.active|3pl	2868826	7d7f2e18073cf175	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+συζητάω|imperativeContinuous.active|2sg	2000015010	3ceeb1a272a01eec	ok	claude-opus-5-5 2026-11-29	aspect
 συζητάω|imperativeSimple.active|2pl	7323814	b5ddf6564c99eef7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 συζητάω|imperativeSimple.active|2sg	6065467	42ee3582f2231218	no	claude-opus-5-5 2026-11-22	A past narrative makes συζήτησε an aorist third person.
+συζητάω|imperativeSimple.active|2sg	2000002895	30c676565934ee13	ok	claude-opus-5-5 2026-11-29	aspect
 συζητάω|perfect.active|1pl	5522208	49a53896458fce2a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 συζητάω|present.active|3pl	11612256	9387681d70822e81	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a known quote about great minds.
 συζητάω|subjunctiveContinuous.active|2sg	1340993	b96419dd5e990a3f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -4141,6 +4624,12 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 συμβουλεύω|present.active|2pl	3117409	83b9c33a4bf68255	ok	claude-opus-5-5 2026-11-22	A question to εσείς: present.
 συμβουλεύω|present.active|2sg	2834320	181c74fff4e25743	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 συμμετέχω|aorist.active|1sg	2632982	f9b31195140a344b	no	claude-opus-5-5 2026-11-22	No point in time, so συμμετείχα can be the imperfect.
+συμμετέχω|aorist.active|1sg	2000002270	fa3d5a59e253ef01	ok	claude-opus-5-5 2026-11-29	aspect
+συμμετέχω|aorist.active|2sg	2000002271	f15d2638aa108113	ok	claude-opus-5-5 2026-11-29	aspect
+συμμετέχω|aorist.active|3sg	2000004444	69862a9e162442c7	ok	claude-opus-5-5 2026-11-29	aspect
+συμμετέχω|imperfect.active|1sg	2000013990	b4073637eaad978f	ok	claude-opus-5-5 2026-11-29	aspect
+συμμετέχω|imperfect.active|2sg	2000013991	6f825997b7b1c6fe	ok	claude-opus-5-5 2026-11-29	aspect
+συμμετέχω|imperfect.active|3sg	2000013992	d7a2e8fbdfc06652	ok	claude-opus-5-5 2026-11-29	aspect
 συμμετέχω|subjunctiveSimple.active|1sg	5422793	40b0b329f1bcc0c3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 συμμετέχω|subjunctiveSimple.active|3sg	11542020	fe7f4180fe8f2fb1	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 συμπαθώ|imperfect.active|3sg	11201975	17818841002dc716	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -4317,9 +4806,11 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 τηλεφωνώ|future.active|1sg	1515740	4f09a49e382982b2	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 τηλεφωνώ|future.active|2pl	12575933	86797f47e4d4d9c6	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 τηλεφωνώ|imperativeContinuous.active|2sg	7771840	5544a5cf36662560	no	claude-opus-5-5 2026-11-26	form: a one-off order to call at a set time, the simple imperative's job.
+τηλεφωνώ|imperativeContinuous.active|2sg	2000021313	b577068a60d12c71	ok	claude-opus-5-5 2026-11-29	aspect
 τηλεφωνώ|imperativeSimple.active|2pl	2368239	56835cd9fdf316ef	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 τηλεφωνώ|imperativeSimple.active|2sg	2875374	79b1590379f48b5f	no	claude-opus-5-5 2026-11-22	No subject or exclamation, so τηλεφώνησε can be the aorist he called.
 τηλεφωνώ|imperativeSimple.active|2sg	7771840	5544a5cf36662560	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Τηλεφώνα is the continuous imperative; the simple imperative is τηλεφώνησε.
+τηλεφωνώ|imperativeSimple.active|2sg	2000000867	a3f667106e2beafe	ok	claude-opus-5-5 2026-11-29	aspect
 τηλεφωνώ|perfect.active|3sg	7766760	7e1861c331e95953	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 τηλεφωνώ|present.active|3sg	7790631	54c5e8677ecb6679	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 τηλεφωνώ|subjunctiveSimple.active|1pl	4461728	52ff9c425f84a65a	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: τηλεφωνώ takes "σε": "να τηλεφωνήσουμε στον γιατρό".
@@ -4365,7 +4856,9 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 τραγουδάω|future.active|1pl	5363346	1719337c34aeaa72	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 τραγουδάω|future.active|1sg	5458038	2e05f8758506624d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 τραγουδάω|future.active|3sg	5585588	b4bcb8c549227f07	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+τραγουδάω|imperativeContinuous.active|2sg	2000015025	8b42f77c4386d666	ok	claude-opus-5-5 2026-11-29	aspect
 τραγουδάω|imperativeSimple.active|2sg	5646494	221bcca92524cd59	no	claude-opus-5-5 2026-11-22	The subject Ο Τομ makes τραγούδησε an aorist third person.
+τραγουδάω|imperativeSimple.active|2sg	2000001766	1682348b98f6379a	ok	claude-opus-5-5 2026-11-29	aspect
 τραγουδάω|imperfect.active|2pl	5613455	00663398ea7b5878	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 τραγουδάω|imperfect.active|2sg	5613454	1981a6ae81ac641b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 τραγουδάω|imperfect.active|3sg	5442803	d3233937c4b41e4c	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -4434,6 +4927,8 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 τρώω|subjunctiveSimple.active|2sg	5488433	adfbc20d2876e7e5	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 τρώω|subjunctiveSimple.active|3pl	2830675	3d440aaa96e2f160	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 τρώω|subjunctiveSimple.active|3sg	5514417	f0027deb54fbd074	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+τσιμπάω|imperativeContinuous.active|2sg	2000005122	3bca121aba887c22	ok	claude-opus-5-5 2026-11-29	aspect
+τσιμπάω|imperativeSimple.active|2sg	2000005123	312d5fde35f16179	ok	claude-opus-5-5 2026-11-29	aspect
 τσιμπάω|subjunctiveSimple.active|1sg	7325393	9678803ec0efafc0	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 υιοθετώ|subjunctiveSimple.active|1sg	12341006	50051795b0d6dbff	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 υπάρχω|aorist.active|3sg	2404320	cb2534239d440b3e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -4453,7 +4948,8 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 υπάρχω|subjunctiveContinuous.active|3sg	7583427	668bb48784ec515d	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 υπογράφω|aorist.active|1sg	2429683	daaabfed7b0c1d8e	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: «I didn't sign up for this» is an idiom for not agreeing, while the Greek says literally I did not sign such a thing.
 υπογράφω|aorist.active|2pl	5591588	07a416897d35f388	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-υπογράφω|aorist.active|2sg	5591577	4526b4ffab2a8cfd	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+υπογράφω|aorist.active|2sg	5591577	4526b4ffab2a8cfd	no	claude-opus-5-5 2026-11-29	form: υπόγραψες; the drill teaches υπέγραψες
+υπογράφω|aorist.active|2sg	2000023380	9bb0ea3acf1e30ef	ok	claude-opus-5-5 2026-11-29	aspect
 υπογράφω|aorist.active|3pl	5565123	c8e80260b036a0c6	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 υπογράφω|aorist.active|3sg	2999425	71bd3c7639cf383c	no	claude-opus-5-5 2026-11-22	Content rule: a real politician (Putin). The third-person subject and one signing act fix the aorist.
 υπογράφω|future.active|1sg	5306674	1b22462a88328d33	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -4565,11 +5061,13 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 φιλάω|aorist.passive|2pl	5142495	968766fbd183e962	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 φιλάω|aorist.passive|3pl	5442909	fc818cb49d2a3815	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 φιλάω|future.active|3sg	11524492	af49d677a386c479	ok	claude-opus-5-5 2026-11-23	Tatoeba check
-φιλάω|imperativeContinuous.active|2sg	5457613	154faf310fb902ba	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+φιλάω|imperativeContinuous.active|2sg	5457613	154faf310fb902ba	no	claude-opus-5-5 2026-11-29	aspect: Φίλα τον Τομ is a one-off order with no repetition or duration.
+φιλάω|imperativeContinuous.active|2sg	2000023381	871594ba1f1b5d64	ok	claude-opus-5-5 2026-11-29	aspect
 φιλάω|imperativeSimple.active|2pl	5457614	ab07dfd70c6f82ab	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 φιλάω|imperativeSimple.active|2sg	5401560	3a08d12698fcb4f7	no	claude-opus-5-5 2026-11-22	The subject Ο Τομ makes φίλησε an aorist third person.
 φιλάω|imperativeSimple.active|2sg	5457613	154faf310fb902ba	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Φίλα is the continuous imperative; the simple form is asked.
 φιλάω|imperativeSimple.active|2sg	5561711	b2df85406538db7e	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Φίλα is the continuous imperative; the simple one is φίλησε.
+φιλάω|imperativeSimple.active|2sg	2000003270	279820b3e41071d5	ok	claude-opus-5-5 2026-11-29	aspect
 φιλάω|imperfect.active|3sg	6685083	9b3b687e746b3405	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 φιλάω|perfect.active|2pl	5611220	acf52126ec476839	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 φιλάω|perfect.active|2sg	5611222	61466cdc837d9b64	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -4602,13 +5100,14 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 φοράω|future.active|2sg	10673780	049a618fcdd9d2e7	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: ποιό must be "ποιο" (no accent on the monosyllable).
 φοράω|futureContinuous.active|1sg	5591923	138dacfdb4dff445	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 φοράω|imperativeContinuous.active|2sg	4945602	7e8c337fe5fd13c5	no	claude-opus-5-5 2026-11-26	form: a one-off order to put the shoes on now, not an order to keep doing something.
-φοράω|imperativeContinuous.active|2sg	5470665	92bed61c2023b70f	ok	claude-opus-5-5 2026-11-26	
+φοράω|imperativeContinuous.active|2sg	5470665	92bed61c2023b70f	ok	claude-opus-5-5 2026-11-29	aspect
 φοράω|imperativeSimple.active|2pl	5470669	e8ce412ede93e410	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 φοράω|imperativeSimple.active|2sg	3209735	751a280db7f62f0d	no	claude-opus-5-5 2026-11-22	No subject and no exclamation, so φόρεσε can be the aorist he put on.
 φοράω|imperativeSimple.active|2sg	4945602	7e8c337fe5fd13c5	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Φόρα is the continuous imperative; the simple imperative is "φόρεσε".
 φοράω|imperativeSimple.active|2sg	5470665	92bed61c2023b70f	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Φόρα is the continuous imperative; the simple one is φόρεσε.
 φοράω|imperativeSimple.active|2sg	5470667	6ec2cef33992460f	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Φόρα is the continuous imperative; the simple one is φόρεσε.
 φοράω|imperativeSimple.active|2sg	10675127	fa1abb1b5ada12ca	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: Μια φόρα is misaccented; "once" is μια φορά, so the highlighted word is not the verb at all.
+φοράω|imperativeSimple.active|2sg	2000000215	7587187fce626ac3	ok	claude-opus-5-5 2026-11-29	aspect
 φοράω|imperfect.active|1sg	9852549	0f8d3322b7e6cfd8	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 φοράω|imperfect.active|2pl	5600724	051fabd393592617	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 φοράω|imperfect.active|2sg	5600722	4a5134d1e4d02d76	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -4682,7 +5181,9 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 φτιάχνω|subjunctiveSimple.active|3pl	11206578	d8ea937f9390b5f0	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 φτιάχνω|subjunctiveSimple.active|3sg	7336814	cb5af0b0e5919328	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 φυσάω|imperativeContinuous.active|2sg	1000000264	fba90b5bd7b9c385	no	claude-opus-5-5 2026-11-26	translation: the Russian «Подуй» is perfective, a one-off act, not the continuous imperative.
+φυσάω|imperativeContinuous.active|2sg	2000021314	71bfaf42d7ea57a5	ok	claude-opus-5-5 2026-11-29	aspect
 φυσάω|imperativeSimple.active|2sg	1000000264	fba90b5bd7b9c385	no	claude-opus-5-5 2026-11-22	The form φύσηξε does not occur; the sentence has φύσα.
+φυσάω|imperativeSimple.active|2sg	2000003928	1f6474695059f088	ok	claude-opus-5-5 2026-11-29	aspect
 φυσάω|present.active|3sg	1390501	7b80ab0a52c5fead	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 φυτεύω|aorist.active|1sg	8239647	d3045e0f9de083c5	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 φυτεύω|aorist.active|3pl	4082200	2b50eec98845fc82	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -4756,7 +5257,9 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 χαίρομαι|subjunctiveContinuous.passive|2pl	12899999	36c403dd1aa9c7c0	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 χαίρομαι|subjunctiveContinuous.passive|2sg	12899994	897f8d6b6cfa5cf4	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 χαιρετάω|aorist.active|3sg	2364584	bdaae876bdad0828	ok	claude-opus-5-5 2026-11-22	The subject Αυτός fixes the aorist.
+χαιρετάω|imperativeContinuous.active|2sg	2000005134	c81daa3874cf777f	ok	claude-opus-5-5 2026-11-29	aspect
 χαιρετάω|imperativeSimple.active|2sg	2364584	bdaae876bdad0828	no	claude-opus-5-5 2026-11-22	The subject Αυτός makes χαιρέτησε an aorist third person.
+χαιρετάω|imperativeSimple.active|2sg	2000002515	5ccdcbd696db422e	ok	claude-opus-5-5 2026-11-29	aspect
 χαιρετάω|subjunctiveSimple.active|3sg	1290556	e204f5346bff46cb	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 χαλάω|aorist.active|3pl	5528520	9d4a50578aca2d82	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 χαλάω|aorist.active|3sg	1364597	2fe2c21b428cc9c9	ok	claude-opus-5-5 2026-11-22	The subject Το γάλα fixes the aorist.
@@ -4772,7 +5275,8 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 χαμογελάω|aorist.active|1sg	5358470	081bfa016bef7c81	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 χαμογελάω|aorist.active|3pl	5579247	e9b13e9faaf9e3f0	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 χαμογελάω|imperativeContinuous.active|2sg	5104701	5174f189d1e2ce7a	no	claude-opus-5-5 2026-11-26	form: a bare «Χαμογέλα.» with no frame reads as a one-off "smile now", not a continuing or general order.
-χαμογελάω|imperativeSimple.active|2sg	5104701	5174f189d1e2ce7a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+χαμογελάω|imperativeContinuous.active|2sg	2000021315	4332da374c3ba141	ok	claude-opus-5-5 2026-11-29	aspect
+χαμογελάω|imperativeSimple.active|2sg	5104701	5174f189d1e2ce7a	ok	claude-opus-5-5 2026-11-29	aspect
 χαμογελάω|imperfect.active|3pl	5613456	f33563642784fd0e	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 χαμογελάω|present.active|2sg	5444017	4650b7fdf12e87e3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 χαμογελάω|present.active|3pl	5511881	bc93144f4a291783	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -4895,10 +5399,12 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 χτυπάω|future.passive|3sg	9573167	089ab307cd70b46b	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: broken: it starts with "Or" and needs missing context about a national security disaster.
 χτυπάω|imperativeContinuous.active|2sg	3003671	3545289b55d31d80	no	claude-opus-5-5 2026-11-26	content: violence, an order to hit the speaker (and a one-off order, not a continuous imperative).
 χτυπάω|imperativeContinuous.active|2sg	5465363	0568ce9815ca4188	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: an order to hit Tom.
+χτυπάω|imperativeContinuous.active|2sg	2000021316	a0442a38951d7692	ok	claude-opus-5-5 2026-11-29	aspect
 χτυπάω|imperativeSimple.active|2pl	5465364	2306beeb1429245f	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: an order to hit Tom.
 χτυπάω|imperativeSimple.active|2sg	3003671	3545289b55d31d80	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Χτύπα is the continuous imperative; the simple one is χτύπησε.
 χτυπάω|imperativeSimple.active|2sg	3697166	f877048eccccfd0c	no	claude-opus-5-5 2026-11-22	The subject το τηλέφωνο makes χτύπησε an aorist third person.
 χτυπάω|imperativeSimple.active|2sg	5465363	0568ce9815ca4188	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: an order to hit Tom.
+χτυπάω|imperativeSimple.active|2sg	2000000720	407b3ea7b9a79ef4	ok	claude-opus-5-5 2026-11-29	aspect
 χτυπάω|imperfect.active|3sg	3542125	98874be453e90a0f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 χτυπάω|present.active|3sg	4704523	e04507e72c1bb2e8	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 χτυπάω|subjunctiveContinuous.active|2sg	8310167	98729939e7d5d127	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: someone is being hit.

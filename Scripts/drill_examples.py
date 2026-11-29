@@ -35,7 +35,10 @@ Usage (from the repository root):
         verdict in ell-readings.tsv, each tied to the Greek, English and
         Russian FILE ships with the sentence (`texts_sha256`). The next batch
         of the check (#371), one row per pair, with the hash its verdict
-        line takes; DIR/pairs.tsv, else stdout
+        line takes; DIR/pairs.tsv, else stdout. Also the twin cells' rows
+        whose pair has no ok aspect verdict (#390: a line with the reason
+        `aspect` and the same hash): the next batch to read; the `needs`
+        column says `pair`, `aspect` or both
 """
 
 from __future__ import annotations
@@ -68,7 +71,7 @@ TENSE_TITLES = {
 PRONOUNS = dict(zip(drill_cells.PERSONS, ("εγώ", "εσύ", "αυτός", "εμείς", "εσείς", "αυτοί")))
 TODO_COLUMNS = ("cell", "form", "forms", "verb", "list_term", "translation", "level", "tense", "voice", "person",
                 "homograph", "other_readings")
-PAIR_COLUMNS = ("cell", "sentence_id", "texts_sha256", "source", "form", "text", "eng", "rus")
+PAIR_COLUMNS = ("cell", "sentence_id", "texts_sha256", "source", "form", "text", "eng", "rus", "needs")
 
 
 def read_rows() -> list[dict[str, str]]:
@@ -230,8 +233,9 @@ def sample(count: int, source: Path | None, base: str | None = None) -> int:
 
 def pairs(source: Path, out: Path | None) -> int:
     """The cell rows of a built file that no verdict covers (#371): the pair
-    gate's misses (`build_examples.unchecked_pairs`), as the next batch of
-    the check, in sentence id order."""
+    gate's misses (`build_examples.unchecked_pairs`), and the twin cells'
+    rows with no ok aspect verdict (#390, `build_examples.unread_twin_pairs`),
+    as the next batch of the check, in sentence id order."""
     reader = bx.read_only(source)
     found = reader.execute("""
         SELECT w.word, w.sentence_id, w.form_start, w.form_length, s.text,
@@ -244,16 +248,21 @@ def pairs(source: Path, out: Path | None) -> int:
     verdicts = bx.data_verdicts(data, texts)
     stored = bx.Rows([], [], [("ell", key, 1, sid, start, length) for key, sid, start, length, *_ in found])
     open_ = set(bx.unchecked_pairs(stored, verdicts))
+    pool, cells = drill_cells.drill_cells(reader)
+    twins = {c.key for pair in bx.twin_pairs(pool, cells) for c in (pair.first, pair.second)}
+    open_aspect = set(bx.unread_twin_pairs(stored, twins, bx.aspect_verdicts(data, texts)))
     names = ("tatoeba", "wiktionary", "generated")
     rows = [(key, str(sid), bx.texts_hash(*texts[sid]), names[bx.source_of(sid)], text[start:start + length], text,
-             eng or "", rus or "") for key, sid, start, length, text, eng, rus in found if (key, sid) in open_]
+             eng or "", rus or "", "+".join(name for name, group in (("pair", open_), ("aspect", open_aspect))
+                                            if (key, sid) in group))
+            for key, sid, start, length, text, eng, rus in found if (key, sid) in open_ | open_aspect]
     text = "\n".join("\t".join(r) for r in [PAIR_COLUMNS, *rows]) + "\n"
     if out is None:
         sys.stdout.write(text)
     else:
         out.mkdir(parents=True, exist_ok=True)
         (out / "pairs.tsv").write_text(text, encoding="utf-8")
-    print(f"{len(rows):,} of {len(found):,} cell rows have no verdict"
+    print(f"{len(rows):,} of {len(found):,} cell rows have no verdict ({len(open_):,} pair, {len(open_aspect):,} aspect)"
           + (f": {out / 'pairs.tsv'}" if out is not None else ""), file=sys.stderr)
     return 0
 

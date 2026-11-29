@@ -243,6 +243,14 @@ SCOPE_NAMES = {(2, 1): "A1 and A2 verbs, tenses up to A2 (2.0)", (3, 2): "Verbs 
 # #371's pair gate: every shipped (cell, sentence) pair has its verdict (0134, "B1 drill examples", Pipeline 7). On
 # since #371's generated rows landed; False only lists the pairs in the report.
 PAIR_GATE = True
+# #390 (0134, "Simple and continuous cells spelt alike"): a cell's twin is the cell of the same verb, voice and
+# person in the other aspect of its tense. An aspect verdict is a line of `ell-readings.tsv` whose reason is
+# `aspect` (an ok) or starts with `aspect:` (a no, with the fault).
+TWIN_TENSES = {"futureContinuous": "future", "subjunctiveContinuous": "subjunctiveSimple",
+               "imperativeContinuous": "imperativeSimple", "imperfect": "aorist"}
+ASPECT_REASON = "aspect"
+TWIN_KINDS = ("a one-word verb", "one imperative for both aspects",
+              "a present form under a `keep` row (0136, the aspect flag)", "an imperfect spelt as the aorist")
 KAIKKI_PREFIX = "Scripts/data/kaikki-el-"  # the pinned kaikki subset (0136): the Wiktionary usage examples
 GREEK_LETTER = re.compile(r"[Ͱ-Ͽἀ-῿]")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -798,14 +806,59 @@ def source_of(sid: int) -> int:
     return 0 if sid < WIKTIONARY_IDS else 1 if sid < GENERATED_IDS else 2
 
 
-def cell_order(sid: int, form_index: int, rank: tuple, own: bool = False) -> tuple:
+def cell_order(sid: int, form_index: int, rank: tuple, own: bool = False, twin: bool = False) -> tuple:
     """The choice's order of a sentence for a cell, lowest first: real
     sentences first (Tatoeba, Wiktionary, then generated), the cell's first
     form (the option shown as right) before another, a data row written or
     translated for the cell (`own`, #365) before one written for another,
     then the source's own rank (Tatoeba: step 5's; Wiktionary and
-    generated: 3 to 10 words, fewer words, the id)."""
+    generated: 3 to 10 words, fewer words, the id). In a cell spelt like its
+    twin (`twin`, #390) the first form comes first, then a row written for
+    the cell, then the sources and their rank."""
+    if twin:
+        return (min(form_index, 1), 0 if own else 1, source_of(sid)) + tuple(rank)
     return (source_of(sid), min(form_index, 1), 0 if own else 1) + tuple(rank)
+
+
+@dataclass(frozen=True)
+class TwinPair:
+    """Two cells of one verb, voice and person that share a form (#390): the
+    continuous cell (or the imperfect) and its simple twin (or the aorist)."""
+    first: drill_cells.DrillCell
+    second: drill_cells.DrillCell
+    shared: tuple[str, ...]  # the forms both cells hold, NFC, in the first cell's order
+    kind: str  # one of `TWIN_KINDS`
+
+
+def twin_pairs(pool: list, cells: list[drill_cells.DrillCell]) -> list[TwinPair]:
+    """Every pair of twin cells (#390), in cell order: the continuous future
+    and the future, the continuous and the simple subjunctive, the continuous
+    and the simple imperative, the imperfect and the aorist, whose cells hold
+    a form in common. The kind says why they share it: a one-word verb (the
+    present is spelt as the dependent, κάνω), a present form under a `keep`
+    row of 0136's aspect flag (σερβίρω), one imperative for both aspects
+    (κάνε, μίλα), an imperfect spelt as the aorist (έκανα)."""
+    by_cell = {(c.verb, c.tense, c.voice, c.person): c for c in cells}
+    verbs = {v.word: v for v in pool}
+    pairs = []
+    for c in cells:
+        twin = TWIN_TENSES.get(c.tense)
+        second = by_cell.get((c.verb, twin, c.voice, c.person)) if twin else None
+        shared = tuple(f for f in dict.fromkeys(nfc(f) for f in c.forms) if f in {nfc(g) for g in second.forms}) \
+            if second else ()
+        if not shared:
+            continue
+        if c.tense == "imperfect":
+            kind = TWIN_KINDS[3]
+        elif c.tense == "imperativeContinuous":
+            kind = TWIN_KINDS[1]
+        else:
+            voice = verbs[c.verb].voices[c.voice] if c.verb in verbs and c.voice in verbs[c.verb].voices else None
+            present = voice.forms("present", c.person) if voice else []
+            dependent = voice.forms("dependent", c.person) if voice else []
+            kind = TWIN_KINDS[0] if all(f in dependent for f in present) else TWIN_KINDS[2]
+        pairs.append(TwinPair(c, second, shared, kind))
+    return pairs
 
 
 @dataclass
@@ -830,8 +883,10 @@ def build_drill(pool: list, cells: list[drill_cells.DrillCell], candidates: dict
     whatever the cell is. A spelling of another reading counts only with an
     `ok` verdict for (cell, sentence); without one the cell stays open. A
     `skipped` cell (`ell-skipped.tsv`) stays without a sentence, even when
-    one is found (kyukhin 2026-11-22)."""
+    one is found (kyukhin 2026-11-22). A cell spelt like its twin (#390)
+    takes the sentence in `cell_order`'s twin order."""
     verdicts, data, own, skipped = verdicts or {}, data or {}, own or {}, frozenset(skipped)
+    twins = frozenset(key for pair in twin_pairs(pool, cells) for key in (pair.first.key, pair.second.key))
     homo = homographs(cells)
     by_last: dict[str, set[int]] = collections.defaultdict(set)
     for i, c in enumerate(cells):
@@ -854,7 +909,8 @@ def build_drill(pool: list, cells: list[drill_cells.DrillCell], candidates: dict
                 if (c.key, form) in homo.reading and verdicts.get((c.key, sid)) != "ok":
                     blocked = True
                     continue
-                occurrences[c.key].append((cell_order(sid, form_index, candidate.rank, own.get(sid) == c.key), sid,
+                occurrences[c.key].append((cell_order(sid, form_index, candidate.rank, own.get(sid) == c.key,
+                                                      c.key in twins), sid,
                                            span[0], span[1] - span[0], form))
                 break
             else:
@@ -1017,6 +1073,7 @@ class DrillData:
     pin: dict[str, tuple[int, str, str]]  # a Wiktionary usage example's NFC text -> (n, page, English)
     wiktionary_version: str  # the kaikki subset's dump
     version: str  # the data file's date: the latest in its generated rows
+    aspect: dict[tuple[str, int], tuple[str, str, str]] = field(default_factory=dict)  # #390: (cell, sentence id) -> (ok or no, texts_sha256, checked_by) of the aspect lines
 
     def credits(self) -> list[dict]:
         """The two `data_source` rows (0134, "Credits and `data_source`")."""
@@ -1100,10 +1157,14 @@ def read_drill_data(folder: Path, pin: dict[str, tuple[int, str, str]], wiktiona
             raise RuntimeError(f"{READINGS_FILE}: sentence_id {r['sentence_id']!r} is not a number")
     skipped_rows = read_tsv(folder / SKIPPED_FILE, SKIPPED_COLUMNS)
     dates = [d for r in rows if r.source == "generated" for d in DATE.findall(r.model + " " + r.checked_by)]
+    aspect = {(r["cell"], int(r["sentence_id"])): (r["verdict"], r["texts_sha256"], r["checked_by"])
+              for r in reading_rows
+              if (r["verdict"], r["reason"] == ASPECT_REASON, r["reason"].startswith(ASPECT_REASON + ":"))
+              in (("ok", True, False), ("no", False, True))}
     return DrillData(rows, {(r["cell"], int(r["sentence_id"])): (r["verdict"], r["texts_sha256"]) for r in reading_rows},
                      reading_rows,
                      {r["cell"]: r["reason"] for r in skipped_rows}, skipped_rows, pin,
-                     f"enwiktionary {wiktionary_version}", max(dates, default="none"))
+                     f"enwiktionary {wiktionary_version}", max(dates, default="none"), aspect)
 
 
 def data_candidates(data: DrillData, cells: dict[str, drill_cells.DrillCell]) -> dict[int, Candidate]:
@@ -1138,6 +1199,28 @@ def data_verdicts(data: DrillData, texts: dict[int, tuple[str, str, str]]) -> di
            if r.check == "ok" and r.texts_sha256 == texts_hash(*r.texts) == current.get(r.id)}
     return {**own, **{key: verdict for key, (verdict, digest) in data.readings.items()
                       if current.get(key[1]) == digest}}
+
+
+def aspect_verdicts(data: DrillData, texts: dict[int, tuple[str, str, str]]) -> dict[tuple[str, int], tuple[str, str]]:
+    """The aspect verdicts of #390 (0134, "The verdicts in the data"): the
+    lines of the readings file whose reason is `aspect` (an ok) or starts
+    with `aspect:` (a no), each only while its `texts_sha256` is the hash of
+    what its sentence ships with (`texts`, as in `data_verdicts`). Returns
+    (cell, sentence id) -> (ok or no, checked_by). A row's own `check` is no
+    aspect verdict: it was given before the aspect rule read the pair."""
+    current = {sid: texts_hash(*shipped) for sid, shipped in texts.items()}
+    return {key: (verdict, checked_by) for key, (verdict, digest, checked_by) in data.aspect.items()
+            if current.get(key[1]) == digest}
+
+
+def unread_twin_pairs(rows: Rows, twins: set[str],
+                      aspect: dict[tuple[str, int], tuple[str, str]]) -> list[tuple[str, int]]:
+    """The aspect gate's misses (#390), on the rows as stored: cell rows of a
+    cell spelt like its twin whose (cell, sentence) has no ok aspect verdict
+    for the texts the pair ships with. The gate proves a read exists, not
+    that it is right."""
+    return sorted((w[1], w[3]) for w in rows.words
+                  if is_cell(w[1]) and w[1] in twins and aspect.get((w[1], w[3]), ("",))[0] != "ok")
 
 
 def data_failures(data: DrillData, cells: dict[str, drill_cells.DrillCell], infinitives: frozenset[str],
@@ -1479,11 +1562,52 @@ def list_word_share(data: DrillData, cells: dict[str, drill_cells.DrillCell], gr
     return sorted(out, key=lambda x: (x[0], x[1].id))
 
 
+def twin_section(drill: Drill, aspect: dict[tuple[str, int], tuple[str, str]],
+                 unread: list[tuple[str, int]]) -> list[str]:
+    """#390: "Cells spelt like their twin", by verb: each pair of twin cells,
+    the forms they share, why (the kind), and the sentence each cell shows
+    (source, id) with its aspect verdict (reader and date); the gate's count."""
+    pairs = twin_pairs(drill.pool, drill.cells)
+    rows = drill.rows
+    names = ("Tatoeba", "Wiktionary", "generated")
+
+    def sentence(c: drill_cells.DrillCell) -> str:
+        if c.key not in rows:
+            return "none"
+        sid = rows[c.key][0]
+        verdict = aspect.get((c.key, sid))
+        return f"{names[source_of(sid)]} {sid}, " + (f"aspect {verdict[0]} ({verdict[1]})" if verdict
+                                                      else "no aspect verdict")
+
+    body = [f"| {cell(p.first.key)} / {cell(p.second.tense)} | {cell(' / '.join(p.shared))} | {p.kind} | "
+            f"{sentence(p.first)} | {sentence(p.second)} |" for p in pairs]
+    kinds = collections.Counter(p.kind for p in pairs)
+    verbs = len({p.first.verb for p in pairs})
+    out = ["", f"### Cells spelt like their twin ({len(pairs):,} pairs; #390)", "",
+           "A cell's twin is the cell of the same verb, voice and person in the other aspect of its tense (the "
+           "continuous future and the future, the continuous and the simple subjunctive, the continuous and the "
+           "simple imperative, the imperfect and the aorist). The pair shares a form. In such a cell a checked row "
+           "written for it comes before Tatoeba and Wiktionary, after the cell's first form (0134, \"The choice in a "
+           "twin cell\"), and every shipped sentence needs an `ok` aspect line in "
+           f"`{READINGS_FILE}` (reason `{ASPECT_REASON}`, the hash of what the pair ships with): the aspect gate "
+           "fails on each pair below with none.", "",
+           f"- {len(pairs):,} pairs of {2 * len(pairs):,} cells, {verbs:,} verbs: "
+           + ", ".join(f"{kind} {kinds[kind]:,}" for kind in TWIN_KINDS),
+           f"- Aspect gate: {len(unread):,} shipped pairs without an `ok` aspect verdict"
+           + (": " + ", ".join(f"{key} {sid}" for key, sid in unread[:20]) + (" …" if len(unread) > 20 else "")
+              if unread else ""), "",
+           "| Pair (cell / the twin's tense) | Shared forms | Kind | First cell: sentence, verdict | Twin cell: sentence, verdict |",
+           "|---|---|---|---|---|"]
+    return out + body
+
+
 def drill_section(drill: Drill, greek: Result, data: DrillData | None = None, stale: dict | None = None,
                   missing: list[str] = (), share: list[tuple[float, DataRow, list[str]]] = (),
-                  unchecked: list[tuple[str, int]] = ()) -> list[str]:
+                  unchecked: list[tuple[str, int]] = (), aspect_lines: dict | None = None,
+                  unread: list[tuple[str, int]] = ()) -> list[str]:
     """#364, #365: the drill's cells, their sentences and the data files;
-    #371: the pairs no check covers and the stale verdicts."""
+    #371: the pairs no check covers and the stale verdicts; #390: the cells
+    spelt like their twin."""
     cells, rows = drill.cells, drill.rows
     skipped = data.skipped if data else {}
     stale = stale or {"rows": [], "readings": [], "hashes": [], "own": [], "skipped": []}
@@ -1617,6 +1741,7 @@ def drill_section(drill: Drill, greek: Result, data: DrillData | None = None, st
             + ("" if PAIR_GATE else " once `PAIR_GATE` is on (until #371's pair checks land, it lists them)")
             + ". By source: " + ", ".join(f"{name} {by_source[i]:,}" for i, name in enumerate(columns)) + ".", ""]
     out += [f"- {cell(key)} {sid}" for key, sid in unchecked] or ["None."]
+    out += twin_section(drill, aspect_lines or {}, unread)
     out += ["", "### Stale verdicts (#371)", "",
             f"- No drill cell, or no candidate sentence: {len(stale['readings']):,}",
             f"- The sentence's text or a translation changed since the check, never used: {len(stale['hashes']):,}"]
@@ -1819,6 +1944,7 @@ def run(writer: sqlite3.Connection, reader: sqlite3.Connection, cache_dir: Path,
     texts = {sid: shipped_texts(c) for sid, c in {**results[0].candidates, **extra}.items()}
     data_problems, stale = data_failures(data, by_key, infinitives, texts)
     verdicts = data_verdicts(data, texts)
+    aspect = aspect_verdicts(data, texts)
     drill = build_drill(pool, cells, results[0].candidates, infinitives, verdicts, extra,
                         {r.id: r.cell for r in data.rows}, data.skipped)
     missing = open_cells(drill, data.skipped)
@@ -1860,6 +1986,9 @@ def run(writer: sqlite3.Connection, reader: sqlite3.Connection, cache_dir: Path,
     total = sum(sizes["Word examples (all files)"][0].values())
     listed = skipped_with_rows(rows, data.skipped)
     unchecked = unchecked_pairs(rows, verdicts)
+    twins = {c.key for pair in twin_pairs(pool, cells) for c in (pair.first, pair.second)}
+    unread = unread_twin_pairs(rows, twins, aspect)
+    twin_shown = sum(1 for w in rows.words if is_cell(w[1]) and w[1] in twins)
     drill_total = sum(sizes["Drill rows and the sentences only they use"][0].values())
     unchanged = rows_hashes(word_rows) == word_hashes
     english_three = sum(1 for w in english.list_words if len(results[1].words.get(w, ())) >= 3)
@@ -1897,18 +2026,22 @@ def run(writer: sqlite3.Connection, reader: sqlite3.Connection, cache_dir: Path,
          f"{len(unchecked)} unchecked, {len(stale['hashes']) + len(stale['own'])} stale verdicts",
          "0 unchecked" if PAIR_GATE else "0 unchecked (listed, not gated until the pair checks land)",
          pair_gate_passes(unchecked)),
+        (f"Drill: every cell spelt like its twin shows a sentence with an `ok` aspect line in the readings file "
+         f"(reason `{ASPECT_REASON}`, the hash of what the pair ships with; #390)",
+         f"{len(unread)} unread of {twin_shown:,}", "0 unread", not unread),
     ]
     failures["data files"] = data_problems
     failures["open cells"] = missing
     failures["skipped cells with a sentence"] = listed
     failures["unchecked pairs"] = [f"{key} {sid}" for key, sid in unchecked]
+    failures["unread twin pairs"] = [f"{key} {sid}" for key, sid in unread]
     levels: dict[str, int] = {}
     for term, level in reader.execute("SELECT term, level_ord FROM wordlist_item WHERE series = ?", (GREEK_LISTS,)):
         levels[nfc(term)] = min(level, levels.get(nfc(term), level))
     share = list_word_share(data, by_key, greek, levels)
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(report(folder, pins, results, english, ambiguity, skipped, verbs, hashes, sizes, gates,
-                                  list_rule, drill_section(drill, results[0], data, stale, missing, share, unchecked),
+                                  list_rule, drill_section(drill, results[0], data, stale, missing, share, unchecked, aspect, unread),
                                   word_hashes, rows_hashes(drill_part)),
                            encoding="utf-8")
 
@@ -2043,6 +2176,116 @@ def fixture_reader(folder: Path) -> sqlite3.Connection:
         else:
             raise RuntimeError(f"lexicon.tsv: unknown line kind {kind!r}")
     return conn
+
+
+def synthetic_twin_checks() -> list[tuple[str, bool]]:
+    """#390: the cells spelt like their twin, on made-up cells and sentences:
+    the pairs and their kinds, the choice in a twin cell, the aspect lines
+    and the aspect gate, and the report's section."""
+    voice = drill_cells.VoiceForms
+
+    def verb(word: str, present: list[str], dependent: list[str]) -> drill_cells.DrillVerb:
+        forms = voice()
+        for form in present:
+            forms.add(form, ("finite", "present", "1sg"))
+        for form in dependent:
+            forms.add(form, ("finite", "dependent", "1sg"))
+        return drill_cells.DrillVerb(word, word, 3, None, 0, drill_cells.ACTIVE, {drill_cells.ACTIVE: forms}, False)
+
+    def made(word: str, tense: str, forms: list[str], person: str = "1sg") -> drill_cells.DrillCell:
+        return drill_cells.DrillCell(drill_cells.cell_key(word, (tense, drill_cells.ACTIVE), person), word, tense,
+                                     drill_cells.ACTIVE, person, tuple(forms), 3, 0, True)
+
+    kano_c, kano_s = made("κάνω", "futureContinuous", ["θα κάνω"]), made("κάνω", "future", ["θα κάνω", "θα κάμω"])
+    serv_c = made("σερβίρω", "futureContinuous", ["θα σερβίρω", "θα σερβιρίζω"])
+    serv_s = made("σερβίρω", "future", ["θα σερβίρω", "θα σερβιρίσω"])
+    imp_c, imp_s = made("μιλάω", "imperativeContinuous", ["μίλα"], "2sg"), made("μιλάω", "imperativeSimple", ["μίλα", "μίλησε"], "2sg")
+    imperfect, aorist = made("κάνω", "imperfect", ["έκανα"]), made("κάνω", "aorist", ["έκανα", "έκαμα"])
+    apart_c, apart_s = made("γράφω", "futureContinuous", ["θα γράφω"]), made("γράφω", "future", ["θα γράψω"])
+    cells = [kano_c, kano_s, serv_c, serv_s, imp_c, imp_s, imperfect, aorist, apart_c, apart_s]
+    pool = [verb("κάνω", ["κάνω"], ["κάνω", "κάμω"]), verb("σερβίρω", ["σερβίρω", "σερβιρίζω"], ["σερβίρω", "σερβιρίσω"])]
+    pairs = twin_pairs(pool, cells)
+
+    def candidate(sid: int, text: str, rank: tuple = (0, 5, 0)) -> Candidate:
+        return Candidate(sid, text, "someone", tokens(text), {"eng": (sid, "English.", "someone"),
+                                                              "rus": (sid, "Russian.", "someone")}, False,
+                         rank or (0, 5, sid))
+
+    own_row, tatoeba, wiktionary = 2_000_000_001, 5, 1_000_000_001
+    candidates = {tatoeba: candidate(tatoeba, "Εγώ θα κάνω αυτό σήμερα το βράδυ."),
+                  wiktionary: candidate(wiktionary, "Αύριο θα κάνω μια βόλτα στο πάρκο.", (0, 7, wiktionary))}
+    data = {own_row: candidate(own_row, "Κάθε μέρα θα κάνω γυμναστική στο σπίτι μου.", (0, 7, own_row))}
+    own = {own_row: kano_c.key}
+    twin_rule = build_drill(pool, cells, candidates, frozenset(), {}, data, own)
+    # The same cells with no twin: the choice of 0134 stays (Tatoeba, then the row written for the cell).
+    lone = build_drill([], [kano_c], candidates, frozenset(), {}, data, own)
+    # The first form first (σταματάω): Tatoeba holds μίλα, the row written for the cell holds μίλησε.
+    tat_imp, row_imp = 6, 2_000_000_002
+    first_form = build_drill(pool, [imp_c, imp_s], {tat_imp: candidate(tat_imp, "Μίλα πιο δυνατά, δεν ακούω καλά!")},
+                             frozenset(), {}, {row_imp: candidate(row_imp, "Μίλησε μου για το ταξίδι σου.", (0, 5, row_imp))},
+                             {row_imp: imp_c.key})
+    # Rows for the cell's twin only: a row written for the continuous cell is no candidate there once it has a `no`.
+    refused = build_drill(pool, cells, candidates, frozenset(), {(kano_c.key, own_row): "no"}, data, own)
+
+    with tempfile.TemporaryDirectory() as folder:
+        folder = Path(folder)
+        (folder / DATA_FILE).write_text("\t".join(DATA_COLUMNS) + "\n", encoding="utf-8")
+        (folder / SKIPPED_FILE).write_text("\t".join(SKIPPED_COLUMNS) + "\n", encoding="utf-8")
+        stale_hash = "0" * 16
+        shipped = {sid: texts_hash(*shipped_texts(c)) for sid, c in {**candidates, **data}.items()}
+        readings = [
+            (kano_c.key, tatoeba, shipped[tatoeba], "ok", "reader 1", "aspect"),
+            (kano_s.key, tatoeba, shipped[tatoeba], "no", "reader 1", "aspect: one act"),
+            (serv_c.key, own_row, stale_hash, "ok", "reader 1", "aspect"),
+            (serv_s.key, own_row, shipped[own_row], "ok", "reader 1", "Tatoeba check"),
+            (imp_c.key, wiktionary, shipped[wiktionary], "ok", "reader 1", "aspect: not an ok reason"),
+        ]
+        (folder / READINGS_FILE).write_text("\n".join(["\t".join(READING_COLUMNS)] + ["\t".join(
+            (cell_, str(sid), digest, verdict, reader, reason)) for cell_, sid, digest, verdict, reader, reason
+            in readings]) + "\n", encoding="utf-8")
+        read = read_drill_data(folder, {}, "self-check")
+    texts = {sid: shipped_texts(c) for sid, c in {**candidates, **data}.items()}
+    aspect = aspect_verdicts(read, texts)
+    twins = {c.key for pair in pairs for c in (pair.first, pair.second)}
+    stored = Rows([], [], [("ell", kano_c.key, 1, tatoeba, 0, 1), ("ell", kano_s.key, 1, tatoeba, 0, 1),
+                           ("ell", serv_c.key, 1, own_row, 0, 1), ("ell", serv_s.key, 1, own_row, 0, 1),
+                           ("ell", apart_c.key, 1, own_row, 0, 1), ("ell", "κάνω", 1, tatoeba, 0, 1)])
+    section = "\n".join(twin_section(refused, aspect, unread_twin_pairs(stored, twins, aspect)))
+    return [
+        ("#390: twin cells are the other aspect of a tense, the imperfect and the aorist included, with a form in "
+         "common; cells with none are no pair",
+         [(p.first.key, p.second.key) for p in pairs] == [(kano_c.key, kano_s.key), (serv_c.key, serv_s.key),
+                                                          (imp_c.key, imp_s.key), (imperfect.key, aorist.key)]
+         and pairs[0].shared == ("θα κάνω",) and pairs[3].shared == ("έκανα",)),
+        ("#390: the kind says why: a one-word verb, a present form under a `keep` row, one imperative for both "
+         "aspects, an imperfect spelt as the aorist",
+         [p.kind for p in pairs] == [TWIN_KINDS[0], TWIN_KINDS[2], TWIN_KINDS[1], TWIN_KINDS[3]]),
+        ("#390: in a twin cell the row written for the cell comes before Tatoeba; in a cell with no twin Tatoeba does",
+         twin_rule.rows[kano_c.key][0] == own_row and lone.rows[kano_c.key][0] == tatoeba),
+        ("#390: the twin's own cell takes no row written for another cell before Tatoeba",
+         twin_rule.rows[kano_s.key][0] == tatoeba),
+        ("#390: the first form comes before the row written for the cell (σταματάω: μίλα from Tatoeba, not μίλησε)",
+         first_form.rows[imp_c.key][0] == tat_imp and first_form.rows[imp_s.key][0] == tat_imp),
+        ("#390: a `no` verdict still keeps a row out of a twin cell",
+         refused.rows[kano_c.key][0] == tatoeba),
+        ("#390: cell_order puts the first form, then the row written for the cell, then the sources",
+         cell_order(2_000_000_009, 0, (0, 5, 9), True, True) < cell_order(1, 0, (0, 5, 1), False, True)
+         < cell_order(1_000_000_001, 0, (0, 5, 1), False, True) < cell_order(2_000_000_001, 0, (0, 5, 2), False, True)
+         < cell_order(1, 1, (0, 5, 1), True, True)
+         and cell_order(1, 0, (0, 5, 1)) < cell_order(1_000_000_001, 0, (0, 5, 1), True)),
+        ("#390: an aspect verdict is a line with the reason `aspect` (an ok) or `aspect: …` (a no) whose hash is "
+         "current; another reason, a no with the ok reason or a stale hash is none",
+         aspect == {(kano_c.key, tatoeba): ("ok", "reader 1"), (kano_s.key, tatoeba): ("no", "reader 1")}),
+        ("#390: the aspect gate lists a twin cell's shipped pair with no ok aspect line (a stale hash, a `no`, "
+         "another reason), and nothing for a cell with no twin",
+         unread_twin_pairs(stored, twins, aspect) == sorted([(kano_s.key, tatoeba), (serv_c.key, own_row),
+                                                             (serv_s.key, own_row)])),
+        ("#390: the report's section lists each pair with its kind, its shared forms and each sentence's verdict",
+         "| κάνω\\|futureContinuous.active\\|1sg / future | θα κάνω | a one-word verb | Tatoeba 5, aspect ok (reader 1) | "
+         "Tatoeba 5, aspect no (reader 1) |" in section and "4 pairs of 8 cells" in section
+         and "a present form under a `keep` row (0136, the aspect flag) 1" in section
+         and "Aspect gate: 3 shipped pairs without an `ok` aspect verdict" in section),
+    ]
 
 
 def self_check() -> int:
@@ -2483,6 +2726,7 @@ def self_check() -> int:
          and (g5.cell, g5.id) in russian_edit[0] and [r.id for r in russian_edit[1]["own"]] == [g5.id]
          and not stale["own"]),
     ]
+    checks += synthetic_twin_checks()
     for problem in data_problems:
         print(f"    data files: {problem}")
     failed = [name for name, ok in checks if not ok]

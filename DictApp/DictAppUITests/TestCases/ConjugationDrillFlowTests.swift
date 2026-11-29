@@ -421,7 +421,11 @@ final class ConjugationDrillFlowTests: XCTestCase {
             XCTAssertFalse(labels.contains("άκουγε"), "the cell's other form is never offered: \(labels)")
             XCTAssertEqual(drill.answer(right: right), right ? "right" : "wrong")
             XCTAssertTrue(drill.example.waitForExistence(timeout: TestData.Timeouts.medium), "the example")
-            XCTAssertTrue(drill.example.label.contains("Άκου"), drill.example.label)
+            // The sentence shows the whole word άκου (any case), never άκουγε.
+            let exampleWords = drill.example.label.precomposedStringWithCanonicalMapping.lowercased()
+                .components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }
+            XCTAssertTrue(exampleWords.contains("άκου"), drill.example.label)
+            XCTAssertFalse(exampleWords.contains("άκουγε"), drill.example.label)
             let row = drill.tenseRow("2sg")
             XCTAssertTrue(row.waitForExistence(timeout: TestData.Timeouts.medium), "the asked row")
             let rowLabel = row.label.precomposedStringWithCanonicalMapping
