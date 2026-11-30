@@ -221,6 +221,10 @@ SOURCE_IDS = {"wiktionary": WIKTIONARY_IDS, "generated": GENERATED_IDS}
 AUTHORS = {"wiktionary": "Wiktionary", "generated": "LibreDict"}  # every text keeps an author
 GENERATED_AUTHOR = "LibreDict"  # of a generated text, also a Wiktionary sentence's Russian
 SCOPE = (2, 1)  # 2.0 (kyukhin 2026-11-22): the A1 and A2 verbs, tenses up to A2 (indexes of drill_cells.LEVELS)
+# #390 (0134, "Simple and continuous cells spelt alike"): a cell's twin is the cell of the same verb, voice and
+# person in the other aspect of its tense.
+TWIN_TENSES = {"futureContinuous": "future", "subjunctiveContinuous": "subjunctiveSimple",
+               "imperativeContinuous": "imperativeSimple", "imperfect": "aorist"}
 KAIKKI_PREFIX = "Scripts/data/kaikki-el-"  # the pinned kaikki subset (0136): the Wiktionary usage examples
 GREEK_LETTER = re.compile(r"[Ͱ-Ͽἀ-῿]")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -773,14 +777,46 @@ def source_of(sid: int) -> int:
     return 0 if sid < WIKTIONARY_IDS else 1 if sid < GENERATED_IDS else 2
 
 
-def cell_order(sid: int, form_index: int, rank: tuple, own: bool = False) -> tuple:
+def cell_order(sid: int, form_index: int, rank: tuple, own: bool = False, twin: bool = False) -> tuple:
     """The choice's order of a sentence for a cell, lowest first: real
     sentences first (Tatoeba, Wiktionary, then generated), the cell's first
     form (the option shown as right) before another, a data row written or
     translated for the cell (`own`, #365) before one written for another,
     then the source's own rank (Tatoeba: step 5's; Wiktionary and
-    generated: 3 to 10 words, fewer words, the id)."""
+    generated: 3 to 10 words, fewer words, the id). In a cell spelt like its
+    twin (`twin`, #390) the first form comes first, then a row written for
+    the cell, then the sources and their rank."""
+    if twin:
+        return (min(form_index, 1), 0 if own else 1, source_of(sid)) + tuple(rank)
     return (source_of(sid), min(form_index, 1), 0 if own else 1) + tuple(rank)
+
+
+@dataclass(frozen=True)
+class TwinPair:
+    """Two cells of one verb, voice and person that share a form (#390): the
+    continuous cell (or the imperfect) and its simple twin (or the aorist)."""
+    first: drill_cells.DrillCell
+    second: drill_cells.DrillCell
+    shared: tuple[str, ...]  # the forms both cells hold, NFC, in the first cell's order
+
+
+def twin_pairs(cells: list[drill_cells.DrillCell]) -> list[TwinPair]:
+    """Every pair of twin cells (#390), in cell order: the continuous future
+    and the future, the continuous and the simple subjunctive, the continuous
+    and the simple imperative, the imperfect and the aorist, whose cells hold
+    a form in common (a one-word verb such as κάνω, one imperative for both
+    aspects such as κάνε or μίλα, an imperfect spelt as the aorist such as
+    έκανα)."""
+    by_cell = {(c.verb, c.tense, c.voice, c.person): c for c in cells}
+    pairs = []
+    for c in cells:
+        twin = TWIN_TENSES.get(c.tense)
+        second = by_cell.get((c.verb, twin, c.voice, c.person)) if twin else None
+        shared = tuple(f for f in dict.fromkeys(nfc(f) for f in c.forms) if f in {nfc(g) for g in second.forms}) \
+            if second else ()
+        if shared:
+            pairs.append(TwinPair(c, second, shared))
+    return pairs
 
 
 @dataclass
@@ -805,8 +841,10 @@ def build_drill(pool: list, cells: list[drill_cells.DrillCell], candidates: dict
     whatever the cell is. A spelling of another reading counts only with an
     `ok` verdict for (cell, sentence); without one the cell stays open. A
     `skipped` cell (`ell-skipped.tsv`) stays without a sentence, even when
-    one is found (kyukhin 2026-11-22)."""
+    one is found (kyukhin 2026-11-22). A cell spelt like its twin (#390)
+    takes the sentence in `cell_order`'s twin order."""
     verdicts, data, own, skipped = verdicts or {}, data or {}, own or {}, frozenset(skipped)
+    twins = frozenset(key for pair in twin_pairs(cells) for key in (pair.first.key, pair.second.key))
     homo = homographs(cells)
     by_last: dict[str, set[int]] = collections.defaultdict(set)
     for i, c in enumerate(cells):
@@ -829,7 +867,8 @@ def build_drill(pool: list, cells: list[drill_cells.DrillCell], candidates: dict
                 if (c.key, form) in homo.reading and verdicts.get((c.key, sid)) != "ok":
                     blocked = True
                     continue
-                occurrences[c.key].append((cell_order(sid, form_index, candidate.rank, own.get(sid) == c.key), sid,
+                occurrences[c.key].append((cell_order(sid, form_index, candidate.rank, own.get(sid) == c.key,
+                                                      c.key in twins), sid,
                                            span[0], span[1] - span[0], form))
                 break
             else:
@@ -1919,6 +1958,82 @@ def fixture_reader(folder: Path) -> sqlite3.Connection:
     return conn
 
 
+def synthetic_twin_checks() -> list[tuple[str, bool]]:
+    """#390: the cells spelt like their twin, on made-up cells and sentences:
+    the pairs and the choice in a twin cell."""
+    def made(word: str, tense: str, forms: list[str], person: str = "1sg") -> drill_cells.DrillCell:
+        return drill_cells.DrillCell(drill_cells.cell_key(word, (tense, drill_cells.ACTIVE), person), word, tense,
+                                     drill_cells.ACTIVE, person, tuple(forms), 3, 0, True)
+
+    kano_c, kano_s = made("κάνω", "futureContinuous", ["θα κάνω"]), made("κάνω", "future", ["θα κάνω", "θα κάμω"])
+    imp_c, imp_s = made("μιλάω", "imperativeContinuous", ["μίλα"], "2sg"), made("μιλάω", "imperativeSimple", ["μίλα", "μίλησε"], "2sg")
+    imperfect, aorist = made("κάνω", "imperfect", ["έκανα"]), made("κάνω", "aorist", ["έκανα", "έκαμα"])
+    apart_c, apart_s = made("γράφω", "futureContinuous", ["θα γράφω"]), made("γράφω", "future", ["θα γράψω"])
+    cells = [kano_c, kano_s, imp_c, imp_s, imperfect, aorist, apart_c, apart_s]
+    pairs = twin_pairs(cells)
+
+    def candidate(sid: int, text: str, rank: tuple = (0, 5, 0)) -> Candidate:
+        return Candidate(sid, text, "someone", tokens(text), {"eng": (sid, "English.", "someone"),
+                                                              "rus": (sid, "Russian.", "someone")}, False,
+                         rank or (0, 5, sid))
+
+    own_row, tatoeba, wiktionary = 2_000_000_001, 5, 1_000_000_001
+    candidates = {tatoeba: candidate(tatoeba, "Εγώ θα κάνω αυτό σήμερα το βράδυ."),
+                  wiktionary: candidate(wiktionary, "Αύριο θα κάνω μια βόλτα στο πάρκο.", (0, 7, wiktionary))}
+    data = {own_row: candidate(own_row, "Κάθε μέρα θα κάνω γυμναστική στο σπίτι μου.", (0, 7, own_row))}
+    own = {own_row: kano_c.key}
+    twin_rule = build_drill([], cells, candidates, frozenset(), {}, data, own)
+    # The same cell with no twin: the choice of 0134 stays (Tatoeba, then the row written for the cell).
+    lone = build_drill([], [kano_c], candidates, frozenset(), {}, data, own)
+    # The first form first (σταματάω): Tatoeba holds μίλα, the row written for the cell holds μίλησε.
+    tat_imp, row_imp = 6, 2_000_000_002
+    first_form = build_drill([], [imp_c, imp_s], {tat_imp: candidate(tat_imp, "Μίλα πιο δυνατά, δεν ακούω καλά!")},
+                             frozenset(), {}, {row_imp: candidate(row_imp, "Μίλησε μου για το ταξίδι σου.", (0, 5, row_imp))},
+                             {row_imp: imp_c.key})
+    # A `no` for the row written for the cell keeps it out there.
+    refused = build_drill([], cells, candidates, frozenset(), {(kano_c.key, own_row): "no"}, data, own)
+
+    # The port of `present-only` (0136, "πηγαίνω's continuous cells"): drill_cells leaves a tagged present form
+    # out of θα / να + present, as `ParadigmLayout.VoiceForms` does, so πηγαίνω's continuous future is no twin of
+    # its future. The pack alone does not show a drift here: its cells pick the same sentences either way.
+    present1 = frozenset("active first-person imperfective indicative present singular".split())
+    dependent1 = frozenset("active dependent first-person indicative perfective singular".split())
+
+    def pigaino(tagged: bool) -> tuple:
+        pao = (present1 | {"present-only"}) if tagged else present1
+        voice = drill_cells.voice_forms([("πηγαίνω", present1), ("πάω", pao), ("πάω", dependent1)])[drill_cells.ACTIVE]
+        return voice, twin_pairs([made("πηγαίνω", "futureContinuous", voice.future_continuous("1sg")),
+                                  made("πηγαίνω", "future", voice.future("1sg"))])
+
+    (tagged, tagged_pairs), (plain, plain_pairs) = pigaino(True), pigaino(False)
+    return [
+        ("#390: twin cells are the other aspect of a tense, the imperfect and the aorist included, with a form in "
+         "common; cells with none are no pair",
+         [(p.first.key, p.second.key) for p in pairs] == [(kano_c.key, kano_s.key), (imp_c.key, imp_s.key),
+                                                          (imperfect.key, aorist.key)]
+         and pairs[0].shared == ("θα κάνω",) and pairs[2].shared == ("έκανα",)),
+        ("#390: in a twin cell the row written for the cell comes before Tatoeba; in a cell with no twin Tatoeba does",
+         twin_rule.rows[kano_c.key][0] == own_row and lone.rows[kano_c.key][0] == tatoeba),
+        ("#390: the twin's own cell takes no row written for another cell before Tatoeba",
+         twin_rule.rows[kano_s.key][0] == tatoeba),
+        ("#390: the first form comes before the row written for the cell (σταματάω: μίλα from Tatoeba, not μίλησε)",
+         first_form.rows[imp_c.key][0] == tat_imp and first_form.rows[imp_s.key][0] == tat_imp),
+        ("#390: a `no` verdict still keeps a row out of a twin cell",
+         refused.rows[kano_c.key][0] == tatoeba),
+        ("#390: cell_order puts the first form, then the row written for the cell, then the sources",
+         cell_order(2_000_000_009, 0, (0, 5, 9), True, True) < cell_order(1, 0, (0, 5, 1), False, True)
+         < cell_order(1_000_000_001, 0, (0, 5, 1), False, True) < cell_order(2_000_000_001, 0, (0, 5, 2), False, True)
+         < cell_order(1, 1, (0, 5, 1), True, True)
+         and cell_order(1, 0, (0, 5, 1)) < cell_order(1_000_000_001, 0, (0, 5, 1), True)),
+        ("#390: drill_cells leaves a `present-only` form out of θα / να + present (the present and θα / να + "
+         "dependent keep it), so πηγαίνω's continuous future is no twin of its future; untagged it is",
+         tagged.future_continuous("1sg") == ["θα πηγαίνω"] and tagged.subjunctive_continuous("1sg") == ["να πηγαίνω"]
+         and tagged.forms("present", "1sg") == ["πηγαίνω", "πάω"] and tagged.future("1sg") == ["θα πάω"]
+         and tagged.subjunctive_simple("1sg") == ["να πάω"] and tagged_pairs == []
+         and plain.future_continuous("1sg") == ["θα πηγαίνω", "θα πάω"] and [p.shared for p in plain_pairs] == [("θα πάω",)]),
+    ]
+
+
 def self_check() -> int:
     """Build the fixture twice, compare the table hashes, check the cases."""
     reader = fixture_reader(FIXTURE)
@@ -2264,6 +2379,7 @@ def self_check() -> int:
          0 < share[g5.id][0] < 1 and "αγαπήσεις" not in share[g5.id][1] and "την" not in share[g5.id][1]
          and "νησί" in share[g5.id][1]),
     ]
+    checks += synthetic_twin_checks()
     for problem in data_problems:
         print(f"    data files: {problem}")
     failed = [name for name, ok in checks if not ok]

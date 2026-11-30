@@ -15,7 +15,7 @@ Written by `Scripts/build_forms.py` on every build of the forms step ([0136-word
 - Pages: 85,425 (29,449 lemma pages, 55,976 form pages)
 - Lemmas: 27,352 (noun 14,370, adj 5,760, verb 3,934, name 1,813, adv 999, intj 115, num 79, pron 70, conj 53, character 51, symbol 42, prep 41, particle 14, article 7, det 4)
 - Lemmas with a table: 21,998 (noun 13,342, adj 5,569, verb 1,863, name 1,178, pron 24, num 16, det 4, article 2)
-- Table cells: 390,617; lookup rows: 247,478; lookup keys: 236,939, of which ambiguous (more than one lemma): 9,744; tag sets: 970
+- Table cells: 390,617; lookup rows: 247,478; lookup keys: 236,939, of which ambiguous (more than one lemma): 9,744; tag sets: 976
 - Links: alt_of 3,147, form_of 67,463, gloss 461; aspect taken from the gloss: 5,232; unresolved targets: 388 (613 links); link spellings that are no cell of their lemma's table (`form_link`): 8,995
 
 ## Junk caught
@@ -70,7 +70,7 @@ Written by `Scripts/build_forms.py` on every build of the forms step ([0136-word
 - παρά in the table of παράς (noun)
 - παρά → παράς (noun, form_of)
 
-### Table fixes (21, all; `Scripts/data/forms-fixes.tsv`)
+### Table fixes (28, all; `Scripts/data/forms-fixes.tsv`)
 
 - θυμήζω → θυμίζω (replace) in the table of θυμίζω: active first-person imperfective indicative present singular
 - θυμήζεις → θυμίζεις (replace) in the table of θυμίζω: active imperfective indicative present second-person singular
@@ -88,6 +88,13 @@ Written by `Scripts/build_forms.py` on every build of the forms step ([0136-word
 - θυμήζοντας → θυμίζοντας (replace) in the table of θυμίζω: active indeclinable participle present
 - μαλώσε → μάλωσε (replace) in the table of μαλώνω: active imperative perfective second-person singular
 - νύσταξε → νυστάξτε (replace) in the table of νυστάζω: active imperative perfective plural second-person
+- πάω (present-only) in the table of πηγαίνω: active first-person imperfective indicative present singular
+- πας (present-only) in the table of πηγαίνω: active imperfective indicative present second-person singular
+- πάει (present-only) in the table of πηγαίνω: active imperfective indicative present singular third-person
+- πάμε (present-only) in the table of πηγαίνω: active first-person imperfective indicative plural present
+- πάτε (present-only) in the table of πηγαίνω: active imperfective indicative plural present second-person
+- πάνε (present-only) in the table of πηγαίνω: active imperfective indicative plural present third-person
+- παν (present-only) in the table of πηγαίνω: active imperfective indicative plural present third-person
 - σερβιρίζοναι → σερβιρίζονται (replace) in the table of σερβίρω: imperfective indicative passive plural present third-person
 - συμμμετείχε → συμμετείχε (replace) in the table of συμμετέχω: active indicative past perfective singular third-person
 - συμμετάσχτε → συμμετάσχετε (first) in the table of συμμετέχω: active imperative perfective plural second-person
@@ -107,7 +114,7 @@ Written by `Scripts/build_forms.py` on every build of the forms step ([0136-word
 | Top-5,000 findable | 89.2% | ≥ 87% | pass |
 | Stoplisted forms mapping to a verb | 0 | 0 | pass |
 | Forms tables | 24.3 MB | ≤ 25 MB | pass |
-| Table fixes (forms-fixes.tsv) whose wrong form is in the subset | 21 of 21 | all | pass |
+| Table fixes (forms-fixes.tsv) whose wrong form is in the subset; a `present-only` form also its person's dependent (#390) | 28 of 28 | all | pass |
 
 **Top-500 verbs**: covered 482 of 500 (96.4%): own table 437, via a linked lemma 45. Missing (18): συμβαίνει, συμβαίνω, υποθέτω, πυροβολώ, ξαναβλέπω, μέλλων, χαρούμενος, προηγούμενος, παρελθών, μεγαλώνω, λειτουργώ, αναλαμβάνω, μεθυσμένος, καταραμένος, επιτίθεμαι, έστω, ξεφεύγω, ξεπερνάω.
 
@@ -128,8 +135,8 @@ Written by `Scripts/build_forms.py` on every build of the forms step ([0136-word
 | Table | Rows | Bytes (dbstat) | sha256 of the rows in key order |
 |---|---|---|---|
 | `lemma` | 27,352 | 3,170,304 | `e57399c4ea3ee798431d4fcfff0333a16314ed4a7f39fd1c791df0213f55e963` |
-| `tagset` | 970 | 106,496 | `59caeb029d555b1e860c1e5f377980d614ae2a63b0f1b4ebbf70efe462d05631` |
-| `paradigm` | 390,617 | 12,967,936 | `31b663ae952c476f5b04056211a416397496a0e085b7899712ea6470c6e3112d` |
-| `form_lookup` | 247,478 | 7,806,976 | `052600f03548883b69daf073bc727a3abe85eaab96eb4160c301bab6a9d68b80` |
+| `tagset` | 976 | 106,496 | `334eecbb63c508cc3e255c87e8edfbb6e7c6be23a2a18a89fb4790af4027436f` |
+| `paradigm` | 390,617 | 12,967,936 | `5024243b58b863ec09c86cdbea4e0e07bfd8057a4c8808a3cc170435abdc0f9e` |
+| `form_lookup` | 247,478 | 7,806,976 | `3709dccacc87001d94e109555d65d1c8e79cdccb142261cf89b3bbfd1150ae63` |
 | `form_link` | 8,995 | 249,856 | `8fb3f4bcb62575f3d94650d7bc12726a7dc7f5c19a80c2a8d02d1a83c55729ab` |
 | total | | 24,301,568 | |

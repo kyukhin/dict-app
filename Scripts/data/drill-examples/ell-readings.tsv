@@ -35,6 +35,7 @@ cell	sentence_id	verdict	checked_by	reason
 ακολουθώ|imperativeSimple.active|2sg	1515739	no	claude-opus-5-5 2026-11-22	The subject Αυτός makes ακολούθησε an aorist third person.
 ακολουθώ|subjunctiveSimple.active|1sg	11292065	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: It mixes plural "περπατάτε" with singular "σε" for the same person.
 ακούω|aorist.active|3sg	2878122	no	claude-opus-5-5 2026-11-22	Άκουσε here is an order to εσύ, not an aorist.
+ακούω|imperativeContinuous.active|2sg	5300817	no	claude-opus-5-5 2026-11-29	aspect: a one-off call (the reviewer's read)
 ακούω|imperativeSimple.active|2sg	2878122	ok	claude-opus-5-5 2026-11-22	An order to εσύ followed by και θα εξηγήσω: imperative.
 ακούω|present.active|1pl	5216084	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a Marcus Aurelius maxim about opinion and truth.
 ακούω|present.active|2pl	5429499	no	claude-opus-5-5 2026-11-22	Μην ακούτε is a prohibition, not a present statement.
@@ -71,6 +72,18 @@ cell	sentence_id	verdict	checked_by	reason
 αναρωτιέμαι|imperfect.passive|3sg	7766623	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: final ν or apostrophe spelling (στην, μην, δεν before a vowel or κ π τ ξ ψ μπ ντ γκ τσ τζ; ’ not ΄).
 αναφέρομαι|aorist.passive|3sg	5290251	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: the Second World War and a grandfather lost in it.
 αναφέρω|aorist.active|3sg	5286080	no	claude-opus-5-5 2026-11-22	No point in time, so ανέφερε can be the imperfect (was citing).
+αναφέρω|futureContinuous.active|1pl	2000001075	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+αναφέρω|futureContinuous.active|1sg	2000001072	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+αναφέρω|futureContinuous.active|2pl	2000001076	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+αναφέρω|futureContinuous.active|2sg	2000001073	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+αναφέρω|futureContinuous.active|3pl	2000001077	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+αναφέρω|futureContinuous.active|3sg	2000001074	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+αναφέρω|subjunctiveContinuous.active|1pl	2000001083	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+αναφέρω|subjunctiveContinuous.active|1sg	2000001080	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+αναφέρω|subjunctiveContinuous.active|2pl	2000001084	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+αναφέρω|subjunctiveContinuous.active|2sg	2000001081	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+αναφέρω|subjunctiveContinuous.active|3pl	2000001085	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+αναφέρω|subjunctiveContinuous.active|3sg	2000001082	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
 ανοίγω|aorist.active|3sg	5485822	ok	claude-opus-5-5 2026-11-22	The subject Κάποιος fixes the aorist.
 ανοίγω|imperativeSimple.active|2sg	5485822	no	claude-opus-5-5 2026-11-22	The subject Κάποιος makes άνοιξε an aorist third person.
 ανοίγω|subjunctiveSimple.active|1pl	2415994	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: final ν or apostrophe spelling (στην, μην, δεν before a vowel or κ π τ ξ ψ μπ ντ γκ τσ τζ; ’ not ΄).
@@ -100,11 +113,25 @@ cell	sentence_id	verdict	checked_by	reason
 αρέσω|aorist.active|2sg	11201973	no	claude-opus-5-5 2026-11-22	No time word, so άρεσες can be the imperfect.
 αρέσω|aorist.active|3pl	7766746	no	claude-opus-5-5 2026-11-22	A general liking for puzzles reads as the imperfect.
 αρέσω|aorist.active|3sg	2196052	no	claude-opus-5-5 2026-11-22	A lasting dislike of travel reads as the imperfect.
+αρέσω|futureContinuous.active|1pl	2000000255	no	claude-opus-5-5 2026-11-26	form: one result on meeting, the simple future (Russian «понравимся»).
+αρέσω|futureContinuous.active|1sg	2000000253	no	claude-opus-5-5 2026-11-26	form: whether her parents will like me on meeting is one result, the simple future (Russian «понравлюсь»).
+αρέσω|futureContinuous.active|2pl	2000000256	no	claude-opus-5-5 2026-11-26	form: one result on meeting, the simple future (Russian «понравитесь»).
+αρέσω|futureContinuous.active|2sg	2000000254	no	claude-opus-5-5 2026-11-26	form: one result on meeting, the simple future (Russian «понравишься»).
+αρέσω|futureContinuous.active|3pl	2000000257	no	claude-opus-5-5 2026-11-26	form: one impression when the sweets are tasted, the simple future (Russian «понравятся»).
+αρέσω|futureContinuous.active|3sg	3043806	no	claude-opus-5-5 2026-11-29	aspect: Same sentence in both cells; liking the wine when you taste it is one result.
 αρέσω|imperativeSimple.active|2sg	2196052	no	claude-opus-5-5 2026-11-22	Δεν του άρεσε is a past statement, not an order to εσύ.
 αρέσω|present.active|2pl	5466066	ok	claude-opus-5-5 2026-11-22	The clitic μου before the verb makes a present statement.
 αρέσω|present.active|3sg	3031411	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: final ν or apostrophe spelling (στην, μην, δεν before a vowel or κ π τ ξ ψ μπ ντ γκ τσ τζ; ’ not ΄).
+αρέσω|subjunctiveContinuous.active|1pl	2000000260	no	claude-opus-5-5 2026-11-26	form: making one good impression, the simple να (Russian «понравиться»).
+αρέσω|subjunctiveContinuous.active|1sg	2000000258	no	claude-opus-5-5 2026-11-26	form: making one good impression, the simple να (Russian «понравиться»).
+αρέσω|subjunctiveContinuous.active|2pl	2000000261	no	claude-opus-5-5 2026-11-26	form: making one good impression, the simple να (Russian «понравились»).
+αρέσω|subjunctiveContinuous.active|2sg	2000000259	no	claude-opus-5-5 2026-11-26	form: no marker of an ongoing state; it reads, and the Russian «понравиться» translates it, as one impression.
+αρέσω|subjunctiveContinuous.active|2sg	2000023382	no	claude-opus-5-5 2026-11-30	aspect: one occasion (αύριο) (the reviewer's read)
 αρέσω|subjunctiveContinuous.active|3pl	1300864	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: «so that people like it» should be «like them»; the pronoun does not agree with movies.
+αρέσω|subjunctiveSimple.active|2sg	2000000259	no	claude-opus-5-5 2026-11-29	aspect: The simple example reads as a lasting wish to be liked by everyone, not one occasion.
 αρέσω|subjunctiveSimple.active|3pl	1300864	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: «so that people like it» should be «like them»; the pronoun does not agree with movies.
+αρέσω|subjunctiveSimple.active|3pl	11253746	no	claude-opus-5-5 2026-11-29	aspect: Same sentence in both cells; a lasting dislike of olives is a state, not one act.
+αρέσω|subjunctiveSimple.active|3sg	7776446	no	claude-opus-5-5 2026-11-29	aspect: Same sentence in both cells; epistemic πρέπει να about a present state reads imperfective, not one act.
 αργώ|aorist.active|3sg	7775586	ok	claude-opus-5-5 2026-11-22	A past narrative after ξύπνησε fixes the aorist.
 αργώ|imperativeSimple.active|2sg	7775586	no	claude-opus-5-5 2026-11-22	A past narrative makes άργησε an aorist, not an order.
 αργώ|perfect.active|3sg	1503127	no	claude-opus-5-5 2026-11-23	Tatoeba check, rus: «опаздывал» is past while the Greek says the bus has been delayed (is late now).
@@ -164,6 +191,8 @@ cell	sentence_id	verdict	checked_by	reason
 βλέπω|present.passive|1pl	1000000193	ok	claude-opus-5-5 2026-11-22	Πια (anymore) places the reciprocal in the present.
 βλέπω|present.passive|3pl	1294738	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a proverb (out of sight, out of mind).
 βοηθάω|aorist.active|3sg	425913	ok	claude-opus-5-5 2026-11-22	The clitic με before the verb rules out the imperative.
+βοηθάω|imperativeContinuous.active|2sg	7772201	no	claude-opus-5-5 2026-11-26	form: a one-off request for help with one task, the simple imperative's job.
+βοηθάω|imperativeContinuous.active|2sg	7788418	no	claude-opus-5-5 2026-11-26	form: a one-off request for help with one task, the simple imperative's job.
 βοηθάω|imperativeSimple.active|2sg	425913	no	claude-opus-5-5 2026-11-22	The clitic με before the verb makes βοήθησε an aorist, not an order.
 βοηθάω|imperativeSimple.active|2sg	7772201	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Βοήθα is the continuous imperative; the simple imperative is βοήθησε.
 βοηθάω|imperativeSimple.active|2sg	7788418	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Βοήθα is the continuous imperative; the simple one is βοήθησε.
@@ -194,6 +223,7 @@ cell	sentence_id	verdict	checked_by	reason
 γίνομαι|pluperfect.passive|3sg	9441050	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: The English drops the pluperfect and the also of Είχε γίνει και.
 γίνομαι|subjunctiveSimple.passive|3sg	1501436	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: «να γίνει» (he) should be «να γίνω» (I) in «I want to become ... when I grow up».
 γελάω|aorist.active|3sg	1556505	ok	claude-opus-5-5 2026-11-22	The subject Αυτός fixes the aorist.
+γελάω|imperativeContinuous.active|2sg	8239728	no	claude-opus-5-5 2026-11-29	aspect: a one-off call (the reviewer's read)
 γελάω|imperativeSimple.active|2sg	1556505	no	claude-opus-5-5 2026-11-22	The subject Αυτός makes γέλασε an aorist third person.
 γελάω|present.active|2pl	5585789	ok	claude-opus-5-5 2026-11-22	A question to εσείς: present.
 γεννάω|aorist.active|3sg	7764242	ok	claude-opus-5-5 2026-11-22	The subject Η Μαίρη fixes the aorist.
@@ -300,7 +330,15 @@ cell	sentence_id	verdict	checked_by	reason
 ελπίζω|present.active|3pl	9586986	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: it is about preventing further incidents of violence.
 εμπιστεύομαι|subjunctiveSimple.passive|1sg	7766793	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: σίγουρός has a wrong second accent before ότι and should be σίγουρος.
 εμποδίζω|present.active|3sg	11537704	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a known quote about time.
+ενδιαφέρω|futureContinuous.active|2sg	2000003841	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+ενδιαφέρω|futureContinuous.active|3pl	2000003843	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+ενδιαφέρω|futureContinuous.active|3sg	2000003842	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 ενδιαφέρω|present.active|3pl	3577876	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a line from Cavafy's poem "Μάρτιαι Ειδοί".
+ενδιαφέρω|subjunctiveContinuous.active|1pl	2000003846	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+ενδιαφέρω|subjunctiveContinuous.active|1sg	2000003844	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too) (get the children interested).
+ενδιαφέρω|subjunctiveContinuous.active|2pl	2000003847	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too) (get the children interested).
+ενδιαφέρω|subjunctiveContinuous.active|3pl	2000003848	no	claude-opus-5-5 2026-11-26	translation: the English "will interest" and the Russian «заинтересуют» give a one-time result, not the lasting property of the continuous.
+ενδιαφέρω|subjunctiveContinuous.active|3sg	2000003845	no	claude-opus-5-5 2026-11-26	form: a bare possibility with no marker reads as one result (Russian «заинтересовать» is perfective).
 εννοώ|imperfect.active|3sg	7785033	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: The Greek is past imperfect but the English is present tense, and με αυτό is dropped.
 εννοώ|present.active|1pl	9211806	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: δεν εννοούμε is present, but the English says didn't mean.
 ενοχλώ|present.active|2sg	7791755	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: final ν or apostrophe spelling (στην, μην, δεν before a vowel or κ π τ ξ ψ μπ ντ γκ τσ τζ; ’ not ΄).
@@ -341,6 +379,7 @@ cell	sentence_id	verdict	checked_by	reason
 εύχομαι|subjunctiveSimple.passive|1sg	9445001	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: Καλά στερνά wishes a good later life, not good luck.
 ζητάω|aorist.active|1sg	2858160	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: final ν or apostrophe spelling (στην, μην, δεν before a vowel or κ π τ ξ ψ μπ ντ γκ τσ τζ; ’ not ΄).
 ζητάω|aorist.active|3sg	2830656	ok	claude-opus-5-5 2026-11-22	The subject Αυτή fixes the aorist.
+ζητάω|imperativeContinuous.active|2sg	5410111	no	claude-opus-5-5 2026-11-29	aspect: A one-off request to ask Tom once, not a habit or general instruction.
 ζητάω|imperativeSimple.active|2sg	2830656	no	claude-opus-5-5 2026-11-22	The subject Αυτή makes ζήτησε an aorist third person.
 ζητάω|imperativeSimple.active|2sg	5410111	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Ζήτα is the continuous imperative; the simple form is asked.
 ζητάω|imperativeSimple.active|2sg	9941409	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Ζήτα is the continuous imperative; the simple one is ζήτησε.
@@ -383,8 +422,21 @@ cell	sentence_id	verdict	checked_by	reason
 κάνω|aorist.active|2sg	2022434	no	claude-opus-5-5 2026-11-22	No point in time, so έκανες can be read as the imperfect (you kept doing).
 κάνω|aorist.active|3pl	5284307	ok	claude-opus-5-5 2026-11-22	A single result with the perfective να αλλάξω fixes the aorist.
 κάνω|aorist.active|3sg	2456721	ok	claude-opus-5-5 2026-11-22	One definite mistake made once fixes the aorist.
+κάνω|futureContinuous.active|1pl	2762694	no	claude-opus-5-5 2026-11-29	aspect: One visit, one act.
+κάνω|futureContinuous.active|1sg	5573639	no	claude-opus-5-5 2026-11-29	aspect: One promised act with no marker of habit or duration.
+κάνω|futureContinuous.active|2pl	5563099	no	claude-opus-5-5 2026-11-29	aspect: One promised act with no marker of habit or duration.
+κάνω|futureContinuous.active|2sg	1521928	no	claude-opus-5-5 2026-11-29	aspect: One favour, one act.
+κάνω|futureContinuous.active|3pl	5576711	no	claude-opus-5-5 2026-11-29	aspect: One act with no marker of habit or duration.
+κάνω|futureContinuous.active|3sg	7782870	no	claude-opus-5-5 2026-11-29	aspect: One injection, one act.
+κάνω|imperativeContinuous.active|2sg	3033726	no	claude-opus-5-5 2026-11-29	aspect: Bare request in both cells with no marker of habit or duration.
 κάνω|perfect.active|3sg	1832879	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: «ότι» (that) should be «ό,τι» (what).
 κάνω|present.active|2pl	2836326	no	claude-opus-5-5 2026-11-22	Μην κάνετε is a prohibition, not a present statement.
+κάνω|subjunctiveContinuous.active|1pl	5496646	no	claude-opus-5-5 2026-11-29	aspect: One act with no marker of habit or duration.
+κάνω|subjunctiveContinuous.active|1sg	5307078	no	claude-opus-5-5 2026-11-29	aspect: Finding a way to do it is one act.
+κάνω|subjunctiveContinuous.active|2pl	5636104	no	claude-opus-5-5 2026-11-29	aspect: Neutral clause with no marker of habit or duration.
+κάνω|subjunctiveContinuous.active|2sg	5636103	no	claude-opus-5-5 2026-11-29	aspect: Neutral clause with no marker of habit or duration.
+κάνω|subjunctiveContinuous.active|3pl	7854197	no	claude-opus-5-5 2026-11-29	aspect: One decision with no marker of habit or duration.
+κάνω|subjunctiveContinuous.active|3sg	3227726	no	claude-opus-5-5 2026-11-29	aspect: One act he did not want to do.
 καίω|present.active|2sg	3000604	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: The English says dead leaves where the Greek says dry branches ("ξερά κλαδιά").
 καθαρίζω|aorist.active|3sg	5531235	ok	claude-opus-5-5 2026-11-22	Μόλις and the possessive του fix the aorist he just cleaned.
 καθαρίζω|imperativeSimple.active|2sg	5531235	no	claude-opus-5-5 2026-11-22	Μόλις and του make καθάρισε an aorist third person.
@@ -437,6 +489,8 @@ cell	sentence_id	verdict	checked_by	reason
 κλέβω|subjunctiveSimple.active|3pl	5487770	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: a crime, stealing a car.
 κλέβω|subjunctiveSimple.active|3pl	5487771	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: crime, wanting to steal a car.
 κλέβω|subjunctiveSimple.active|3pl	5487773	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: a crime, stealing a car.
+κλίνω|subjunctiveContinuous.active|2pl	5518566	no	claude-opus-5-5 2026-11-29	aspect: The shared question asks for one verb to be conjugated once, a simple act.
+κλίνω|subjunctiveContinuous.active|2sg	5518563	no	claude-opus-5-5 2026-11-29	aspect: The shared question asks for one verb to be conjugated once, a simple act.
 κλαίω|future.active|1sg	2427408	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: «δωμάτιο μου» lacks the enclitic accent: «δωμάτιό μου».
 κλείνω|aorist.passive|3sg	9339632	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: a child's fatal accident.
 κλείνω|present.active|2pl	2394083	no	claude-opus-5-5 2026-11-22	Μην κλείνετε is a prohibition, not a present statement.
@@ -451,11 +505,14 @@ cell	sentence_id	verdict	checked_by	reason
 κοιμάμαι|subjunctiveContinuous.passive|2sg	7773402	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: broken: it hinges on an unexplained Ymir and reads as sleeping with someone.
 κοιτάω|aorist.active|3sg	3437508	no	claude-opus-5-5 2026-11-22	Κοίταξε! is an order to εσύ, not an aorist.
 κοιτάω|futureContinuous.active|3sg	3158775	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: Ποιός must not carry an accent; the spelling is "Ποιος".
+κοιτάω|imperativeContinuous.active|2sg	3236344	no	claude-opus-5-5 2026-11-29	aspect: Κοίτα στον ουρανό is a one-off order with no repetition or duration.
 κοιτάω|imperativeSimple.active|2sg	3437508	ok	claude-opus-5-5 2026-11-22	A one-word exclamation: an order to εσύ.
 κοιτάω|imperfect.active|3sg	1518182	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: «πως» (that) should be «πώς» (how).
 κοιτάω|present.active|2pl	11236140	no	claude-opus-5-5 2026-11-22	Μην κοιτάτε is a prohibition, not a present statement.
 κοιτάω|subjunctiveContinuous.active|1pl	9449057	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: από καμιά φορά is ungrammatical; Greek says καμιά φορά or πού και πού.
 κολλάω|aorist.active|3sg	12312088	ok	claude-opus-5-5 2026-11-22	The subject Το φορτηγό μου fixes the aorist.
+κολλάω|imperativeContinuous.active|2sg	1291186	no	claude-opus-5-5 2026-11-26	form: «Κόλλα πέντε!» is the one-off idiom "high five", not a continuous imperative of κολλάω "stick".
+κολλάω|imperativeContinuous.active|2sg	6157459	no	claude-opus-5-5 2026-11-26	form: «Κόλλα το» is the one-off idiom "give me five", not a continuous imperative of κολλάω "stick".
 κολλάω|imperativeSimple.active|2sg	1291186	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Κόλλα is the continuous imperative; the simple one is κόλλησε.
 κολλάω|imperativeSimple.active|2sg	6157459	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Κόλλα is the continuous imperative; the simple imperative is κόλλησε.
 κολλάω|imperativeSimple.active|2sg	12312088	no	claude-opus-5-5 2026-11-22	The subject Το φορτηγό μου makes κόλλησε an aorist third person.
@@ -468,9 +525,23 @@ cell	sentence_id	verdict	checked_by	reason
 κοροϊδεύω|subjunctiveContinuous.active|2sg	1307894	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: «Ποιόν» is wrongly accented: «Ποιον».
 κοστίζω|present.active|3sg	2915513	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: δολλάρια is an obsolete spelling; modern Greek writes "δολάρια".
 κουράζομαι|aorist.passive|1pl	11855295	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: offensive: sexual content (making love).
+κρίνω|future.active|1sg	2000002101	no	claude-opus-5-5 2026-11-29	aspect: The shared sentence states a standing principle, which is continuous, not one act.
+κρίνω|futureContinuous.active|1pl	2000002103	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+κρίνω|futureContinuous.active|2pl	2000002104	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+κρίνω|futureContinuous.active|2sg	2000002102	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+κρίνω|futureContinuous.active|3pl	2000002105	no	claude-opus-5-5 2026-11-26	form: one decision about the best team, the simple future's reading (the Russian «решат» is perfective too).
+κρίνω|futureContinuous.active|3sg	5349840	no	claude-opus-5-5 2026-11-29	aspect: The shared sentence is one verdict of history, a simple act.
+κρίνω|imperativeContinuous.active|2sg	2000002106	no	claude-opus-5-5 2026-11-26	form: a one-off order, the simple imperative's job, not an order to keep doing something (judge the food after one tasting).
 κρίνω|imperativeSimple.active|2pl	11577903	no	claude-opus-5-5 2026-11-22	Μην κρίνετε is a prohibition, not a positive imperative.
 κρίνω|present.active|2pl	11577903	no	claude-opus-5-5 2026-11-22	Μην κρίνετε is a prohibition, not a present statement.
 κρίνω|present.active|3sg	7336922	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: final ν or apostrophe spelling (στην, μην, δεν before a vowel or κ π τ ξ ψ μπ ντ γκ τσ τζ; ’ not ΄).
+κρίνω|subjunctiveContinuous.active|1pl	2000023363	no	claude-opus-5-5 2026-11-29	aspect: Judging one proposal is a single bounded act, so it reads as the simple να.
+κρίνω|subjunctiveContinuous.active|2pl	2000002110	no	claude-opus-5-5 2026-11-26	form: one judgment after reading the book, the simple να's reading.
+κρίνω|subjunctiveContinuous.active|3pl	2000002111	no	claude-opus-5-5 2026-11-26	form: a bare clause with no marker of duration or repetition counts for neither aspect; it reads as one judgment of you.
+κρίνω|subjunctiveSimple.active|1pl	2000002109	no	claude-opus-5-5 2026-11-29	aspect: The shared sentence is a general rule, which is continuous, not one act.
+κρίνω|subjunctiveSimple.active|1sg	9147407	no	claude-opus-5-5 2026-11-29	aspect: The shared sentence is a general habit, which is continuous, not one act.
+κρίνω|subjunctiveSimple.active|2sg	7774409	no	claude-opus-5-5 2026-11-29	aspect: After the phase verb σταματάω the να-clause is continuous, not one act.
+κρίνω|subjunctiveSimple.active|3sg	1000000312	no	Claude's read in a separate session, accepted by kyukhin 2026-11-26	the sentence states a general competence, so να κρίνει reads as the continuous form; right for the continuous cell, wrong for the simple one
 κρίνω|subjunctiveSimple.passive|2pl	11577903	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: religion: a Bible verse ("Judge not, that ye be not judged").
 κρατάω|aorist.active|3sg	5410407	ok	claude-opus-5-5 2026-11-22	The possessive της points to a third-person subject: she kept, aorist.
 κρατάω|imperativeSimple.active|2sg	1306444	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Κράτα is the continuous imperative; the simple form is asked.
@@ -563,15 +634,32 @@ cell	sentence_id	verdict	checked_by	reason
 μεταφέρω|aorist.active|1pl	3399197	ok	claude-opus-5-5 2026-11-22	One completed move of the project to a new server: aorist.
 μεταφέρω|aorist.active|1sg	9441020	ok	claude-opus-5-5 2026-11-22	One completed move of an appointment to a set hour: aorist.
 μεταφέρω|aorist.active|3pl	11290290	no	claude-opus-5-5 2026-11-22	Τον μετέφεραν με φορείο can be the imperfect (were carrying him).
+μεταφέρω|futureContinuous.active|1pl	2000003288	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+μεταφέρω|futureContinuous.active|1sg	2000003286	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+μεταφέρω|futureContinuous.active|2pl	5473997	no	claude-opus-5-5 2026-11-29	aspect: The shared sentence asks for one message to be passed on once, a simple act.
+μεταφέρω|futureContinuous.active|2sg	3776270	no	claude-opus-5-5 2026-11-29	aspect: The shared sentence asks for one message to be passed on once, a simple act.
+μεταφέρω|futureContinuous.active|3pl	2000003289	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+μεταφέρω|futureContinuous.active|3sg	2000003287	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+μεταφέρω|imperativeContinuous.active|2sg	2000003290	no	claude-opus-5-5 2026-11-26	form: a one-off order, the simple imperative's job, not an order to keep doing something (transfer these photos once).
 μεταφέρω|present.active|3pl	2489966	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a literary quotation about books and bees.
+μεταφέρω|subjunctiveContinuous.active|1pl	2000003295	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+μεταφέρω|subjunctiveContinuous.active|1sg	2000003292	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+μεταφέρω|subjunctiveContinuous.active|2pl	2000003296	no	claude-opus-5-5 2026-11-26	form: a one-off request, the simple να (the Russian is perfective too).
+μεταφέρω|subjunctiveContinuous.active|2sg	2000003293	no	claude-opus-5-5 2026-11-26	form: a one-off request, the simple να (the Russian is perfective too).
+μεταφέρω|subjunctiveContinuous.active|3pl	2000003297	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+μεταφέρω|subjunctiveContinuous.active|3sg	2000003294	no	claude-opus-5-5 2026-11-26	form: a capacity with no marker reads as one load (Russian «перевезти» is perfective).
 μεταφράζω|aorist.active|3sg	5607932	ok	claude-opus-5-5 2026-11-22	The subject Ο Τομ fixes the aorist.
 μεταφράζω|imperativeSimple.active|2sg	5607933	no	claude-opus-5-5 2026-11-22	With the subject Ο Τομ, μετάφρασε is an aorist, not an order.
 μετράω|aorist.active|3sg	12044955	ok	claude-opus-5-5 2026-11-22	The subject Το αγόρι fixes the aorist.
 μετράω|future.active|1sg	6855870	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: τρια is missing its accent and should be τρία.
 μετράω|imperativeContinuous.active|2sg	1562546	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: «μέτρα» here is the noun metres, not an imperative of μετράω (both cells fail).
+μετράω|imperativeContinuous.active|2sg	2429697	no	claude-opus-5-5 2026-11-29	aspect: Same sentence in both cells; one countdown from ten to zero is a bounded act.
+μετράω|imperativeSimple.active|2sg	1562546	no	claude-opus-5-5 2026-11-26	form: «μέτρα» is here the noun "metres", not the imperative of μετράω.
 μετράω|imperativeSimple.active|2sg	12044955	no	claude-opus-5-5 2026-11-22	The subject Το αγόρι makes μέτρησε an aorist third person.
 μιλάω|aorist.active|3sg	3747296	ok	claude-opus-5-5 2026-11-22	The subject Αυτός fixes the aorist.
 μιλάω|imperativeContinuous.active|2sg	2848039	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: για σε ακούσουν lacks "να": it must be "για να σε ακούσουν".
+μιλάω|imperativeContinuous.active|2sg	4357316	no	claude-opus-5-5 2026-11-26	form: «Πήγαινε μίλα στην Ιωάννα» is a one-off order to go and talk to her, the simple imperative's job.
+μιλάω|imperativeContinuous.active|2sg	5551793	no	claude-opus-5-5 2026-11-26	form: a one-off order to speak up before it is too late, not an order to keep doing something.
 μιλάω|imperativeSimple.active|2sg	1290851	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Μίλα is the continuous imperative; the simple form is asked.
 μιλάω|imperativeSimple.active|2sg	2209154	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Μίλα is the continuous imperative; the simple form is asked.
 μιλάω|imperativeSimple.active|2sg	2848039	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: για σε ακούσουν lacks "να": it must be "για να σε ακούσουν".
@@ -642,9 +730,11 @@ cell	sentence_id	verdict	checked_by	reason
 νυστάζω|imperativeSimple.active|2sg	1386783	no	claude-opus-5-5 2026-11-22	A bare Νύσταξε reads as the aorist (s)he got sleepy, not an order.
 ξέρω|present.active|2pl	3406396	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: από που meaning "where from" must be "από πού".
 ξεκινάω|aorist.active|3sg	2363407	ok	claude-opus-5-5 2026-11-22	The subject Αυτός fixes the aorist.
+ξεκινάω|imperativeContinuous.active|2sg	2456775	no	claude-opus-5-5 2026-11-29	aspect: A one-off order to start, with no habit or duration.
 ξεκινάω|imperativeSimple.active|2sg	2363407	no	claude-opus-5-5 2026-11-22	The subject Αυτός makes ξεκίνησε an aorist third person.
 ξεκινάω|imperativeSimple.active|2sg	2456775	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: ξεκίνα is the continuous imperative; the simple form is asked.
 ξεχνάω|aorist.active|3sg	2771327	ok	claude-opus-5-5 2026-11-22	The subject Η Χανάκο fixes the aorist.
+ξεχνάω|imperativeContinuous.active|2sg	5457580	no	claude-opus-5-5 2026-11-29	aspect: A one-off piece of advice, not a habit or general instruction.
 ξεχνάω|imperativeSimple.active|2sg	2771327	no	claude-opus-5-5 2026-11-22	The subject Η Χανάκο makes ξέχασε an aorist third person.
 ξεχνάω|imperativeSimple.active|2sg	4960640	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Ξέχνα is the continuous imperative; the simple one is ξέχασε.
 ξεχνάω|imperativeSimple.active|2sg	5104725	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Ξέχνα is the continuous imperative; the simple one is ξέχασε.
@@ -655,6 +745,7 @@ cell	sentence_id	verdict	checked_by	reason
 ξοδεύω|aorist.active|3sg	9941325	ok	claude-opus-5-5 2026-11-22	Χθες and the possessive του fix the aorist.
 ξοδεύω|imperativeSimple.active|2sg	9941325	no	claude-opus-5-5 2026-11-22	Χθες makes ξόδεψε an aorist, not an order.
 ξυπνάω|aorist.active|3sg	3017046	ok	claude-opus-5-5 2026-11-22	The subject Αυτή fixes the aorist.
+ξυπνάω|imperativeContinuous.active|2sg	5358104	no	claude-opus-5-5 2026-11-29	aspect: Same sentence in both cells; one wake-up call.
 ξυπνάω|imperativeSimple.active|2sg	3017046	no	claude-opus-5-5 2026-11-22	The subject Αυτή makes ξύπνησε an aorist third person.
 ξυπνάω|imperativeSimple.active|2sg	5358104	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: ξύπνα is the continuous imperative; the simple form is asked.
 ξυπνάω|imperativeSimple.active|2sg	5358105	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: ξύπνα is the continuous imperative; the simple one is ξύπνησε.
@@ -712,11 +803,15 @@ cell	sentence_id	verdict	checked_by	reason
 παρακολουθώ|aorist.active|3sg	5454769	ok	claude-opus-5-5 2026-11-22	The subject Ο Τομ fixes the aorist.
 παρακολουθώ|imperativeSimple.active|2sg	5454769	no	claude-opus-5-5 2026-11-22	The subject Ο Τομ makes παρακολούθησε an aorist third person.
 παραμένω|subjunctiveSimple.active|1pl	11467235	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: politics: a referendum vote to remain.
+παρατάω|imperativeContinuous.active|2sg	1300903	no	claude-opus-5-5 2026-11-29	aspect: Φύγε και παράτα με is a one-off order with no repetition or duration.
 παρατάω|imperativeSimple.active|2sg	1300903	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: παράτα is the continuous imperative; the simple form is asked.
 παρατάω|imperativeSimple.active|2sg	1310672	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Παράτα is the continuous imperative; the simple one is παράτησε.
+παρατάω|imperativeSimple.active|2sg	2000023385	no	claude-opus-5-5 2026-11-30	aspect: a habit (πού και πού) (the reviewer's read)
 παρατηρώ|aorist.active|3sg	7765304	ok	claude-opus-5-5 2026-11-22	The subject Ο Τομ fixes the aorist.
 παρατηρώ|imperativeSimple.active|2sg	7765304	no	claude-opus-5-5 2026-11-22	The subject Ο Τομ makes παρατήρησε an aorist third person.
 παρουσιάζομαι|present.passive|3pl	3574980	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: brand: Wikipedia, and the sentence is a site page caption.
+πατάω|imperativeContinuous.active|2sg	716071	no	claude-opus-5-5 2026-11-26	form: «Πάτα το κουμπί εδώ» is a one-off order to press the button now, the simple imperative's job.
+πατάω|imperativeContinuous.active|2sg	7774323	no	claude-opus-5-5 2026-11-26	form: a one-off conditional request (αν με χρειαστείς), the simple imperative's job.
 πατάω|imperativeSimple.active|2sg	716071	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Πάτα is the continuous imperative; the simple one is πάτησε.
 πατάω|imperativeSimple.active|2sg	7774323	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Πάτα is the continuous imperative; the simple imperative is πάτησε.
 πατάω|subjunctiveSimple.active|3pl	11622360	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a literary line ("Fools rush in where angels fear to tread").
@@ -754,6 +849,8 @@ cell	sentence_id	verdict	checked_by	reason
 περνάω|future.active|2sg	2463303	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: The English (he was working, he would do the tests) misreads the Greek imperative «Work hard and then you will pass the exams».
 περνάω|future.active|3pl	7705961	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: They shall not pass is a famous slogan.
 περνάω|future.active|3pl	7705962	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: the slogan They shall not pass.
+περνάω|imperativeContinuous.active|2sg	5285863	no	claude-opus-5-5 2026-11-26	translation: the Russian «Когда будешь доступен… заскочи» is a one-off perfective invitation and loses the standing "whenever" of the continuous imperative.
+περνάω|imperativeContinuous.active|2sg	2000000581	no	claude-opus-5-5 2026-11-26	translation: the Russian «хорошо проведи отпуск» is perfective, the simple imperative's reading, not the continuous «πέρνα καλά» (e.g. «хорошо отдыхай в отпуске»).
 περνάω|imperativeSimple.active|2sg	2918520	no	claude-opus-5-5 2026-11-22	The subject Αυτός makes πέρασε an aorist third person.
 περνάω|imperativeSimple.active|2sg	5285863	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: πέρνα is the continuous imperative; the simple imperative is "πέρασε".
 περνάω|imperfect.active|1sg	1562517	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: «δωματιό μου» drops the main accent: «δωμάτιό μου».
@@ -770,6 +867,7 @@ cell	sentence_id	verdict	checked_by	reason
 περπατάω|subjunctiveContinuous.active|3sg	2810901	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a proverb (Aesop, the crab that cannot walk straight).
 πετάω|aorist.active|2sg	9476008	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: someone throws a hammer at a person's head.
 πετάω|aorist.active|3sg	4364465	ok	claude-opus-5-5 2026-11-22	The possessive του points to a he-subject: aorist.
+πετάω|imperativeContinuous.active|2sg	5573190	no	claude-opus-5-5 2026-11-29	aspect: Πέτα την έξω is a one-off order with no repetition or duration.
 πετάω|imperativeSimple.active|2sg	4364465	no	claude-opus-5-5 2026-11-22	The possessive του points to the aorist he threw, not an order.
 πετάω|imperativeSimple.active|2sg	5573190	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Πέτα is the continuous imperative; the simple form is asked.
 πετάω|imperativeSimple.active|2sg	5573193	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Πέτα is the continuous imperative; the simple one is πέταξε.
@@ -778,6 +876,12 @@ cell	sentence_id	verdict	checked_by	reason
 πετάω|subjunctiveSimple.active|3pl	7771798	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: χιμπαζτήδες is misspelled and should be χιμπατζήδες.
 πετάω|subjunctiveSimple.active|3pl	7771800	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: χιμπαζτήδες is misspelt (χιμπατζήδες).
 πετυχαίνω|imperfect.active|1sg	9226941	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: δεν υπάρχει ποτέ ποσό που να αισθάνθηκα is garbled Greek with no clear meaning.
+πηγαίνω|futureContinuous.active|1pl	5389251	no	claude-opus-5-5 2026-11-29	aspect: θα πάμε is the simple future only (continuous θα πηγαίνουμε), and the sentence is one walk.
+πηγαίνω|futureContinuous.active|1sg	1513566	no	claude-opus-5-5 2026-11-29	aspect: θα πάω is the simple future only (continuous θα πηγαίνω), and the sentence is one trip.
+πηγαίνω|futureContinuous.active|2pl	5612566	no	claude-opus-5-5 2026-11-29	aspect: θα πάτε is the simple future only (continuous θα πηγαίνετε), and the sentence is one trip.
+πηγαίνω|futureContinuous.active|2sg	3401636	no	claude-opus-5-5 2026-11-29	aspect: θα πας is the simple future only (continuous θα πηγαίνεις), and the sentence is one trip.
+πηγαίνω|futureContinuous.active|3pl	5511856	no	claude-opus-5-5 2026-11-29	aspect: θα πάνε and θα παν are the simple future only (continuous θα πηγαίνουν), and the sentence is one outing.
+πηγαίνω|futureContinuous.active|3sg	5304412	no	claude-opus-5-5 2026-11-29	aspect: θα πάει is the simple future only (continuous θα πηγαίνει), and the sentence is one outing.
 πηγαίνω|imperativeSimple.active|2pl	1708779	no	claude-opus-5-5 2026-11-23	Tatoeba check, rus: «Пошли спать!» is let us go (1pl) while the Greek tells you (2pl) to go.
 πηγαίνω|imperativeSimple.active|2sg	2051897	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: religion: «Go with God».
 πηγαίνω|imperfect.active|1pl	5544738	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: religion: going to church every Sunday as a faith practice.
@@ -788,6 +892,8 @@ cell	sentence_id	verdict	checked_by	reason
 πηγαίνω|present.active|2pl	1708779	no	claude-opus-5-5 2026-11-22	An exclamation ordering εσείς to go: imperative, not present.
 πηγαίνω|present.active|3sg	2000295	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: «walks» adds a manner of going that the Greek (πηγαίνει) does not have.
 πηγαίνω|subjunctiveContinuous.active|1sg	2925244	no	claude-opus-5-5 2026-11-23	Tatoeba check, rus: The Russian says "have to" ("приходится") where the Greek says "happen to" ("μου τυχαίνει").
+πηγαίνω|subjunctiveContinuous.active|2pl	2832588	no	claude-opus-5-5 2026-11-29	aspect: να πάτε is the simple να only (continuous να πηγαίνετε), and the sentence is one walk.
+πηγαίνω|subjunctiveContinuous.active|3pl	5506752	no	claude-opus-5-5 2026-11-29	aspect: να πάνε and να παν are the simple να only (continuous να πηγαίνουν), and the sentence is one trip.
 πιάνω|present.active|3sg	1294940	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a proverb (a rolling stone gathers no moss).
 πιάνω|present.active|3sg	3040087	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: the proverb "the eagle does not catch flies".
 πιστεύω|aorist.active|3sg	4381964	no	claude-opus-5-5 2026-11-22	Πίστεψε here is an order to εσύ, not an aorist.
@@ -845,12 +951,41 @@ cell	sentence_id	verdict	checked_by	reason
 προστατεύω|present.active|3sg	8450478	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: religion: God as a belief.
 προστατεύω|present.active|3sg	9624896	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: religion: God loves and protects us.
 προσφέρω|aorist.active|1pl	5143318	no	claude-opus-5-5 2026-11-22	Τα χρήματα που τους προσφέραμε can be the imperfect (were offering).
+προσφέρω|future.active|3pl	2000001322	no	claude-opus-5-5 2026-11-29	aspect: τον χειμώνα makes the free breakfast a repeated offer over a season.
+προσφέρω|future.active|3sg	2000001319	no	claude-opus-5-5 2026-11-29	aspect: Free breakfast for everyone reads as the hotel's standing policy, not one act.
+προσφέρω|futureContinuous.active|1pl	2000001320	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προσφέρω|futureContinuous.active|1sg	2000001317	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προσφέρω|futureContinuous.active|2pl	2000001321	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προσφέρω|futureContinuous.active|2sg	2000001318	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προσφέρω|futureContinuous.active|3pl	2000001322	no	claude-opus-5-5 2026-11-26	translation: the Russian «предложат» is perfective, one offer, not the ongoing winter service the continuous needs.
+προσφέρω|futureContinuous.active|3pl	2000023376	no	claude-opus-5-5 2026-11-30	aspect: one offer (the reviewer's read)
+προσφέρω|futureContinuous.active|3sg	2000001319	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too); no marker makes the offer an ongoing service.
+προσφέρω|futureContinuous.active|3sg	2000023392	no	claude-opus-5-5 2026-11-30	aspect: one offer (the reviewer's read)
+προσφέρω|subjunctiveContinuous.active|1pl	2000001326	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+προσφέρω|subjunctiveContinuous.active|1sg	5517148	no	claude-opus-5-5 2026-11-29	aspect: Same neutral phrase in both cells, with no marker of habit or duration.
+προσφέρω|subjunctiveContinuous.active|2pl	2000001327	no	claude-opus-5-5 2026-11-26	form: a one-off request, the simple να (the Russian is perfective too).
 προσφέρω|subjunctiveContinuous.active|2sg	7817656	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: the teach a man to fish proverb.
+προσφέρω|subjunctiveContinuous.active|2sg	2000004393	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+προσφέρω|subjunctiveContinuous.active|3pl	2000001328	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+προσφέρω|subjunctiveContinuous.active|3sg	2000001325	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
 προσφέρω|subjunctiveSimple.active|2sg	7817656	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: the teach a man to fish proverb.
 προτείνω|aorist.active|2sg	6157454	ok	claude-opus-5-5 2026-11-22	One proposal of a definite thing (το) by εσύ: aorist.
 προτείνω|aorist.active|3sg	9625997	ok	claude-opus-5-5 2026-11-22	The subject Ο Θωμάς and one proposal fix the aorist.
+προτείνω|futureContinuous.active|1pl	2000001783	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προτείνω|futureContinuous.active|1sg	2000001780	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προτείνω|futureContinuous.active|2pl	2000001784	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προτείνω|futureContinuous.active|2sg	2000001781	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προτείνω|futureContinuous.active|3pl	2000001785	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+προτείνω|futureContinuous.active|3sg	2000001782	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
 προτείνω|imperativeSimple.active|2sg	9625997	no	claude-opus-5-5 2026-11-22	The subject Ο Θωμάς makes πρότεινε an aorist third person.
+προτείνω|subjunctiveContinuous.active|1pl	2000001789	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+προτείνω|subjunctiveContinuous.active|1sg	7271887	no	claude-opus-5-5 2026-11-29	aspect: Same sentence in both cells; one recommendation.
+προτείνω|subjunctiveContinuous.active|2pl	2000001790	no	claude-opus-5-5 2026-11-26	form: a one-off request, the simple να (the Russian is perfective too).
+προτείνω|subjunctiveContinuous.active|2sg	2000001788	no	claude-opus-5-5 2026-11-26	form: a one-off request, the simple να (the Russian is perfective too).
+προτείνω|subjunctiveContinuous.active|3pl	2000001791	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too); no marker of repetition.
+προτείνω|subjunctiveContinuous.active|3sg	4353193	no	claude-opus-5-5 2026-11-29	aspect: Same sentence in both cells; one recommendation.
 προτιμάω|present.active|2pl	1663000	ok	claude-opus-5-5 2026-11-22	A question to εσείς: present.
+προχωράω|imperativeContinuous.active|2sg	3750390	no	claude-opus-5-5 2026-11-29	aspect: Φυσικά, προχώρα is one-off permission to go ahead, a simple act.
 προχωράω|imperativeSimple.active|2sg	1400318	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Προχώρα is the continuous imperative; the simple form is asked.
 προχωράω|imperativeSimple.active|2sg	3750390	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: προχώρα is the continuous imperative; the simple imperative is "προχώρησε".
 προχωράω|imperativeSimple.active|2sg	7775558	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Προχώρα is the continuous imperative; the simple one is προχώρησε.
@@ -858,11 +993,13 @@ cell	sentence_id	verdict	checked_by	reason
 προχωράω|imperativeSimple.active|2sg	7775560	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Προχώρα is the continuous imperative; the simple one is προχώρησε.
 προχωράω|imperativeSimple.active|2sg	7775561	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Προχώρα is the continuous imperative; the simple one is προχώρησε.
 προχωράω|imperativeSimple.active|2sg	7777126	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Προχώρα is the continuous imperative; the simple form is asked.
+προχωράω|imperativeSimple.active|2sg	2000023394	no	claude-opus-5-5 2026-11-30	aspect: a general rule (the reviewer's read)
 ρίχνω|aorist.active|3sg	1297425	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: police firing tear gas.
 ρίχνω|future.active|1sg	9868815	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: religion: a Biblical line about God sending rain for forty days and nights.
 ρίχνω|perfect.active|1sg	9381523	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a literary line addressed to my lord.
 ρίχνω|subjunctiveSimple.active|1sg	2429676	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: «μιά» is a monosyllable and takes no accent: «μια».
 ρωτάω|aorist.active|3sg	4158103	ok	claude-opus-5-5 2026-11-22	The subject ποιος and a preverbal clitic fix the aorist.
+ρωτάω|imperativeContinuous.active|2sg	5414423	no	claude-opus-5-5 2026-11-29	aspect: One request for tomorrow, not a habit or general instruction.
 ρωτάω|imperativeSimple.active|2sg	4158103	no	claude-opus-5-5 2026-11-22	The subject ποιος makes ρώτησε an aorist third person.
 ρωτάω|imperativeSimple.active|2sg	5414423	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Ρώτα is the continuous imperative; the simple form is asked.
 ρωτάω|imperativeSimple.active|2sg	5429774	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Ρώτα is the continuous imperative; the simple one is ρώτησε.
@@ -880,6 +1017,20 @@ cell	sentence_id	verdict	checked_by	reason
 σβήνω|aorist.active|3pl	5426912	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: The English is present ("turn off") while the Greek is aorist past ("went off").
 σβήνω|imperfect.active|3sg	7810833	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: ζωντάνα means livestock; the intended word is ζωντανά.
 σβήνω|present.active|2pl	5475573	no	claude-opus-5-5 2026-11-22	Μη σβήνετε is a prohibition, not a present statement.
+σερβίρω|futureContinuous.active|1pl	2000002552	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+σερβίρω|futureContinuous.active|1sg	2000002549	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+σερβίρω|futureContinuous.active|2pl	2000002553	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+σερβίρω|futureContinuous.active|2sg	2000002550	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+σερβίρω|futureContinuous.active|3pl	2000002554	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+σερβίρω|futureContinuous.active|3sg	2000002551	no	claude-opus-5-5 2026-11-26	form: one future act or result, the simple future's reading (the Russian is perfective too).
+σερβίρω|subjunctiveContinuous.active|1pl	2000002560	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+σερβίρω|subjunctiveContinuous.active|1sg	2000002557	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+σερβίρω|subjunctiveContinuous.active|2pl	2000002561	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+σερβίρω|subjunctiveContinuous.active|2sg	2000002558	no	claude-opus-5-5 2026-11-26	form: a one-off request, the simple να (the Russian is perfective too).
+σερβίρω|subjunctiveContinuous.active|3pl	2000002562	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too); no marker makes it a standing rule.
+σερβίρω|subjunctiveContinuous.active|3pl	2000023379	no	claude-opus-5-5 2026-11-30	aspect: one act (the reviewer's read)
+σερβίρω|subjunctiveContinuous.active|3sg	2000002559	no	claude-opus-5-5 2026-11-26	form: one whole act, the simple να's reading (the Russian is perfective too).
+σερβίρω|subjunctiveSimple.active|3pl	2000002562	no	claude-opus-5-5 2026-11-29	aspect: With a generic subject and no occasion it reads as a rule of service, which is continuous.
 σημαίνω|present.active|3sg	2814111	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: «αυτή τη φράση» is accusative but is the subject: «αυτή η φράση».
 σημαίνω|subjunctiveContinuous.active|3sg	7788409	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: final ν or apostrophe spelling (στην, μην, δεν before a vowel or κ π τ ξ ψ μπ ντ γκ τσ τζ; ’ not ΄).
 σημαίνω|subjunctiveContinuous.active|3sg	7788410	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: Δε μπορώ drops the final ν before μπ (Δεν μπορώ).
@@ -1006,6 +1157,37 @@ cell	sentence_id	verdict	checked_by	reason
 στέλνω|present.active|2pl	5568430	ok	claude-opus-5-5 2026-11-22	A question to εσείς: present.
 στέλνω|subjunctiveSimple.active|3pl	7854095	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: εισητήριο is misspelled and should be εισιτήριο.
 σταματάω|aorist.active|3sg	2848251	ok	claude-opus-5-5 2026-11-22	The subject Αυτός fixes the aorist.
+σταματάω|imperativeContinuous.active|2sg	4357330	no	claude-opus-5-5 2026-11-26	form: «Σταμάτα» is here a one-off order to stop now, the simple imperative's job, not an order to keep doing something.
+σταματάω|imperativeContinuous.active|2sg	4709201	no	claude-opus-5-5 2026-11-26	form: a one-off order to stop bothering me now (with «Φύγε»), not a habit; «μ'ενοχλείς» also lacks the space after the apostrophe.
+σταματάω|imperativeContinuous.active|2sg	5304341	no	claude-opus-5-5 2026-11-26	form: «Σταμάτα» is here a one-off order to stop now, not an order to keep doing something.
+σταματάω|imperativeContinuous.active|2sg	5358476	no	claude-opus-5-5 2026-11-26	form: «Σταμάτα τον Τομ» is a one-off order to stop Tom now, the simple imperative's job, not an order to keep doing something.
+σταματάω|imperativeContinuous.active|2sg	5372611	no	claude-opus-5-5 2026-11-26	form: nothing marks a habit (πια, συνέχεια, κάθε φορά), so it reads as a one-off order to stop swearing now.
+σταματάω|imperativeContinuous.active|2sg	5443975	no	claude-opus-5-5 2026-11-26	form: «Σταμάτα αμέσως» is a one-off order to stop now, not an order to stop a habit or to keep stopping.
+σταματάω|imperativeContinuous.active|2sg	5450369	no	claude-opus-5-5 2026-11-26	form: «Σταμάτα να μιλάς» is a one-off order to stop talking now, not an order to stop a habit.
+σταματάω|imperativeContinuous.active|2sg	5468903	no	claude-opus-5-5 2026-11-26	form: nothing marks a habit (πια, συνέχεια, κάθε φορά), so it reads as a one-off order to stop lying now.
+σταματάω|imperativeContinuous.active|2sg	5485753	no	claude-opus-5-5 2026-11-26	form: nothing marks a habit, so it reads as a one-off order to stop daydreaming now.
+σταματάω|imperativeContinuous.active|2sg	5485757	no	claude-opus-5-5 2026-11-26	form: nothing marks a habit (πια, συνέχεια, κάθε φορά), so it reads as a one-off order to stop gossiping now.
+σταματάω|imperativeContinuous.active|2sg	5530580	no	claude-opus-5-5 2026-11-26	form: a one-off order to stop resisting now, which also evokes an arrest or a struggle.
+σταματάω|imperativeContinuous.active|2sg	5530592	no	claude-opus-5-5 2026-11-26	form: nothing marks a habit (πια, συνέχεια, όλη την ώρα), so it reads as one reassurance to stop worrying now.
+σταματάω|imperativeContinuous.active|2sg	5625890	no	claude-opus-5-5 2026-11-26	form: «Σταμάτα να γελάς» is a one-off order to stop laughing now, not an order to stop a habit.
+σταματάω|imperativeContinuous.active|2sg	6685074	no	claude-opus-5-5 2026-11-26	form: a one-off order to stop complaining now and get to work, with no marker of habit.
+σταματάω|imperativeContinuous.active|2sg	7774320	no	claude-opus-5-5 2026-11-26	form: a one-off order to stop the current nonsense, and «τη βλακεία σου» (\\\"your stupidity\\\") is a mild insult.
+σταματάω|imperativeContinuous.active|2sg	7774321	no	claude-opus-5-5 2026-11-26	form: a one-off order to stop what you are doing now, and «βλακεία» (\\\"stupidity\\\") is a mild insult.
+σταματάω|imperativeContinuous.active|2sg	7774408	no	claude-opus-5-5 2026-11-26	form: nothing marks a habit (πια, συνέχεια, κάθε φορά), so it reads as a one-off order to stop criticizing now.
+σταματάω|imperativeContinuous.active|2sg	7774409	no	claude-opus-5-5 2026-11-26	form: nothing marks a habit (πια, συνέχεια, κάθε φορά), so it reads as a one-off order to stop judging me now.
+σταματάω|imperativeContinuous.active|2sg	7774410	no	claude-opus-5-5 2026-11-26	form: nothing marks a habit (πια, συνέχεια, κάθε φορά), so it reads as a one-off order to stop criticizing now.
+σταματάω|imperativeContinuous.active|2sg	7774411	no	claude-opus-5-5 2026-11-26	form: nothing marks a habit (πια, συνέχεια, κάθε φορά), so it reads as a one-off order to stop condemning me now.
+σταματάω|imperativeContinuous.active|2sg	7795425	no	claude-opus-5-5 2026-11-26	form: «Σταμάτα να κουνιέσαι» is a one-off order to stop moving now.
+σταματάω|imperativeContinuous.active|2sg	7796626	no	claude-opus-5-5 2026-11-26	form: «Σταμάτα να διαβάζεις» is a one-off order to stop reading now.
+σταματάω|imperativeContinuous.active|2sg	7800889	no	claude-opus-5-5 2026-11-26	form: «Σταμάτα εκεί» is a one-off order to halt at a place, and the English \\\"right here\\\" mistranslates εκεί \\\"there\\\".
+σταματάω|imperativeContinuous.active|2sg	7854065	no	claude-opus-5-5 2026-11-26	form: «Σε παρακαλώ σταμάτα» is the bare one-off \\\"Stop!\\\".
+σταματάω|imperativeContinuous.active|2sg	8310167	no	claude-opus-5-5 2026-11-26	form: a one-off order to stop hitting me now; content: violence (hitting) as well.
+σταματάω|imperativeContinuous.active|2sg	9615529	no	claude-opus-5-5 2026-11-26	form: «Σταμάτα το παραμύθι» is a one-off order to drop the current story, not a habit.
+σταματάω|imperativeContinuous.active|2sg	9685289	no	claude-opus-5-5 2026-11-26	form: «Σταμάτα!» is the bare one-off \\\"Stop!\\\" to someone tickling me now.
+σταματάω|imperativeContinuous.active|2sg	10679079	no	claude-opus-5-5 2026-11-26	form: «Σταμάτα να με σπρώχνεις» is a one-off order to stop pushing me now.
+σταματάω|imperativeContinuous.active|2sg	12801300	no	claude-opus-5-5 2026-11-26	form: a one-off order to stop shuffling your feet now, and the English idiom \\\"quit dragging your feet\\\" (stop delaying) is another reading.
+σταματάω|imperativeContinuous.active|2sg	12974785	no	claude-opus-5-5 2026-11-26	form: «Σταμάτα να λες βλακείες» is a one-off order to stop talking nonsense now.
+σταματάω|imperativeContinuous.active|2sg	2000001738	no	claude-opus-5-5 2026-11-26	form: "Σταμάτα" here is a one-off "stop it" with no habitual or keep-doing order, so it does not show the continuous imperative.
 σταματάω|imperativeSimple.active|2sg	1290056	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Σταμάτα is the continuous imperative; the simple form is asked.
 σταματάω|imperativeSimple.active|2sg	2848251	no	claude-opus-5-5 2026-11-22	The subject Αυτός makes σταμάτησε an aorist third person.
 σταματάω|imperativeSimple.active|2sg	3040470	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Σταμάτα is the continuous imperative; the simple form is asked.
@@ -1093,6 +1275,7 @@ cell	sentence_id	verdict	checked_by	reason
 τελειώνω|present.active|3sg	2422453	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a literary quotation (Dürrenmatt) whose English does not match the Greek.
 τελειώνω|subjunctiveSimple.active|1pl	7806202	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: τη εργασία should be την εργασία.
 τηλεφωνώ|aorist.active|3sg	2875374	no	claude-opus-5-5 2026-11-22	No subject, so τηλεφώνησε reads as an order to εσύ just as well.
+τηλεφωνώ|imperativeContinuous.active|2sg	7771840	no	claude-opus-5-5 2026-11-26	form: a one-off order to call at a set time, the simple imperative's job.
 τηλεφωνώ|imperativeSimple.active|2sg	2875374	no	claude-opus-5-5 2026-11-22	No subject or exclamation, so τηλεφώνησε can be the aorist he called.
 τηλεφωνώ|imperativeSimple.active|2sg	7771840	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Τηλεφώνα is the continuous imperative; the simple imperative is τηλεφώνησε.
 τηλεφωνώ|subjunctiveSimple.active|1pl	4461728	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: τηλεφωνώ takes "σε": "να τηλεφωνήσουμε στον γιατρό".
@@ -1117,6 +1300,7 @@ cell	sentence_id	verdict	checked_by	reason
 υπάρχω|subjunctiveContinuous.active|3pl	13781008	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: about wars.
 υπάρχω|subjunctiveContinuous.active|3sg	3213650	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: politics: a diplomatic solution to a conflict.
 υπογράφω|aorist.active|1sg	2429683	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: «I didn't sign up for this» is an idiom for not agreeing, while the Greek says literally I did not sign such a thing.
+υπογράφω|aorist.active|2sg	5591577	no	claude-opus-5-5 2026-11-29	form: υπόγραψες; the drill teaches υπέγραψες
 υπογράφω|aorist.active|3sg	2999425	no	claude-opus-5-5 2026-11-22	Content rule: a real politician (Putin). The third-person subject and one signing act fix the aorist.
 υπογράφω|imperativeSimple.active|2sg	5304414	ok	claude-opus-5-5 2026-11-22	Παρακαλώ marks a request to εσύ.
 υπογράφω|subjunctiveSimple.active|3sg	2858160	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: final ν or apostrophe spelling (στην, μην, δεν before a vowel or κ π τ ξ ψ μπ ντ γκ τσ τζ; ’ not ΄).
@@ -1138,6 +1322,7 @@ cell	sentence_id	verdict	checked_by	reason
 φεύγω|imperativeSimple.active|2pl	5521513	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: after αν, φύγετε is the simple subjunctive, not the imperative.
 φεύγω|present.active|2pl	5423422	ok	claude-opus-5-5 2026-11-22	A question with εσείς: present.
 φιλάω|aorist.active|3sg	5401560	ok	claude-opus-5-5 2026-11-22	The subject Ο Τομ fixes the aorist.
+φιλάω|imperativeContinuous.active|2sg	5457613	no	claude-opus-5-5 2026-11-29	aspect: Φίλα τον Τομ is a one-off order with no repetition or duration.
 φιλάω|imperativeSimple.active|2sg	5401560	no	claude-opus-5-5 2026-11-22	The subject Ο Τομ makes φίλησε an aorist third person.
 φιλάω|imperativeSimple.active|2sg	5457613	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Φίλα is the continuous imperative; the simple form is asked.
 φιλάω|imperativeSimple.active|2sg	5561711	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Φίλα is the continuous imperative; the simple one is φίλησε.
@@ -1147,6 +1332,7 @@ cell	sentence_id	verdict	checked_by	reason
 φοβάμαι|subjunctiveContinuous.passive|2sg	1430673	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: quotation: a proverb (still waters run deep).
 φοράω|aorist.active|3sg	3209735	no	claude-opus-5-5 2026-11-22	No subject, so φόρεσε reads as an order to εσύ just as well.
 φοράω|future.active|2sg	10673780	no	claude-opus-5-5 2026-11-23	Tatoeba check, greek: ποιό must be "ποιο" (no accent on the monosyllable).
+φοράω|imperativeContinuous.active|2sg	4945602	no	claude-opus-5-5 2026-11-26	form: a one-off order to put the shoes on now, not an order to keep doing something.
 φοράω|imperativeSimple.active|2sg	3209735	no	claude-opus-5-5 2026-11-22	No subject and no exclamation, so φόρεσε can be the aorist he put on.
 φοράω|imperativeSimple.active|2sg	4945602	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Φόρα is the continuous imperative; the simple imperative is "φόρεσε".
 φοράω|imperativeSimple.active|2sg	5470665	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Φόρα is the continuous imperative; the simple one is φόρεσε.
@@ -1163,6 +1349,7 @@ cell	sentence_id	verdict	checked_by	reason
 φτάνω|present.active|2pl	9702934	ok	claude-opus-5-5 2026-11-22	Δεν with a preverbal clitic makes a present statement.
 φτάνω|subjunctiveSimple.active|3sg	13267852	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: offensive: sexual reproduction (sperm reaching an egg).
 φτιάχνω|present.active|3pl	9641335	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: a gallows is being built for the listener.
+φυσάω|imperativeContinuous.active|2sg	1000000264	no	claude-opus-5-5 2026-11-26	translation: the Russian «Подуй» is perfective, a one-off act, not the continuous imperative.
 φυσάω|imperativeSimple.active|2sg	1000000264	no	claude-opus-5-5 2026-11-22	The form φύσηξε does not occur; the sentence has φύσα.
 φυτεύω|aorist.active|3sg	5104677	ok	claude-opus-5-5 2026-11-22	The subject Ο Τομ fixes the aorist.
 φυτεύω|imperativeSimple.active|2sg	5104677	no	claude-opus-5-5 2026-11-22	The subject Ο Τομ makes φύτεψε an aorist third person.
@@ -1183,6 +1370,7 @@ cell	sentence_id	verdict	checked_by	reason
 χαλάω|imperativeSimple.active|2sg	1364597	no	claude-opus-5-5 2026-11-22	The subject Το γάλα makes χάλασε an aorist third person.
 χαλαρώνω|aorist.active|3sg	1319359	no	claude-opus-5-5 2026-11-22	A bare Χαλάρωσε reads as an order to εσύ.
 χαλαρώνω|imperativeSimple.active|2sg	1319359	no	claude-opus-5-5 2026-11-22	A bare Χαλάρωσε can also be the aorist he relaxed.
+χαμογελάω|imperativeContinuous.active|2sg	5104701	no	claude-opus-5-5 2026-11-26	form: a bare «Χαμογέλα.» with no frame reads as a one-off "smile now", not a continuing or general order.
 χαμογελάω|imperativeSimple.active|2sg	5104701	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Χαμογέλα is the continuous imperative; the simple imperative is "χαμογέλασε".
 χαρίζω|aorist.active|3sg	3004807	ok	claude-opus-5-5 2026-11-22	The subject Αυτό το τραγούδι fixes the aorist.
 χαρίζω|imperativeSimple.active|2sg	3004807	no	claude-opus-5-5 2026-11-22	The subject Αυτό το τραγούδι makes χάρισε an aorist third person.
@@ -1214,6 +1402,7 @@ cell	sentence_id	verdict	checked_by	reason
 χτυπάω|aorist.active|3pl	3033459	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: they hit her on the head.
 χτυπάω|aorist.active|3sg	3697166	ok	claude-opus-5-5 2026-11-22	The subject το τηλέφωνο in a past frame fixes the aorist.
 χτυπάω|future.passive|3sg	9573167	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: broken: it starts with "Or" and needs missing context about a national security disaster.
+χτυπάω|imperativeContinuous.active|2sg	3003671	no	claude-opus-5-5 2026-11-26	content: violence, an order to hit the speaker (and a one-off order, not a continuous imperative).
 χτυπάω|imperativeContinuous.active|2sg	5465363	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: an order to hit Tom.
 χτυπάω|imperativeSimple.active|2pl	5465364	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: an order to hit Tom.
 χτυπάω|imperativeSimple.active|2sg	3003671	no	claude-opus-5-5 2026-11-23	Tatoeba check, form: Χτύπα is the continuous imperative; the simple one is χτύπησε.

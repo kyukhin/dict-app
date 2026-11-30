@@ -12792,7 +12792,9 @@ final class WordFormsLookupTests: XCTestCase {
             XCTAssertEqual(try tags("σπιτιού", of: "σπίτι"), "genitive singular")
             XCTAssertEqual(try tags("ξέρεις", of: "ξέρω"), "active imperfective indicative present second-person singular")
             XCTAssertEqual(try tags("δω", of: "εδώ"), "alternative")
-            XCTAssertEqual(try tags("πάω", of: "πηγαίνω"), "active first-person imperfective indicative present singular")
+            // #390: πάω is a present form tagged `present-only`; the caption reads only the tags it knows.
+            XCTAssertEqual(try tags("πάω", of: "πηγαίνω"),
+                           "active first-person imperfective indicative present present-only singular")
             XCTAssertNil(try tags("έγραψα", of: "γραφή"), "no link to a lemma it is no form of")
 
             XCTAssertEqual(try tags("κάνω", of: "κάνω"), "active first-person imperfective indicative present singular",
@@ -12836,6 +12838,83 @@ final class WordFormsLookupTests: XCTestCase {
             XCTAssertEqual(try lemmas(of: "σας", pos: "pron", in: db), ["σας"], "σας → τα is gone")
             XCTAssertEqual(try lemmas(of: "μας", pos: "pron", in: db), ["μας"])
         }
+    }
+
+    /// #390 (0136, "πηγαίνω's continuous cells"): πάω and its persons are
+    /// πηγαίνω's present forms tagged `present-only`: they stay in the
+    /// Present cells and in search, and make no θα / να + present form.
+    /// The continuous future and subjunctive hold πηγαίν- forms only, in all
+    /// six persons; the simple ones and the present keep πάω. No other
+    /// lemma of the pack has a `present-only` cell.
+    func testPigainoContinuousCells() throws {
+        let cells = try verbCells("πηγαίνω")
+        let present = [("active first-person imperfective indicative present singular", ["πηγαίνω", "πάω"]),
+                       ("active imperfective indicative present second-person singular", ["πηγαίνεις", "πας"]),
+                       ("active imperfective indicative present singular third-person", ["πηγαίνει", "πάει"]),
+                       ("active first-person imperfective indicative plural present", ["πηγαίνουμε", "πάμε"]),
+                       ("active imperfective indicative plural present second-person", ["πηγαίνετε", "πάτε"]),
+                       ("active imperfective indicative plural present third-person",
+                        ["πηγαίνουν", "πηγαίνουνε", "πάνε", "παν"])]
+        for (tags, forms) in present {
+            XCTAssertEqual(self.forms(cells, tags + " present-only"), forms.filter { $0.hasPrefix("π") && !$0.hasPrefix("πηγ") },
+                           "\(tags): the πάω forms carry present-only")
+            XCTAssertEqual(self.forms(cells, tags), forms.filter { $0.hasPrefix("πηγ") }, "\(tags): πηγαίν- forms keep the plain tag set")
+        }
+        try readDictionaryFile { db in
+            XCTAssertTrue(try lemmas(of: "πάω", pos: "verb", in: db).contains("πηγαίνω"), "πάω still finds πηγαίνω")
+            let caption = try XCTUnwrap(try self.caption("πάω", of: "πηγαίνω", in: db)).split(separator: " ").map(String.init)
+            XCTAssertTrue(["present", "first-person", "singular", "present-only"].allSatisfy(caption.contains),
+                          "present 1sg: \(caption)")
+            let tagged = try Int.fetchAll(db, sql: """
+                SELECT DISTINCT p.lemma_id FROM paradigm AS p JOIN tagset AS t ON t.id = p.tagset_id
+                WHERE ' ' || t.tags || ' ' LIKE '% present-only %'
+                """)
+            XCTAssertEqual(tagged.count, 1, "no other lemma has a present-only cell")
+        }
+        let verb = try drillVerb("πηγαίνω", cells)
+        let continuous = ConjugationFacet(.futureContinuous, .active), subjunctive = ConjugationFacet(.subjunctiveContinuous, .active)
+        let persons: [(ParadigmLayout.Person, String)] = [(.firstSingular, "πηγαίνω"), (.secondSingular, "πηγαίνεις"),
+                                                          (.thirdSingular, "πηγαίνει"), (.firstPlural, "πηγαίνουμε"),
+                                                          (.secondPlural, "πηγαίνετε")]
+        for (person, form) in persons {
+            XCTAssertEqual(verb.forms(continuous, person), ["θα " + form], "continuous future \(person)")
+            XCTAssertEqual(verb.forms(subjunctive, person), ["να " + form], "continuous subjunctive \(person)")
+        }
+        XCTAssertEqual(verb.forms(continuous, .thirdPlural), ["θα πηγαίνουν", "θα πηγαίνουνε"])
+        XCTAssertEqual(verb.forms(subjunctive, .thirdPlural), ["να πηγαίνουν", "να πηγαίνουνε"])
+        XCTAssertEqual(verb.forms(ConjugationFacet(.future, .active), .firstSingular), ["θα πάω"])
+        XCTAssertEqual(verb.forms(ConjugationFacet(.subjunctiveSimple, .active), .secondPlural), ["να πάτε"])
+        XCTAssertEqual(verb.forms(ConjugationFacet(.present, .active), .firstSingular), ["πηγαίνω", "πάω"])
+    }
+
+    /// A verb's cells in the pack, in table order.
+    private func verbCells(_ word: String) throws -> [ParadigmCell] {
+        try readDictionaryFile { db in
+            try Row.fetchAll(db, sql: """
+                SELECT p.form, t.tags FROM paradigm AS p JOIN lemma AS l ON l.id = p.lemma_id
+                JOIN tagset AS t ON t.id = p.tagset_id WHERE l.word = ? AND l.pos = 'verb' ORDER BY p.ord
+                """, arguments: [word]).map { ParadigmCell(form: $0["form"], tags: $0["tags"] as String) }
+        }
+    }
+
+    /// The forms of the cells with exactly these tags, in table order.
+    private func forms(_ cells: [ParadigmCell], _ tags: String) -> [String] {
+        let wanted = ParadigmCell.tags(tags)
+        return cells.filter { $0.tags == wanted }.map(\.form)
+    }
+
+    /// The caption tags `form_lookup` gives a form of a verb, nil without a row.
+    private func caption(_ form: String, of verb: String, in db: Database) throws -> String? {
+        try String.fetchOne(db, sql: """
+            SELECT t.tags FROM form_lookup AS f JOIN lemma AS l ON l.id = f.lemma_id
+            JOIN tagset AS t ON t.id = f.tagset_id WHERE f.form_norm = ? AND l.word = ? AND l.pos = 'verb'
+            """, arguments: [Search.foldGreek(form), verb])
+    }
+
+    /// The drill verb of a table as Practise builds it (own table, no list).
+    private func drillVerb(_ word: String, _ cells: [ParadigmCell]) throws -> DrillVerb {
+        let paradigm = LemmaParadigm(word: word, pos: "verb", cells: cells, isLinked: false)
+        return try XCTUnwrap(DrillVerb.make(word: word, paradigm: paradigm, translation: ""), word)
     }
 }
 
@@ -13154,6 +13233,23 @@ final class FormCaptionTests: XCTestCase {
         XCTAssertEqual(FormCaption.text(for: greek("σπίτι", "genitive singular"), locale: en), "genitive singular of σπίτι")
         XCTAssertEqual(FormCaption.text(for: greek("ο", "definite feminine genitive singular"), locale: en),
                        "genitive singular feminine of ο")
+    }
+
+    /// #390 (0136, "πηγαίνω's continuous cells"): `present-only` is
+    /// LibreDict's tag and the caption reads only the tags it knows, so πάω,
+    /// a present form of πηγαίνω tagged so, still reads "present 1sg of
+    /// πηγαίνω" on Search, and VoiceOver reads it as without the tag.
+    func testPresentOnlyTagLeavesTheCaption() {
+        let en = Locale(identifier: "en")
+        let present1sg = "active first-person imperfective indicative present singular"
+        let present3pl = "active imperfective indicative plural present third-person"
+        XCTAssertEqual(FormCaption.labels(forGreekTags: tags(present1sg + " present-only")), [.present, .firstSingular])
+        XCTAssertEqual(FormCaption.text(for: greek("πηγαίνω", present1sg + " present-only"), locale: en),
+                       "present 1sg of πηγαίνω")
+        XCTAssertEqual(FormCaption.text(for: greek("πηγαίνω", present3pl + " present-only"), locale: en),
+                       "present 3pl of πηγαίνω")
+        XCTAssertEqual(FormCaption.accessibilityText(for: greek("πηγαίνω", present1sg + " present-only"), locale: en),
+                       FormCaption.accessibilityText(for: greek("πηγαίνω", present1sg), locale: en))
     }
 
     func testCaptionsInRussianSpanishAndGreek() {
@@ -15669,6 +15765,56 @@ final class ParadigmLayoutTests: XCTestCase {
         XCTAssertEqual(ParadigmLayout.verbSlot(of: ["present", "first-person", "singular"])?.slot,
                        .finite(.present, .firstSingular))
         XCTAssertNil(ParadigmLayout.verbSlot(of: ["present", "subjunctive", "first-person", "singular"]))
+    }
+
+    /// #390: a present form tagged `present-only` (πάω of πηγαίνω) shows in
+    /// the Present column and in `forms(.present, _)`, and makes no θα / να +
+    /// present form; θα / να + dependent keeps it. Without the tag the same
+    /// cells make θα πάω in the continuous cell, as before.
+    func testPresentOnlyFormMakesNoContinuous() throws {
+        let present = "active first-person imperfective indicative present singular"
+        let dependent = "active dependent first-person indicative perfective singular"
+        func table(tagged: Bool) throws -> InflectionTable {
+            let cells = InflectionFixture.cells([("πηγαίνω", present), ("πάω", present + (tagged ? " present-only" : "")),
+                                                 ("πάω", dependent)])
+            let paradigm = LemmaParadigm(word: "πηγαίνω", pos: "verb", cells: cells, isLinked: false)
+            return try XCTUnwrap(ParadigmLayout.table(for: paradigm, locale: InflectionFixture.en))
+        }
+        let tagged = try table(tagged: true)
+        XCTAssertEqual(tagged.forms("inflection_cell_active_present_1sg"), ["πηγαίνω", "πάω"])
+        XCTAssertEqual(tagged.forms("inflection_cell_active_future_continuous_1sg"), ["θα πηγαίνω"])
+        XCTAssertEqual(tagged.forms("inflection_cell_active_subjunctive_continuous_1sg"), ["να πηγαίνω"])
+        XCTAssertEqual(tagged.forms("inflection_cell_active_future_1sg"), ["θα πάω"])
+        XCTAssertEqual(tagged.forms("inflection_cell_active_subjunctive_simple_1sg"), ["να πάω"])
+        let cells = InflectionFixture.cells([("πηγαίνω", present), ("πάω", present + " present-only"), ("πάω", dependent)])
+        let voice = try XCTUnwrap(ParadigmLayout.voiceForms(cells)[.active])
+        XCTAssertEqual(voice.forms(.present, .firstSingular), ["πηγαίνω", "πάω"])
+        XCTAssertEqual(voice.futureContinuous(.firstSingular), ["θα πηγαίνω"])
+        XCTAssertEqual(voice.subjunctiveContinuous(.firstSingular), ["να πηγαίνω"])
+        XCTAssertEqual(voice.future(.firstSingular), ["θα πάω"])
+        XCTAssertEqual(voice.subjunctiveSimple(.firstSingular), ["να πάω"])
+        let plain = try table(tagged: false)
+        XCTAssertEqual(plain.forms("inflection_cell_active_future_continuous_1sg"), ["θα πηγαίνω", "θα πάω"])
+        XCTAssertEqual(plain.forms("inflection_cell_active_subjunctive_continuous_1sg"), ["να πηγαίνω", "να πάω"])
+    }
+
+    /// #390 edges: the tag acts on a present form only, and per person. A
+    /// tagged form in a dependent cell stays in θα / να + dependent; a person
+    /// whose only present form is tagged has no continuous form (the cell is
+    /// empty, not a θα πάω); an untagged person next to it is not touched.
+    func testPresentOnlyEdges() throws {
+        let present1 = "active first-person imperfective indicative present singular"
+        let present2 = "active imperfective indicative present second-person singular"
+        let dependent1 = "active dependent first-person indicative perfective singular"
+        let cells = InflectionFixture.cells([("πάω", dependent1 + " present-only"), ("πας", present2 + " present-only"),
+                                             ("πηγαίνω", present1)])
+        let voice = try XCTUnwrap(ParadigmLayout.voiceForms(cells)[.active])
+        XCTAssertEqual(voice.future(.firstSingular), ["θα πάω"], "a tag on a dependent form changes nothing")
+        XCTAssertEqual(voice.subjunctiveSimple(.firstSingular), ["να πάω"])
+        XCTAssertEqual(voice.futureContinuous(.firstSingular), ["θα πηγαίνω"], "the untagged person keeps its form")
+        XCTAssertEqual(voice.forms(.present, .secondSingular), ["πας"])
+        XCTAssertEqual(voice.futureContinuous(.secondSingular), [], "only a present-only form: no continuous form")
+        XCTAssertEqual(voice.subjunctiveContinuous(.secondSingular), [])
     }
 
     /// Every table of the shipped file, built from its lemma's own cells, is
@@ -27887,6 +28033,113 @@ final class DrillExampleDataTests: XCTestCase {
             }
         }
         XCTAssertEqual(problems, [], "\(problems.count) of the 'no' verdicts are not applied")
+    }
+
+    // MARK: #390 on release/2.0 (0134, "Simple and continuous cells spelt alike", 2.0)
+
+    /// #390: πηγαίνω's 12 continuous future and subjunctive cells each show a
+    /// sentence whose span ends in a πηγαίν- form: no θα πάω sentence is left
+    /// (0136, "πηγαίνω's continuous cells").
+    func testPigainoContinuousCellsShowPigaino() throws {
+        let rows = Dictionary(uniqueKeysWithValues: try cellRows().map { ($0.key, $0) })
+        for facet in ["futureContinuous.active", "subjunctiveContinuous.active"] {
+            for person in ["1sg", "2sg", "3sg", "1pl", "2pl", "3pl"] {
+                let key = "πηγαίνω|\(facet)|\(person)"
+                let row = try XCTUnwrap(rows[key], "\(key) shows a sentence")
+                let last = Self.words(row.span ?? "").last ?? ""
+                XCTAssertTrue(last.hasPrefix("πηγαίν"), "\(key): «\(row.span ?? "")» of «\(row.text)»")
+            }
+        }
+    }
+
+    /// #390 (#389's data task): υπογράφω's aorist εσύ shows a generated
+    /// sentence with υπέγραψες, the form the drill teaches, not υπόγραψες.
+    func testYpografoAoristShowsYpegrapses() throws {
+        let row = try XCTUnwrap(try cellRows().first { $0.key == "υπογράφω|aorist.active|2sg" })
+        XCTAssertGreaterThanOrEqual(row.sentenceID, 2_000_000_000, "a generated sentence: \(row.text)")
+        XCTAssertEqual(row.span?.precomposedStringWithCanonicalMapping.lowercased(), "υπέγραψες", row.text)
+    }
+
+    /// #390 (0134, "The choice in a twin cell"): in a cell spelt like its
+    /// twin a row written for the cell comes before Tatoeba, after the cell's
+    /// first form. κάνω's continuous future εγώ and μετράω's simple imperative
+    /// εσύ (μέτρησε, the first form) show generated rows. On 2.0 σταματάω's
+    /// and ξυπνάω's simple imperative εσύ ask σταμάτησε and ξύπνησε first
+    /// (#362's short forms are not on 2.0) and keep their #365 rows.
+    func testTwinCellsShowTheirOwnRows() throws {
+        let rows = Dictionary(uniqueKeysWithValues: try cellRows().map { ($0.key, $0) })
+        func span(_ key: String) throws -> String {
+            (try XCTUnwrap(rows[key], key).span ?? "").precomposedStringWithCanonicalMapping.lowercased()
+        }
+        let kano = try XCTUnwrap(rows["κάνω|futureContinuous.active|1sg"])
+        XCTAssertGreaterThanOrEqual(kano.sentenceID, 2_000_000_000, "a generated row: \(kano.text)")
+        XCTAssertTrue(Self.holds(Self.words(kano.span ?? ""), "θα κάνω"), kano.text)
+        let metrao = try XCTUnwrap(rows["μετράω|imperativeSimple.active|2sg"])
+        XCTAssertEqual(metrao.sentenceID, 2_000_001_203, "the #365 row, μέτρησε")
+        XCTAssertEqual(try span("μετράω|imperativeSimple.active|2sg"), "μέτρησε")
+        for (key, id, form) in [("σταματάω|imperativeSimple.active|2sg", Int64(2_000_000_233), "σταμάτησε"),
+                                ("ξυπνάω|imperativeSimple.active|2sg", Int64(2_000_001_146), "ξύπνησε")] {
+            XCTAssertEqual(try XCTUnwrap(rows[key], key).sentenceID, id, "\(key) keeps its row")
+            XCTAssertEqual(try span(key), form, key)
+        }
+    }
+
+    /// #390 on 2.0, point 5: the 13 cells of 2.0's coverage gate that #390
+    /// touches show their checked rows, with master's ids: the 11 of the 57
+    /// their new rows, κρίνω's simple να αυτός 2000005184 and μετράω's
+    /// simple imperative εσύ 2000001203.
+    func testBackportGateCellsShowTheirRows() throws {
+        let rows = Dictionary(uniqueKeysWithValues: try cellRows().map { ($0.key, $0.sentenceID) })
+        let expected: [String: Int64] = [
+            "αρέσω|subjunctiveSimple.active|2sg": 2_000_023_382, "αρέσω|subjunctiveSimple.active|3sg": 2_000_023_343,
+            "αρέσω|subjunctiveSimple.active|3pl": 2_000_023_383, "κρίνω|future.active|1sg": 2_000_023_361,
+            "κρίνω|subjunctiveSimple.active|1sg": 2_000_023_364, "κρίνω|subjunctiveSimple.active|2sg": 2_000_023_365,
+            "κρίνω|subjunctiveSimple.active|1pl": 2_000_023_363, "προσφέρω|future.active|3sg": 2_000_023_392,
+            "προσφέρω|future.active|3pl": 2_000_023_376, "σερβίρω|subjunctiveSimple.active|3pl": 2_000_023_379,
+            "υπογράφω|aorist.active|2sg": 2_000_023_380, "κρίνω|subjunctiveSimple.active|3sg": 2_000_005_184,
+            "μετράω|imperativeSimple.active|2sg": 2_000_001_203,
+        ]
+        for (key, id) in expected {
+            XCTAssertEqual(rows[key.precomposedStringWithCanonicalMapping], id, key)
+        }
+        // A new row for one cell never shows in its twin (kyukhin 2026-11-30): κρίνω's continuous να εμείς
+        // keeps 2000002109; the six twins the reviewer read `no` show nothing (the two simple imperatives stay
+        // empty as in 2.0.0, the other four go empty).
+        XCTAssertEqual(rows["κρίνω|subjunctiveContinuous.active|1pl"], 2_000_002_109)
+        for key in ["αρέσω|subjunctiveContinuous.active|2sg", "προσφέρω|futureContinuous.active|3pl",
+                    "προσφέρω|futureContinuous.active|3sg", "σερβίρω|subjunctiveContinuous.active|3pl",
+                    "παρατάω|imperativeSimple.active|2sg", "προχωράω|imperativeSimple.active|2sg"] {
+            XCTAssertNil(rows[key], "\(key) shows no sentence")
+        }
+    }
+
+    /// #390 on 2.0, points 2 and 4 and kyukhin's decision of 2026-11-30: the
+    /// rows 2.0 takes from master (2000023342 to 2000023398 but περιμένω's 3,
+    /// and κρίνω's 2000005184) were read for their own cell only, so no
+    /// unread pair ships: each shows in the cell it was written for and in no
+    /// other, its twin included, and the pack shows it as `ell.tsv` has it.
+    func testBackportRowsShowOnlyInTheirOwnCells() throws {
+        let backported = try Self.dataRows("ell.tsv").filter { line in
+            let id = Int64(line["id"] ?? "") ?? 0
+            return (2_000_023_342...2_000_023_398).contains(id) || id == 2_000_005_184
+        }
+        XCTAssertEqual(backported.count, 55, "54 of master's 57 rows and κρίνω's 2000005184")
+        XCTAssertEqual(backported.filter { $0["source"] != "generated" || $0["check"] != "ok" }.map { $0["id"] ?? "" }, [],
+                       "generated rows with check ok")
+        var shownIn: [Int64: [String]] = [:]
+        var texts: [Int64: String] = [:]
+        for row in try cellRows() {
+            shownIn[row.sentenceID, default: []].append(row.key)
+            texts[row.sentenceID] = row.text
+        }
+        var problems: [String] = []
+        for line in backported {
+            let id = Int64(line["id"] ?? "") ?? 0, cell = (line["cell"] ?? "").precomposedStringWithCanonicalMapping
+            let cells = (shownIn[id] ?? []).map(\.precomposedStringWithCanonicalMapping)
+            if cells != [cell] { problems.append("\(id), written for \(cell), shows in \(cells)") }
+            if let text = texts[id], text != line["text"] { problems.append("\(id): the pack's text is not ell.tsv's") }
+        }
+        XCTAssertEqual(problems, [], "\(problems.count) backported rows show outside their own cell")
     }
 }
 

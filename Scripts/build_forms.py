@@ -15,7 +15,10 @@ filtered subset `Scripts/data/kaikki-el-<date>.jsonl.gz` (Git LFS) is the pin:
 and the step checks it before use. The step works offline; only the
 frequency list of the QA report is downloaded (pinned, to the cache).
 `Scripts/data/forms-fixes.tsv` fixes typos of Wiktionary's tables cell by
-cell (#365); a fix whose wrong form is no longer in the subset fails a gate.
+cell (#365) and tags a present form that makes no continuous form (#390:
+`present-only`); a fix whose wrong form is no longer in the subset fails a
+gate, and so does a `present-only` row whose form is not also the dependent
+of its voice and person.
 
 Usage (from the repository root):
     python3 Scripts/build_forms.py --self-check
@@ -55,6 +58,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import inputs  # noqa: E402
 from build_greek import normalize_greek  # noqa: E402  (the one Greek folding, #87)
+from drill_cells import verb_slot  # noqa: E402  (`ParadigmLayout.verbSlot`, the tables' slots)
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 REPO = SCRIPTS_DIR.parent
@@ -64,7 +68,12 @@ ALLOWLIST = SCRIPTS_DIR / "data" / "forms-allowlist.tsv"
 # Typos of Wiktionary's tables that the subset keeps, fixed cell by cell (#365).
 FIXES = SCRIPTS_DIR / "data" / "forms-fixes.tsv"
 FIX_COLUMNS = ("lemma", "tags", "wrong", "right", "kind")
-FIX_KINDS = ("replace", "first")
+FIX_KINDS = ("replace", "first", "present-only")
+NO_RIGHT = "-"
+# The tag `present-only` puts on a present form that makes no θα / να + present
+# form (#390): LibreDict's, never Wiktextract's. Its rows name no right form:
+# `-` in that column.
+PRESENT_ONLY = "present-only"
 
 DUMP_URL = "https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz"
 DUMP_PAGE = "https://kaikki.org/dictionary/rawdata.html"
@@ -279,7 +288,9 @@ def read_allowlist(path: Path = ALLOWLIST) -> set[tuple[str, str, str]]:
 class Fix:
     """A typo of one table cell (forms-fixes.tsv): `replace` puts `right` in
     the place of `wrong`; `first` puts `right` before `wrong`, which stays,
-    moving a `right` that follows it."""
+    moving a `right` that follows it. With `-` as `right` (#390),
+    `present-only` tags the present form `wrong` `present-only`, so θα / να +
+    present leave it out and it stays in its cell."""
     lemma: str
     tags: tuple
     wrong: str
@@ -303,12 +314,21 @@ def read_fixes(path: Path = FIXES) -> list[Fix]:
         if len(fields) != len(FIX_COLUMNS) or not all(fields) or fields[4] not in FIX_KINDS:
             raise RuntimeError(f"{path.name}:{number}: {len(FIX_COLUMNS)} fields, the kind one of {FIX_KINDS}")
         lemma, tags, wrong, right, kind = fields
+        if (right == NO_RIGHT) != (kind == PRESENT_ONLY):
+            raise RuntimeError(f"{path.name}:{number}: `{NO_RIGHT}` as the right form for {PRESENT_ONLY} only, "
+                               "a right form for the others")
         fixes.append(Fix(lemma, tuple(sorted(set(tags.split()))), wrong, right, kind))
     if not header:
         # An empty or comment-only file would apply nothing and pass the
         # stale gate as 0 of 0 (CodeRabbit on #370).
         raise RuntimeError(f"{path.name}: no header; the first line that is no comment must be {' '.join(FIX_COLUMNS)}")
     return fixes
+
+
+def fix_use(fix: Fix, word: str) -> str:
+    """The QA report's line for an applied fix."""
+    change = fix.wrong if fix.kind == PRESENT_ONLY else f"{fix.wrong} → {fix.right}"
+    return f"{change} ({fix.kind}) in the table of {word}: {' '.join(fix.tags)}"
 
 
 def apply_fixes(word: str, cells: list[tuple], fixes: list[Fix], forms: Forms) -> list[tuple]:
@@ -321,6 +341,11 @@ def apply_fixes(word: str, cells: list[tuple], fixes: list[Fix], forms: Forms) -
         if fix.kind == "replace":
             cells = [(fix.right, tags) if (form, tags) == (fix.wrong, fix.tags) else (form, tags)
                      for form, tags in cells]
+        elif fix.kind == PRESENT_ONLY:
+            # The form stays in its present cell, with the tag the generated
+            # θα / να + present forms read (#390: πάω).
+            tagged = (fix.wrong, tuple(sorted(set(fix.tags) | {PRESENT_ONLY})))
+            cells = [tagged if c == (fix.wrong, fix.tags) else c for c in cells]
         else:
             # `first`: the right form goes before the wrong one; one already
             # before it stays, one after it moves (CodeRabbit on #370).
@@ -331,8 +356,25 @@ def apply_fixes(word: str, cells: list[tuple], fixes: list[Fix], forms: Forms) -
                     cells.remove(right)
                 cells.insert(wrong_at, right)
         forms.fixed.add(fix)
-        forms.fix_uses.append(f"{fix.wrong} → {fix.right} ({fix.kind}) in the table of {word}: {' '.join(fix.tags)}")
+        forms.fix_uses.append(fix_use(fix, word))
     return cells
+
+
+def spelt_as_dependent(form: str, tags: tuple, cells: list[tuple]) -> bool:
+    """Whether a present form (`tags`, a present cell's) is also in the
+    dependent cell of the same voice and person (NFC, lowercase): what a
+    `present-only` row needs to apply (#390, πάω of πηγαίνω). The tag
+    `present-only` is read off the cells."""
+    match = verb_slot(frozenset(tags))
+    if not match or match[1][:2] != ("finite", "present"):
+        return False
+    voice, person = match[0], match[1][2]
+    dependent = set()
+    for cell_form, cell_tags in cells:
+        slot = verb_slot(frozenset(tag for tag in cell_tags if tag != PRESENT_ONLY))
+        if slot and slot[0] == voice and slot[1] == ("finite", "dependent", person):
+            dependent.add(nfc(cell_form).lower())
+    return nfc(form).lower() in dependent
 
 
 # ---------------------------------------------------------------------------
@@ -526,6 +568,7 @@ def collect(lines, allowlist: set, fixes: list[Fix] = ()) -> Forms:
     lemma_ids: dict[str, list[tuple]] = collections.defaultdict(list)  # word -> [(pos, id)]
     lemma_info: dict[int, tuple] = {}
     tables: dict[int, list[tuple]] = {}
+    carrying: list[str] = []
     for word, pos in sorted(pages):
         if not is_greek_word(word):
             forms.catch("multi-word or non-Greek lemma", f"{word}/{pos}")
@@ -537,7 +580,17 @@ def collect(lines, allowlist: set, fixes: list[Fix] = ()) -> Forms:
 
         # 2-3. Cells, the pronoun template guard, tables of another word.
         cells = [cell for entry in pages[(word, pos)] for cell in table_cells(entry, forms, word)]
+        # The tag `present-only` is LibreDict's: a subset cell that has it fails (#390).
+        carrying += [f"{form}@{word}" for form, tags in cells if PRESENT_ONLY in tags]
         cells = apply_fixes(word, cells, fixes_of.get(word, []), forms)
+        # A `present-only` row applies to a present form that is also the
+        # dependent of its voice and person; one that is not is stale (#390).
+        for fix in fixes_of.get(word, []):
+            tagged = (fix.wrong, tuple(sorted(set(fix.tags) | {PRESENT_ONLY})))
+            if (fix.kind == PRESENT_ONLY and fix in forms.fixed and tagged in cells
+                    and not spelt_as_dependent(fix.wrong, fix.tags, cells)):
+                forms.fixed.discard(fix)
+                forms.fix_uses.remove(fix_use(fix, word))
         if pos == "pron" and len(PERSONS & {t for _, tags in cells for t in tags}) > 1:
             for form, _ in cells:
                 forms.catch("cell of a pronoun table that mixes persons", f"{form}@{word}")
@@ -547,6 +600,8 @@ def collect(lines, allowlist: set, fixes: list[Fix] = ()) -> Forms:
             forms.junk["cell of a table declined from another word"] += len(set(cells))
             cells = []
         tables[lemma_id] = cells
+    if carrying:
+        raise RuntimeError(f"the subset has cells tagged `{PRESENT_ONLY}`, LibreDict's own tag: " + ", ".join(carrying))
 
     # 5. Repeats, the stoplist; 3. bare endings, against the endings of
     # every table; 6. lookup rows.
@@ -890,9 +945,10 @@ def run(conn: sqlite3.Connection, cache_dir: Path, headwords_db: sqlite3.Connect
          "0", not violations),
         ("Forms tables", f"{sum(sizes.values()) / 1e6:.1f} MB", f"≤ {SIZE_BUDGET / 1e6:.0f} MB",
          sum(sizes.values()) <= SIZE_BUDGET),
-        (f"Table fixes ({FIXES.name}) whose wrong form is in the subset",
+        (f"Table fixes ({FIXES.name}) whose wrong form is in the subset; a `present-only` form also its "
+         "person's dependent (#390)",
          f"{len(fixes) - len(forms.stale_fixes)} of {len(fixes)}" + "".join(
-             f"; stale: {f.wrong} → {f.right} of {f.lemma} ({' '.join(f.tags)})" for f in forms.stale_fixes),
+             f"; stale: {fix_use(f, f.lemma)}" for f in forms.stale_fixes),
          "all", not forms.stale_fixes),
     ]
     report_pins = {"subset_key": key, "subset": pins[key], "frequency": pins[FREQUENCY_KEY]}
@@ -1133,6 +1189,79 @@ def synthetic_checks() -> list[tuple[str, bool]]:
     ]
 
 
+def synthetic_present_only_checks() -> list[tuple[str, bool]]:
+    """The kind `present-only` of #390, on made-up pages shaped like
+    πηγαίνω's and γράφω's: the tag, the form kept in its cell and its lookup
+    row, the stale rows and a subset cell that carries the tag."""
+    def page(word, pos, forms=()):
+        return json.dumps({"word": word, "pos": pos, "lang_code": "el", "senses": [{"glosses": ["a meaning"]}],
+                           "forms": [{"form": f, "tags": list(t), "source": "conjugation"} for f, t in forms]},
+                          ensure_ascii=False)
+
+    def tags(*words):
+        return tuple(sorted(words))
+
+    present1 = tags("active", "first-person", "imperfective", "indicative", "present", "singular")
+    present2 = tags("active", "imperfective", "indicative", "present", "second-person", "singular")
+    dependent1 = tags("active", "dependent", "first-person", "indicative", "perfective", "singular")
+    dependent2 = tags("active", "dependent", "indicative", "perfective", "second-person", "singular")
+    lines = [
+        # πηγαίνω: πάω is a present variant and the dependent; πας only a present variant here.
+        page("πηγαίνω", "verb", [("πηγαίνω", present1), ("πάω", present1), ("πάω", dependent1),
+                                 ("πηγαίνεις", present2), ("πας", present2), ("πάεις", dependent2)]),
+        # γράφω: the dependent is another spelling.
+        page("γράφω", "verb", [("γράφω", present1), ("γράψω", dependent1)]),
+    ]
+    row = Fix("πηγαίνω", present1, "πάω", "-", PRESENT_ONLY)
+    fixed = collect(lines, set(), [row])
+    gone = Fix("πηγαίνω", present1, "πάτε", "-", PRESENT_ONLY)
+    other_person = Fix("πηγαίνω", present2, "πας", "-", PRESENT_ONLY)
+    not_dependent = Fix("γράφω", present1, "γράφω", "-", PRESENT_ONLY)
+    stale = collect(lines, set(), [gone, other_person, not_dependent])
+    own_tag = [json.loads(line) for line in lines[:1]]
+    own_tag[0]["forms"][0]["tags"] = list(present1) + [PRESENT_ONLY]
+    try:
+        collect([json.dumps(entry, ensure_ascii=False) for entry in own_tag], set(), [])
+        own_tag_refused = False
+    except RuntimeError:
+        own_tag_refused = True
+
+    def cells_of(forms, word):
+        ids = [i for i, w, _, _ in forms.lemmas if w == word]
+        return [cell for i in ids for cell in forms.cells.get(i, [])]
+
+    def caption(forms, form, word):
+        lemma_id = next(i for i, w, _, _ in forms.lemmas if w == word)
+        return forms.lookup.get((normalize_greek(form), lemma_id), (None, None))[1]
+
+    tagged1 = tuple(sorted(set(present1) | {PRESENT_ONLY}))
+    with tempfile.TemporaryDirectory() as folder:
+        fix_file = Path(folder) / "fixes.tsv"
+        def refused(line: str) -> bool:
+            fix_file.write_text("\t".join(FIX_COLUMNS) + "\n" + line + "\n", encoding="utf-8")
+            try:
+                read_fixes(fix_file)
+                return False
+            except RuntimeError:
+                return True
+        read_checks = (refused(f"πηγαίνω\t{' '.join(present1)}\tπάω\tπάω\t{PRESENT_ONLY}")
+                       and refused(f"πηγαίνω\t{' '.join(present1)}\tπάω\t-\treplace")
+                       and not refused(f"πηγαίνω\t{' '.join(present1)}\tπάω\t-\t{PRESENT_ONLY}"))
+
+    return [
+        ("synthetic #390: `present-only` tags its form in its present cell, which keeps it, and its lookup row",
+         ("πάω", tagged1) in cells_of(fixed, "πηγαίνω") and ("πάω", dependent1) in cells_of(fixed, "πηγαίνω")
+         and ("πηγαίνω", present1) in cells_of(fixed, "πηγαίνω") and caption(fixed, "πάω", "πηγαίνω") == tagged1
+         and caption(fixed, "πηγαίνω", "πηγαίνω") == present1 and fixed.fixed == {row} and not fixed.stale_fixes
+         and fixed.fix_uses == [f"πάω (present-only) in the table of πηγαίνω: {' '.join(present1)}"]),
+        ("synthetic #390: a `present-only` row whose form left its cell, or is not the dependent of its person, "
+         "is stale",
+         stale.stale_fixes == [gone, other_person, not_dependent] and not stale.fixed and not stale.fix_uses),
+        ("synthetic #390: the tag is LibreDict's: a subset cell that carries it fails the build", own_tag_refused),
+        ("synthetic #390: `-` is the right form of `present-only`, and of no other kind", read_checks),
+    ]
+
+
 def synthetic_template_checks() -> list[tuple[str, bool]]:
     """The rules for Wiktionary template errors and links, on made-up pages:
     notes and ' - ' variants, misspellings, another word's table, bare
@@ -1350,6 +1479,7 @@ def self_check() -> int:
     ]
     checks += synthetic_checks()
     checks += synthetic_template_checks()
+    checks += synthetic_present_only_checks()
     checks += synthetic_link_checks()
     failed = [name for name, ok in checks if not ok]
     for name, ok in checks:
