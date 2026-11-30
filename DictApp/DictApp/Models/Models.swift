@@ -962,6 +962,10 @@ enum ParadigmLayout {
     /// Cells tagged so are hidden from tables; they stay searchable.
     static let hiddenTags: Set<String> = ["rare", "archaic", "dated"]
 
+    /// A present form tagged so (LibreDict's tag, #390: πάω) stays in its
+    /// present cell but makes no θα / να + present form: it is a simple form.
+    static let presentOnlyTag = "present-only"
+
     // MARK: Persons and voices
 
     enum Voice: String, CaseIterable, Sendable {
@@ -1083,10 +1087,13 @@ enum ParadigmLayout {
     struct VoiceForms: Equatable {
         private(set) var finite: [FiniteSlot: [Person: [String]]] = [:]
         private(set) var nonfinite: [NonfiniteSlot: [String]] = [:]
+        /// The present forms tagged `present-only`, kept apart (#390).
+        private(set) var presentOnly: [Person: Set<String>] = [:]
 
         var isEmpty: Bool { finite.isEmpty && nonfinite.isEmpty }
 
-        mutating func add(_ form: String, to slot: VerbSlot) {
+        mutating func add(_ form: String, to slot: VerbSlot, presentOnly isPresentOnly: Bool = false) {
+            if isPresentOnly, case let .finite(.present, person) = slot { presentOnly[person, default: []].insert(form) }
             switch slot {
             case let .finite(finiteSlot, person):
                 var forms = finite[finiteSlot, default: [:]][person, default: []]
@@ -1117,10 +1124,15 @@ enum ParadigmLayout {
 
         /// θα + dependent: θα γράψω.
         func future(_ person: Person) -> [String] { forms(.dependent, person).map { "θα " + $0 } }
-        /// θα + present: θα γράφω.
-        func futureContinuous(_ person: Person) -> [String] { forms(.present, person).map { "θα " + $0 } }
+        /// θα + present: θα γράφω. A `present-only` form makes none (θα πάω is simple).
+        func futureContinuous(_ person: Person) -> [String] { continuousPresent(person).map { "θα " + $0 } }
         /// να + present: να γράφω.
-        func subjunctiveContinuous(_ person: Person) -> [String] { forms(.present, person).map { "να " + $0 } }
+        func subjunctiveContinuous(_ person: Person) -> [String] { continuousPresent(person).map { "να " + $0 } }
+        /// The present forms that make a continuous form: all but the `present-only` ones.
+        private func continuousPresent(_ person: Person) -> [String] {
+            let skipped = presentOnly[person] ?? []
+            return forms(.present, person).filter { !skipped.contains($0) }
+        }
         /// να + dependent: να γράψω.
         func subjunctiveSimple(_ person: Person) -> [String] { forms(.dependent, person).map { "να " + $0 } }
         /// έχω + aorist infinitive: έχω γράψει.
@@ -1144,7 +1156,8 @@ enum ParadigmLayout {
         var voices: [Voice: VoiceForms] = [:]
         for cell in cells {
             guard let match = verbSlot(of: cell.tags) else { continue }
-            voices[match.voice, default: VoiceForms()].add(cell.form, to: match.slot)
+            voices[match.voice, default: VoiceForms()]
+                .add(cell.form, to: match.slot, presentOnly: cell.tags.contains(presentOnlyTag))
         }
         return voices
     }

@@ -153,8 +153,11 @@ class VoiceForms:
     order, without repeats. Equal as the Swift struct is."""
     finite: dict = field(default_factory=dict)  # slot -> person -> [form]
     nonfinite: dict = field(default_factory=dict)  # slot -> [form]
+    present_only: dict = field(default_factory=dict)  # person -> {form}: the present forms tagged `present-only` (#390)
 
-    def add(self, form: str, slot: tuple) -> None:
+    def add(self, form: str, slot: tuple, present_only: bool = False) -> None:
+        if present_only and slot[:2] == ("finite", "present"):
+            self.present_only.setdefault(slot[2], set()).add(form)
         if slot[0] == "finite":
             forms = self.finite.setdefault(slot[1], {}).setdefault(slot[2], [])
         else:
@@ -178,11 +181,15 @@ class VoiceForms:
     def future(self, p: str) -> list[str]:
         return ["θα " + f for f in self.forms("dependent", p)]
 
+    def continuous_present(self, p: str) -> list[str]:
+        """The present forms that make a continuous form: all but the `present-only` ones (#390)."""
+        return [f for f in self.forms("present", p) if f not in self.present_only.get(p, ())]
+
     def future_continuous(self, p: str) -> list[str]:
-        return ["θα " + f for f in self.forms("present", p)]
+        return ["θα " + f for f in self.continuous_present(p)]
 
     def subjunctive_continuous(self, p: str) -> list[str]:
-        return ["να " + f for f in self.forms("present", p)]
+        return ["να " + f for f in self.continuous_present(p)]
 
     def subjunctive_simple(self, p: str) -> list[str]:
         return ["να " + f for f in self.forms("dependent", p)]
@@ -203,7 +210,7 @@ def voice_forms(cells: list[tuple[str, frozenset[str]]]) -> dict[str, VoiceForms
     for form, tags in cells:
         match = verb_slot(tags)
         if match:
-            voices.setdefault(match[0], VoiceForms()).add(form, match[1])
+            voices.setdefault(match[0], VoiceForms()).add(form, match[1], "present-only" in tags)
     return voices
 
 

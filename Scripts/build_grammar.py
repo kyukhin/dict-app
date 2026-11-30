@@ -256,6 +256,9 @@ def voice_forms(cells: list[tuple[str, frozenset]]) -> dict[str, dict[tuple[str,
         forms = voices.setdefault(voice, {}).setdefault((slot, person), [])
         if form not in forms:
             forms.append(form)
+        if slot == "present" and "present-only" in tags:
+            # Kept apart (#390): θα / να + present leave it out, the present keeps it.
+            voices[voice].setdefault(("presentOnly", person), []).append(form)
     return voices
 
 
@@ -277,19 +280,23 @@ def tense_forms(voice: dict, tense: str, person: str) -> list[str]:
                        and not any(cells("dependent", p) for p in PERSONS))
     persons = {p for (slot, p), forms in voice.items() if slot in FINITE and forms}
 
+    def continuous() -> list[str]:
+        """The present forms that make a continuous form: all but the `present-only` ones (#390)."""
+        return [f for f in cells("present") if f not in cells("presentOnly")]
+
     def perfect(aux: dict) -> list[str]:
         return [aux[person] + " " + f for f in cells("infinitive", None)] if person in persons else []
 
     if tense in ("present", "imperfect", "aorist", "imperativeContinuous", "imperativeSimple"):
         return cells(tense)
     if tense == "future":
-        return ["θα " + f for f in cells("present" if lacks_dependent else "dependent")]
+        return ["θα " + f for f in (continuous() if lacks_dependent else cells("dependent"))]
     if tense == "subjunctiveSimple":
-        return ["να " + f for f in cells("present" if lacks_dependent else "dependent")]
+        return ["να " + f for f in (continuous() if lacks_dependent else cells("dependent"))]
     if tense == "futureContinuous":
-        return [] if lacks_dependent else ["θα " + f for f in cells("present")]
+        return [] if lacks_dependent else ["θα " + f for f in continuous()]
     if tense == "subjunctiveContinuous":
-        return [] if lacks_dependent else ["να " + f for f in cells("present")]
+        return [] if lacks_dependent else ["να " + f for f in continuous()]
     if tense == "perfect":
         return perfect(HAVE)
     if tense == "pluperfect":
@@ -1338,7 +1345,9 @@ def fixture_database() -> sqlite3.Connection:
     conn.executescript(build_forms.SCHEMA)
     conn.executescript((SCRIPTS_DIR / "wordlists_schema.sql").read_text(encoding="utf-8"))
     lines = build_forms.FIXTURE.read_text(encoding="utf-8").splitlines()
-    build_forms.write_tables(conn, build_forms.collect(lines, build_forms.read_allowlist()), "self-check")
+    # The `present-only` rows of the real fixes (πηγαίνω's, #390) apply to the sample.
+    present_only = [fix for fix in build_forms.read_fixes() if fix.kind == build_forms.PRESENT_ONLY]
+    build_forms.write_tables(conn, build_forms.collect(lines, build_forms.read_allowlist(), present_only), "self-check")
     conn.execute("INSERT INTO dict_metadata(source, display_name, from_lang, to_lang) "
                  "VALUES ('freedict-ell-eng', 'Greek – English (FreeDict)', 'ell', 'eng')")
     headwords = ["γράφω", "σπίτι", "καλός", "βλέπω", "κάνω", "έχω", "πηγαίνω", "ο", "η", "το", "ένας", "δύο",
@@ -1396,6 +1405,12 @@ def self_check() -> int:
         ("έχω, no dependent form: θα έχω, να έχω, no future continuous",
          [verb("έχω", tense, "1sg") for tense in ("future", "subjunctiveSimple", "futureContinuous")]
          == ["θα έχω", "να έχω", ""]),
+        ("πηγαίνω's continuous future and subjunctive hold no πάω form (#390), its future and simple "
+         "subjunctive and its present do",
+         (verb("πηγαίνω", "futureContinuous", "1sg"), verb("πηγαίνω", "futureContinuous", "3pl"),
+          verb("πηγαίνω", "subjunctiveContinuous", "2pl"), verb("πηγαίνω", "future", "1sg"),
+          verb("πηγαίνω", "subjunctiveSimple", "2pl"), verb("πηγαίνω", "present", "1sg"))
+         == ("θα πηγαίνω", "θα πηγαίνουν / θα πηγαίνουνε", "να πηγαίνετε", "θα πάω", "να πάτε", "πηγαίνω / πάω")),
         ("πηγαίνω aorist: πήγα; βλέπω: είδα", verb("πηγαίνω", "aorist", "1sg").split(" / ")[0] == "πήγα"
          and verb("βλέπω", "aorist", "1sg").split(" / ")[0] == "είδα"),
         ("θυμάμαι: main voice passive",

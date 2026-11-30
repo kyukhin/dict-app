@@ -58,7 +58,7 @@ Verb ranking (QA only): `frequencywords/el_50k.txt`, sha256 `7ec8f6de52c38f36a04
 | Drill: every cell row's span holds its cell's form by the match rule | 0 problems | 0 | pass |
 | Drill: every cell key is a drill cell, one row each (`ord` 1); every Tatoeba id below 10^9 | 0 problems | 0 | pass |
 | Drill: the word examples do not change (the hash of the word rows) | equal | equal | pass |
-| Drill rows and the sentences only they use, installed | 2.08 MB | ≤ 3.5 MB | pass |
+| Drill rows and the sentences only they use, installed | 2.09 MB | ≤ 3.5 MB | pass |
 | Drill: every cell of the 2.0 scope (A1 and A2 verbs, tenses up to A2) has a sentence or is listed as skipped, and no skipped cell has one (#365) | 0 open, 0 skipped with a sentence | 0, 0 | pass |
 | Drill: the data files pass the form gate (0134, Checks 1; #365) | 0 problems | 0 | pass |
 
@@ -321,36 +321,36 @@ The 60 most frequent of the 306 tokens whose inferred keys are skipped, with the
 Every cell the conjugation drill can ask (`drill_cells.py`, a port of 0132's rules: the three Greek lists' verbs, every tense up to B2, both voices) gets one sentence that holds the cell's whole form by 0134's match rule, keyed `<word>|<facet>|<person>` in `example_word`. Sources, in this order: Tatoeba (#364), Wiktionary usage examples and generated sentences from `Scripts/data/drill-examples/` (#365). "Skipped": cells with no natural sentence, listed in `ell-skipped.tsv`, which the 2.0 gate counts as done. "Waiting for a reading verdict": open cells whose found sentences hold them only through a spelling of another reading (match rule 5), which takes a sentence only with an `ok` verdict of the second pass.
 
 - The pool: 595 verbs: A1 196, A2 66, B1 333; 102 with passive forms only, 4 impersonal
-- Cells: 57,000; with a sentence: 8,509 (14.9%); sentences: 8,211, of them already word examples: 1,792, new: 6,419
-- Homographs: aspect-only cells (one sentence serves both) 317; cells with a spelling of another reading 4,581, of them with a sentence through that spelling (an `ok` verdict, or a data row written for the cell) 734, through another of their forms 74, waiting for a reading verdict 691; reading verdicts in `ell-readings.tsv`: ok 190, no 1,169
+- Cells: 57,000; with a sentence: 8,420 (14.8%); sentences: 8,241, of them already word examples: 1,777, new: 6,464
+- Homographs: aspect-only cells (one sentence serves both) 293; cells with a spelling of another reading 4,581, of them with a sentence through that spelling (an `ok` verdict, or a data row written for the cell) 735, through another of their forms 60, waiting for a reading verdict 691; reading verdicts in `ell-readings.tsv`: ok 190, no 1,358
 - Spellings in the cells of two verbs (43): έχει φερθεί, έχεις φερθεί, έχετε φερθεί, έχουμε φερθεί, έχουν φερθεί, έχω φερθεί, είχα φερθεί, είχαμε φερθεί, είχαν φερθεί, είχατε φερθεί, είχε φερθεί, είχες φερθεί, θα έχει φερθεί, θα έχεις φερθεί, θα έχετε φερθεί, θα έχουμε φερθεί, θα έχουν φερθεί, θα έχω φερθεί, θα φερθεί, θα φερθείς, θα φερθείτε, θα φερθούμε, θα φερθούν, θα φερθούνε, θα φερθώ, να φερθεί, να φερθείς, να φερθείτε, να φερθούμε, να φερθούν, να φερθούνε, να φερθώ, πέστε, πιέστε, φέρθηκα, φέρθηκαν, φέρθηκε, φέρθηκες, φερθήκαμε, φερθήκαν, φερθήκανε, φερθήκατε, φερθείτε.
 
 ### Data files (#365)
 
-- `ell.tsv`: wiktionary 351 rows, 351 in the pack, generated 4,436 rows, 4,431 in the pack; stale (cells the drill no longer asks, skipped): 0
-- `ell-readings.tsv`: 1,359 verdicts; stale (no drill cell, or no candidate sentence): 94
+- `ell.tsv`: wiktionary 351 rows, 351 in the pack, generated 4,491 rows, 4,483 in the pack; stale (cells the drill no longer asks, skipped): 0
+- `ell-readings.tsv`: 1,548 verdicts; stale (no drill cell, or no candidate sentence): 94
 - `ell-skipped.tsv`: 612 cells, 612 in the 2.0 scope; of them with a found sentence, left out: 3; stale: 0
 - The 2.0 scope (A1 and A2 verbs, tenses up to A2): 7,334 cells; with a sentence 6,722, skipped 612, open 0
-- The data file's date (`libredict-drill-ell`'s version): 2026-11-23; Wiktionary: enwiktionary 2026-10-01
+- The data file's date (`libredict-drill-ell`'s version): 2026-11-29; Wiktionary: enwiktionary 2026-10-01
 
 ### By verb list and tense level
 
 | Verbs, tenses | Cells | Tatoeba | Wiktionary | Generated | Skipped | None | Waiting for a reading verdict |
 |---|---|---|---|---|---|---|---|
-| A1 verbs, A1 tenses | 4,319 | 1,636 (37.9%) | 86 (2.0%) | 2,516 (58.3%) | 81 | 0 (0.0%) | 0 |
+| A1 verbs, A1 tenses | 4,319 | 1,630 (37.7%) | 85 (2.0%) | 2,523 (58.4%) | 81 | 0 (0.0%) | 0 |
 | A1 verbs, A2 tenses | 1,156 | 231 (20.0%) | 25 (2.2%) | 571 (49.4%) | 329 | 0 (0.0%) | 0 |
-| A1 verbs, B1 tenses | 5,124 | 469 (9.2%) | 37 (0.7%) | 73 (1.4%) | 0 | 4,545 (88.7%) | 293 |
+| A1 verbs, B1 tenses | 5,124 | 429 (8.4%) | 37 (0.7%) | 46 (0.9%) | 0 | 4,612 (90.0%) | 293 |
 | A1 verbs, B2 tenses | 8,450 | 233 (2.8%) | 28 (0.3%) | 4 (0.0%) | 0 | 8,185 (96.9%) | 74 |
 | A2 verbs, A1 tenses | 1,465 | 223 (15.2%) | 24 (1.6%) | 1,109 (75.7%) | 109 | 0 (0.0%) | 0 |
 | A2 verbs, A2 tenses | 394 | 50 (12.7%) | 7 (1.8%) | 244 (61.9%) | 93 | 0 (0.0%) | 0 |
-| A2 verbs, B1 tenses | 1,722 | 48 (2.8%) | 6 (0.3%) | 20 (1.2%) | 0 | 1,648 (95.7%) | 81 |
+| A2 verbs, B1 tenses | 1,722 | 43 (2.5%) | 5 (0.3%) | 6 (0.3%) | 0 | 1,668 (96.9%) | 81 |
 | A2 verbs, B2 tenses | 2,786 | 31 (1.1%) | 6 (0.2%) | 0 | 0 | 2,749 (98.7%) | 28 |
 | B1 verbs, A1 tenses | 6,364 | 325 (5.1%) | 81 (1.3%) | 0 | 0 | 5,958 (93.6%) | 141 |
 | B1 verbs, A2 tenses | 2,936 | 204 (6.9%) | 34 (1.2%) | 0 | 0 | 2,698 (91.9%) | 15 |
-| B1 verbs, B1 tenses | 8,540 | 85 (1.0%) | 24 (0.3%) | 0 | 0 | 8,431 (98.7%) | 58 |
+| B1 verbs, B1 tenses | 8,540 | 79 (0.9%) | 24 (0.3%) | 4 (0.0%) | 0 | 8,433 (98.7%) | 58 |
 | B1 verbs, B2 tenses | 13,744 | 67 (0.5%) | 12 (0.1%) | 0 | 0 | 13,665 (99.4%) | 1 |
-| **A1 and A2 verbs, tenses up to A2 (2.0)** | 7,334 | 2,140 (29.2%) | 142 (1.9%) | 4,440 (60.5%) | 612 | 0 (0.0%) | 0 |
-| **All** | 57,000 | 3,602 (6.3%) | 370 (0.6%) | 4,537 (8.0%) | 612 | 47,879 (84.0%) | 691 |
+| **A1 and A2 verbs, tenses up to A2 (2.0)** | 7,334 | 2,134 (29.1%) | 141 (1.9%) | 4,447 (60.6%) | 612 | 0 (0.0%) | 0 |
+| **All** | 57,000 | 3,545 (6.2%) | 368 (0.6%) | 4,507 (7.9%) | 612 | 47,968 (84.2%) | 691 |
 
 ### By tense and voice
 
@@ -362,15 +362,15 @@ All verbs and tense levels. Main voice: the active, or the passive of a verb wit
 | present | passive | 1,973 | 68 (3.4%) | 32 (1.6%) | 426 (21.6%) | 414 | 1,033 (52.4%) | 1 |
 | imperfect | main | 3,532 | 223 (6.3%) | 32 (0.9%) | 3 (0.1%) | 0 | 3,274 (92.7%) | 114 |
 | imperfect | passive | 1,822 | 2 (0.1%) | 2 (0.1%) | 0 | 0 | 1,818 (99.8%) | 47 |
-| aorist | main | 3,470 | 707 (20.4%) | 61 (1.8%) | 894 (25.8%) | 32 | 1,776 (51.2%) | 55 |
+| aorist | main | 3,470 | 706 (20.3%) | 61 (1.8%) | 895 (25.8%) | 32 | 1,776 (51.2%) | 55 |
 | aorist | passive | 1,949 | 58 (3.0%) | 16 (0.8%) | 0 | 0 | 1,875 (96.2%) | 0 |
 | future | main | 3,549 | 378 (10.7%) | 42 (1.2%) | 1,147 (32.3%) | 44 | 1,938 (54.6%) | 0 |
 | future | passive | 1,977 | 10 (0.5%) | 2 (0.1%) | 1 (0.1%) | 0 | 1,964 (99.3%) | 0 |
-| imperativeContinuous | main | 998 | 30 (3.0%) | 2 (0.2%) | 2 (0.2%) | 0 | 964 (96.6%) | 318 |
+| imperativeContinuous | main | 998 | 8 (0.8%) | 1 (0.1%) | 14 (1.4%) | 0 | 975 (97.7%) | 318 |
 | imperativeContinuous | passive | 328 | 0 | 0 | 0 | 0 | 328 (100.0%) | 56 |
-| imperativeSimple | main | 1,138 | 170 (14.9%) | 10 (0.9%) | 278 (24.4%) | 75 | 605 (53.2%) | 65 |
+| imperativeSimple | main | 1,138 | 169 (14.9%) | 10 (0.9%) | 279 (24.5%) | 75 | 605 (53.2%) | 65 |
 | imperativeSimple | passive | 631 | 8 (1.3%) | 1 (0.2%) | 1 (0.2%) | 0 | 621 (98.4%) | 0 |
-| futureContinuous | main | 3,482 | 42 (1.2%) | 2 (0.1%) | 45 (1.3%) | 0 | 3,393 (97.4%) | 0 |
+| futureContinuous | main | 3,482 | 26 (0.7%) | 2 (0.1%) | 21 (0.6%) | 0 | 3,433 (98.6%) | 0 |
 | futureContinuous | passive | 1,946 | 2 (0.1%) | 0 | 0 | 0 | 1,944 (99.9%) | 0 |
 | perfect | main | 3,482 | 180 (5.2%) | 14 (0.4%) | 2 (0.1%) | 0 | 3,286 (94.4%) | 0 |
 | perfect | passive | 1,950 | 12 (0.6%) | 4 (0.2%) | 0 | 0 | 1,934 (99.2%) | 0 |
@@ -378,9 +378,9 @@ All verbs and tense levels. Main voice: the active, or the passive of a verb wit
 | pluperfect | passive | 1,950 | 2 (0.1%) | 1 (0.1%) | 0 | 0 | 1,947 (99.8%) | 0 |
 | futurePerfect | main | 3,482 | 3 (0.1%) | 2 (0.1%) | 0 | 0 | 3,477 (99.9%) | 0 |
 | futurePerfect | passive | 1,950 | 0 | 0 | 0 | 0 | 1,950 (100.0%) | 0 |
-| subjunctiveContinuous | main | 3,482 | 296 (8.5%) | 30 (0.9%) | 43 (1.2%) | 0 | 3,113 (89.4%) | 0 |
+| subjunctiveContinuous | main | 3,482 | 283 (8.1%) | 30 (0.9%) | 18 (0.5%) | 0 | 3,151 (90.5%) | 0 |
 | subjunctiveContinuous | passive | 1,946 | 9 (0.5%) | 1 (0.1%) | 0 | 0 | 1,936 (99.5%) | 0 |
-| subjunctiveSimple | main | 3,549 | 640 (18.0%) | 51 (1.4%) | 978 (27.6%) | 32 | 1,848 (52.1%) | 0 |
+| subjunctiveSimple | main | 3,549 | 636 (17.9%) | 50 (1.4%) | 983 (27.7%) | 32 | 1,848 (52.1%) | 0 |
 | subjunctiveSimple | passive | 1,977 | 29 (1.5%) | 2 (0.1%) | 0 | 0 | 1,946 (98.4%) | 0 |
 
 ### Samples
@@ -431,10 +431,10 @@ The share of each generated row's words that are words of the Greek lists up to 
 
 | Share | Rows |
 |---|---|
-| 100% | 3,741 |
-| 90 to 99% | 80 |
-| 75 to 89% | 596 |
-| 50 to 74% | 19 |
+| 100% | 3,778 |
+| 90 to 99% | 85 |
+| 75 to 89% | 608 |
+| 50 to 74% | 20 |
 | below 50% | 0 |
 
 The 20 lowest, with the words outside the lists:
@@ -447,6 +447,7 @@ The 20 lowest, with the words outside the lists:
 - 2000001863 παντρεύομαι|future.passive|3pl (67%): Η Ελένη και ο Κώστας θα παντρευτούν το καλοκαίρι. — ελένη, κώστας, παντρευτούν
 - 2000002132 προτιμάω|imperativeSimple.active|2pl (67%): Προτιμήστε ελληνικά προϊόντα! — προτιμήστε
 - 2000002526 χαιρετάω|present.passive|2pl (67%): Εσύ και ο Νίκος χαιρετιέστε ακόμα; — νίκος, ακόμα
+- 2000023391 πηγαίνω|futureContinuous.active|3sg (67%): Φέτος η μικρή Ελένη θα πηγαίνει στον παιδικό σταθμό. — ελένη, παιδικό, σταθμό
 - 2000000768 καλώ|present.passive|3sg (71%): Ο κύριος Κώστας Νικολάου καλείται στο ταμείο. — κώστας, νικολάου
 - 2000001860 παντρεύομαι|future.passive|2sg (71%): Θα παντρευτείς στο χωριό ή στην Αθήνα; — παντρευτείς, αθήνα
 - 2000001866 παντρεύομαι|subjunctiveSimple.passive|1pl (71%): Θέλουμε να παντρευτούμε το καλοκαίρι στη Νάξο. — παντρευτούμε, νάξο
@@ -458,7 +459,6 @@ The 20 lowest, with the words outside the lists:
 - 2000003555 γιορτάζω|imperativeSimple.active|2pl (71%): Γιορτάστε τα γενέθλιά σας στο εστιατόριό μας! — γενέθλιά, εστιατόριό
 - 2000003839 ενδιαφέρω|aorist.active|3sg (71%): Το σπίτι ενδιέφερε αμέσως τον αδερφό μου. — ενδιέφερε, αδερφό
 - 2000004235 κοιτάω|future.active|2sg (71%): Θα κοιτάξεις τον χάρτη ενώ οδηγώ εγώ; — κοιτάξεις, ενώ
-- 2000000243 περνάω|present.passive|1pl (75%): Η Ελένη κι εγώ συχνά περνιόμαστε για αδερφές. — ελένη, αδερφές
 
 ### Skipped cells (612)
 
@@ -1091,9 +1091,9 @@ Sentences and translations each tag kept out.
 
 | Table | Rows | sha256 of the rows in key order |
 |---|---|---|
-| `example_sentence` | 46,720 | `6f713fc43c3ba78bc10bf5dbfcf4c910eeaba6c029f7fd7df19ba6ba12d25ece` |
-| `example_translation` | 81,410 | `2b12faeb09afd2b15488441ff199e8b3cbd483003e67a636ef81d582ac907b86` |
-| `example_word` | 59,486 | `688e9f61d678e3d299d5ec07a452315fa28feab3fa628d1d7c6579ba673cd06c` |
+| `example_sentence` | 46,765 | `ed02d2fd4a20956faaaebcfee6fb00a7bf570625ced87bc3c76d7b5cb8119aa9` |
+| `example_translation` | 81,506 | `39c7d5bf6f186bedeb92654fb740b1696d0fec8da71bce0db69183c0a98d76e3` |
+| `example_word` | 59,397 | `41d4bad46047496bb995053519bba350efb2e2aa06754985ebf99d226aeb737d` |
 
 The word examples alone (the rows of word keys, their sentences and translations), which the drill rows leave unchanged (#364):
 
@@ -1107,16 +1107,16 @@ The drill rows (the cell rows, and the sentences and translations only they use,
 
 | Table | Rows | sha256 of the rows in key order |
 |---|---|---|
-| `example_sentence` | 6,419 | `48b99fde4b92a2b25e913593a0c5c98051b1517af4bf7d8b501f5601f80813bc` |
-| `example_translation` | 11,439 | `27d2de3723ed439e805338a180382f1d8f9eff6a6468c9d4126611ca355950e1` |
-| `example_word` | 8,509 | `0cbcb8be676a9d93df05d0b4d1a6cd52906d5452800a59db4d029978598a5c5b` |
+| `example_sentence` | 6,464 | `60721cdcc7f4a70663bf103c2b9d83a2925d8640e67c6d8f2aa4cd57dee53264` |
+| `example_translation` | 11,535 | `36555a278fb923d07236165bf58a8eed661be02ca74e11d8d42a5baf8b931da0` |
+| `example_word` | 8,420 | `a1cf96957ba07772317436829605fdf65d3eb38ee0207c815e99b0633690eb1a` |
 
 | Rows | `example_sentence` | `example_translation` | `example_word` | Installed | Download (xz) |
 |---|---|---|---|---|---|
-| all | 3,268,608 | 6,225,920 | 1,925,120 | 11,419,648 | 3,376,036 |
-| Greek (ell pack) | 1,601,536 | 1,798,144 | 1,052,672 | 4,452,352 | 1,112,332 |
+| all | 3,272,704 | 6,234,112 | 1,921,024 | 11,427,840 | 3,379,316 |
+| Greek (ell pack) | 1,605,632 | 1,806,336 | 1,044,480 | 4,456,448 | 1,115,596 |
 | English (eng-lists pack) | 1,662,976 | 4,440,064 | 880,640 | 6,983,680 | 2,338,624 |
 | Word examples (all files) | 2,629,632 | 5,275,648 | 1,454,080 | 9,359,360 | 2,962,252 |
-| Drill rows and the sentences only they use | 643,072 | 962,560 | 475,136 | 2,080,768 | 439,416 |
+| Drill rows and the sentences only they use | 647,168 | 970,752 | 471,040 | 2,088,960 | 442,440 |
 
 Bytes from `dbstat` on a VACUUMed file of the rows alone; the xz size is of that file (preset 6), an estimate of each pack's growth.
