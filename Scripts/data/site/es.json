@@ -2,6 +2,7 @@
  "code": "es", "locale": "es", "native": "Español", "dir": "ltr",
  "nav": {"privacy": "Privacidad", "support": "Soporte"},
  "open_source": "LibreDict es de código abierto (MIT)",
+ "github_label": "LibreDict en GitHub", "author": "Hecho por Kirill Yukhin",
  "badge_alt": "Descargar en la App Store",
  "tagline": "Un diccionario sin conexión que te ayuda a aprender palabras",
  "intro": "LibreDict es un diccionario rápido y ligero de inglés, griego, español, ruso y árabe. Busca una palabra y apréndela.",

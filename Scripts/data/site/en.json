@@ -2,6 +2,7 @@
  "code": "en", "locale": "en", "native": "English", "dir": "ltr",
  "nav": {"privacy": "Privacy", "support": "Support"},
  "open_source": "LibreDict is open source (MIT)",
+ "github_label": "LibreDict on GitHub", "author": "Made by Kirill Yukhin",
  "badge_alt": "Download on the App Store",
  "tagline": "An offline dictionary that helps you learn words",
  "intro": "LibreDict is a fast, lightweight dictionary for English, Greek, Spanish, Russian and Arabic. Look a word up, then learn it.",
