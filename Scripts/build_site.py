@@ -14,6 +14,10 @@ EMAIL = "support@libredict.app"
 TELEGRAM_URL = "https://t.me/kyukhin"
 APP_URL = "https://apps.apple.com/app/id6763217128"
 GITHUB_URL = "https://github.com/kyukhin/dict-app"
+# The GitHub mark (#294): Octicons mark-github-16, @primer/octicons 19.15.1,
+# Copyright (c) 2025 GitHub Inc., MIT License. Inline, in the text colour.
+GITHUB_MARK = ('<svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">'
+               '<path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>')
 ALLOWED_HOSTS = {"apps.apple.com", "github.com", "docs.github.com", "t.me"}
 SHOTS = ["learn_home_1", "exercise_choice", "drill_question", "definition_greek", "grammar_topic_1"]
 MAX_IMAGE = 300 * 1024
@@ -31,7 +35,8 @@ TEMPLATE = """<!doctype html>
 <body>
 <header class="bar"><div class="wrap">
 <a class="brand" href="{home}"><img src="{root}assets/icon.png" width="28" height="28" alt="">LibreDict</a>
-<nav class="langs" aria-label="Language">{langs}</nav>
+<div class="end"><nav class="langs" aria-label="Language">{langs}</nav>
+{github}</div>
 </div></header>
 <main class="wrap">
 {body}
@@ -39,6 +44,7 @@ TEMPLATE = """<!doctype html>
 <footer><div class="wrap">
 <nav>{footer}</nav>
 <p>{open_source}</p>
+<p class="author">{author}</p>
 </div></footer>
 </body>
 </html>
@@ -140,7 +146,8 @@ def render(texts, lang, page):
     return src, TEMPLATE.format(
         lang=lang, dir=t["dir"], title=html.escape(title), description=html.escape(desc), root=root,
         alternates=alts, home=rel(src, page_path(lang, "index")), langs=langs, body=body, footer=footer,
-        open_source=html.escape(t["open_source"]))
+        open_source=html.escape(t["open_source"]), author=html.escape(t["author"]),
+        github=f'<a class="gh" href="{GITHUB_URL}" aria-label="{html.escape(t["github_label"])}">{GITHUB_MARK}</a>')
 
 
 def build():
@@ -218,6 +225,13 @@ def check():
                               else (base / h).resolve()) == want for h in items)
                     if not ok:
                         err(f"{src}: no {kind} to {o}")
+            text = f.read_text(encoding="utf-8")
+            header, _, rest = text.partition("</header>")
+            footer = rest.partition("<footer")[2]
+            if f'class="gh" href="{GITHUB_URL}" aria-label="' not in header or 'fill="currentColor"' not in header:
+                err(f"{src}: no GitHub link in the header")
+            if '<p class="author">' not in footer:
+                err(f"{src}: no author line in the footer")
             for i in s.imgs:
                 if not (i.get("width") and i.get("height")) and i["src"].endswith(".png"):
                     err(f"{src}: image without width/height {i['src']}")
