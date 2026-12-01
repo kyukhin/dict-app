@@ -1,12 +1,14 @@
 # LibreDict overview
 
-> Status: Approved by kyukhin on 2026-10-27 · Epic: — · Tickets: — · Updated: 2026-11-16
+> Status: Approved by kyukhin on 2026-10-27 · Epic: — · Tickets: — · Updated: 2026-12-01
 
 This spec describes the app as shipped in 1.4.0 (tag `v1.4.0`, master `f0f806e`), plus the v2.0.0 changes merged since (see History). Read it before any design, development, testing or review task, then read the spec of your epic. It describes the code as it is now. The last sections list what v2.0.0 will change. Paths are relative to the repo root. Links work from this folder.
 
 ## Why
 
 LibreDict is a free offline dictionary for iPhone and iPad. It has no account, no ads and no analytics. The app makes no network calls of its own: only the user-initiated mail, App Store and license links leave the device. #237 ([0237](0237-downloads.md), Approved) adds one kind: a language download the user starts, from GitHub Releases. The code is MIT ([LICENSE](../../LICENSE)), and each dictionary keeps its own license.
+
+The goal (kyukhin, 2026-12-01) is a general platform: one dictionary and one learning engine to which more languages to learn are added over time. Greek is the first, since 2.0.0. Design features and data formats so that the next language fits without rework. Keep public texts (website, App Store page, posts) language-neutral; a page or post for one language is an addition for that audience, not a replacement.
 
 | | |
 |---|---|
@@ -322,3 +324,4 @@ The specs of these epics will replace parts of this overview:
 - 2026-11-15: #331 (kyukhin): learning speaks the word a Recognition or drill question shows as it appears (0131); speech runs on its own queue, the automatic words in the `.ambient` session (Rules worth knowing, test plan).
 - 2026-11-16 (kyukhin, follow-up 4): a Search row whose headword the query matched at a later word (cream → ice cream) reads its translation, as a prefix row does (Rules worth knowing, 0136).
 - 2026-11-16 (kyukhin, #340): Credits names the Mellstroy sound theme's voice clips, used with permission and not under the MIT license (Screens; 0131).
+- 2026-12-01 (kyukhin): Why states the product goal: a general platform to which more languages to learn are added, Greek the first.
