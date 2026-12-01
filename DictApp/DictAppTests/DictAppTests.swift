@@ -2139,14 +2139,31 @@ final class DictAppTests: XCTestCase {
     func testSearchPerformanceRepeated() async throws {
         try await seedEntries(count: 100_000)
 
+        /// The detached search's error, read only after `wait`, so a late
+        /// error is never reported against another test (#393).
+        final class Failure: @unchecked Sendable {
+            private let lock = NSLock()
+            private var stored: Error?
+            var error: Error? {
+                get { lock.withLock { stored } }
+                set { lock.withLock { stored = newValue } }
+            }
+        }
+
         let db: DatabaseService = db
         measure {
             let expectation = self.expectation(description: "search")
+            let failure = Failure()
             Task.detached {
-                _ = try await db.search(query: "word42000")
+                do {
+                    _ = try await db.search(query: "word42000")
+                } catch {
+                    failure.error = error
+                }
                 expectation.fulfill()
             }
             wait(for: [expectation], timeout: 5.0)
+            XCTAssertNil(failure.error, "search failed")
         }
     }
 }
@@ -30094,7 +30111,7 @@ final class SoundLog: @unchecked Sendable {
 
 /// An `AVAudioPlayer` of a sound's real data that never makes a sound: it
 /// logs its plays and the stops of a playing sound.
-final class SilentAudioPlayer: AVAudioPlayer {
+final class SilentAudioPlayer: AVAudioPlayer, @unchecked Sendable {
     var label = ""
     var log: SoundLog?
     /// What `play()` returns: false as when the audio output fails.
