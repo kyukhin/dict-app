@@ -19,6 +19,9 @@ img { max-width: 100%; height: auto; }
 .langs a { color: var(--muted); text-decoration: none; }
 .langs a[aria-current] { color: var(--fg); font-weight: 600; }
 .langs a:hover { text-decoration: underline; }
+.end { display: flex; align-items: center; gap: 14px; }
+.gh { display: inline-flex; color: var(--fg); }
+.gh:hover { color: var(--muted); }
 main { padding-block: 32px 48px; }
 h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5em; }
 h2 { font-size: 1.3rem; margin: 1.6em 0 .4em; }
