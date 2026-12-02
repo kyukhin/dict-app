@@ -37,6 +37,10 @@ tense: present
   My grandmother lives in Crete.
 - Πεινάτε, παιδιά;
   Are you hungry, kids?
+- Όταν δεν καταλαβαίνουμε, ρωτάμε τον δάσκαλο.
+  When we don't understand, we ask the teacher.
+- Οδηγείς εσύ ή οδηγώ εγώ;
+  Are you driving, or am I?
 
 ## Watch out
 

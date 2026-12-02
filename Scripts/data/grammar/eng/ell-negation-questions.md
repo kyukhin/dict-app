@@ -44,6 +44,10 @@ Other questions start with a question word, usually followed by the verb: *Πο�
   Why aren't you eating? I'm not hungry.
 - Πότε αρχίζει το μάθημα;
   When does the lesson start?
+- Πόσο κάνει αυτό;
+  How much is this?
+- Μην ξεχάσεις τα κλειδιά σου!
+  Don't forget your keys!
 
 ## Watch out
 

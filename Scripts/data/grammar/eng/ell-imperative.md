@@ -41,6 +41,10 @@ tense: imperativeContinuous
   Drink a lot of water in the summer.
 - Κλείστε τα κινητά σας, παρακαλώ.
   Please switch off your phones.
+- Άνοιξε το παράθυρο, κάνει ζέστη.
+  Open the window, it's hot.
+- Δες αυτή τη φωτογραφία!
+  Look at this photo!
 
 ## Watch out
 

@@ -39,6 +39,10 @@ tense: present
   The children are playing in the park.
 - Πού δουλεύετε;
   Where do you work?
+- Κάθε πρωί πίνουμε καφέ και διαβάζουμε τις ειδήσεις.
+  Every morning we drink coffee and read the news.
+- Το λεωφορείο φεύγει στις οχτώ.
+  The bus leaves at eight.
 
 ## Watch out
 

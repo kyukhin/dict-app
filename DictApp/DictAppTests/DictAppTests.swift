@@ -22441,7 +22441,9 @@ final class GrammarFileTests: XCTestCase {
     private static let classes: Set<String> = ["verb", "verb.conj1", "verb.conj2", "verb.passive", "noun", "adj"]
     /// Link kinds and their front matter keys.
     private static let linkKeys = ["word": "words", "topic": "topics", "tense": "tenses", "class": "classes"]
-    /// 0133's Content: the 17 Greek A1 topics of 2.0.0, in their order (#173).
+    /// 0133's Content: the 17 Greek A1 topics of 2.0.0, in their order (#173);
+    /// since #354 the second, Articles, gender and cases, also teaches the
+    /// four cases, with no topic of its own.
     private static let greekA1 = [
         "ell-alphabet", "ell-articles", "ell-noun-endings", "ell-adjectives", "ell-pronouns", "ell-possessives",
         "ell-eimai-echo", "ell-present-1", "ell-present-2", "ell-negation-questions", "ell-se-prepositions",
@@ -22613,10 +22615,11 @@ final class GrammarFileTests: XCTestCase {
         }
     }
 
-    /// 0237, #173: Greek grammar comes in the Greek pack: 0133's 17 A1
-    /// topics in their order, each in English and Russian, which are the
-    /// source topics; the bundle and the stub have the three tables, empty;
-    /// no other pack holds a Greek topic.
+    /// 0237, #173, #354: Greek grammar comes in the Greek pack: 0133's 17 A1
+    /// topics in their order, Articles, gender and cases second and no
+    /// `ell-cases`, each in English and Russian, which are the source topics;
+    /// the bundle and the stub have the three tables, empty; no other pack
+    /// holds a Greek topic.
     func testGreekGrammarIsInTheGreekPack() throws {
         let packs = try PackFixtures.all()
         let greek = try Self.grammar(of: try XCTUnwrap(packs[.ell]))
@@ -22624,6 +22627,7 @@ final class GrammarFileTests: XCTestCase {
         XCTAssertEqual(greek.topics, Dictionary(uniqueKeysWithValues: Self.greekA1.enumerated().map {
             ($0.element, "ell A1 \($0.offset + 1)")
         }), "the 17 A1 topics in 0133's order")
+        XCTAssertNil(greek.topics["ell-cases"], "the four cases are in ell-articles, with no topic of their own (#354)")
         XCTAssertEqual(Set(greek.titles.keys), Set(Self.greekA1.flatMap { ["\($0)/eng", "\($0)/rus"] }),
                        "each topic in English and Russian")
         XCTAssertEqual(Set(greek.topics.keys), sourceIDs)
@@ -22741,6 +22745,402 @@ final class GrammarContentTests: XCTestCase {
         }
         XCTAssertGreaterThan(texts, 0, "the files ship grammar texts")
     }
+
+    // MARK: #348, #354: the shipped texts (0133, Test plan)
+
+    /// One shipped text of the Greek pack.
+    private struct ShippedText {
+        let topic: String
+        let explainLang: String
+        let body: String
+
+        /// The body's lines (the build writes "\n").
+        var lines: [String] { body.components(separatedBy: "\n") }
+
+        /// The Greek line of each example, in order, as the build compares
+        /// it: a heading trimmed before matching, the text after "- "
+        /// trimmed, NFC.
+        var greekExamples: [String] {
+            var inExamples = false
+            var found: [String] = []
+            for line in lines {
+                if line.hasPrefix("#") {
+                    inExamples = line.trimmingCharacters(in: .whitespaces) == GrammarDocument.examplesHeading
+                    continue
+                }
+                if inExamples, line.hasPrefix("- ") {
+                    found.append(line.dropFirst(2).trimmingCharacters(in: .whitespaces).precomposedStringWithCanonicalMapping)
+                }
+            }
+            return found
+        }
+
+        /// The build's `<!-- forms … -->` comments, in order.
+        var formsComments: [String] { lines.filter { $0.hasPrefix("<!-- forms ") } }
+
+        /// The Watch out items' text, marks removed.
+        var watchOut: [String] {
+            for case let .watchOut(items) in GrammarDocument.parse(body: body) { return items.map { String($0.characters) } }
+            return []
+        }
+
+        /// The rule's text (paragraphs and list items), marks removed.
+        var rule: String {
+            GrammarDocument.parse(body: body).flatMap { block -> [String] in
+                switch block {
+                case let .paragraph(text): return [String(text.characters)]
+                case let .bullets(items): return items.map { String($0.characters) }
+                default: return []
+                }
+            }.joined(separator: "\n")
+        }
+    }
+
+    private static func shippedTexts() throws -> [ShippedText] {
+        try BundledDictionary(url: PackFixtures.file(.ell)).read { db in
+            try Row.fetchAll(db, sql: "SELECT topic_id, explain_lang, body FROM grammar_text ORDER BY topic_id, explain_lang")
+                .map { ShippedText(topic: $0["topic_id"], explainLang: $0["explain_lang"], body: $0["body"]) }
+        }
+    }
+
+    /// The cells of a lemma of the Greek pack, in table order.
+    private static func cells(of word: String, pos: String) throws -> [ParadigmCell] {
+        try BundledDictionary(url: PackFixtures.file(.ell)).read { db in
+            try Row.fetchAll(db, sql: """
+                SELECT p.form, t.tags FROM lemma l JOIN paradigm p ON p.lemma_id = l.id
+                JOIN tagset t ON t.id = p.tagset_id
+                WHERE l.lang = 'ell' AND l.word = ? AND l.pos = ? ORDER BY p.ord
+                """, arguments: [word, pos]).map { ParadigmCell(form: $0["form"], tags: $0["tags"] as String) }
+        }
+    }
+
+    /// The build's cell rule (0133, "Build step"; kyukhin's review of the
+    /// tables, 2026-11-07): the first form and the variants in -ουνε or
+    /// -ανε, accents aside, joined with " / ".
+    private static func shownCell(_ forms: [String]) -> String {
+        guard let first = forms.first else { return "" }
+        let variants = forms.dropFirst().filter {
+            let folded = Search.foldGreek($0)
+            return folded.hasSuffix("ουνε") || folded.hasSuffix("ανε")
+        }
+        return ([first] + variants).joined(separator: " / ")
+    }
+
+    /// An -άω verb's present keeps the first set of endings, -άω … -άνε,
+    /// where a person has one (the build's `first_set`), so do θα and να +
+    /// the present built on it.
+    private static func firstSet(_ cells: [ParadigmCell], word: String) -> [ParadigmCell] {
+        guard word.hasSuffix("άω") else { return cells }
+        let endings: [ParadigmLayout.Person: String] = [
+            .firstSingular: "άω", .secondSingular: "άς", .thirdSingular: "άει",
+            .firstPlural: "άμε", .secondPlural: "άτε", .thirdPlural: "άνε",
+        ]
+        func activePresent(_ cell: ParadigmCell) -> ParadigmLayout.Person? {
+            guard let match = ParadigmLayout.verbSlot(of: cell.tags), match.voice == .active,
+                  case let .finite(.present, person) = match.slot else { return nil }
+            return person
+        }
+        let withFirst = Set(cells.compactMap { cell in
+            activePresent(cell).flatMap { cell.form.hasSuffix(endings[$0] ?? "") ? $0 : nil }
+        })
+        return cells.filter { cell in
+            guard let person = activePresent(cell), withFirst.contains(person) else { return true }
+            return cell.form.hasSuffix(endings[person] ?? "")
+        }
+    }
+
+    /// The nominal cell of #144's tables: (case, number) of a noun, with the
+    /// gender for an adjective.
+    private static func nominalCell(_ cells: [ParadigmCell], adjective: Bool, row: String, gender: String?) -> String {
+        let labels = ParadigmLayout.Labels(locale: Locale(identifier: "en"))
+        let sections = adjective ? ParadigmLayout.adjectiveDeclension(cells, labels: labels)
+            : ParadigmLayout.nounDeclension(cells, labels: labels)
+        let id = "inflection_cell_" + ([row.replacingOccurrences(of: ".", with: "_")] + (gender.map { [$0] } ?? []))
+            .joined(separator: "_")
+        let cell = sections.flatMap(\.rows).flatMap(\.cells).first { $0.id == id }
+        return shownCell(cell?.forms ?? [])
+    }
+
+    /// A pipe-table line, leading whitespace allowed, as the build's
+    /// `line.strip().startswith("|")`.
+    private static func isPipeLine(_ line: String) -> Bool {
+        line.trimmingCharacters(in: .whitespaces).hasPrefix("|")
+    }
+
+    /// The build's row label of a nominal forms table (`nominative.singular`
+    /// → "Nominative singular", «Именительный, ед. ч.»).
+    private static func rowLabel(_ row: String, lang: String) -> String {
+        let parts = row.split(separator: ".").map(String.init)
+        guard parts.count == 2 else { return row }
+        guard lang == "rus" else { return parts[0].capitalized + " " + parts[1] }
+        let cases = ["nominative": "Именительный", "genitive": "Родительный", "accusative": "Винительный",
+                     "vocative": "Звательный"]
+        let numbers = ["singular": "ед. ч.", "plural": "мн. ч."]
+        return "\(cases[parts[0]] ?? parts[0]), \(numbers[parts[1]] ?? parts[1])"
+    }
+
+    /// The pipe table right after line `index` (a forms comment): its column
+    /// headers, each row's label, and each row's cells after the label.
+    private static func tableCells(after index: Int, in lines: [String])
+        -> (columns: [String], labels: [String], rows: [[String]]) {
+        func cells(_ line: String) -> [String] {
+            var inner = Substring(line.trimmingCharacters(in: .whitespaces))
+            if inner.hasPrefix("|") { inner = inner.dropFirst() }
+            if inner.hasSuffix("|") { inner = inner.dropLast() }
+            return inner.components(separatedBy: "|").map { $0.trimmingCharacters(in: .whitespaces) }
+        }
+        var table: [[String]] = []
+        var next = index + 1
+        while next < lines.count, isPipeLine(lines[next]) {
+            table.append(cells(lines[next]))
+            next += 1
+        }
+        guard table.count >= 2 else { return ([], [], []) }
+        let body = table.dropFirst(2)
+        return (Array(table[0].dropFirst()), body.map { $0.first ?? "" }, body.map { Array($0.dropFirst()) })
+    }
+
+    /// A cell of `rows`, or nil outside the table.
+    private static func cell(_ rows: [[String]], _ row: Int, _ column: Int) -> String? {
+        row < rows.count && column < rows[row].count ? rows[row][column] : nil
+    }
+
+    /// The parameters of a `<!-- forms … -->` comment: `words=γράφω,βλέπω` → ["words": "γράφω,βλέπω"].
+    private static func parameters(_ comment: String) -> [String: String] {
+        let inner = comment.replacingOccurrences(of: "<!-- forms ", with: "").replacingOccurrences(of: " -->", with: "")
+        var found: [String: String] = [:]
+        for pair in inner.split(separator: " ") {
+            let parts = pair.split(separator: "=", maxSplits: 1).map(String.init)
+            if parts.count == 2 { found[parts[0]] = parts[1] }
+        }
+        return found
+    }
+
+    /// #348 (Open question 11): every forms table of the pack, read by its
+    /// comment, holds what the app's paradigm code gives: a verb table's
+    /// cells are `ConjugationTense.forms` of `ParadigmLayout.voiceForms` in
+    /// the comment's voice, a noun's or adjective's are #144's nominal cells;
+    /// each after the build's cell rule (the first form and the -ουνε, -ανε
+    /// variants; an -άω verb's first set of endings), joined with " / ".
+    func testFormsTablesMatchTheParadigms() throws {
+        var tables = 0
+        var cellsChecked = 0
+        for text in try Self.shippedTexts() {
+            let lines = text.lines
+            for (index, line) in lines.enumerated() where line.hasPrefix("<!-- forms ") {
+                let name = "\(text.explainLang)/\(text.topic) table \(tables + 1)"
+                let parameters = Self.parameters(line)
+                let words = (parameters["words"] ?? "").split(separator: ",").map(String.init)
+                let table = Self.tableCells(after: index, in: lines)
+                XCTAssertFalse(words.isEmpty, name)
+                XCTAssertFalse(table.rows.isEmpty, "\(name): a table follows its comment")
+                tables += 1
+                if let tenseName = parameters["tense"] {
+                    let tense = try XCTUnwrap(ConjugationTense(rawValue: tenseName), name)
+                    let voice = try XCTUnwrap(ParadigmLayout.Voice(rawValue: parameters["voice"] ?? ""), name)
+                    XCTAssertEqual(table.rows.count, tense.persons.count, name)
+                    XCTAssertEqual(table.labels, tense.persons.map(\.pronoun), "\(name): the persons")
+                    XCTAssertEqual(table.columns.count, words.count, "\(name): the header's columns")
+                    for (row, cells) in table.rows.enumerated() {
+                        XCTAssertEqual(cells.count, words.count, "\(name): row \(row + 1)'s columns")
+                    }
+                    for (column, word) in words.enumerated() {
+                        let cells = Self.firstSet(try Self.cells(of: word, pos: "verb"), word: word)
+                        let forms = try XCTUnwrap(ParadigmLayout.voiceForms(cells)[voice], "\(name): \(word) \(voice)")
+                        for (row, person) in tense.persons.enumerated() where row < table.rows.count {
+                            XCTAssertEqual(Self.cell(table.rows, row, column), Self.shownCell(tense.forms(forms, person)),
+                                           "\(name): \(word), \(person.pronoun)")
+                            cellsChecked += 1
+                        }
+                    }
+                } else {
+                    let poses = (parameters["pos"] ?? "").split(separator: ",").map(String.init)
+                    let rows = (parameters["rows"] ?? "").split(separator: ",").map(String.init)
+                    let genders = (parameters["genders"] ?? "").split(separator: ",").map(String.init)
+                    XCTAssertEqual(poses.count, words.count, name)
+                    XCTAssertEqual(table.rows.count, rows.count, name)
+                    // An adjective's columns are its genders; nouns' are the words.
+                    let columns: [(word: String, pos: String, gender: String?)] = genders.isEmpty
+                        ? zip(words, poses).map { ($0, $1, nil) }
+                        : genders.map { (words[0], poses.first ?? "adj", $0) }
+                    XCTAssertEqual(table.labels, rows.map { Self.rowLabel($0, lang: text.explainLang) },
+                                   "\(name): the cases and numbers")
+                    XCTAssertEqual(table.columns.count, columns.count, "\(name): the header's columns")
+                    for (index, cells) in table.rows.enumerated() {
+                        XCTAssertEqual(cells.count, columns.count, "\(name): row \(index + 1)'s columns")
+                    }
+                    for (column, target) in columns.enumerated() {
+                        let cells = try Self.cells(of: target.word, pos: target.pos)
+                        XCTAssertFalse(cells.isEmpty, "\(name): \(target.word) has a \(target.pos) table")
+                        for (index, row) in rows.enumerated() where index < table.rows.count {
+                            XCTAssertEqual(Self.cell(table.rows, index, column),
+                                           Self.nominalCell(cells, adjective: target.pos == "adj", row: row,
+                                                            gender: target.gender),
+                                           "\(name): \(target.word) \(row) \(target.gender ?? "")")
+                            cellsChecked += 1
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(tables, 30, "the forms tables of the shipped texts")
+        XCTAssertGreaterThan(cellsChecked, 300)
+    }
+
+    /// #348 (Open question 11): a topic about tenses has no typed table; its
+    /// every pipe table comes right after the build's forms comment.
+    func testTopicsWithTensesHaveNoTypedTable() throws {
+        let withTenses = Set(try BundledDictionary(url: PackFixtures.file(.ell)).read { db in
+            try String.fetchAll(db, sql: "SELECT DISTINCT topic_id FROM grammar_link WHERE kind = 'tense'")
+        })
+        XCTAssertEqual(withTenses.count, 8, "0133's Content: eight topics about tenses")
+        var checked = 0
+        for text in try Self.shippedTexts() where withTenses.contains(text.topic) {
+            let lines = text.lines
+            var tables = 0
+            for (index, line) in lines.enumerated()
+            where Self.isPipeLine(line) && (index == 0 || !Self.isPipeLine(lines[index - 1])) {
+                tables += 1
+                XCTAssertTrue(index > 0 && lines[index - 1].hasPrefix("<!-- forms "),
+                              "\(text.explainLang)/\(text.topic): a typed table at line \(index + 1)")
+            }
+            XCTAssertGreaterThan(tables, 0, "\(text.explainLang)/\(text.topic) has a table")
+            checked += 1
+        }
+        XCTAssertEqual(checked, withTenses.count * 2, "in English and Russian")
+    }
+
+    /// #348 (Shared Greek, Open question 10): every topic's texts share the
+    /// Greek: the Greek lines of the examples, in order, and the forms
+    /// comments are the same in each explanation language as in English.
+    func testEveryLanguageSharesTheGreek() throws {
+        let texts = Dictionary(grouping: try Self.shippedTexts(), by: \.topic)
+        XCTAssertEqual(texts.count, 17)
+        for (topic, group) in texts {
+            let english = try XCTUnwrap(group.first { $0.explainLang == "eng" }, "\(topic): an English text")
+            XCTAssertGreaterThan(group.count, 1, "\(topic): more than one explanation language")
+            XCTAssertTrue(GrammarDocumentTests.examples.contains(english.greekExamples.count), topic)
+            for text in group where text.explainLang != "eng" {
+                XCTAssertEqual(text.greekExamples, english.greekExamples, "\(text.explainLang)/\(topic): the examples' Greek")
+                XCTAssertEqual(text.formsComments, english.formsComments, "\(text.explainLang)/\(topic): the forms tables")
+            }
+        }
+    }
+
+    /// kyukhin 2026-11-04 (#348 rewrites these texts): the Russian texts'
+    /// Watch out items are in Russian and name the mistakes Russian speakers
+    /// make (0133, Content): είμαι is not dropped and "у меня есть" is
+    /// έχω; in Articles, gender and cases since #354 (Open question 13), the
+    /// four cases, not six (the accusative after a preposition where Russian
+    /// has another case), and the article before a name, while το πρόβλημα
+    /// moves to its rule (`testArticlesAndCasesTopic`); the article before a
+    /// noun with μου; no genitive after a negation, in Negation and question
+    /// words since #354 (moved from The four cases).
+    func testRussianTextsHaveTheRussianWatchOut() throws {
+        let russian = Dictionary(uniqueKeysWithValues: try Self.shippedTexts().filter { $0.explainLang == "rus" }
+            .map { ($0.topic, $0.watchOut.joined(separator: "\n")) })
+        XCTAssertEqual(russian.count, 17)
+        for (topic, items) in russian {
+            XCTAssertTrue(items.unicodeScalars.contains { (0x0400...0x04FF).contains($0.value) }, "\(topic): in Russian")
+        }
+        let expected: [(topic: String, phrases: [String])] = [
+            ("ell-eimai-echo", ["Είμαι γιατρός", "У меня есть", "έχω"]),
+            ("ell-articles", ["Падежей четыре, а не шесть", "винительный", "предложный", "творительный",
+                              "στο σπίτι", "με τον φίλο μου", "Η Μαρία μένει εδώ"]),
+            ("ell-possessives", ["Артикль", "Η μητέρα μου"]),
+            ("ell-negation-questions", ["Δεν έχω χρόνο"]),
+        ]
+        for (topic, phrases) in expected {
+            let items = try XCTUnwrap(russian[topic], topic)
+            for phrase in phrases {
+                XCTAssertTrue(items.contains(phrase), "\(topic): Watch out names \(phrase): \(items)")
+            }
+        }
+    }
+
+    /// #354 (kyukhin, 2026-12-02): Articles, gender and cases, second of the
+    /// 17 A1 topics, class noun, no tense, links ο, το, ένας, φίλος and the
+    /// related Noun endings, σε and Possessives; the pack has no `ell-cases`
+    /// topic, text or link, and Noun endings lists it first. In English and
+    /// Russian its rule names the three genders and the four cases (the
+    /// Russian one also το πρόβλημα, Open question 13); its 7 examples are
+    /// the reviewed lines 0133 lists; its three tables are the definite
+    /// article in the four cases, the indefinite article and φίλος's forms,
+    /// the pack's nominal cells of φίλος (#144).
+    func testArticlesAndCasesTopic() throws {
+        let (topic, links, cases) = try BundledDictionary(url: PackFixtures.file(.ell)).read { db in
+            (try Row.fetchOne(db, sql: "SELECT lang, level, ord FROM grammar_topic WHERE id = 'ell-articles'"),
+             try Row.fetchAll(db, sql: "SELECT topic_id, kind, key FROM grammar_link ORDER BY topic_id, kind, ord")
+                .map { (topic: $0["topic_id"] as String, kind: $0["kind"] as String, key: $0["key"] as String) },
+             try Int.fetchOne(db, sql: """
+                SELECT (SELECT COUNT(*) FROM grammar_topic WHERE id = 'ell-cases')
+                     + (SELECT COUNT(*) FROM grammar_text WHERE topic_id = 'ell-cases')
+                     + (SELECT COUNT(*) FROM grammar_link WHERE topic_id = 'ell-cases' OR key = 'ell-cases')
+                """) ?? -1)
+        }
+        let row = try XCTUnwrap(topic, "the pack has ell-articles")
+        XCTAssertEqual([row["lang"] as String, row["level"] as String], ["ell", "A1"])
+        XCTAssertEqual(row["ord"] as Int, 2, "second, after the alphabet")
+        XCTAssertEqual(cases, 0, "no ell-cases topic, text or link")
+        func keys(_ topic: String, _ kind: String) -> [String] {
+            links.filter { $0.topic == topic && $0.kind == kind }.map(\.key)
+        }
+        XCTAssertEqual(keys("ell-articles", "class"), ["noun"])
+        XCTAssertEqual(keys("ell-articles", "word"), ["ο", "το", "ένας", "φίλος"])
+        XCTAssertEqual(keys("ell-articles", "tense"), [])
+        XCTAssertEqual(keys("ell-articles", "topic"), ["ell-noun-endings", "ell-se-prepositions", "ell-possessives"])
+        XCTAssertEqual(keys("ell-noun-endings", "topic"), ["ell-articles", "ell-adjectives"])
+
+        let filos = try Self.cells(of: "φίλος", pos: "noun")
+        let rows = ["nominative.singular", "genitive.singular", "accusative.singular", "vocative.singular",
+                    "nominative.plural", "genitive.plural", "accusative.plural", "vocative.plural"]
+        let expected = rows.map { Self.nominalCell(filos, adjective: false, row: $0, gender: nil) }
+        XCTAssertEqual(expected, ["φίλος", "φίλου", "φίλο", "φίλε", "φίλοι", "φίλων", "φίλους", "φίλοι"],
+                       "#144's cells of φίλος")
+        let texts = try Self.shippedTexts().filter { $0.topic == "ell-articles" }
+        XCTAssertEqual(texts.map(\.explainLang), ["eng", "rus"])
+        let genders = ["eng": ["masculine", "feminine", "neuter"], "rus": ["мужск", "женск", "средн"]]
+        let names = ["eng": ["nominative", "genitive", "accusative", "vocative"],
+                     "rus": ["именительн", "родительн", "винительн", "звательн"]]
+        // 0133, "Articles, gender and cases": the reviewed lines, in this order.
+        let greek = [
+            "Η Άννα έχει έναν σκύλο και μια γάτα.", "Ξέρεις τον αδερφό μου;", "Οι γάτες δεν αγαπάνε τους σκύλους.",
+            "Αυτό είναι το αυτοκίνητο του πατέρα μου.", "Το σπίτι της γιαγιάς μου είναι στο χωριό.",
+            "Γιάννη, έλα εδώ!", "Τι κάνεις, φίλε μου;",
+        ].map(\.precomposedStringWithCanonicalMapping)
+        for text in texts {
+            let lang = text.explainLang
+            let caseNames = try XCTUnwrap(names[lang])
+            let rule = text.rule.lowercased()
+            for name in try XCTUnwrap(genders[lang]) + caseNames {
+                XCTAssertTrue(rule.contains(name), "\(lang): the rule names \(name)")
+            }
+            XCTAssertEqual(text.rule.contains("το πρόβλημα"), lang == "rus",
+                           "\(lang): only the Russian rule names το πρόβλημα (Open question 13)")
+            XCTAssertEqual(text.greekExamples, greek, "\(lang): the 7 examples")
+            let blocks = GrammarDocument.parse(body: text.body)
+            let tables = blocks.compactMap { block -> InflectionTable.Section? in
+                if case let .table(section) = block { return section }
+                return nil
+            }
+            XCTAssertEqual(tables.count, 3, lang)
+            guard tables.count == 3 else { continue }
+            XCTAssertEqual(tables[0].rows.compactMap { $0.header?.title }, rows.map { Self.rowLabel($0, lang: lang) },
+                           "\(lang): the definite article's cases and numbers")
+            XCTAssertEqual(tables[0].columns.count, 3, "masculine, feminine, neuter")
+            let none = lang == "rus" ? "без артикля" : "no article"
+            XCTAssertEqual(tables[0].rows.map { $0.cells.map(\.text) }, [
+                ["ο", "η", "το"], ["του", "της", "του"], ["τον", "τη / την", "το"], [none, none, none],
+                ["οι", "οι", "τα"], ["των", "των", "των"], ["τους", "τις", "τα"], [none, none, none],
+            ], "\(lang): the definite article by gender, case and number")
+            let indefinite = Set(tables[1].rows.flatMap { $0.cells.flatMap(\.forms) })
+            XCTAssertEqual(indefinite, ["ένας", "έναν", "μία", "μια", "ένα"], "\(lang): the indefinite article")
+            XCTAssertEqual(tables[2].columns.map(\.title), ["φίλος"])
+            XCTAssertEqual(tables[2].rows.map { $0.cells.first?.text ?? "" }, expected,
+                           "\(lang): φίλος in the four cases")
+            XCTAssertEqual(tables[2].rows.compactMap { $0.header?.title }.count, 8)
+        }
+    }
 }
 
 // MARK: - Issue #172: the grammar reader (0133-grammar.md)
@@ -22752,6 +23152,15 @@ final class GrammarContentTests: XCTestCase {
 
 /// `GrammarDocument`: the body shape the build writes, parsed into blocks.
 final class GrammarDocumentTests: XCTestCase {
+    /// #348: the limits of every shipped text, the build's `MAX_RULE_WORDS`
+    /// and `EXAMPLES` (`Scripts/build_grammar.py`), one value for every
+    /// topic, level and explanation language. Before #348: 120 words, 3 to 5.
+    static let maxRuleWords = 145
+    static let examples = 5...7
+    /// The shipped texts: the 17 A1 topics in English and Russian (#354
+    /// teaches the four cases in Articles, gender and cases).
+    static let shippedTexts = 34
+
     private func text(_ string: AttributedString) -> String { String(string.characters) }
 
     /// The rule's paragraphs and `- ` lists, with their inline Markdown;
@@ -22949,22 +23358,22 @@ final class GrammarDocumentTests: XCTestCase {
             - Χθες έγραψα.
               Yesterday I wrote.
             """), 7, "the rule stops at the first caption")
-        // Every shipped text keeps the build's 120-word gate.
+        // Every shipped text keeps the build's word gate.
         let pack = try PackFixtures.file(.ell)
         let bodies = try DatabaseQueue(path: pack.path, configuration: {
             var configuration = Configuration()
             configuration.readonly = true
             return configuration
         }()).read { db in try String.fetchAll(db, sql: "SELECT body FROM grammar_text") }
-        XCTAssertEqual(bodies.count, 34, "17 topics in English and Russian")
+        XCTAssertEqual(bodies.count, Self.shippedTexts, "17 topics in English and Russian")
         for body in bodies {
             let words = GrammarDocument.ruleWordCount(body: body)
-            XCTAssertTrue((1...120).contains(words), "\(words) words: \(body.prefix(60))")
+            XCTAssertTrue((1...Self.maxRuleWords).contains(words), "\(words) words: \(body.prefix(60))")
         }
     }
 
-    /// Every shipped text parses into a rule, 1–3 tables, 3–5 examples with
-    /// a translation and 1–2 Watch out items, in that order.
+    /// Every shipped text parses into a rule, 1–3 tables, 5–7 examples (#348)
+    /// with a translation and 1–2 Watch out items, in that order.
     func testShippedTopicsParse() throws {
         let pack = try PackFixtures.file(.ell)
         let rows = try DatabaseQueue(path: pack.path, configuration: {
@@ -22975,6 +23384,7 @@ final class GrammarDocumentTests: XCTestCase {
             try Row.fetchAll(db, sql: "SELECT topic_id, explain_lang, body FROM grammar_text ORDER BY topic_id")
                 .map { ($0["topic_id"] as String, $0["explain_lang"] as String, $0["body"] as String) }
         }
+        XCTAssertEqual(rows.count, Self.shippedTexts)
         for (id, lang, body) in rows {
             let blocks = GrammarDocument.parse(body: body)
             let name = "\(id) \(lang)"
@@ -22989,7 +23399,7 @@ final class GrammarDocumentTests: XCTestCase {
                 XCTFail("\(name): examples, then Watch out, last")
                 continue
             }
-            XCTAssertTrue((3...5).contains(examples.count), name)
+            XCTAssertTrue(Self.examples.contains(examples.count), "\(name): \(examples.count) examples")
             XCTAssertTrue(examples.allSatisfy { !$0.translation.characters.isEmpty }, name)
             XCTAssertTrue((1...2).contains(items.count), name)
         }
@@ -23218,6 +23628,9 @@ final class GrammarTopicsViewModelTests: GrammarTestCase {
             XCTAssertEqual(vm.levels.map(\.level), ["A1"], ui)
             let topics = vm.levels.flatMap(\.topics)
             XCTAssertEqual(topics.count, 17, ui)
+            XCTAssertEqual(topics.prefix(3).map(\.id), ["ell-alphabet", "ell-articles", "ell-noun-endings"],
+                           "Articles, gender and cases second (#354)")
+            XCTAssertEqual(topics.first { $0.id == "ell-articles" }?.title, "Articles, gender and cases", ui)
             XCTAssertEqual(topics.first?.id, "ell-alphabet")
             XCTAssertEqual(topics.last?.id, "ell-imperative")
             XCTAssertTrue(topics.allSatisfy { $0.explainLang == "eng" }, ui)
@@ -23229,7 +23642,8 @@ final class GrammarTopicsViewModelTests: GrammarTestCase {
         var vm = await screen()
         XCTAssertEqual(vm.explainLang, "rus")
         XCTAssertTrue(vm.levels.flatMap(\.topics).allSatisfy { $0.explainLang == "rus" })
-        XCTAssertEqual(vm.levels.flatMap(\.topics).first { $0.id == "ell-articles" }?.title, "Артикли и род")
+        XCTAssertEqual(vm.levels.flatMap(\.topics).first { $0.id == "ell-articles" }?.title, "Артикли, род и падежи",
+                       "the merged title (#354)")
         XCTAssertFalse(vm.showsEnglishNote)
 
         // Greek not learned: Greek's default via, Russian in a Russian UI.
@@ -23645,7 +24059,7 @@ final class GrammarLinksTests: XCTestCase {
     /// Content's 17 topics in order: tenses, classes and some of their words.
     private static let content: [(id: String, tenses: [String], classes: [String], words: [String])] = [
         ("ell-alphabet", [], [], []),
-        ("ell-articles", [], ["noun"], ["ο", "το", "ένας"]),
+        ("ell-articles", [], ["noun"], ["ο", "το", "ένας", "φίλος"]),  // φίλος since #354
         ("ell-noun-endings", [], ["noun"], ["δρόμος", "σπίτι"]),
         ("ell-adjectives", [], ["adj"], ["καλός", "ωραίος"]),
         ("ell-pronouns", [], [], ["εγώ", "εσύ"]),
@@ -23712,6 +24126,8 @@ final class GrammarLinksTests: XCTestCase {
             XCTAssertEqual(ids(Subject(words: [word], classes: [.noun], tenses: [])),
                            ["ell-articles", "ell-noun-endings"], word)
         }
+        XCTAssertEqual(ids(Subject(words: ["φίλος"], classes: [.noun], tenses: [])),
+                       ["ell-articles", "ell-noun-endings"], "Articles, gender and cases lists φίλος (#354)")
         XCTAssertEqual(ids(Subject(words: ["καλός"], classes: [.adj], tenses: [])), ["ell-adjectives"])
         XCTAssertEqual(ids(Subject(words: ["σε"], classes: [], tenses: [])), ["ell-se-prepositions"])
         XCTAssertEqual(ids(Subject(words: ["εγώ"], classes: [], tenses: [])), ["ell-pronouns"])
@@ -23958,11 +24374,12 @@ final class DefinitionViewModelGrammarTests: XCTestCase {
         }
     }
 
-    /// σπίτι: articles and noun endings, titled in English.
+    /// σπίτι: Articles, gender and cases (#354) and Noun endings, titled in
+    /// English; no `ell-cases`.
     func testNounLinksToArticlesAndEndings() async throws {
         let found = await topics("σπίτι", pos: "noun")
         XCTAssertEqual(found.map(\.id), ["ell-articles", "ell-noun-endings"])
-        XCTAssertEqual(found.first?.title, "Articles and gender")
+        XCTAssertEqual(found.map(\.title), ["Articles, gender and cases", "Noun endings: nominative and accusative"])
         XCTAssertEqual(found.first?.explainLang, "eng")
     }
 
@@ -23975,6 +24392,7 @@ final class DefinitionViewModelGrammarTests: XCTestCase {
             ("πάω", "verb", "wordnet-ell-eng", ["ell-present-1", "ell-aorist-irregular"] + tail),
             ("έρχομαι", "verb", "freedict-ell-eng", ["ell-aorist-irregular", "ell-imperative"]),
             ("Αθήνα", "proper noun", "freedict-ell-eng", ["ell-articles", "ell-noun-endings"]),
+            ("φίλος", "noun", "freedict-ell-eng", ["ell-articles", "ell-noun-endings"]),
             ("καλός", "adjective", "wordnet-ell-eng", ["ell-adjectives"]),
             ("σε", "", "freedict-ell-eng", ["ell-se-prepositions"]),
             ("δεν", "", "freedict-ell-eng", ["ell-negation-questions"]),
@@ -27257,7 +27675,8 @@ final class LearnViewModelTests: LearnTabTestCase {
     }
 
     /// 0133, #172: the Grammar row shows the chosen language's topic count:
-    /// Greek with its pack, 17; English, none; Greek on the stub, none.
+    /// Greek with its pack, 17 (#354 keeps 17: the four cases are in Articles,
+    /// gender and cases); English, none; Greek on the stub, none.
     func testGrammarRowOnlyWithTopics() async throws {
         let userPath = tempDir.appendingPathComponent("grammar-user.sqlite").path
         try await db.setup(userPath: userPath, dictionaryURL: try TestDictionary.bundledURL(),
