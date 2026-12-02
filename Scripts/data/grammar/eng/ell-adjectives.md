@@ -43,6 +43,10 @@ genders: masculine, feminine, neuter
   The red shoes are expensive.
 - Θέλω έναν μεγάλο καφέ, παρακαλώ.
   I'd like a large coffee, please.
+- Η θάλασσα είναι κρύα σήμερα.
+  The sea is cold today.
+- Έχω δύο καλούς φίλους στη Θεσσαλονίκη.
+  I have two good friends in Thessaloniki.
 
 ## Watch out
 

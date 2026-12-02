@@ -56,6 +56,10 @@ tense: aorist
   We ate fish and drank a little wine.
 - Βρήκα τα κλειδιά μου!
   I found my keys!
+- Πότε ήρθατε στην Ελλάδα;
+  When did you come to Greece?
+- Πήρα ένα ταξί για το αεροδρόμιο.
+  I took a taxi to the airport.
 
 ## Watch out
 

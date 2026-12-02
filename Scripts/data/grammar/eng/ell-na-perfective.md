@@ -35,6 +35,10 @@ tense: subjunctiveSimple
   What would you like to drink?
 - Να σας βοηθήσω;
   Can I help you?
+- Πρέπει να πάρω τα παιδιά από το σχολείο.
+  I have to pick up the children from school.
+- Θέλεις να πάμε για καφέ;
+  Do you want to go for a coffee?
 
 ## Watch out
 

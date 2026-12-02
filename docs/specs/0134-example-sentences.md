@@ -1,6 +1,6 @@
 # Example sentences
 
-> Status: Implemented (approved by kyukhin on 2026-11-04); the drill examples (#364, #365) approved by kyukhin on 2026-11-22; the B1 drill examples (#371) approved by kyukhin on 2026-11-25, its size budget set after the pilot; the asked form (#389) approved by kyukhin on 2026-11-29; the simple and continuous cells spelt alike (#390, with #389's data task) approved by kyukhin on 2026-11-29; the corpus sentences (#385) approved by kyukhin on 2026-11-28, and their review round (the replacement rule, a passive's own sense, a second sample) approved by kyukhin on 2026-11-30, and the Definition examples in the learned language (#417) approved by kyukhin on 2026-12-06, and the passive skips read again and the table-order cells (#388) approved by kyukhin on 2026-12-09, with the reviewer's edits · Epic: #134 · Tickets: #177, #178, #339, #364, #365, #362, #378, #371, #389, #390, #385, #395, #417, #388 · Updated: 2026-12-11
+> Status: Implemented (approved by kyukhin on 2026-11-04); the drill examples (#364, #365) approved by kyukhin on 2026-11-22; the B1 drill examples (#371) approved by kyukhin on 2026-11-25, its size budget set after the pilot; the asked form (#389) approved by kyukhin on 2026-11-29; the simple and continuous cells spelt alike (#390, with #389's data task) approved by kyukhin on 2026-11-29; the corpus sentences (#385) approved by kyukhin on 2026-11-28, and their review round (the replacement rule, a passive's own sense, a second sample) approved by kyukhin on 2026-11-30, and the Definition examples in the learned language (#417) approved by kyukhin on 2026-12-06, and the passive skips read again and the table-order cells (#388) approved by kyukhin on 2026-12-09, with the reviewer's edits · Epic: #134 · Tickets: #177, #178, #339, #364, #365, #362, #378, #371, #389, #390, #385, #395, #417, #388 · Updated: 2026-12-19
 
 Read [0000-overview.md](0000-overview.md), [0129-dictionary-file.md](0129-dictionary-file.md) and [0136-word-forms.md](0136-word-forms.md) first, then the approved specs this epic builds on, still in open PRs: 0237 (downloads: the English bundle and the language packs), 0130 (word lists: `WordKey`) and 0131 (learning). Numbers marked "measured" come from a prototype of the pipeline, run on 2026-11-04 against the Tatoeba export of 2026-10-31 (pinned below) and the dictionary file of master `e9997dd` (151,674,880 bytes, sha256 `24a1494d…`), Python 3.14.0, SQLite 3.51.2.
 
@@ -1583,7 +1583,7 @@ Choice 2 can also give a cell another sentence that the build found. The pair ga
 **The pack** (0237, "Release"):
 - Each PR cuts `ell` once. Only `ell` and its catalog row change. The format stays 4.
 - The release is `packs-20261222`, a placeholder that kyukhin can change before he publishes it.
-- PR #402 (open) cuts `ell` with the placeholder `packs-20261219`. The second PR to merge cuts `ell` again on top of the other (0129: one rebuilt file per data PR).
+- PR #402 (open) cuts `ell` with the placeholder `packs-20261225`. The second PR to merge cuts `ell` again on top of the other (0129: one rebuilt file per data PR).
 - Today `ell-e1bbbc5e07b3` takes 69,967,872 bytes installed and 13,674,036 to download. #388 adds about 0.1 MB installed and 0.02 MB to download.
 - The PR adds the line with the sizes as built to 0237's History.
 
