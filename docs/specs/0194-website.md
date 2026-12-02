@@ -1,6 +1,6 @@
 # Website
 
-> Status: Approved by kyukhin on 2026-11-09 · Epic: #194 · Tickets: #29 · Updated: 2026-11-09
+> Status: Approved by kyukhin on 2026-11-09; the GitHub link and the author line (#294) approved by kyukhin on 2026-12-01 · Epic: #194 · Tickets: #29, #294 · Updated: 2026-12-01
 
 ## Why
 
@@ -23,6 +23,9 @@ LibreDict has no website. The App Store Support URL is a Telegram link, the priv
 
 - Every page links the same page in the other four languages, each named in its own language (English, Русский, Español, العربية, Ελληνικά). No redirect by browser language: the root is English.
 - The header has the name and the language links; the footer has Privacy, Support, GitHub and "LibreDict is open source (MIT)".
+- Since #294 (kyukhin, 2026-11-10), every page also has:
+  - a GitHub link in the header, after the language links: the GitHub mark, 20 px, linking to `https://github.com/kyukhin/dict-app`, at the top right (top left in Arabic), on phone and desktop. It is a link with the accessible name "LibreDict on GitHub" in the page's language, and the mark is in the text colour, so it reads in light and dark;
+  - the author line in the footer, under "LibreDict is open source (MIT)": "Made by Kirill Yukhin" in the page's language (Russian «Сделал Кирилл Юхин», Spanish «Hecho por Kirill Yukhin», Arabic «من صنع كيريل يوخين», Greek «Δημιουργός: Κίριλ Γιούχιν»).
 
 ### Home
 
@@ -53,7 +56,7 @@ Plain facts, one short section each, with a "Last updated" date:
 
 - **Files**: `site/` in this repository (kyukhin, 2026-11-09). `Scripts/build_site.py` (Python standard library only) renders the 15 pages from one HTML template and the texts of each language, so the five languages cannot drift apart; its output in `site/` is committed and served as is.
 - **Page**: HTML5 and one stylesheet (`site/assets/style.css`), the system font stack, light and dark (`prefers-color-scheme`), one column on a phone, two up to 960 px. No JavaScript, no web fonts, no CDN, no analytics: every file comes from `libredict.app`. Arabic pages have `lang="ar" dir="rtl"`; each page has `hreflang` alternates for the other four.
-- **Images**: Apple's official badge SVGs, unmodified, black, one per language (Apple Marketing Tools); the app icon as favicon; screenshots as PNG under 300 KB each, with `width` and `height` set.
+- **Images**: Apple's official badge SVGs, unmodified, black, one per language (Apple Marketing Tools); the app icon as favicon; screenshots as PNG under 300 KB each, with `width` and `height` set. The GitHub mark (#294) is GitHub's Octicons `mark-github` icon (MIT), inline in the template as an SVG with `fill="currentColor"` and `aria-hidden="true"`, so it takes the text colour and needs no image file or request; the template keeps a comment with its source and MIT notice.
 - **Screenshots**: iPhone 17, iOS 26.4, status bar fixed to 9:41 with `simctl status_bar override`, real-looking data (no test fixtures), one set per language. kyukhin's App Store mockups (#183) can replace them later.
 - **Deploy**: `.github/workflows/pages.yml` runs on a push to master that touches `site/**` (and by hand): `actions/upload-pages-artifact` with `site/`, then `actions/deploy-pages`. Repository Settings → Pages: source GitHub Actions, custom domain `libredict.app`, Enforce HTTPS (`.app` is HTTPS only).
 - **DNS** (kyukhin, in the Cloudflare zone of `libredict.app`; nameservers moved there on 2026-05-26):
@@ -74,6 +77,7 @@ Plain facts, one short section each, with a "Last updated" date:
 | #29: works on phone and desktop | QA: every page at 390 px and 1280 px wide, light and dark, in each language, screenshots attached to the PR; Arabic reads right to left |
 | #29: the site is live | after DNS: `https://libredict.app` and a page per language answer 200 with a valid certificate; `http://` and `www` redirect |
 | #29: App Store Connect points to it | kyukhin sets the three URLs; QA opens each of them |
+| #294: every page in five languages shows the GitHub link in the header and the author line in the footer | `--check`: every page's header links `https://github.com/kyukhin/dict-app` with the inline mark and an accessible name, and its footer has the author line of its language; QA: the link at 390 px and 1280 px, light and dark, top right and top left in Arabic |
 
 ## Open questions
 
@@ -84,3 +88,4 @@ None.
 - 2026-11-09: First draft. kyukhin: the site lives in `site/` and deploys with GitHub Actions; 2.0 screenshots from the start; support by email and Telegram; the drill and grammar are the app's features, with Greek as the first language, not a "Greek" block.
 - 2026-11-09: Approved by kyukhin ("давай делать тестовую версию сайта"). Open question 2 defaulted to `support@libredict.app`; the Telegram link waits for kyukhin.
 - 2026-11-09: Support shows `support@libredict.app` and Telegram `t.me/kyukhin` (kyukhin).
+- 2026-12-01 (#294, kyukhin 2026-11-10; approved by kyukhin on 2026-12-01): a GitHub link with the GitHub mark in the header and the author line "Made by Kirill Yukhin" in the footer, in the five languages; the mark is Octicons' `mark-github` (MIT), inline, in the text colour.

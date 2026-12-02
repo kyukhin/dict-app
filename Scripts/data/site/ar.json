@@ -2,6 +2,7 @@
  "code": "ar", "locale": "ar", "native": "العربية", "dir": "rtl",
  "nav": {"privacy": "الخصوصية", "support": "الدعم"},
  "open_source": "LibreDict مفتوح المصدر (MIT)",
+ "github_label": "LibreDict على GitHub", "author": "من صنع كيريل يوخين",
  "badge_alt": "نزّل من App Store",
  "tagline": "قاموس يعمل دون اتصال ويساعدك على تعلّم الكلمات",
  "intro": "LibreDict قاموس سريع وخفيف للإنجليزية واليونانية والإسبانية والروسية والعربية. ابحث عن كلمة ثم تعلّمها.",
