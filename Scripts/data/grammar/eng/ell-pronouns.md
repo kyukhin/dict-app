@@ -43,6 +43,10 @@ Objects have two forms:
   This present is for you.
 - Τους βλέπω κάθε Σάββατο.
   I see them every Saturday.
+- Τη βλέπεις; Όχι, δεν τη βλέπω.
+  Can you see her? No, I can't see her.
+- Αυτός μένει εδώ, αυτή μένει στην Αθήνα.
+  He lives here, she lives in Athens.
 
 ## Watch out
 

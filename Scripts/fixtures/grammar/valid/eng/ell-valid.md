@@ -41,6 +41,10 @@ genders: masculine, feminine, neuter
   The house is big.
 - Είδα έναν καλό φίλο.
   I saw a good friend.
+- Γράψαμε ένα γράμμα στο σπίτι.
+  We wrote a letter at home.
+- Το καλό σπίτι είναι εδώ.
+  The good house is here.
 
 ## Watch out
 

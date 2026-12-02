@@ -2,7 +2,7 @@
 
 Written by `Scripts/build_grammar.py` (docs/specs/0133-grammar.md, "Build step"); do not edit it. Each topic as the app shows it, in every explanation language, with its forms tables rendered from the Wiktionary word forms. A text marked **not reviewed** has a hash that is not in `Scripts/data/grammar/reviewed.tsv`.
 
-17 topics, 34 texts, 0 not reviewed. Grammar tables 184,320 bytes (dbstat), at most 1,000,000.
+17 topics, 34 texts, 0 not reviewed. Grammar tables 188,416 bytes (dbstat), at most 1,000,000.
 
 ## Greek
 
@@ -14,11 +14,11 @@ Written by `Scripts/build_grammar.py` (docs/specs/0133-grammar.md, "Build step")
 |---|---|---|
 | Rule words | 119 | 111 |
 | Tables | 2 | 2 |
-| Examples | 4 | 4 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `e26e10c0594e` | `332d06a70dcf` |
+| sha256 | `de5e910c170b` | `9001aa48d202` |
 
-Related topics: `ell-articles` Articles and gender
+Related topics: `ell-articles` Articles, gender and cases
 
 Example words in no Greek A1 or A2 list: none.
 
@@ -84,6 +84,12 @@ The diaeresis, *διαλυτικά*, shows that two vowels are said apart, not a
   Would you like tea or coffee?
 - Αυτό το προϊόν είναι ευρωπαϊκό.
   This product is European.
+- Πότε πίνεις καφέ; Μόνο το πρωί, ποτέ το βράδυ.
+  When do you drink coffee? Only in the morning, never in the evening.
+- Η Άννα μένει στην Αγγλία.
+  Anna lives in England.
+- Το ρολόι είναι στον τοίχο.
+  The clock is on the wall.
 
 #### Watch out
 
@@ -152,56 +158,68 @@ The diaeresis, *διαλυτικά*, shows that two vowels are said apart, not a
   Хочешь чаю или кофе?
 - Αυτό το προϊόν είναι ευρωπαϊκό.
   Это европейский товар.
+- Πότε πίνεις καφέ; Μόνο το πρωί, ποτέ το βράδυ.
+  Когда ты пьёшь кофе? Только утром, вечером никогда.
+- Η Άννα μένει στην Αγγλία.
+  Анна живёт в Англии.
+- Το ρολόι είναι στον τοίχο.
+  Часы на стене.
 
 #### Watch out
 
 - Односложные слова пишутся без ударения: *και*, *το*, *θα*. Исключения: *ή*, «или», и вопросительные *πού* и *πώς*. Слова, написанные целиком заглавными, тоже пишутся без ударения: *ΑΘΗΝΑ*. Вопросительный знак выглядит как точка с запятой: *Πού μένεις;*, «где ты живёшь?»
 - Безударное ο читается как «о», а не как «а» в русском «молоко»: *το νερό* звучит «то нэро́». А ε всегда «э»: *μένω* звучит «мэ́но».
 
-### A1 · 2. Articles and gender
+### A1 · 2. Articles, gender and cases
 
 `ell-articles` · reviewed
 
 | | eng | rus |
 |---|---|---|
-| Rule words | 118 | 120 |
-| Tables | 2 | 2 |
-| Examples | 5 | 5 |
+| Rule words | 131 | 144 |
+| Tables | 3 | 3 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `88d0b793aea8` | `a4afe6b1b3e9` |
+| sha256 | `02e677f7a0c1` | `1f70feec4c87` |
 
 Words:
 - ο: the (Greek – English (FreeDict))
 - το: the, it (Greek – English (FreeDict))
 - ένας: a, an, one (Greek – English (FreeDict))
+- φίλος: buddy, brother, chum, crony, pal, sidekick (Greek – English (WordNet)); friend, buddy, mate (Greek – English (FreeDict))
 
-Related topics: `ell-noun-endings` Noun endings: nominative and accusative, `ell-se-prepositions` σε + article and basic prepositions
+Related topics: `ell-noun-endings` Noun endings: nominative and accusative, `ell-se-prepositions` σε + article and basic prepositions, `ell-possessives` Possessives
 
 Classes: noun.
 
 Example words in no Greek A1 or A2 list: none.
 
-#### English: Articles and gender
+#### English: Articles, gender and cases
 
-Every Greek noun is masculine, feminine or neuter, and its article in the singular shows which: *ο δρόμος*, *η πόρτα*, *το σπίτι*. Learn each noun with its article.
+Every Greek noun is masculine, feminine or neuter, and its article in the singular shows which: *ο δρόμος*, *η πόρτα*, *το σπίτι*. Learn each noun with its article. Typical endings: masculine -ος, -ας, -ης; feminine -α, -η; neuter -ο, -ι, -μα.
 
-The ending is a good guide:
-- masculine: -ος, -ας, -ης: *ο φίλος*, *ο πατέρας*, *ο μαθητής*;
-- feminine: -α, -η: *η μητέρα*, *η κόρη*;
-- neuter: -ο, -ι, -μα: *το βιβλίο*, *το παιδί*, *το όνομα*.
+*ένας*, *μία*, *ένα* means both "a" and "one", and has no plural: *Έχω φίλους*, I have friends.
 
-The article changes with the noun. Use the nominative for the subject and after *είμαι*: *Η Άννα είναι γιατρός*. Use the accusative for the object and after most prepositions: *Ο Νίκος ξέρει τον Πέτρο*, Nikos knows Petros.
+The four cases show the noun's job in the sentence:
+- the nominative, for the subject and after *είμαι*: *Ο Νίκος μένει εδώ*;
+- the accusative, for the object and after most prepositions: *Ξέρω τον Νίκο*, *στο σπίτι*;
+- the genitive, for the owner, after the thing: *το σπίτι του Νίκου*, Nikos's house;
+- the vocative, for calling someone: *Νίκο!*
 
-*ένας*, *μία*, *ένα* means both "a" and "one". In the plural there is no "a": *Έχω φίλους*, I have friends.
+At A1 you form the nominative and accusative (see Noun endings); most genitive endings come at A2.
 
 **The: ο, η, το**
 
 | | Masculine | Feminine | Neuter |
 |---|---|---|---|
 | Nominative singular | ο | η | το |
+| Genitive singular | του | της | του |
 | Accusative singular | τον | τη / την | το |
+| Vocative singular | no article | no article | no article |
 | Nominative plural | οι | οι | τα |
+| Genitive plural | των | των | των |
 | Accusative plural | τους | τις | τα |
+| Vocative plural | no article | no article | no article |
 
 **A, one: ένας, μία, ένα**
 
@@ -210,45 +228,68 @@ The article changes with the noun. Use the nominative for the subject and after 
 | Nominative | ένας | μία / μια | ένα |
 | Accusative | έναν | μία / μια | ένα |
 
+**One noun: φίλος, friend**
+
+<!-- forms words=φίλος pos=noun rows=nominative.singular,genitive.singular,accusative.singular,vocative.singular,nominative.plural,genitive.plural,accusative.plural,vocative.plural -->
+| | φίλος |
+|---|---|
+| Nominative singular | φίλος |
+| Genitive singular | φίλου |
+| Accusative singular | φίλο |
+| Vocative singular | φίλε |
+| Nominative plural | φίλοι |
+| Genitive plural | φίλων |
+| Accusative plural | φίλους |
+| Vocative plural | φίλοι |
+
 #### Examples
 
 - Η Άννα έχει έναν σκύλο και μια γάτα.
   Anna has a dog and a cat.
-- Ο καφές είναι κρύος.
-  The coffee is cold.
-- Οι γονείς μου μένουν στην Κρήτη.
-  My parents live in Crete.
-- Ξέρεις τη Μαρία;
-  Do you know Maria?
-- Θέλω ένα νερό, παρακαλώ.
-  I'd like a water, please.
+- Ξέρεις τον αδερφό μου;
+  Do you know my brother?
+- Οι γάτες δεν αγαπάνε τους σκύλους.
+  Cats don't like dogs.
+- Αυτό είναι το αυτοκίνητο του πατέρα μου.
+  This is my father's car.
+- Το σπίτι της γιαγιάς μου είναι στο χωριό.
+  My grandmother's house is in the village.
+- Γιάννη, έλα εδώ!
+  Yannis, come here!
+- Τι κάνεις, φίλε μου;
+  How are you, my friend?
 
 #### Watch out
 
-- -ος is not always masculine: *η οδός*, *η Ρόδος*; *το λάθος*, *το μέρος*, *το μέγεθος*. Trust the article, not the ending.
 - Names take the article too: *Η Μαρία μένει εδώ*, not ~~Μαρία μένει εδώ~~. And *την* keeps its ν only before a vowel and before κ, π, τ, ξ, ψ, μπ, ντ, γκ, τσ, τζ: *την Άννα*, *την πόρτα*, but *τη Μαρία*. *τον* and *έναν* always keep it.
+- Call a person in the vocative: *Νίκο!*, not ~~Νίκος!~~ Most masculine names just drop the -ς: *Κώστα!*, *Γιάννη!* Other nouns in -ος take -ε: *φίλε*, *κύριε*. Feminine and neuter words keep their form: *Μαρία!*, *παιδιά!*
 
-#### Russian: Артикли и род
+#### Russian: Артикли, род и падежи
 
-Каждое греческое существительное мужского, женского или среднего рода, и это показывает артикль единственного числа: *ο δρόμος*, *η πόρτα*, *το σπίτι*. Учите слово с артиклем.
+Каждое греческое существительное мужского, женского или среднего рода, и это показывает артикль единственного числа: *ο δρόμος*, *η πόρτα*, *το σπίτι*. Учите слово с артиклем: *το πρόβλημα* среднего рода, хотя «проблема» женского. Окончание подсказывает род: мужской -ος, -ας, -ης; женский -α, -η; средний -ο, -ι, -μα.
 
-Окончание подсказывает род:
-- мужской: -ος, -ας, -ης: *ο φίλος*, *ο πατέρας*, *ο μαθητής*;
-- женский: -α, -η: *η μητέρα*, *η κόρη*;
-- средний: -ο, -ι, -μα: *το βιβλίο*, *το παιδί*, *το όνομα*.
+*ένας*, *μία*, *ένα* значит «один» и служит неопределённым артиклем; во множественном числе его нет: *Έχω φίλους*, «у меня есть друзья».
 
-Артикль изменяется вместе с существительным. Именительный падеж нужен для подлежащего и после *είμαι*: *Η Άννα είναι γιατρός* (в русском бывает творительный: «была врачом»). Винительный нужен для дополнения и после большинства предлогов: *Ο Νίκος ξέρει τον Πέτρο*, «Никос знает Петроса».
+Четыре падежа показывают роль слова в предложении:
+- именительный — подлежащее и слово после *είμαι*: *Ο Νίκος μένει εδώ*;
+- винительный — дополнение и слово после большинства предлогов: *Ξέρω τον Νίκο*, *στο σπίτι*;
+- родительный — владелец, после предмета: *το σπίτι του Νίκου*, «дом Никоса»;
+- звательный — обращение, без артикля: *Νίκο!*, «Никос!» Мужские имена обычно просто теряют -ς (*Κώστα!*, *Γιάννη!*), а другие существительные на -ος получают -ε: *φίλε*, *κύριε*.
 
-*ένας*, *μία*, *ένα* значит «один» и служит неопределённым артиклем, которого в русском нет. Во множественном числе его нет и в греческом: *Έχω φίλους*, «у меня есть друзья».
+На уровне A1 нужно уметь образовать именительный и винительный (см. «Окончания существительных»); родительный большинства существительных — на A2.
 
 **Определённый артикль: ο, η, το**
 
 | | Мужской род | Женский род | Средний род |
 |---|---|---|---|
 | Именительный, ед. ч. | ο | η | το |
+| Родительный, ед. ч. | του | της | του |
 | Винительный, ед. ч. | τον | τη / την | το |
+| Звательный, ед. ч. | без артикля | без артикля | без артикля |
 | Именительный, мн. ч. | οι | οι | τα |
+| Родительный, мн. ч. | των | των | των |
 | Винительный, мн. ч. | τους | τις | τα |
+| Звательный, мн. ч. | без артикля | без артикля | без артикля |
 
 **Неопределённый артикль: ένας, μία, ένα**
 
@@ -257,22 +298,40 @@ The article changes with the noun. Use the nominative for the subject and after 
 | Именительный | ένας | μία / μια | ένα |
 | Винительный | έναν | μία / μια | ένα |
 
+**Одно существительное: φίλος, друг**
+
+<!-- forms words=φίλος pos=noun rows=nominative.singular,genitive.singular,accusative.singular,vocative.singular,nominative.plural,genitive.plural,accusative.plural,vocative.plural -->
+| | φίλος |
+|---|---|
+| Именительный, ед. ч. | φίλος |
+| Родительный, ед. ч. | φίλου |
+| Винительный, ед. ч. | φίλο |
+| Звательный, ед. ч. | φίλε |
+| Именительный, мн. ч. | φίλοι |
+| Родительный, мн. ч. | φίλων |
+| Винительный, мн. ч. | φίλους |
+| Звательный, мн. ч. | φίλοι |
+
 #### Examples
 
 - Η Άννα έχει έναν σκύλο και μια γάτα.
   У Анны есть собака и кошка.
-- Ο καφές είναι κρύος.
-  Кофе холодный.
-- Οι γονείς μου μένουν στην Κρήτη.
-  Мои родители живут на Крите.
-- Ξέρεις τη Μαρία;
-  Ты знаешь Марию?
-- Θέλω ένα νερό, παρακαλώ.
-  Мне бутылку воды, пожалуйста.
+- Ξέρεις τον αδερφό μου;
+  Ты знаешь моего брата?
+- Οι γάτες δεν αγαπάνε τους σκύλους.
+  Кошки не любят собак.
+- Αυτό είναι το αυτοκίνητο του πατέρα μου.
+  Это машина моего отца.
+- Το σπίτι της γιαγιάς μου είναι στο χωριό.
+  Дом моей бабушки в деревне.
+- Γιάννη, έλα εδώ!
+  Яннис, иди сюда!
+- Τι κάνεις, φίλε μου;
+  Как дела, друг мой?
 
 #### Watch out
 
-- Определяйте род по артиклю, а не по окончанию и не по русскому слову. На -ος бывают слова женского и среднего рода: *η οδός*, *η Ρόδος*; *το λάθος*, *το μέρος*, *το μέγεθος*. А *το πρόβλημα* среднего рода, хотя «проблема» женского. Не совпадают и самые частые слова: *το νερό*, «вода»; *η θάλασσα*, «море».
+- Падежей четыре, а не шесть: после *σε*, *με*, *από* и других предлогов стоит винительный там, где в русском предложный, творительный или родительный: *στο σπίτι*, «в доме»; *με τον φίλο μου*, «с другом»; *από τον φίλο μου*, «от друга».
 - В русском артиклей нет, а в греческом артикль стоит даже перед именем: *Η Μαρία μένει εδώ*, не ~~Μαρία μένει εδώ~~. *την* сохраняет ν только перед гласной и перед κ, π, τ, ξ, ψ, μπ, ντ, γκ, τσ, τζ: *την Άννα*, *την πόρτα*, но *τη Μαρία*. *τον* и *έναν* всегда пишутся с ν.
 
 ### A1 · 3. Noun endings: nominative and accusative
@@ -281,11 +340,11 @@ The article changes with the noun. Use the nominative for the subject and after 
 
 | | eng | rus |
 |---|---|---|
-| Rule words | 116 | 115 |
+| Rule words | 119 | 121 |
 | Tables | 3 | 3 |
-| Examples | 5 | 5 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `f876c1cbb5e0` | `a25cd96124fd` |
+| sha256 | `f55a577f28a7` | `2ce5ca489d6b` |
 
 Words:
 - δρόμος: road, route (Greek – English (WordNet)); road, way (Greek – English (FreeDict))
@@ -297,7 +356,7 @@ Words:
 - σπίτι: home, place (Greek – English (WordNet)); house, home, habitation (Greek – English (FreeDict))
 - όνομα: appellation, denomination, designation, appellative (Greek – English (WordNet)); name (Greek – English (FreeDict))
 
-Related topics: `ell-articles` Articles and gender, `ell-adjectives` Adjective agreement
+Related topics: `ell-articles` Articles, gender and cases, `ell-adjectives` Adjective agreement
 
 Classes: noun.
 
@@ -305,7 +364,7 @@ Example words in no Greek A1 or A2 list: none.
 
 #### English: Noun endings: nominative and accusative
 
-A noun changes its ending with case and number. At A1 you need two cases: the nominative for the subject, and the accusative for the object and after most prepositions: *Ο φίλος μου μένει εδώ*, but *Περιμένω τον φίλο μου*.
+A noun changes its ending with case and number. At A1 you form two of the four cases, the nominative and the accusative: *Ο φίλος μου μένει εδώ*, but *Περιμένω τον φίλο μου*. What each case does is in Articles, gender and cases.
 
 - Masculine nouns drop the -ς in the accusative singular: *ο φίλος*, *τον φίλο*; *ο πατέρας*, *τον πατέρα*. In the plural, -ος becomes -οι and -ους; -ας and -ης become -ες.
 - Most feminine and all neuter nouns look the same in both cases; only the feminine article changes: *η γυναίκα*, *τη γυναίκα*.
@@ -353,6 +412,10 @@ A noun changes its ending with case and number. At A1 you need two cases: the no
   The students are reading their books.
 - Τα σπίτια εδώ είναι μικρά.
   The houses here are small.
+- Ξέρεις τον δρόμο για το κέντρο;
+  Do you know the way to the centre?
+- Τα παιδιά περιμένουν τους φίλους τους.
+  The children are waiting for their friends.
 
 #### Watch out
 
@@ -361,7 +424,7 @@ A noun changes its ending with case and number. At A1 you need two cases: the no
 
 #### Russian: Окончания существительных: именительный и винительный падежи
 
-Существительное меняет окончание по падежам и числам. В греческом четыре падежа, на уровне A1 нужны два: именительный для подлежащего и винительный для дополнения и после большинства предлогов: *Ο φίλος μου μένει εδώ*, но *Περιμένω τον φίλο μου*.
+Существительное меняет окончание по падежам и числам. В греческом четыре падежа, на уровне A1 нужно уметь образовать два, именительный и винительный: *Ο φίλος μου μένει εδώ*, но *Περιμένω τον φίλο μου*. Для чего нужен каждый падеж, рассказано в теме «Артикли, род и падежи».
 
 - Мужской род теряет -ς в винительном падеже единственного числа: *ο φίλος*, *τον φίλο*; *ο πατέρας*, *τον πατέρα*. Во множественном числе -ος даёт -οι и -ους, а -ας и -ης дают -ες.
 - У большинства слов женского рода и у среднего именительный и винительный совпадают; артикль меняется только у женского: *η γυναίκα*, *τη γυναίκα*.
@@ -409,6 +472,10 @@ A noun changes its ending with case and number. At A1 you need two cases: the no
   Ученики читают свои книги.
 - Τα σπίτια εδώ είναι μικρά.
   Дома здесь маленькие.
+- Ξέρεις τον δρόμο για το κέντρο;
+  Ты знаешь дорогу в центр?
+- Τα παιδιά περιμένουν τους φίλους τους.
+  Дети ждут своих друзей.
 
 #### Watch out
 
@@ -423,9 +490,9 @@ A noun changes its ending with case and number. At A1 you need two cases: the no
 |---|---|---|
 | Rule words | 93 | 85 |
 | Tables | 2 | 2 |
-| Examples | 5 | 5 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `5fa8126bf1cf` | `c728ba7d3809` |
+| sha256 | `7e2f2b633a62` | `d75043e774f5` |
 
 Words:
 - καλός: good (Greek – English (WordNet)); good (Greek – English (FreeDict))
@@ -479,6 +546,10 @@ Masculine adjectives change like masculine nouns in -ος: *τον καλό φί
   The red shoes are expensive.
 - Θέλω έναν μεγάλο καφέ, παρακαλώ.
   I'd like a large coffee, please.
+- Η θάλασσα είναι κρύα σήμερα.
+  The sea is cold today.
+- Έχω δύο καλούς φίλους στη Θεσσαλονίκη.
+  I have two good friends in Thessaloniki.
 
 #### Watch out
 
@@ -527,6 +598,10 @@ Masculine adjectives change like masculine nouns in -ος: *τον καλό φί
   Красные туфли дорогие.
 - Θέλω έναν μεγάλο καφέ, παρακαλώ.
   Мне большой кофе, пожалуйста.
+- Η θάλασσα είναι κρύα σήμερα.
+  Море сегодня холодное.
+- Έχω δύο καλούς φίλους στη Θεσσαλονίκη.
+  У меня два хороших друга в Салониках.
 
 #### Watch out
 
@@ -541,9 +616,9 @@ Masculine adjectives change like masculine nouns in -ος: *τον καλό φί
 |---|---|---|
 | Rule words | 98 | 83 |
 | Tables | 1 | 1 |
-| Examples | 5 | 5 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `0435456ab3f3` | `79edddecbd51` |
+| sha256 | `6d35f5939447` | `99a1192b399f` |
 
 Words:
 - εγώ: I, ego (Greek – English (FreeDict))
@@ -593,6 +668,10 @@ Objects have two forms:
   This present is for you.
 - Τους βλέπω κάθε Σάββατο.
   I see them every Saturday.
+- Τη βλέπεις; Όχι, δεν τη βλέπω.
+  Can you see her? No, I can't see her.
+- Αυτός μένει εδώ, αυτή μένει στην Αθήνα.
+  He lives here, she lives in Athens.
 
 #### Watch out
 
@@ -636,6 +715,10 @@ Objects have two forms:
   Этот подарок для тебя.
 - Τους βλέπω κάθε Σάββατο.
   Я вижу их каждую субботу.
+- Τη βλέπεις; Όχι, δεν τη βλέπω.
+  Ты её видишь? Нет, не вижу.
+- Αυτός μένει εδώ, αυτή μένει στην Αθήνα.
+  Он живёт здесь, а она в Афинах.
 
 #### Watch out
 
@@ -650,9 +733,9 @@ Objects have two forms:
 |---|---|---|
 | Rule words | 88 | 87 |
 | Tables | 2 | 2 |
-| Examples | 5 | 5 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `3d80dee9147f` | `429e70e7d306` |
+| sha256 | `12a5edfd8a81` | `e7d3f6f877c7` |
 
 Words:
 - σου: your (Greek – English (FreeDict))
@@ -701,6 +784,10 @@ For "mine", "yours" and the others, use *δικός* with the short word. *δι�
   Whose book is this? It's mine.
 - Το όνομά μου είναι Πέτρος.
   My name is Petros.
+- Η Μαρία δεν βρίσκει το κινητό της.
+  Maria can't find her phone.
+- Η τσάντα μου είναι μαύρη, η δική σου είναι κόκκινη.
+  My bag is black, yours is red.
 
 #### Watch out
 
@@ -746,6 +833,10 @@ For "mine", "yours" and the others, use *δικός* with the short word. *δι�
   Чья это книга? Моя.
 - Το όνομά μου είναι Πέτρος.
   Меня зовут Петрос.
+- Η Μαρία δεν βρίσκει το κινητό της.
+  Мария не может найти свой телефон.
+- Η τσάντα μου είναι μαύρη, η δική σου είναι κόκκινη.
+  Моя сумка чёрная, твоя красная.
 
 #### Watch out
 
@@ -758,11 +849,11 @@ For "mine", "yours" and the others, use *δικός* with the short word. *δι�
 
 | | eng | rus |
 |---|---|---|
-| Rule words | 97 | 87 |
+| Rule words | 122 | 87 |
 | Tables | 1 | 1 |
-| Examples | 5 | 5 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `d9e390a6e0fe` | `9a2aa7a2be06` |
+| sha256 | `8532b8a426a3` | `01191628e8f2` |
 
 Words:
 - είμαι: be (Greek – English (WordNet)); be, exist (Greek – English (FreeDict))
@@ -781,6 +872,8 @@ Example words in no Greek A1 or A2 list: none.
 *είμαι* says who, what, where or how someone is: *Είμαι δασκάλα*, I'm a teacher; *Είμαστε στο σπίτι*, We're at home; *Είσαι καλά;*, Are you OK?
 
 *έχω* is for what you have, also family and time: *Έχω έναν αδερφό*, I have a brother; *Έχεις χρόνο;*, Do you have time?
+
+For "there is" and "there are", use *υπάρχει* and *υπάρχουν*, or in everyday speech *έχει*: *Έχει φαρμακείο εδώ κοντά;*, Is there a pharmacy near here?
 
 Neither verb has an aorist. Their past is *ήμουν* and *είχα*, and their future *θα είμαι* and *θα έχω*.
 
@@ -808,6 +901,10 @@ Neither verb has an aorist. Their past is *ήμουν* and *είχα*, and their
   We have two children, a son and a daughter.
 - Έχεις χρόνο αύριο;
   Do you have time tomorrow?
+- Είστε κουρασμένοι; Ναι, λίγο.
+  Are you tired? Yes, a little.
+- Δεν έχω λεφτά μαζί μου.
+  I don't have any money on me.
 
 #### Watch out
 
@@ -848,11 +945,15 @@ Neither verb has an aorist. Their past is *ήμουν* and *είχα*, and their
   У нас двое детей, сын и дочь.
 - Έχεις χρόνο αύριο;
   У тебя есть время завтра?
+- Είστε κουρασμένοι; Ναι, λίγο.
+  Вы устали? Да, немного.
+- Δεν έχω λεφτά μαζί μου.
+  У меня нет с собой денег.
 
 #### Watch out
 
 - В отличие от русского, *είμαι* в настоящем времени не пропускают: «я врач» будет *Είμαι γιατρός*, не ~~Εγώ γιατρός~~; «Анна дома» будет *Η Άννα είναι στο σπίτι*.
-- «У меня есть» по-гречески *έχω*: *Έχω αυτοκίνητο*, «у меня есть машина». А «есть» в значении «имеется» будет *υπάρχει*: *Υπάρχει φαρμακείο εδώ κοντά;*, «здесь рядом есть аптека?» Возраст говорят через *είμαι*: «мне двадцать лет» будет *Είμαι είκοσι χρονών*.
+- «У меня есть» по-гречески *έχω*: *Έχω αυτοκίνητο*, «у меня есть машина». А «есть» в значении «имеется» будет *υπάρχει*: *Υπάρχει φαρμακείο εδώ κοντά;*, «здесь рядом есть аптека?» В разговорной речи говорят и *έχει*: *Έχει φαρμακείο εδώ κοντά;* Возраст говорят через *είμαι*: «мне двадцать лет» будет *Είμαι είκοσι χρονών*.
 
 ### A1 · 8. Present tense: first conjugation
 
@@ -862,9 +963,9 @@ Neither verb has an aorist. Their past is *ήμουν* and *είχα*, and their
 |---|---|---|
 | Rule words | 93 | 82 |
 | Tables | 1 | 1 |
-| Examples | 5 | 5 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `6fd69a675c68` | `5e91c1a7dfaf` |
+| sha256 | `7cce95588489` | `dde91f6699d2` |
 
 Words:
 - γράφω: read, say (Greek – English (WordNet)); write (Greek – English (FreeDict))
@@ -912,6 +1013,10 @@ A Greek verb is listed in its "I" form: *γράφω* is "I write", and the dicti
   The children are playing in the park.
 - Πού δουλεύετε;
   Where do you work?
+- Κάθε πρωί πίνουμε καφέ και διαβάζουμε τις ειδήσεις.
+  Every morning we drink coffee and read the news.
+- Το λεωφορείο φεύγει στις οχτώ.
+  The bus leaves at eight.
 
 #### Watch out
 
@@ -954,6 +1059,10 @@ A Greek verb is listed in its "I" form: *γράφω* is "I write", and the dicti
   Дети играют в парке.
 - Πού δουλεύετε;
   Где вы работаете?
+- Κάθε πρωί πίνουμε καφέ και διαβάζουμε τις ειδήσεις.
+  Каждое утро мы пьём кофе и читаем новости.
+- Το λεωφορείο φεύγει στις οχτώ.
+  Автобус уходит в восемь.
 
 #### Watch out
 
@@ -968,9 +1077,9 @@ A Greek verb is listed in its "I" form: *γράφω* is "I write", and the dicti
 |---|---|---|
 | Rule words | 87 | 79 |
 | Tables | 1 | 1 |
-| Examples | 5 | 5 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `0287f823ee11` | `533365101d23` |
+| sha256 | `53f6b503f0e9` | `5724f2c45673` |
 
 Words:
 - αγαπάω: cherish, love (Greek – English (FreeDict))
@@ -1018,6 +1127,10 @@ A verb listed in -ώ can belong to either group, so learn it with its "you" form
   My grandmother lives in Crete.
 - Πεινάτε, παιδιά;
   Are you hungry, kids?
+- Όταν δεν καταλαβαίνουμε, ρωτάμε τον δάσκαλο.
+  When we don't understand, we ask the teacher.
+- Οδηγείς εσύ ή οδηγώ εγώ;
+  Are you driving, or am I?
 
 #### Watch out
 
@@ -1058,6 +1171,10 @@ A verb listed in -ώ can belong to either group, so learn it with its "you" form
   Моя бабушка живёт на Крите.
 - Πεινάτε, παιδιά;
   Дети, хотите есть?
+- Όταν δεν καταλαβαίνουμε, ρωτάμε τον δάσκαλο.
+  Когда мы не понимаем, мы спрашиваем учителя.
+- Οδηγείς εσύ ή οδηγώ εγώ;
+  Ты поведёшь или я?
 
 #### Watch out
 
@@ -1072,9 +1189,9 @@ A verb listed in -ώ can belong to either group, so learn it with its "you" form
 |---|---|---|
 | Rule words | 104 | 92 |
 | Tables | 1 | 1 |
-| Examples | 5 | 5 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `1d256b3d8f73` | `043dd6f97534` |
+| sha256 | `b5b39ae5b92d` | `db071c6f0b9c` |
 
 Words:
 - δεν: not (Greek – English (FreeDict))
@@ -1130,6 +1247,10 @@ Other questions start with a question word, usually followed by the verb: *Πο�
   Why aren't you eating? I'm not hungry.
 - Πότε αρχίζει το μάθημα;
   When does the lesson start?
+- Πόσο κάνει αυτό;
+  How much is this?
+- Μην ξεχάσεις τα κλειδιά σου!
+  Don't forget your keys!
 
 #### Watch out
 
@@ -1174,11 +1295,15 @@ Other questions start with a question word, usually followed by the verb: *Πο�
   Почему ты не ешь? Я не голоден.
 - Πότε αρχίζει το μάθημα;
   Когда начинается урок?
+- Πόσο κάνει αυτό;
+  Сколько это стоит?
+- Μην ξεχάσεις τα κλειδιά σου!
+  Не забудь ключи!
 
 #### Watch out
 
 - *πού* с ударением спрашивает «где»: *Πού είσαι;* Без ударения *που* значит «который»: *ο φίλος που μένει εδώ*, «друг, который живёт здесь».
-- Двойное отрицание, как в русском: *Δεν ξέρω τίποτα*, «я ничего не знаю»; *Δεν πίνω ποτέ καφέ*, «я никогда не пью кофе». Но «не» без глагола будет *όχι*: *όχι καφέ*, не ~~δεν καφέ~~.
+- Двойное отрицание, как в русском: *Δεν ξέρω τίποτα*, «я ничего не знаю»; *Δεν πίνω ποτέ καφέ*, «я никогда не пью кофе». Но «не» без глагола будет *όχι*: *όχι καφέ*, не ~~δεν καφέ~~. После отрицания родительного падежа нет: «нет времени» будет *Δεν έχω χρόνο*, с винительным, как и *Έχω χρόνο*.
 
 ### A1 · 11. σε + article and basic prepositions
 
@@ -1188,16 +1313,16 @@ Other questions start with a question word, usually followed by the verb: *Πο�
 |---|---|---|
 | Rule words | 99 | 109 |
 | Tables | 1 | 1 |
-| Examples | 5 | 5 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `79c92f40b2fb` | `ae4b358a3cc3` |
+| sha256 | `b93a445177b1` | `f5f7fa752c89` |
 
 Words:
 - σε: at, in, to, on, along (Greek – English (FreeDict))
 - από: from, off, than (Greek – English (FreeDict))
 - με: with (Greek – English (FreeDict))
 
-Related topics: `ell-articles` Articles and gender
+Related topics: `ell-articles` Articles, gender and cases
 
 Example words in no Greek A1 or A2 list: none.
 
@@ -1231,6 +1356,10 @@ After all four, the noun and its article are in the accusative: *από τον �
   I'm buying flowers for my grandmother.
 - Το μάθημα αρχίζει στις εννιά.
   The lesson starts at nine.
+- Δίνω το βιβλίο στον Πέτρο.
+  I'm giving the book to Petros.
+- Μιλάμε για τις διακοπές μας.
+  We're talking about our holiday.
 
 #### Watch out
 
@@ -1267,6 +1396,10 @@ After all four, the noun and its article are in the accusative: *από τον �
   Я покупаю цветы бабушке.
 - Το μάθημα αρχίζει στις εννιά.
   Урок начинается в девять.
+- Δίνω το βιβλίο στον Πέτρο.
+  Я даю книгу Петросу.
+- Μιλάμε για τις διακοπές μας.
+  Мы говорим о нашем отпуске.
 
 #### Watch out
 
@@ -1281,9 +1414,9 @@ After all four, the noun and its article are in the accusative: *από τον �
 |---|---|---|
 | Rule words | 119 | 117 |
 | Tables | 3 | 3 |
-| Examples | 5 | 5 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `1f93f49dd26b` | `152845a93056` |
+| sha256 | `9f60a35b85f4` | `e60752e91b12` |
 
 Words:
 - ένας: a, an, one (Greek – English (FreeDict))
@@ -1291,7 +1424,7 @@ Words:
 - τρία: three (Greek – English (FreeDict))
 - ώρα: clock time, time (Greek – English (WordNet)); hour, o'clock, time (Greek – English (FreeDict))
 
-Related topics: `ell-articles` Articles and gender
+Related topics: `ell-articles` Articles, gender and cases
 
 Example words in no Greek A1 or A2 list: none.
 
@@ -1370,6 +1503,10 @@ For dates, the month is in the genitive and the number takes the article, as wit
   We'd like two coffees and a water.
 - Τα γενέθλιά μου είναι στις δώδεκα Μαΐου.
   My birthday is on the twelfth of May.
+- Το μάθημα τελειώνει στη μία και μισή.
+  The lesson ends at half past one.
+- Ένα εισιτήριο κοστίζει δεκαπέντε ευρώ.
+  A ticket costs fifteen euros.
 
 #### Watch out
 
@@ -1451,6 +1588,10 @@ For dates, the month is in the genitive and the number takes the article, as wit
   Нам два кофе и бутылку воды.
 - Τα γενέθλιά μου είναι στις δώδεκα Μαΐου.
   Мой день рождения двенадцатого мая.
+- Το μάθημα τελειώνει στη μία και μισή.
+  Урок заканчивается в половине второго.
+- Ένα εισιτήριο κοστίζει δεκαπέντε ευρώ.
+  Билет стоит пятнадцать евро.
 
 #### Watch out
 
@@ -1465,9 +1606,9 @@ For dates, the month is in the genitive and the number takes the article, as wit
 |---|---|---|
 | Rule words | 102 | 120 |
 | Tables | 1 | 1 |
-| Examples | 5 | 5 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `acc4f3c456b1` | `131700f68b8d` |
+| sha256 | `226090c26d9c` | `1425fff15a14` |
 
 Words:
 - γράφω: read, say (Greek – English (WordNet)); write (Greek – English (FreeDict))
@@ -1516,6 +1657,10 @@ The stress moves back to the third syllable from the end. When a form has only t
   In the summer Nikos worked in a taverna.
 - Μιλήσαμε στο τηλέφωνο χθες το βράδυ.
   We talked on the phone last night.
+- Πλήρωσες τον λογαριασμό; Ναι, τον πλήρωσα.
+  Did you pay the bill? Yes, I paid it.
+- Ποιος άνοιξε την πόρτα;
+  Who opened the door?
 
 #### Watch out
 
@@ -1558,6 +1703,10 @@ The stress moves back to the third syllable from the end. When a form has only t
   Летом Никос работал в таверне.
 - Μιλήσαμε στο τηλέφωνο χθες το βράδυ.
   Вчера вечером мы поговорили по телефону.
+- Πλήρωσες τον λογαριασμό; Ναι, τον πλήρωσα.
+  Ты оплатил счёт? Да, оплатил.
+- Ποιος άνοιξε την πόρτα;
+  Кто открыл дверь?
 
 #### Watch out
 
@@ -1572,9 +1721,9 @@ The stress moves back to the third syllable from the end. When a form has only t
 |---|---|---|
 | Rule words | 119 | 104 |
 | Tables | 2 | 2 |
-| Examples | 5 | 5 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `a5b821c81c9d` | `54c57600230f` |
+| sha256 | `d2012d38f0c5` | `5c8d885973aa` |
 
 Words:
 - πηγαίνω: belong, go (Greek – English (WordNet)); go, travel, drive, ride, be off to (Greek – English (FreeDict))
@@ -1730,6 +1879,10 @@ Some of the most common verbs have an aorist stem you learn by heart. The ending
   We ate fish and drank a little wine.
 - Βρήκα τα κλειδιά μου!
   I found my keys!
+- Πότε ήρθατε στην Ελλάδα;
+  When did you come to Greece?
+- Πήρα ένα ταξί για το αεροδρόμιο.
+  I took a taxi to the airport.
 
 #### Watch out
 
@@ -1795,6 +1948,10 @@ Some of the most common verbs have an aorist stem you learn by heart. The ending
   Мы поели рыбы и выпили немного вина.
 - Βρήκα τα κλειδιά μου!
   Я нашёл ключи!
+- Πότε ήρθατε στην Ελλάδα;
+  Когда вы приехали в Грецию?
+- Πήρα ένα ταξί για το αεροδρόμιο.
+  Я взял такси до аэропорта.
 
 #### Watch out
 
@@ -1809,9 +1966,9 @@ Some of the most common verbs have an aorist stem you learn by heart. The ending
 |---|---|---|
 | Rule words | 114 | 119 |
 | Tables | 2 | 2 |
-| Examples | 5 | 5 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `182d8a9b2d43` | `80db9707017b` |
+| sha256 | `217da7fd7a51` | `4995ae1e3f2c` |
 
 Words:
 - θα: will, could, going to, shall, would (Greek – English (FreeDict))
@@ -1870,6 +2027,10 @@ Verbs with an irregular aorist have their own simple forms: *θα πάω*, *θα
   I'll call you in the afternoon.
 - Δεν θα έρθω το βράδυ, έχω δουλειά.
   I won't come in the evening, I'm busy.
+- Θα μείνουμε στην Κρήτη δύο εβδομάδες.
+  We'll stay in Crete for two weeks.
+- Θα σου γράφω κάθε εβδομάδα.
+  I'll write to you every week.
 
 #### Watch out
 
@@ -1922,6 +2083,10 @@ Verbs with an irregular aorist have their own simple forms: *θα πάω*, *θα
   Я позвоню тебе после обеда.
 - Δεν θα έρθω το βράδυ, έχω δουλειά.
   Вечером я не приду, я занят.
+- Θα μείνουμε στην Κρήτη δύο εβδομάδες.
+  Мы пробудем на Крите две недели.
+- Θα σου γράφω κάθε εβδομάδα.
+  Я буду писать тебе каждую неделю.
 
 #### Watch out
 
@@ -1936,9 +2101,9 @@ Verbs with an irregular aorist have their own simple forms: *θα πάω*, *θα
 |---|---|---|
 | Rule words | 116 | 116 |
 | Tables | 1 | 1 |
-| Examples | 5 | 5 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `8d784e75040a` | `82bbbd2838e4` |
+| sha256 | `a07ee866ef23` | `ea20279db304` |
 
 Words:
 - να: that, should (Greek – English (FreeDict))
@@ -1983,6 +2148,10 @@ For one action, the verb after *να* takes the simple form of the subjunctive (
   What would you like to drink?
 - Να σας βοηθήσω;
   Can I help you?
+- Πρέπει να πάρω τα παιδιά από το σχολείο.
+  I have to pick up the children from school.
+- Θέλεις να πάμε για καφέ;
+  Do you want to go for a coffee?
 
 #### Watch out
 
@@ -2023,6 +2192,10 @@ For one action, the verb after *να* takes the simple form of the subjunctive (
   Что вы будете пить?
 - Να σας βοηθήσω;
   Вам помочь?
+- Πρέπει να πάρω τα παιδιά από το σχολείο.
+  Мне надо забрать детей из школы.
+- Θέλεις να πάμε για καφέ;
+  Хочешь, пойдём выпьем кофе?
 
 #### Watch out
 
@@ -2037,9 +2210,9 @@ For one action, the verb after *να* takes the simple form of the subjunctive (
 |---|---|---|
 | Rule words | 88 | 85 |
 | Tables | 2 | 2 |
-| Examples | 5 | 5 |
+| Examples | 7 | 7 |
 | Watch out | 2 | 2 |
-| sha256 | `8d2dc6503234` | `7afde721e4b2` |
+| sha256 | `dc074d74cb41` | `771fc5a88b44` |
 
 Words:
 - γράφω: read, say (Greek – English (WordNet)); write (Greek – English (FreeDict))
@@ -2091,6 +2264,10 @@ Some common verbs are irregular: *έλα*, *ελάτε*, come; *πες*, *πεί
   Drink a lot of water in the summer.
 - Κλείστε τα κινητά σας, παρακαλώ.
   Please switch off your phones.
+- Άνοιξε το παράθυρο, κάνει ζέστη.
+  Open the window, it's hot.
+- Δες αυτή τη φωτογραφία!
+  Look at this photo!
 
 #### Watch out
 
@@ -2136,6 +2313,10 @@ Some common verbs are irregular: *έλα*, *ελάτε*, come; *πες*, *πεί
   Летом пей много воды.
 - Κλείστε τα κινητά σας, παρακαλώ.
   Выключите, пожалуйста, телефоны.
+- Άνοιξε το παράθυρο, κάνει ζέστη.
+  Открой окно, жарко.
+- Δες αυτή τη φωτογραφία!
+  Посмотри на эту фотографию!
 
 #### Watch out
 
@@ -2148,37 +2329,37 @@ A reviewed text gets a line `<topic id><TAB><sha256><TAB><review date>` in `revi
 
 | Topic | Text | sha256 | Reviewed |
 |---|---|---|---|
-| `ell-alphabet` | eng | `e26e10c0594e96fa2cb9e3a1619f9e3802af9808440f8c90cb0fe96ee70c9306` | 2026-11-08 |
-| `ell-alphabet` | rus | `332d06a70dcf932f7fb16cbfbc71062e847993909533edea43ff75a351b9e063` | 2026-11-08 |
-| `ell-articles` | eng | `88d0b793aea8d2e8e201c1c7a64ed31e6f187e971fb7b2ba5d576157685c344e` | 2026-11-08 |
-| `ell-articles` | rus | `a4afe6b1b3e9b816150a0585274fcfd6920fd1c225d6b97feb663e79e056cbbb` | 2026-11-08 |
-| `ell-noun-endings` | eng | `f876c1cbb5e0d08be20150f25887454a1780d39621fbf5579da1c0dcb971e8eb` | 2026-11-08 |
-| `ell-noun-endings` | rus | `a25cd96124fd267123e5c70f78640930deb2633820becd332898a84fa7ac0c4f` | 2026-11-08 |
-| `ell-adjectives` | eng | `5fa8126bf1cf9bd8f2b9823157b88b79d47cde75b1811a56256165d1075a12d6` | 2026-11-08 |
-| `ell-adjectives` | rus | `c728ba7d38097ad877535b22657db0c10802f02fdf1b16ad7b4e50c5ae9059e8` | 2026-11-08 |
-| `ell-pronouns` | eng | `0435456ab3f320fe589bba473c061765ee20091699418ec72e66f08623b69043` | 2026-11-07 |
-| `ell-pronouns` | rus | `79edddecbd5102471dc482a5bda3211e2a7770c1bb5ecf82db0903f834292fb3` | 2026-11-07 |
-| `ell-possessives` | eng | `3d80dee9147ffbead7cb3a857fa3e82c6bf5e82a75722547e31f3ff5dfd41200` | 2026-11-07 |
-| `ell-possessives` | rus | `429e70e7d30643fe7aba400990ba00989600e434cd6452543b0f76bf1a83d142` | 2026-11-07 |
-| `ell-eimai-echo` | eng | `d9e390a6e0fe81b44611e1baadd71bac05bd35dd3e7474643a0da2d29c1b06d9` | 2026-11-07 |
-| `ell-eimai-echo` | rus | `9a2aa7a2be0649091a160d1194ff904839da37ec958c8d4b6cc020ff113a03f5` | 2026-11-07 |
-| `ell-present-1` | eng | `6fd69a675c681786e66bfa545a9d39bfdb80d3fc52a835735ddda24a4deec3d4` | 2026-11-07 |
-| `ell-present-1` | rus | `5e91c1a7dfaf1ac1aaf340cbca85a31d74bcc5dc24ccbd1017d6e9850dedc4ee` | 2026-11-07 |
-| `ell-present-2` | eng | `0287f823ee119da54e4cb379cd0bb3efc394b19b480f630b234ec4857776a032` | 2026-11-07 |
-| `ell-present-2` | rus | `533365101d23c11d9bfbb8f210c606a5031c49d4b9c4726b26e1b954eca6874a` | 2026-11-07 |
-| `ell-negation-questions` | eng | `1d256b3d8f7380a9e3f5cb8d0f2a05a8c6c2779a72dd40f9b555e197e324b2e4` | 2026-11-07 |
-| `ell-negation-questions` | rus | `043dd6f97534e3c0fd7580e17dc8885e54a91c96556e19cf7131a7be6973843c` | 2026-11-07 |
-| `ell-se-prepositions` | eng | `79c92f40b2fb09bd42d9135f44e6c5826d6d5a9731d6e74c824bd7407ea6595c` | 2026-11-07 |
-| `ell-se-prepositions` | rus | `ae4b358a3cc34042a8bd6595ccb8d433781d847e748c85013c6e6f781cbc6a94` | 2026-11-07 |
-| `ell-numbers-time` | eng | `1f93f49dd26b9a5197fb4bb25f971c5a8424545b058d9a4bff4658856d0cf46e` | 2026-11-08 |
-| `ell-numbers-time` | rus | `152845a93056e264b71ab930866fb12fbd4d66e620ad9442ea94695768425323` | 2026-11-08 |
-| `ell-aorist-regular` | eng | `acc4f3c456b102a25321da5c15a2c74cf561e8843bd79d198d0e496a48fd835c` | 2026-11-07 |
-| `ell-aorist-regular` | rus | `131700f68b8d6d072eb544ec065753a738ca2248209ec7e57f40cd5c9ca94c31` | 2026-11-08 |
-| `ell-aorist-irregular` | eng | `a5b821c81c9dd8d6baad5baf1b52310dbc2224cfb7a759d947516e65ad6704e9` | 2026-11-08 |
-| `ell-aorist-irregular` | rus | `54c57600230f5756e1ce89f56ac35abd947fec841a4cd838ad4279b6814ce6fb` | 2026-11-08 |
-| `ell-future` | eng | `182d8a9b2d4313908f8339dcbd6d40107fdf60b4e2f0ee7aa736e62c5fc992e5` | 2026-11-07 |
-| `ell-future` | rus | `80db9707017be5a8de73d6d2d073fad587c733f8c0d687f2fe4f33a8f3d65649` | 2026-11-07 |
-| `ell-na-perfective` | eng | `8d784e75040ae9c2f71fe3b5551d464747f27fabff163e82cd28bed80145b533` | 2026-11-07 |
-| `ell-na-perfective` | rus | `82bbbd2838e4ca0cc8c328ea57b7d39a365799fa98f8751da250528e441fd598` | 2026-11-07 |
-| `ell-imperative` | eng | `8d2dc6503234ed28fb517baf257c30223733bdc783190fda60b3a3c5425a7c03` | 2026-11-07 |
-| `ell-imperative` | rus | `7afde721e4b25b8d1c5ca733ea6bbe0139d22b22d9b7a09805046310369f252e` | 2026-11-07 |
+| `ell-alphabet` | eng | `de5e910c170b8178d2b812572b2754c43497b9eca4e39b02292b3b70bc15cb00` | 2026-12-02 |
+| `ell-alphabet` | rus | `9001aa48d2020badec3a5bab69c437bacdf2a9e2c39e0d47577ce480b6d80373` | 2026-12-02 |
+| `ell-articles` | eng | `02e677f7a0c1c06935c6dce10177952accd91604f06933c70434476e94701b25` | 2026-12-02 |
+| `ell-articles` | rus | `1f70feec4c878bdbb50e9cc9e62a8dbe687bdcfc52e3ed34fc1e700d643eb006` | 2026-12-02 |
+| `ell-noun-endings` | eng | `f55a577f28a7c9bb88f803ab1c237c91f0da112534b8e21e8ed2850e5ec23250` | 2026-12-02 |
+| `ell-noun-endings` | rus | `2ce5ca489d6bc4410cad62de7fcf9e7e8141871797efe88e5dc21038b657c41a` | 2026-12-02 |
+| `ell-adjectives` | eng | `7e2f2b633a625addc91fb2c68f0cc4d0b21a495060e15470178ff6e020c6b310` | 2026-12-02 |
+| `ell-adjectives` | rus | `d75043e774f59473126a6c58f1230504bd600533af5a3288ccde76da0756b31e` | 2026-12-02 |
+| `ell-pronouns` | eng | `6d35f5939447b0892a3923fb76a39eabc8ab9e71ffc09dd373e9b9a8226c8dd3` | 2026-12-02 |
+| `ell-pronouns` | rus | `99a1192b399fdd481a48321f2d95a7e4e9577b1a2c1bc573c637c0a0bff55816` | 2026-12-02 |
+| `ell-possessives` | eng | `12a5edfd8a81756df68310af4f37d3bd547c5706734ec29c305ce45ed7c5b849` | 2026-12-02 |
+| `ell-possessives` | rus | `e7d3f6f877c7e8a28ec07f7e631802db715989a32c03e76df1143f47f38fb969` | 2026-12-02 |
+| `ell-eimai-echo` | eng | `8532b8a426a3083f6b7fcff4261bfeac7fe69ff16d5d3dd8e8f80500ce27b4fe` | 2026-12-02 |
+| `ell-eimai-echo` | rus | `01191628e8f298f585b0bba39f51300eb14639be72c661142311bb0d8dd22b12` | 2026-12-02 |
+| `ell-present-1` | eng | `7cce95588489900eb120d8bed1cf9978d4a2aa40562e0e1ed5315561d5a53ede` | 2026-12-02 |
+| `ell-present-1` | rus | `dde91f6699d239e53f225af3e0cbd01a5fbaaf80ddc6344e42c558363a3a8c68` | 2026-12-02 |
+| `ell-present-2` | eng | `53f6b503f0e993c7950288afe414c3198ff9790aac763e82866d5d78c6970bae` | 2026-12-02 |
+| `ell-present-2` | rus | `5724f2c456734381792c15798833fb6dd7598be4159b9b5c5b0c7bf55a7ca7a1` | 2026-12-02 |
+| `ell-negation-questions` | eng | `b5b39ae5b92d4f7e1409f84009aac0ff33f1bb02ea134d09626e6f4da82c82ed` | 2026-12-02 |
+| `ell-negation-questions` | rus | `db071c6f0b9cafe57b1b08011dec5c4760c632c6d084d894aae49548c8dbfbf6` | 2026-12-02 |
+| `ell-se-prepositions` | eng | `b93a445177b110ca8d4e18d143fb0e2f5780fca359817cf227c10260b37ae99f` | 2026-12-02 |
+| `ell-se-prepositions` | rus | `f5f7fa752c890f18581b8c3b981261b94ac99f79b196633c5b2b6cb03d1d0d83` | 2026-12-02 |
+| `ell-numbers-time` | eng | `9f60a35b85f4a749e61849249c356ee0028232a40e16db975895598f22357952` | 2026-12-02 |
+| `ell-numbers-time` | rus | `e60752e91b12e0d40627e858f9de5eb91c38a1527b9a70691d2274fa2765a4a7` | 2026-12-02 |
+| `ell-aorist-regular` | eng | `226090c26d9c7f5d7a87c0173194a74f49584896bd6c2f864ae40d10a06edd81` | 2026-12-02 |
+| `ell-aorist-regular` | rus | `1425fff15a1474a38af7c9b74da2d02826aca29422a9efc5f1f1f34f1840b121` | 2026-12-02 |
+| `ell-aorist-irregular` | eng | `d2012d38f0c57a7a1636198d95a7c82e795328c6880f8bbac29efd31667a5ba6` | 2026-12-02 |
+| `ell-aorist-irregular` | rus | `5c8d885973aa1ffe0ad92a81a2566da71da9868e4e0a7c68333d995a82ac98e1` | 2026-12-02 |
+| `ell-future` | eng | `217da7fd7a515e09a99a9702f2165e18cbf738bac936dbfbaa8159ef75a6d550` | 2026-12-02 |
+| `ell-future` | rus | `4995ae1e3f2c9c579a387eedee4c2ac20737a3981b08c8e715a81f213072c8b9` | 2026-12-02 |
+| `ell-na-perfective` | eng | `a07ee866ef23cbf043ce634f010c7804dc296f6688ce2604ab7d2ac848a1db28` | 2026-12-02 |
+| `ell-na-perfective` | rus | `ea20279db3045261a708ad91815103e284d5c5b72a2c9f75bf0dd1f4973c49fa` | 2026-12-02 |
+| `ell-imperative` | eng | `dc074d74cb419bc28558700aa181e593f3c711e1d4a61927641ce278821c2501` | 2026-12-02 |
+| `ell-imperative` | rus | `771fc5a88b446770602953ab4274bc9ced80a60141b574f662469f67e67491fc` | 2026-12-02 |

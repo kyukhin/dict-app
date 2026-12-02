@@ -44,6 +44,10 @@ tense: future
   I'll call you in the afternoon.
 - Δεν θα έρθω το βράδυ, έχω δουλειά.
   I won't come in the evening, I'm busy.
+- Θα μείνουμε στην Κρήτη δύο εβδομάδες.
+  We'll stay in Crete for two weeks.
+- Θα σου γράφω κάθε εβδομάδα.
+  I'll write to you every week.
 
 ## Watch out
 

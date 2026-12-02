@@ -15,6 +15,8 @@ topics: ell-present-1, ell-future
 
 *έχω* is for what you have, also family and time: *Έχω έναν αδερφό*, I have a brother; *Έχεις χρόνο;*, Do you have time?
 
+For "there is" and "there are", use *υπάρχει* and *υπάρχουν*, or in everyday speech *έχει*: *Έχει φαρμακείο εδώ κοντά;*, Is there a pharmacy near here?
+
 Neither verb has an aorist. Their past is *ήμουν* and *είχα*, and their future *θα είμαι* and *θα έχω*.
 
 **Present**
@@ -36,6 +38,10 @@ tense: present
   We have two children, a son and a daughter.
 - Έχεις χρόνο αύριο;
   Do you have time tomorrow?
+- Είστε κουρασμένοι; Ναι, λίγο.
+  Are you tired? Yes, a little.
+- Δεν έχω λεφτά μαζί μου.
+  I don't have any money on me.
 
 ## Watch out
 

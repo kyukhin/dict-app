@@ -67,6 +67,12 @@ The diaeresis, *διαλυτικά*, shows that two vowels are said apart, not a
   Would you like tea or coffee?
 - Αυτό το προϊόν είναι ευρωπαϊκό.
   This product is European.
+- Πότε πίνεις καφέ; Μόνο το πρωί, ποτέ το βράδυ.
+  When do you drink coffee? Only in the morning, never in the evening.
+- Η Άννα μένει στην Αγγλία.
+  Anna lives in England.
+- Το ρολόι είναι στον τοίχο.
+  The clock is on the wall.
 
 ## Watch out
 
