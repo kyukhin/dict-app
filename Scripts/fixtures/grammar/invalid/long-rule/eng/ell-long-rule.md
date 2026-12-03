@@ -7,7 +7,7 @@ topics: ell-valid
 ---
 # Fixture: ell-long-rule
 
-The rule has one hundred and twenty one words: *σπίτι* and *έγραψα* count, 1 and 2 do not. word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word.
+The rule has one hundred and forty six words: *σπίτι* and *έγραψα* count, 1 and 2 do not. word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word.
 
 | | Singular |
 |---|---|
@@ -21,6 +21,10 @@ The rule has one hundred and twenty one words: *σπίτι* and *έγραψα* c
   I wrote a letter.
 - Βλέπω το σπίτι.
   I see the house.
+- Το σπίτι είναι μικρό.
+  The house is small.
+- Γράφω ένα γράμμα.
+  I write a letter.
 
 ## Watch out
 

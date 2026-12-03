@@ -39,6 +39,10 @@ tense: aorist
   In the summer Nikos worked in a taverna.
 - Μιλήσαμε στο τηλέφωνο χθες το βράδυ.
   We talked on the phone last night.
+- Πλήρωσες τον λογαριασμό; Ναι, τον πλήρωσα.
+  Did you pay the bill? Yes, I paid it.
+- Ποιος άνοιξε την πόρτα;
+  Who opened the door?
 
 ## Watch out
 

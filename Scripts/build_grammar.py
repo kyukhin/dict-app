@@ -11,9 +11,11 @@ file per topic and explanation language (ISO 639-3 directory names: `eng`,
 topics. A file is front matter (`key: value` lines between `---` lines,
 lists comma-separated) and a body of a fixed shape: `# Title`; the rule
 (paragraphs and `- ` lists); one to three tables, each a ```forms block or
-a pipe table, optionally after a caption line in bold; `## Examples` (3 to
-5 items: a Greek line, then its translation on the indented next line);
-`## Watch out` (1 or 2 items).
+a pipe table, optionally after a caption line in bold; `## Examples` (5 to
+7 items since #348: a Greek line, then its translation on the indented next
+line); `## Watch out` (1 or 2 items). Every explanation language's text of a
+topic has the same Greek example lines and forms blocks as its `eng` text
+(#348, "Shared Greek").
 
 The step:
   1. reads every topic file (NFC) and parses it;
@@ -149,7 +151,11 @@ MAX_WORDS = 16  # topic 14 links the 16 verbs it teaches (Kirill, 2026-11-07)
 # The one topic with no word cap: it lists every irregular aorist of the Greek
 # lists, which is also the drill's "irregular" list (#363, 0133).
 UNCAPPED_TOPICS = {"ell-aorist-irregular"}
-MAX_RULE_WORDS = 120
+# The limits of every text (#348), one value for every topic, level and
+# explanation language, with no override: the rule's words and the number of
+# examples. The unit tests hold the same two values (`GrammarDocumentTests`).
+MAX_RULE_WORDS = 145  # 120 before #348
+EXAMPLES = (5, 7)     # 3 to 5 before #348
 # The tenses and classes of 0133's Content table, by topic id, in order:
 # #174's links depend on them. They are front matter, which the review hash
 # does not cover, so changing one means changing the spec (and this table)
@@ -814,8 +820,9 @@ def render(text: Text, lang: str, paradigms: Paradigms, errors: list[str]) -> No
         errors.append(f"{text.name}: the rule has {text.rule_words} words, at most {MAX_RULE_WORDS}")
     if not 1 <= text.tables <= 3:
         errors.append(f"{text.name}: {text.tables} tables, needs 1 to 3")
-    if not 3 <= len(text.examples) <= 5:
-        errors.append(f"{text.name}: {len(text.examples)} examples, needs 3 to 5")
+    fewest, most = EXAMPLES
+    if not fewest <= len(text.examples) <= most:
+        errors.append(f"{text.name}: {len(text.examples)} examples, needs {fewest} to {most}")
     if not 1 <= text.watch_out <= 2:
         errors.append(f"{text.name}: {text.watch_out} Watch out items, needs 1 or 2")
 
@@ -929,6 +936,7 @@ def compile_topics(source: Path, data: sqlite3.Connection, allow_unreviewed: boo
             render(text, topic.lang, paradigms, errors)
             if topic.links["tenses"] and any(p.kind == "table" for p in text.parts):
                 errors.append(f"{text.name}: a topic with tenses has no typed table (use a forms block)")
+        check_shared_greek(topic, errors)
 
     reviewed = read_reviewed(source / "reviewed.tsv", errors)
     if not allow_unreviewed:
@@ -998,6 +1006,40 @@ def check_links(topic: Topic, known: set, data: sqlite3.Connection, errors: list
         errors.append(f"{topic.id}: no word or topic link")
     if topic.id not in UNCAPPED_TOPICS and len(links["words"]) > MAX_WORDS:
         errors.append(f"{topic.id}: {len(links['words'])} words, at most {MAX_WORDS}")
+
+
+# A forms block's keys that make its Greek; `title` and `headers` are the
+# explanation language's (#348, "Shared Greek").
+SHARED_FORMS_KEYS = ("words", "tense", "voice", "rows", "genders")
+
+
+def check_shared_greek(topic: Topic, errors: list[str]) -> None:
+    """Every explanation language's text of a topic has the `eng` text's
+    Greek: the same example lines (the first line of each item, NFC, whole),
+    in the same order, and the same forms blocks on every key but `title`
+    and `headers` (#348). So each Greek sentence is written and reviewed
+    once, and a later language translates around it."""
+    reference = topic.texts.get(FALLBACK)
+    if reference is None:
+        return
+
+    def forms(text: Text) -> list[tuple]:
+        return [tuple(str(part.params.get(key)) for key in SHARED_FORMS_KEYS)
+                for part in text.parts if part.kind == "forms"]
+
+    for explain, text in sorted(topic.texts.items()):
+        if text is reference:
+            continue
+        for what, mine, theirs in (("Greek example", [g for g, _ in text.examples],
+                                    [g for g, _ in reference.examples]),
+                                   ("forms block", forms(text), forms(reference))):
+            if mine == theirs:
+                continue
+            differing = next((i for i, (a, b) in enumerate(zip(mine, theirs)) if a != b), None)
+            if differing is None:
+                errors.append(f"{text.name}: {len(mine)} {what}s, {reference.name} has {len(theirs)}")
+            else:
+                errors.append(f"{text.name}: {what} {differing + 1} differs from {reference.name}")
 
 
 def check_content(topic: Topic, errors: list[str]) -> None:
@@ -1298,6 +1340,9 @@ def standalone(output: Path, dictionary: Path, source: Path, report: Path, allow
 # Russian texts have their rus/ files.
 VALID = FIXTURES / "valid"
 INVALID = FIXTURES / "invalid"
+# The example item `four-examples` lacks and `eight-examples` has one too many
+# of: the self-check adds or removes it to build 5 and 7 (#348).
+EXTRA_EXAMPLE = "- Το σπίτι είναι καινούργιο.\n  The house is new.\n"
 INVALID_CASES = {
     "unknown-key": "unknown front matter key 'colour'",
     "id-not-file-name": "is not the file name",
@@ -1309,10 +1354,10 @@ INVALID_CASES = {
     "no-english-text": "no eng text",
     "unknown-explanation-language": "no labels for the explanation language 'fra'",
     "no-title": "no '# Title' line first",
-    "long-rule": "the rule has 121 words, at most 120",
+    "long-rule": "the rule has 146 words, at most 145",
     "no-table": "0 tables, needs 1 to 3",
     "four-tables": "4 tables, needs 1 to 3",
-    "two-examples": "2 examples, needs 3 to 5",
+    "four-examples": "4 examples, needs 5 to 7",
     "no-translation": "needs one translation line under it, has 0",
     "example-not-greek": "the first line has no Greek letters",
     "translation-script": "the translation must be in Cyrillic letters, has Latin",
@@ -1332,11 +1377,16 @@ INVALID_CASES = {
     "cyrillic-lookalike": "Cyrillic 'о' in Greek text 'τо'",
     "cyrillic-lookalike-in-rule": "line 10: Cyrillic 'о' in Greek text 'τо'",
     "no-rule": "no rule",
-    "six-examples": "6 examples, needs 3 to 5",
+    "eight-examples": "8 examples, needs 5 to 7",
     "no-watch-out-items": "0 Watch out items, needs 1 or 2",
     "wrong-part-of-speech": "σπίτι has no verb table",
     "unaccented-word": "word 'γραφω' is no headword",
     "content-differs": "classes verb.conj1 differ from 0133's Content (verb)",
+    # #348, Shared Greek: a Russian text with another Greek line or forms block.
+    "greek-example-differs": "rus/ell-greek-example-differs.md: Greek example 2 differs from "
+                             "eng/ell-greek-example-differs.md",
+    "forms-block-differs": "rus/ell-forms-block-differs.md: forms block 1 differs from "
+                           "eng/ell-forms-block-differs.md",
 }
 
 
@@ -1452,7 +1502,25 @@ def self_check() -> int:
          and table("αγαπάω", "future")[5] == "θα αγαπήσουν / θα αγαπήσουνε"
          and table("αγαπάω", "aorist")[5] == "αγάπησαν / αγαπήσανε"
          and table("πηγαίνω", "present")[0] == "πηγαίνω"),
+        ("the limits of every text (#348): a rule of at most 145 words, 5 to 7 examples",
+         MAX_RULE_WORDS == 145 and EXAMPLES == (5, 7)),
     ]
+    # #354: a noun block with the four cases, singular and plural, renders
+    # its genitive and vocative rows (the article table of `ell-articles`,
+    # Articles, gender and cases, is written; its forms table is φίλος's).
+    four_cases = [f"{case} {number}" for number in NUMBERS for case in CASES]
+    params = parse_forms(["words: σπίτι", "rows: " + ", ".join(four_cases)], "self-check", 1, [])
+    found: list[str] = []
+    rendered = render_forms(params, "ell", EXPLAIN["eng"], paradigms, "self-check", found) or []
+    checks.append(("a noun block in the four cases renders every row, the vocative too: "
+                   + ("; ".join(found) or "no error"),
+                   not found and rendered[0] == "<!-- forms words=σπίτι pos=noun rows=nominative.singular,"
+                   "genitive.singular,accusative.singular,vocative.singular,nominative.plural,genitive.plural,"
+                   "accusative.plural,vocative.plural -->"
+                   and rendered[3:] == ["| Nominative singular | σπίτι |", "| Genitive singular | σπιτιού |",
+                                        "| Accusative singular | σπίτι |", "| Vocative singular | σπίτι |",
+                                        "| Nominative plural | σπίτια |", "| Genitive plural | σπιτιών |",
+                                        "| Accusative plural | σπίτια |", "| Vocative plural | σπίτια |"]))
     # The review document's list check: lowercased, both sides lemmatised.
     words = set().union(*(lemmas_of(w, data) for w in ("αγαπώ", "καλός")))
     checks.append(("list words: Είδα once, lowercased; αγαπάμε (a form of αγαπάω, as the list's αγαπώ is) and "
@@ -1557,7 +1625,7 @@ def self_check() -> int:
                            "#### Russian: " + rus.title, "| εγώ | έγραψα | είδα | έκανα |",
                            # έγραψα is a form of γράφω, a list word; είδα of βλέπω, which is in no list
                            "Example words in no Greek A1 or A2 list: χθες, ένα, γράμμα, το, είναι, μεγάλο, είδα, "
-                           "έναν, φίλο."))))
+                           "έναν, φίλο, στο, εδώ."))))
         os.remove(valid / "reviewed.tsv")
         unreviewed = compile_topics(valid, data, allow_unreviewed=False)
         checks.append(("an unreviewed text fails without --allow-unreviewed",
@@ -1590,12 +1658,35 @@ def self_check() -> int:
         checks.append(("the uncapped topic ell-aorist-irregular lists 17 words with no cap error; another topic "
                        "does not", not any("words, at most" in e for e in result.errors)
                        and INVALID_CASES["seventeen-words"] == "17 words, at most 16"))
-        # The long rule less one word: 120 words pass.
-        source = merged_source([VALID, INVALID / "long-rule"], Path(folder) / "rule-of-120")
+        # The long rule less one word: 145 words pass (#348).
+        source = merged_source([VALID, INVALID / "long-rule"], Path(folder) / "rule-of-145")
         path = source / "eng" / "ell-long-rule.md"
         path.write_text(path.read_text(encoding="utf-8").replace(" word.", ".", 1), encoding="utf-8")
         result = compile_topics(source, data, allow_unreviewed=True, languages=english_only)
-        checks.append(("a rule of 120 words passes: " + ("; ".join(result.errors) or "no error"), not result.errors))
+        checks.append(("a rule of 145 words passes: " + ("; ".join(result.errors) or "no error"), not result.errors))
+        # The four examples plus one, and the eight less one: 5 and 7 pass (#348).
+        for case, edit, count in (("four-examples", lambda t: t.replace("## Watch out", EXTRA_EXAMPLE + "\n## Watch out"), 5),
+                                  ("eight-examples", lambda t: t.replace(EXTRA_EXAMPLE, "", 1), 7)):
+            source = merged_source([VALID, INVALID / case], Path(folder) / f"{case}-{count}")
+            path = source / "eng" / f"ell-{case}.md"
+            path.write_text(edit(path.read_text(encoding="utf-8")), encoding="utf-8")
+            result = compile_topics(source, data, allow_unreviewed=True, languages=english_only)
+            checks.append((f"{count} examples pass: " + ("; ".join(result.errors) or "no error"), not result.errors))
+        # Shared Greek (#348): a Russian forms block that only changes its
+        # title (the caption) passes; the valid topic has 5 examples in both
+        # languages.
+        source = merged_source([VALID], Path(folder) / "russian-title")
+        path = source / "rus" / "ell-valid.md"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace("words: καλός\n", "words: καλός\ntitle: Прилагательное\n", 1), encoding="utf-8")
+        result = compile_topics(source, data, allow_unreviewed=True)
+        retitled = next(t for t in result.topics if t.id == "ell-valid").texts["rus"]
+        checks.append(("a Russian forms block with another title passes the shared Greek: "
+                       + ("; ".join(result.errors) or "no error"),
+                       "words: καλός\ntitle: Прилагательное" in path.read_text(encoding="utf-8")
+                       and not result.errors and "**Прилагательное**" in retitled.body))
+        checks.append(("the valid topic has 5 examples in English and in Russian",
+                       [len(t.examples) for t in (eng, rus)] == [5, 5]))
 
     failed = [name for name, ok in checks if not ok]
     for name, ok in checks:

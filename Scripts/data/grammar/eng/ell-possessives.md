@@ -45,6 +45,10 @@ For "mine", "yours" and the others, use *δικός* with the short word. *δι�
   Whose book is this? It's mine.
 - Το όνομά μου είναι Πέτρος.
   My name is Petros.
+- Η Μαρία δεν βρίσκει το κινητό της.
+  Maria can't find her phone.
+- Η τσάντα μου είναι μαύρη, η δική σου είναι κόκκινη.
+  My bag is black, yours is red.
 
 ## Watch out
 

@@ -67,8 +67,9 @@ final class GrammarFlowTests: XCTestCase {
 
     /// The Learn home's row reads 17 topics; the Grammar screen has one
     /// level, A1, shown in the subtitle and not as a header (#297), from the
-    /// alphabet to the imperative, in English with no note; "A2 · Coming
-    /// soon" ends the list; a row opens its topic.
+    /// alphabet to the imperative, with Articles, gender and cases second and
+    /// no topic of its own for the cases (#354), in English with no note;
+    /// "A2 · Coming soon" ends the list; a row opens its topic.
     func testTopicsByLevel() throws {
         openGrammar()
         XCTAssertFalse(page.englishNote.exists, "Greek via English: no note")
@@ -80,6 +81,12 @@ final class GrammarFlowTests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: TestData.Timeouts.medium), "the alphabet's row")
         XCTAssertTrue(first.label.contains("The alphabet"), "titled in English; got '\(first.label)'")
         XCTAssertLessThan(first.frame.minY, page.topicRow("ell-articles").frame.minY, "the alphabet first")
+        let articles = page.topicRow("ell-articles")
+        XCTAssertEqual(articles.label, "Articles, gender and cases", "the merged title (#354)")
+        XCTAssertTrue(app.scrollToElement(page.topicRow("ell-noun-endings")), "Noun endings' row")
+        XCTAssertLessThan(articles.frame.minY, page.topicRow("ell-noun-endings").frame.minY,
+                          "Articles, gender and cases before Noun endings")
+        XCTAssertFalse(page.topicRow("ell-cases").exists, "no topic of its own for the cases (#354)")
         let last = page.topicRow("ell-imperative")
         XCTAssertTrue(app.scrollToElement(last), "the imperative's row")
         let beforeLast = page.topicRow("ell-na-perfective")
@@ -108,8 +115,8 @@ final class GrammarFlowTests: XCTestCase {
     }
 
     /// The aorist topic: rule, a forms table whose first cell is έγραψα,
-    /// 3–5 examples, Watch out, Practise for the aorist, its words and
-    /// related topics.
+    /// 5–7 examples (#348), Watch out, Practise for the aorist, its words
+    /// and related topics.
     func testTopicStructure() throws {
         openTopic("ell-aorist-regular")
         XCTAssertEqual(page.title.label, "The aorist of regular verbs and the augment")
@@ -121,7 +128,7 @@ final class GrammarFlowTests: XCTestCase {
         XCTAssertTrue(cell.label.hasSuffix("έγραψα"), "column, row, form; got '\(cell.label)'")
         XCTAssertEqual(cell.label, "γράφω, εγώ, έγραψα")
         let examples = try page.count(withPrefix: "grammar_example_")
-        XCTAssertTrue((3...5).contains(examples), "\(examples) examples")
+        XCTAssertTrue((5...7).contains(examples), "\(examples) examples")
         XCTAssertTrue(page.example(1).label.contains("Yesterday I wrote a letter"),
                       "the Greek sentence, then its translation; got '\(page.example(1).label)'")
         XCTAssertTrue(page.watchOut.exists, "Watch out")
@@ -300,16 +307,21 @@ final class GrammarFlowTests: XCTestCase {
         XCTAssertTrue(page.practiseButton.exists, "Greek is learned: Practise on the topic")
     }
 
-    /// σπίτι links to articles and noun endings, and to no verb topic.
+    /// σπίτι links to Articles, gender and cases (#354) above Noun endings,
+    /// to no `ell-cases` and to no verb topic; the first opens the merged
+    /// topic.
     func testNounLinksToArticlesAndEndings() throws {
         openDefinition("σπίτι")
-        XCTAssertTrue(page.definitionTopic("ell-articles").waitForExistence(timeout: TestData.Timeouts.long),
-                      "Articles and gender")
-        XCTAssertTrue(page.definitionTopic("ell-noun-endings").exists, "Noun endings")
+        let articles = page.definitionTopic("ell-articles")
+        XCTAssertTrue(articles.waitForExistence(timeout: TestData.Timeouts.long), "Articles, gender and cases")
+        let endings = page.definitionTopic("ell-noun-endings")
+        XCTAssertTrue(endings.exists, "Noun endings")
+        XCTAssertLessThan(articles.frame.minY, endings.frame.minY, "Articles, gender and cases first")
+        XCTAssertFalse(page.definitionTopic("ell-cases").exists, "no topic of its own for the cases (#354)")
         XCTAssertFalse(page.definitionTopic("ell-present-1").exists)
         XCTAssertFalse(page.definitionTopic("ell-adjectives").exists)
-        XCTAssertTrue(page.openDefinitionTopic("ell-noun-endings"))
-        XCTAssertEqual(page.title.label, "Noun endings: nominative and accusative")
+        XCTAssertTrue(page.openDefinitionTopic("ell-articles"))
+        XCTAssertEqual(page.title.label, "Articles, gender and cases")
     }
 
     /// QA (#174): a word without a table links by its word alone. El–En ·

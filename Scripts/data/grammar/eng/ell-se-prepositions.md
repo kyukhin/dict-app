@@ -36,6 +36,10 @@ After all four, the noun and its article are in the accusative: *από τον �
   I'm buying flowers for my grandmother.
 - Το μάθημα αρχίζει στις εννιά.
   The lesson starts at nine.
+- Δίνω το βιβλίο στον Πέτρο.
+  I'm giving the book to Petros.
+- Μιλάμε για τις διακοπές μας.
+  We're talking about our holiday.
 
 ## Watch out
 

@@ -268,6 +268,8 @@ struct AccessibilityIdentifiers {
         static let comingSoon = "grammar_coming_soon"
         /// A level's section header, with two or more levels: `grammar_level_A1`.
         static func level(_ level: String) -> String { "grammar_level_\(level)" }
+        /// A topic's row: `grammar_topic_row_ell-alphabet` first, `…_ell-articles`
+        /// (Articles, gender and cases, #354) second, `…_ell-imperative` last of A1's 17.
         static func topicRow(_ id: String) -> String { "grammar_topic_row_\(id)" }
         /// The topic screen's scroll view.
         static let topic = "grammar_topic"
@@ -278,6 +280,7 @@ struct AccessibilityIdentifiers {
         /// A table cell, rows and columns from 0; its label is "column, row, text".
         static func cell(_ table: Int, _ row: Int, _ column: Int) -> String { "grammar_cell_\(table)_\(row)_\(column)" }
         static let examples = "grammar_examples"
+        /// An example, from 1; a shipped topic has 5 to 7 (#348; 3 to 5 before).
         static func example(_ n: Int) -> String { "grammar_example_\(n)" }
         static let watchOut = "grammar_watch_out"
         /// Its value is the tense raw values, comma-joined.

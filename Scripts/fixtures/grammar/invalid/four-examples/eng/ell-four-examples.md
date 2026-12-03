@@ -1,11 +1,11 @@
 ---
-id: ell-two-examples
+id: ell-four-examples
 lang: ell
 level: A1
 order: 2
 topics: ell-valid
 ---
-# Fixture: ell-two-examples
+# Fixture: ell-four-examples
 
 A short rule: *σπίτι* is a house.
 
@@ -19,6 +19,10 @@ A short rule: *σπίτι* is a house.
   The house is big.
 - Έγραψα ένα γράμμα.
   I wrote a letter.
+- Βλέπω το σπίτι.
+  I see the house.
+- Το σπίτι είναι μικρό.
+  The house is small.
 
 ## Watch out
 

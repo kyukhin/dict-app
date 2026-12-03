@@ -81,6 +81,10 @@ For dates, the month is in the genitive and the number takes the article, as wit
   We'd like two coffees and a water.
 - Τα γενέθλιά μου είναι στις δώδεκα Μαΐου.
   My birthday is on the twelfth of May.
+- Το μάθημα τελειώνει στη μία και μισή.
+  The lesson ends at half past one.
+- Ένα εισιτήριο κοστίζει δεκαπέντε ευρώ.
+  A ticket costs fifteen euros.
 
 ## Watch out
 
