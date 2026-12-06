@@ -1,6 +1,6 @@
 # Example sentences
 
-> Status: Implemented (approved by kyukhin on 2026-11-04); the drill examples (#364, #365) approved by kyukhin on 2026-11-22; the B1 drill examples (#371) approved by kyukhin on 2026-11-25, its size budget set after the pilot; the asked form (#389) approved by kyukhin on 2026-11-29; the simple and continuous cells spelt alike (#390, with #389's data task) approved by kyukhin on 2026-11-29; the corpus sentences (#385) approved by kyukhin on 2026-11-28, and their review round (the replacement rule, a passive's own sense, a second sample) approved by kyukhin on 2026-11-30 · Epic: #134 · Tickets: #177, #178, #339, #364, #365, #362, #378, #371, #389, #390, #385, #395 · Updated: 2026-12-02
+> Status: Implemented (approved by kyukhin on 2026-11-04); the drill examples (#364, #365) approved by kyukhin on 2026-11-22; the B1 drill examples (#371) approved by kyukhin on 2026-11-25, its size budget set after the pilot; the asked form (#389) approved by kyukhin on 2026-11-29; the simple and continuous cells spelt alike (#390, with #389's data task) approved by kyukhin on 2026-11-29; the corpus sentences (#385) approved by kyukhin on 2026-11-28, and their review round (the replacement rule, a passive's own sense, a second sample) approved by kyukhin on 2026-11-30, and the Definition examples in the learned language (#417) approved by kyukhin on 2026-12-06 · Epic: #134 · Tickets: #177, #178, #339, #364, #365, #362, #378, #371, #389, #390, #385, #395, #417 · Updated: 2026-12-06
 
 Read [0000-overview.md](0000-overview.md), [0129-dictionary-file.md](0129-dictionary-file.md) and [0136-word-forms.md](0136-word-forms.md) first, then the approved specs this epic builds on, still in open PRs: 0237 (downloads: the English bundle and the language packs), 0130 (word lists: `WordKey`) and 0131 (learning). Numbers marked "measured" come from a prototype of the pipeline, run on 2026-11-04 against the Tatoeba export of 2026-10-31 (pinned below) and the dictionary file of master `e9997dd` (151,674,880 bytes, sha256 `24a1494d…`), Python 3.14.0, SQLite 3.51.2.
 
@@ -36,6 +36,7 @@ Read [0000-overview.md](0000-overview.md), [0129-dictionary-file.md](0129-dictio
   - Russian, Spanish, Arabic and imported dictionaries: none.
 - A word without examples shows no section and no empty state, like a word without a table.
 - Greek examples come with the Greek pack (0237); without it there is no Greek entry to open. English examples come with the English lists pack; without it an English entry shows no section.
+- **Which language** (#417, approved by kyukhin on 2026-12-06): the sentences are in the language that the user learns. The translation under them is in the UI language ("Examples in the learned language", below). The rules above stay true for a headword in that language.
 
 γράφω, as the prototype built it (the first three show):
 
@@ -56,6 +57,79 @@ go, from the English lists pack (the first three show; the build keeps one sente
 | We **went** to London last year. | Fuimos a Londres el año pasado. | Την τελευταία χρονιά πήγαμε στο Λονδίνο. | CN, Shishir · Tatoeba |
 | Which **goes** faster, a ship or a train? | ¿Qué viaja más rápido, un barco o un tren? | none: the line is left out | Dejo, kylecito · Tatoeba |
 | For a moment there, I thought he had **gone** mad. | Por un momento yo pensé que él se había vuelto loco. | none | CK, marcelostockle · Tatoeba |
+
+### Examples in the learned language (#417, approved by kyukhin on 2026-12-06)
+
+kyukhin, 2026-12-05: on wait, an English word of En–El, Examples showed English sentences only, while the user learns Greek. An English word in an English UI showed no translation at all. His decision: on a Definition screen the examples are in the language that the user learns. Each example has its translation in the UI language under it, smaller. With Greek learned and an English UI, wait shows Greek sentences with περιμένω highlighted and English under them. Not in the UI language.
+
+- **The example language.** An entry has its headword's language. An entry of a two-language dictionary also has a translation language (`DictionaryGrouping.parse`: En–El is English, then Greek, and WordNet has English only). The examples are in the first language of this list that applies:
+  1. The language of the selected pair tab (0131: `learning_language`, else the first learned language), when it is one of the entry's languages.
+  2. Another learned language of the entry, the first in tab order.
+  3. With no learned language in the entry: the headword's language, as today. When that is the UI language, the translation language.
+  4. The headword's language: a one-language dictionary in the UI language, such as WordNet in an English UI.
+
+The selected tab decides, as kyukhin's issue says ("the pair tab's language"). 0131 also makes the selected tab's language the chosen language everywhere. With no learned language, the UI language is the example language only when the dictionary has no other language.
+
+| Learned languages (selected tab first) | UI | wait (En–El) | γράφω (El–En) | house (WordNet) |
+|---|---|---|---|---|
+| Greek | English | Greek | Greek | English |
+| Greek (via Russian) | Russian | Greek | Greek | English |
+| English | Greek | English | English | English |
+| English | English | English | English | English |
+| Greek, English | English | Greek | Greek | English |
+| English, Greek | English | English | English | English |
+| none | English | Greek | Greek | English |
+| none | Greek | English | English | English |
+| none | Russian | English | Greek | English |
+
+English examples need the English lists pack, which comes with learning English (0237). Without that pack, an entry whose example language is English shows no section.
+
+- **A headword in the example language** (γράφω for a Greek learner): its own examples, as today (#178).
+- **A headword in the other language** (wait for a Greek learner): the examples of its translations into the example language. Its translations are the one-word items of its entries in the dictionaries that go from its language into the example language. For wait, En–El · FD and En–El · WN give περίμενε, περιμένω, αναβολή, αναμονή and αναμένω. An example shows only when its translation into the headword's language holds the headword or one of its forms. "Wait a minute." and "I waited two hours …" hold wait. So μένω's "Where does he live?" never shows under wait. The translation word with the most such examples comes first.
+  - The highlight is the translation word's form, which the pack stores with that word's examples (Περιμένετε, Περίμενα). So the app finds no form at run time.
+  - Both En–El entries of wait show the same examples, as γράφω's two El–En entries do.
+
+wait with Greek learned and an English UI (the first three show), measured on the full build:
+
+| Sentence | English (en UI) |
+|---|---|
+| **Περιμένετε** ένα λεπτό. | Wait a minute. |
+| **Περίμενα** δύο ώρες το λεωφορείο έξω στο χιόνι. | I waited two hours for the bus outside in the snow. |
+| Αυτή τον **περίμενε** δύο ώρες. | She waited for him for two hours. |
+| Πείτε του να **περιμένει**. | Tell him to wait. |
+| Την **περιμένω** εδώ. | I wait for her here. |
+
+- **The translation line** follows #178's rule with one new step. This step is for a sentence in the UI language. That happens for a Greek learner with a Greek UI, or for an English learner with an English UI. Such a sentence shows its translation in the entry's other language when Tatoeba has one. With English learned and an English UI, wait in En–El shows "I don't want to wait that long." over "Δε θέλω να περιμένω τόσο πολύ.". Today it shows no translation there. The line shows the first of these that applies:
+  1. For a sentence that is not in the UI language: its translation in the UI language.
+  2. For a sentence in the UI language: its translation in the entry's other language.
+  3. English, unless the sentence is English.
+  4. None.
+- **No sentence in the example language**: the screen shows no section, as for a word without examples. It never shows sentences in another language in their place (Open question 34). With Greek learned, pull has no Greek example whose English translation holds pull. So pull shows no section, also when the user installed the English lists pack.
+- **Layout** (kyukhin, 2026-12-05: smaller):
+  - The sentence is in body type, with its form bold and tinted.
+  - Its translation under it is in smaller secondary type: `.subheadline`, where today it is `.body`.
+  - The byline is in small print, as today.
+  - One shared view draws every example, so learning's sheet and the drill's answer panel change with it (Open question 35). Today the sheet shows the translation at the same size as the Definition screen.
+  - VoiceOver still reads each example as one element: the sentence and the translation in their own voices, then the byline.
+  - Every line scales with Dynamic Type and wraps without truncation. Arabic mirrors as today.
+- **Learning's example sheet** keeps its rule. Its word is always in the learned language, since a card belongs to its language (0131), so its sentences are in the learned language already. Its translation stays in the via (kyukhin, 2026-11-04), because learning has a pair and the Definition screen has none. Only the smaller translation line reaches the sheet, so 0131 does not change.
+- **Data**: none. The Greek pack already holds what wait needs: the En–El dictionaries and the Greek examples. #417 changes no table, column, pack version or format.
+
+**Why these sentences.** The counts below come from the full dictionary build of 2026-12-02, in which 4,121 English sentences have Greek translations. Design gives the method.
+
+| Way to find Greek sentences for an English headword | Data change | English list words that are En–El headwords (6,948) with 1+ / 3+ | All En–El headwords (43,531) with 1+ / 3+ |
+|---|---|---|---|
+| B: the examples of its Greek translations whose English translation holds the headword (chosen) | none | 2,674 / 1,455 | 3,587 / 1,628 |
+| B without that check | none | 4,794 / 3,698, many in another sense | 13,814 / 9,532 |
+| A: the Greek side of its own Tatoeba pairs, the form found in the Greek | Greek sides into `ell` | 2,094 / 504, of the 7,496 English words with examples | — |
+| A and B | as A | 2,836 / at most 1,816 | — |
+| An index of every Greek sentence of the pack by the English words of its translation | a new table in `ell` | 2,828 / 1,662 | 3,732 / 1,935 |
+
+The check that the translation holds the headword keeps the sense right. Without it, write would show συνθέτω's "Tom composed a sonnet." and εκδίδω's "Tom won't be extradited to Australia." first. En–El · WN lists those senses before γράφω.
+
+The Greek side of the headword's own Tatoeba pairs (A) gives three examples to fewer words: 504 against 1,455. A's data is in the English lists pack, which a Greek learner does not have (0237: it comes with learning English). To ship A in `ell`, the build needs a new table or English keys in the Greek pack's `example_word`. A new table bumps every file's format. After 2.0, a format bump makes every user download every pack again (0237, "Format rule").
+
+A and B together add 162 words with an example. Another option is an index of every Greek sentence of the pack by the English words of its translation. It would add 207 words with three or more examples (1,662 against 1,455). That index is also a data change. kyukhin chose B on 2026-12-06 (Open question 33).
 
 ### Learning (#178)
 
@@ -81,7 +155,7 @@ go, from the English lists pack (the first three show; the build keeps one sente
 | English via English | English | none: the sentence is already in the via |
 
 - The sheet takes up to 3 of the word's examples, those with a translation in the via first, otherwise in the build's order. A sentence without one shows alone, with its byline.
-- The Definition screen keeps the UI-language rule above: it belongs to the dictionary, not to a pair, and works for words of languages not learned.
+- The Definition screen keeps its translation in the UI language. The screen belongs to the dictionary, not to a pair, and works for words of languages not learned. Since #417, its sentences are in the learned language (above). The sheet's word is always in the learned language, so the sheet keeps its rule.
 
 ### Credits (#178)
 
@@ -214,6 +288,8 @@ After #371, 21,816 of the 25,426 cells of the B1/B1 scope that have a sentence s
   - a textbook task line is a place to look, not a reason to send a row back (A4 and A44 stayed). The re-check's 121 backs for task lines are judged again.
 - 2026-11-29 (kyukhin, #390): every form in both the simple and the continuous cell of one verb and person is judged under the aspect rule, and the table or the pair is fixed; πηγαίνω's eight Tatoeba pairs with θα πάω, να πάτε, να πάνε are `no` and their cells take checked sentences with πηγαίνω. The same PR carries #389's data task: υπογράφω's aorist εσύ takes a sentence with υπέγραψες instead of Tatoeba's «Υπόγραψες το συμβόλαιο;» (one pack, not two). It is backported to release/2.0 after the merge.
 - 2026-11-29 (kyukhin, #390, Open questions 19 to 24, with Claude's reviewer's read in a separate session, which kyukhin accepted): the checker's verdicts stand, with ακούω's and γελάω's continuous imperative εσύ rejected too and the reviewer's sentence for περιμένω's continuous future αυτοί; the reviewer also read the 89 imperfect cells spelt like their aorist (all right) and the 27 cells whose master sentence the checker had not read (all right). Every aspect verdict is recorded, `ok` too (reason `aspect`), and the build fails when a cell spelt like its twin shows a sentence without one. In such a cell a checked row written for it comes before Tatoeba, so no reading round. The 6 generated rows take a `no` for their own cell. On release/2.0, master's 93 `no` verdicts on overlap cells are carried, with no unread pair shipping, and the twin rule goes there too; χωράω's noun sentences are fixed there only if 2.0's skip list can empty those cells.
+- 2026-12-05 (kyukhin, #417): on a Definition screen the examples are in the language that the user learns. Each example has its translation in the UI language under it, smaller. Example: with Greek learned and an English UI, wait (an English headword of En–El) shows Greek sentences with περιμένω highlighted and English under them. Not in the UI language.
+- 2026-12-06 (kyukhin, #417, Open questions 33 to 35, as recommended): kyukhin approved the spec. An English headword shows the examples of its translations, kept when their translation holds the headword. #417 changes no data. With no sentence in the learned language, the screen shows no Examples section. The translation line is smaller everywhere, in learning's sheet too.
 
 Design choices of this spec, for review:
 - Greek examples ship in the Greek pack, English examples in the English lists pack; the bundle gains only empty tables.
@@ -238,6 +314,11 @@ Design choices of this spec, for review:
   - (the review round, approved by kyukhin on 2026-11-30) a corpus row replaces a generated one only when self-contained, a rule the data applies, not the build's ranking.
   - (kyukhin, 2026-12-04, after CodeRabbit's review of PR #387) a CC licence stated without a version keeps the version current when the document was published, noted "version not stated" (Design, the licence check): 28 openbook.gr books, 326 corpus rows. Crediting the licence without a version, or leaving those rows out, was considered and not chosen.
 - 2026-11-29 (kyukhin, #389, found in #385's review; Claude's read in a separate session, accepted by kyukhin): the drill asks the shown form for every source, read from the highlight, with no new column; the distractors stay (0132, Open question 17). Wrong table orders (άκουγε before άκου) are data fixes of #388, which do not block #389.
+- Examples in the learned language (#417, approved by kyukhin on 2026-12-06):
+  - The example language comes from the entry's two languages and the learned languages, the selected tab first. With no learned language, the example language is the UI language only when the dictionary has no other language.
+  - An English headword of En–El shows the examples of its Greek translations. It keeps only those whose English translation holds the headword. #417 changes no data (Open question 33).
+  - The screen shows no sentences of another language in place of missing ones (Open question 34).
+  - The shared view gets one smaller translation line (Open question 35).
 
 ### Out of scope
 
@@ -409,6 +490,57 @@ Export of 2026-10-31 (`Last-Modified` Sat, 31 Oct 2026 06:39–06:59 GMT), 22 fi
 - **VoiceOver**: each example is one element, read as "Έγραψα ένα τραγούδι για σένα. I wrote a song for you. From Tatoeba: Zeus and Shishir." The section title is a header; More is a button.
 - **Arabic**: the section mirrors. A Greek or English sentence keeps its own direction; the byline is a composed string, so it starts with U+200F and the usernames are wrapped in FSI…PDI (#119).
 - **iPad, Dynamic Type**: the same column inside the screen's scroll view; every line wraps, nothing is truncated.
+
+### Examples in the learned language (#417, approved by kyukhin on 2026-12-06)
+
+Behaviour gives the rules. This section tells how the code applies them. Logic stays out of the views. The choice of language, the translation words, the check and the order are pure functions with unit tests. `DatabaseService` holds the SQL.
+
+- **Pure logic** (`Models/Models.swift`):
+  - `ExampleText.exampleLanguage(headword:translation:learned:selected:uiLanguage:) -> String`: Behaviour's four steps, with ISO 639-3 codes. `translation` is the source's second language (`SpeechService.translationLanguage(forSource:)`). It is nil for WordNet and for imports. A translation language equal to the headword's language counts as nil. `learned` is `settings.learningLanguages`, and `selected` is `settings.learningLanguage`, as `LearningLanguages.chosen(stored:learned:)` reads them.
+  - `ExampleText.translation(for:uiLanguage:other:)` replaces `translation(for:uiLanguage:)`. It returns the first of these that applies:
+    1. For a sentence that is not in the UI language: the translation in the UI language.
+    2. For a sentence in the UI language: the translation in `other`, the entry's language that is not the sentence's language. `other` is nil for a one-language source.
+    3. English, unless the sentence is English.
+    4. None.
+
+    `learningTranslation(for:via:meanings:)` does not change.
+  - `ExampleLinks.translationWords(_ definition: String) -> [String]`: an entry's one-word translations, in the order that the entry lists them. It reads the definition line by line:
+    1. It skips part-of-speech headers and example lines, as `Gloss.short` step 1 does.
+    2. In a sense line, it keeps the text before " — " (a WordNet sense).
+    3. It drops text in parentheses.
+    4. It splits the line at commas and semicolons and trims each item.
+    5. It keeps an item that is one word by the build's token rule (Pipeline, step 3), in NFC. It keeps each word once.
+
+    En–El · FD's wait gives περίμενε, περιμένω. "μένω στο ίδιο μέρος, περιμένω — stay in one place …" gives περιμένω. "σπίτι (το χτίριο), οίκος, στεγάζω" gives σπίτι, οίκος, στεγάζω.
+  - `ExampleLinks.tokens(_:) -> Set<String>`: the build's token rule, lowercased, NFC.
+  - `ExampleLinks.pick(_ candidates: [(word: String, examples: [ExampleSentence])], headwordLang: String, headwordForms: Set<String>, limit: Int = 5) -> [ExampleSentence]`:
+    1. It keeps an example when its translation in `headwordLang` has a token in `headwordForms`.
+    2. It ranks the words by the number of examples that they keep, most first. Words with equal numbers keep their given order.
+    3. It takes the kept examples word by word, each word's examples in the build's order, up to `limit`. It takes each sentence once.
+- **Reads** (`DatabaseService`, each one `read` with #213's retry):
+  - `translationDefinitions(of:from:to:sourceOrder:) -> [String]`: it reads the definitions of `word` in the installed dictionaries whose `dict_metadata` row goes from `from` to `to`, and the imports that record both languages, as 0131's `meanings` reads a pair's dictionaries (#208). It matches `word` by its stored spelling with `COLLATE NOCASE`, as entry keys do. The order is `sourceOrder`: Dictionary Order, enabled first, as `LearningPairs.sourceOrder` gives it. It runs one query per file that holds such a dictionary. For En–El, that file is the Greek pack.
+  - `examples(for keys: [WordKey], limit: Int = 5) -> [WordKey: [ExampleSentence]]`: it reads the examples of several words of one language in one read: `example_word` by `lang` and `word IN (…)`, its primary-key prefix. It then reads their sentences and translations as `examples(for:limit:)` does. It reads in chunks of 500 words, as `meanings(of:)` does. For the English list words, En–El gives at most 38 translation words (measured: median 2, and at most 7 for 90% of them).
+  - `headwordForms(of:lang:among:) -> Set<String>`: the tokens that are the word or one of its forms.
+    - English uses `Morphy`, as the English form step does (#143). A token is a form when `Morphy.analyses(of:exceptions:lemmas:)` gives the word as a base: waited and waiting give wait, and went gives go. The read runs `morphyExceptionSQL` for each token and one `morphyLemmaSQL` (in chunks of 500) for the rule bases of the tokens whose exceptions or rule bases hold the word: no other token can give it.
+    - A language with forms tables (0136: `lemma`, `paradigm` and `form_link` by `lemma.lang`, Greek in 2.0) uses the forms of the word's lemmas: the cells and the link pages (`form_link`) of the lemmas spelt as the word, as the build keys a token, in the forms tables of every installed file, and the word itself. The read lowercases them in NFC and compares them exactly, as the build keys examples. It does not fold them: πότε is no form of ποτέ.
+    - Any other language uses the word itself, lowercased. So does a word without a lemma.
+- **`DefinitionViewModel`**:
+  - `loadExamples(uiLanguage:)` replaces `loadExamples()`. The view's `.task` passes the ISO 639-3 code of its `\.locale` (`LearningPairs.code(ofUILanguage:)`, as `ExamplesSection` computes it today). A language switch rebuilds the screen (`.id(language)`), so the examples load again.
+  - It gets the example language from `exampleLanguage`, with the entry's two languages, the learned languages and the selected tab.
+  - When the example language is the headword's language, it reads `examples(for: wordKey)`, as today.
+  - Otherwise, it does these steps (three or four reads, no write):
+    1. `translationDefinitions` from the headword's language into the example language.
+    2. `translationWords` of each definition, in order, each word once.
+    3. `examples(for keys:)` with their `WordKey`s in the example language (only A–Z lowercased, 0130).
+    4. `headwordForms` for the tokens of those examples' translations in the headword's language.
+    5. `pick`.
+  - `examples` becomes `[ShownExample]`, each with its translation from `translation(for:uiLanguage:other:)`. `ExamplesSection` renders them and chooses no translation.
+  - A failed read leaves the screen without examples, as today.
+- **`ExampleSentenceView`** (`DefinitionView.swift`): its three fonts become static constants (`sentenceFont` `.body`, `translationFont` `.subheadline` in place of `.body`, `bylineFont` `.caption`), and the translation stays `.secondary`. Identifiers, the VoiceOver label and the Arabic layout do not change. Learning's `ExampleSheet` and the drill's panel (0132) use the same view.
+- **Learning**: `ExerciseRunViewModel` and the sheet do not change.
+- **Other languages**: this code names no language. A learned language gets examples here when its pack holds its example tables (`DictionarySchemas.examplesSchema`) and a dictionary goes from another language into it. Its headword check uses forms tables when the language has them, else the exact word. Only English uses `Morphy`.
+- **Data**: none. #417 changes no table, column, pack version or format. Format 4 stays, and `ell` and `eng-lists` stay as published. Size: 0 bytes.
+- **Measured** (the counts in Behaviour): a Python prototype of `translationWords` and `pick` ran on the full build of 2026-12-02. It used the token rule of `Scripts/build_examples.py` and its `EnglishWords` for morphy. The prototype lives only in the scratchpad, outside the repo.
 
 ### Learning (#178)
 
@@ -1341,6 +1473,19 @@ Drill examples (#364, #365; approved by kyukhin on 2026-11-22):
 | The app side of #364 | In 0132's code map | #364 |
 | `docs/specs/0000-overview.md`, `0237-downloads.md` | The drill panel; the Greek pack's size | #364, #365 |
 
+Examples in the learned language (#417, approved by kyukhin on 2026-12-06):
+
+| Path | Change | Ticket |
+|---|---|---|
+| `Models/Models.swift` | `ExampleText.exampleLanguage`, `translation(for:uiLanguage:other:)`; `ExampleLinks` (`translationWords`, `words(in:)`, `tokens`, `pick`); `Models/Learning.swift`: `Gloss.isHeader` and `isExample` no longer private, for `translationWords` | #417 |
+| `Services/DatabaseService.swift` | `translationDefinitions(of:from:to:sourceOrder:)`, `examples(for keys:limit:)`, `headwordForms(of:lang:among:)` | #417 |
+| `ViewModels/DefinitionViewModel.swift`, `Views/DefinitionView.swift` | `loadExamples(uiLanguage:)`, `examples: [ShownExample]`; `ExamplesSection` takes them; `ExampleSentenceView`'s fonts as static constants, the translation `.subheadline` | #417 |
+| `DictAppTests/DictAppTests.swift` | `ExampleLinksTests`, `HeadwordFormsTests`; `ExampleTextTests` and `DefinitionViewModelExampleTests` amended | #417 |
+| `DictAppUITests/TestCases/ExampleSentencesTests.swift`, `TestData.swift`, `ArabicLocalizationTests.swift`, `GreekLocalizationTests.swift` | Three tests; wait and pull; two suites amended (Test plan) | #417 |
+| `docs/specs/0134-example-sentences.md`; `0132-conjugation-drill.md` (Open question 35) | This part; a History line | #417 |
+
+#417 adds no string, no identifier and no data.
+
 No new Swift file and no Xcode step. No network code, entitlement, Info.plist key or dependency; the display name stays "LibreDict" (`INFOPLIST_KEY_CFBundleDisplayName`).
 
 ### Tickets, order and sizes
@@ -1365,6 +1510,14 @@ Drill examples (#364, #365; approved by kyukhin on 2026-11-22). Both land on mas
 | #365 Fill the cells Tatoeba lacks | Wiktionary rows (0.5); the data files and `drill_examples.py` (0.5); generation and the second pass for the 2.0 scope (1.0 for about 5,000 rows); the bylines, Credits and strings in five languages (0.5); the sample, then the rebuilt `ell` | #364 merged; kyukhin's sample review | M, 2.5 | Data |
 | #371 B1 drill examples (approved 2026-11-25) | The B1/B1 scope: the 13 pairs of the 2.0 scope, the Tatoeba side, Wiktionary, the pilot by risk, at most about 19,700 generated rows with the second pass, the pair check, verdicts tied to the text, the sample, the three verbs of 0133, the rebuilt `ell` ("B1 drill examples") | #362, #378 and #363 merged (done); kyukhin's pilot read (which sets the budget) and sample review | L, about 6 | Data |
 | #385 Corpus sentences (approved 2026-11-28) | The licence check; `ell-corpus.tsv` and its documents file; the corpus gate, the choice's verdict rule, `NC_ALLOWED`; the 1,537 re-read rows and their pairs; the bylines, Credits and six strings; the sample; the rebuilt `ell` ("Corpus sentences"). The review round (approved 2026-11-30): the point fixes, the two re-checks, the fresh check, the second sample (the form the example shows is #389's) | #371 merged (done); kyukhin's answers to Open questions 25 to 30 (given 2026-11-28); his sample review (answered 2026-11-28); his answers to Open questions 31 and 32 and 0132's 17 (given 2026-11-29); his approval of the review round; his ok on the second sample | M, about 3, and 0.75 for the review round | One data and one UI stream |
+
+Examples in the learned language (#417, approved by kyukhin on 2026-12-06):
+
+#417 lands on master for 2.1 (milestone v2.1.0). It rebuilds no pack, and no data ticket comes before it.
+
+| Ticket | Scope | Needs | Size | Stream |
+|---|---|---|---|---|
+| #417 Definition examples in the learned language | The pure logic (0.5); the three reads (0.25); the view model and the view (0.25); the unit tests (0.5); the UI tests on the matrix (0.5) | kyukhin's approval of this part | M, 2 | UI |
 
 ## Test plan
 
@@ -1457,6 +1610,21 @@ Corpus sentences (#385; approved by kyukhin on 2026-11-28). Data tests read the 
 | kyukhin 2026-11-28 (the review round): the sample's point fixes; both final-ν spellings stay | Review: the PR's History line gives each sampled row's outcome (A4, A7, A20, A29, A33, A34, A37, A43; B7, B16, B18, B25, B43; C3, C5, C6, C7, C11, C14, C15, C18, C22). A translation fixed as the reviewer wrote it has `checked_by` "Claude's read in a separate session, accepted by kyukhin 2026-11-28"; a C row the reviewer rewrote has that value in `model` and the fresh check's `checked_by`. Gate 5 and its `--self-check` are unchanged |
 | kyukhin 2026-11-28 (the review round): a second sample before the merge | `drill-examples-sample.md` redrawn from the re-checked data with `--sample 30 --base 9473f5e --corpus 20 --no-skipped --by-risk --round-base <rev>` (`--base`: master's commit under the rebase, Tools), seeded by the files' sha256 after the round. Corpus rows: 8 from transcripts, 6 from old literature, 6 of five words or fewer. Re-read rows: 20 left ok, 10 rewritten. Each row is shown as in the first sample, with no list of the skipped cells' rows. The header gives the round's verdict counts beside the prediction (10 to 18% of corpus rows back, 20 to 30% of re-read rows fixed or skipped). Review: every sampled row is in the re-checked data and in its group. `--self-check`, on the fixture files: each group gets its count, and a group short of rows takes all it has. kyukhin's ok, by the bar of Open question 31 (19 of 20 and 28 of 30; a weak row counts against it), goes in History; the merge and the `ell` release follow it. The re-read rows read 26 of 30, below that bar, so the pattern was swept (#395); its sample (18 of 20 and none wrong, passed 2026-12-03, "How the data was made", 6) replaces the 28 of 30 for the re-read rows, and the corpus rows' 19 of 20 stands |
 
+Examples in the learned language (#417, approved by kyukhin on 2026-12-06). Unit tests use made-up rows through `TestDictionary.make(rows:metadata:examples:)`, and the committed Greek and English lists packs through `PackFixtures`. UI suites run on the matrix as above.
+
+| Acceptance criterion | Test |
+|---|---|
+| #417: with Greek learned and an English UI, wait shows Greek sentences, the Greek form highlighted, each with its English translation under it in a smaller font | Unit `DefinitionViewModelExampleTests.testEnglishHeadwordShowsTheLearnedLanguage` (the committed Greek pack, `learningLanguages` `["ell"]`, UI `eng`: wait from En–El · FD and from En–El · WN load the same 5 examples, all `ell`, in Behaviour's order, each span on a form of περιμένω, each translation English and holding wait or waited). `ExampleTextTests.testTranslationLineIsSmaller` (`ExampleSentenceView.sentenceFont` `.body`, `translationFont` `.subheadline`, `bylineFont` `.caption`). UI `ExampleSentencesTests.testEnglishWordShowsTheLearnedLanguage` (`-learningLanguages ell -installPacks ell`, English UI: wait from En–El · FD shows `examples_section`; `example_1`'s label reads "Περιμένετε ένα λεπτό. Wait a minute. From Tatoeba: glavkos and rpglover64" (an example is one VoiceOver element, so XCUITest sees no `example_sentence_1` or `example_translation_1`); 3 examples, each Greek with wait or waited in its English; More shows 5) |
+| #417: a Greek headword shows Greek sentences with translations in the UI language | UI `ExampleSentencesTests.testGreekWordShowsExamples` and `testRussianUIShowsRussianTranslation`, unchanged, also run with `-learningLanguages ell`; so does `GreekLocalizationTests.testExamplesInGreek`, since with nothing learned a Greek UI shows γράφω's English examples (Behaviour's table). Unit `DefinitionViewModelExampleTests.testGreekHeadwordKeepsItsExamples` (Greek learned, and nothing learned, English UI: γράφω loads its own examples, as `examples(for:)` reads them) |
+| #417: the example language (the selected tab, another learned language, none learned) | Unit `ExampleTextTests.testExampleLanguage` (pure: every row of Behaviour's table; a translation language equal to the headword's; an import, `und` with no translation; Other, `und`, learned). `DefinitionViewModelExampleTests.testSelectedTabDecides` (Greek and English learned, both packs: Greek selected, wait loads Greek examples; English selected, wait loads its English examples with Greek translations). UI `ExampleSentencesTests.testNoLearnedLanguageShowsTheOtherSide` (nothing learned, English UI, `-installPacks ell`: wait shows Greek sentences) |
+| #417: the translation line of a sentence in the UI language | Unit `ExampleTextTests.testTranslationFollowsTheUILanguage`, amended: today's cases, plus an English sentence with the English UI and `other` `ell`: Greek, else none; a Greek sentence with the Greek UI and `other` `eng`: English; a one-language source: as before |
+| #417: an entry's translation words | Unit `ExampleLinksTests.testTranslationWords` (Behaviour's three entries; a part-of-speech header and an example line dropped; a multi-word item dropped; repeats once; NFC) and `testTokens` (the token rule, lowercased, NFC) |
+| #417: only sentences whose translation holds the headword, the best translation word first | Unit `ExampleLinksTests.testPickKeepsTheHeadwordsSentences` (made-up rows: μένω's "Where does he live?" dropped, περιμένω's kept; the word with more kept examples first; a sentence under two words once; at most 5; no translation in the headword's language: dropped). `HeadwordFormsTests` (`DatabaseService.headwordForms` on a test dictionary: waited, waiting, waits → wait; went → go; waiter not; a Greek headword's forms, έγραψε → γράφω, exact, πότε not ποτέ; Spanish: the word only) |
+| #417: no sentence in the learned language shows no section | Unit `DefinitionViewModelExampleTests.testNoLearnedSentenceShowsNone` (Greek learned, both packs installed: pull loads none, never its English examples). UI `ExampleSentencesTests.testEnglishWordWithoutGreekSentencesShowsNone` (`-learningLanguages ell -installPacks ell`: pull shows no `examples_section`) |
+| #417: no data change | Review: the PR changes no file under `Scripts/` or `Packs/` and no `.sqlite` file; 0237's `PackFileTests` stay green |
+| #417: learning keeps its rule | `ExerciseRunViewModelTests.testExampleUsesTheLanguagesVia` and `SessionFlowTests.testNewWordShowsTheExampleSheet`, unchanged |
+| #417: speed; VoiceOver, Dynamic Type, Arabic | QA records `loadExamples` for wait on the iPhone 15 Pro simulator (iOS 17.5, median of 3; expected under 10 ms); `DefinitionViewModelExampleTests.testLoadExamplesIsQuick` prints it and fails only over 200 ms, a regression such as a scan. `ExampleSentencesTests.testExamplesFitAtTheLargestTextSize` and `ArabicLocalizationTests.testExamplesRightToLeft`, each with wait added |
+
 ## Open questions
 
 1. **English examples in 2.0.** Resolved 2026-11-04: yes, in the `eng-lists` pack, downloaded only when the user starts learning English (Decisions).
@@ -1506,6 +1674,12 @@ The review round of #385 (approved by kyukhin on 2026-11-30):
 
 31. **The bar for the second sample.** Resolved 2026-11-29. The bar stays 19 of 20 corpus rows and 28 of 30 re-read rows, where ok means the reader would leave the row as it is. The draw is by risk, not at random: 8 transcript rows, 6 old literature and 6 of five words or fewer; 20 re-read rows left ok and 10 rewritten. The sample also shows the round's verdict counts beside the first sample's prediction ("How the data was made", 5).
 32. **A fresh check of the Greek the round rewrites.** Resolved 2026-11-29 as recommended: every rewritten Greek row is checked, the reviewer's C sentences included, and the checker also sees the old skip reason. A failed rewrite is not rewritten again: after a quality fault the cell goes back to its skip line, and after a near repeat the original row comes back ("How the data was made", 4).
+
+Examples in the learned language (#417):
+
+33. **Which Greek sentences for an English headword?** Resolved (kyukhin, 2026-12-06): B, as recommended. An English headword shows the examples of its translations, kept when their translation holds the headword. With B, 2,674 of the 6,948 English list words of En–El get an example, and 1,455 get three or more. #417 changes no data (Decisions).
+34. **No sentence in the learned language: nothing, or the headword's own examples?** Resolved (kyukhin, 2026-12-06): nothing, as recommended. The screen shows no Examples section, as for a word without examples (Decisions).
+35. **The smaller translation: everywhere, or on the Definition screen only?** Resolved (kyukhin, 2026-12-06): everywhere, as recommended. The shared view draws the Definition screen, learning's sheet and the drill's panel, so all three keep one look. 0132 gets a History line in #417's PR (Decisions).
 
 ## History
 
@@ -1612,3 +1786,16 @@ The review round of #385 (approved by kyukhin on 2026-11-30):
 - 2026-12-02 (#395, as built; kyukhin's decision of 2026-11-30): the pass over the re-read rows in the continuous future ("How the data was made", 6). A model in a fresh context read 810 of the 827 (the second sample had read 17): keep 727, skip 83 (10.2%, the reviewer's estimate 10% to 30%). `ell.tsv` 23,640 → 23,557 rows, the re-read rows 1,448 → 1,365 (740 in the continuous future), `ell-skipped.tsv` 4,958 → 5,041 lines with the checker's reasons; no line of `ell-readings.tsv` named the 83 rows. Every gate and `--self-check` passes, open 0; cells with a sentence 27,325 → 27,242. The Greek pack is cut again: `ell-134454294081`, 69,967,872 bytes installed and 13,651,708 to download; drill rows 9,330,688 installed and 1,762,072 to download (budget 11 MB). The review round's "Draft" markers become "approved by kyukhin on 2026-11-30". The sample (20 of the 727 kept rows and 6 rows of «Στα μυστικά του βάλτου», at random with seed 20261202) is drawn by a script outside the repository, not by `--by-risk` as point 5 had it: no `--sample` group is one tense or one book.
 - 2026-12-04 (#395, kyukhin's sample of 2026-12-03, accepted by kyukhin): 19 of the 20 kept rows fine, 1 weak, none wrong; the 6 corpus rows stay. The weak row's skip (2000023017, στύβω · futureContinuous.active · 3pl) returns word for word as it was: keep 726, skip 84 (10.4%) of the 810. `ell.tsv` 23,557 → 23,556 rows, the re-read rows 1,365 → 1,364 (739 in the continuous future), `ell-skipped.tsv` 5,041 → 5,042 lines; cells with a sentence 27,242 → 27,241. Every gate and `--self-check` pass, open 0. The Greek pack is cut again: `ell-2311de5b741c`, 69,967,872 bytes installed and 13,666,620 to download, replacing `ell-134454294081`; drill rows 9,330,688 installed and 1,767,808 to download (budget 11 MB).
 - 2026-12-04 (kyukhin, #385): a CC licence stated without a version keeps the version by publication date, as built; CodeRabbit's finding on it was considered (Decisions).
+- 2026-12-06 (#417, approved by kyukhin on 2026-12-06): on a Definition screen, the examples follow the learned language (kyukhin, 2026-12-05). kyukhin approved this part on 2026-12-06 and answered Open questions 33 to 35 as recommended. Greek sentences come from the examples of the headword's translations, with no data change. A word without a sentence in the learned language shows no Examples section. The translation is smaller everywhere. Behaviour and Design gain "Examples in the learned language":
+  - The example language comes from the entry's two languages and the learned languages.
+  - An English headword gets the examples of its Greek translations, kept when their English translation holds the headword. #417 changes no data (Open question 33).
+  - A sentence in the UI language gets a translation in the entry's other language.
+  - The screen shows no sentences of another language in place of missing ones (Open question 34).
+  - The translation line is smaller (Open question 35).
+
+  Decisions, the code map, a ticket row (M, 2), Test plan rows and Open questions 33 to 35 change too. Learning's sheet keeps the via, and 0131 does not change. The full build of 2026-12-02 gives these counts:
+  - B: 2,674 / 1,455 of the 6,948 list words of En–El.
+  - A: 2,094 / 504 of the 7,496 English words with examples.
+  - wait: 5 Greek sentences of περιμένω.
+- 2026-12-06 (#417, as built): the code follows Design, with these details. `translationDefinitions` reads a pair's dictionaries as 0131's `meanings` does, so an import that records both languages counts too. `headwordForms` reads the forms tables of every installed file and adds the link pages (`form_link`), as the build keys a token; English asks `morphy_lemma` only for the rule bases of the tokens that could give the word. `ExampleLinks.words(in:)` is the token rule as written, and `Gloss.isHeader` and `isExample` are no longer private. The UI test reads `example_1`'s label: an example is one VoiceOver element, so XCUITest sees no `example_sentence_1`. `GreekLocalizationTests.testExamplesInGreek` learns Greek, as a Greek UI with nothing learned shows γράφω's English examples. As built, wait with Greek learned shows Behaviour's 5 sentences, and pull shows none.
+- 2026-12-06 (#417, CodeRabbit on PR #421): `translationWords` drops nested parentheses whole, innermost first, so σπίτι of "σπίτι (κτίριο (κατοικία) συνήθως)" stays. Learning a language from the Definition screen (Learn or Practise, then Yes) loads the examples again for the same UI language, so the screen does not keep examples in the old example language until it reopens.

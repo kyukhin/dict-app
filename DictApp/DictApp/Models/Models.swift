@@ -2880,13 +2880,47 @@ struct ShownExample: Hashable, Sendable {
 /// and the VoiceOver label. Pure; the highlight is in `DefinitionView.swift`,
 /// since its tint is a SwiftUI attribute.
 enum ExampleText {
+    /// The language of a Definition screen's examples (0134, "Examples in
+    /// the learned language", #417), ISO 639-3. `headword` is the entry's
+    /// headword language; `translation` its source's second language (nil
+    /// for WordNet and imports; equal to `headword` it counts as nil);
+    /// `learned` the learned languages in tab order and `selected` the
+    /// stored tab (`LearningLanguages.chosen` reads it). The first of:
+    /// 1. the selected tab's language, when it is one of the entry's;
+    /// 2. another learned language of the entry, the first in tab order;
+    /// 3. with none learned in the entry, the headword's language, or the
+    ///    translation language when the headword's is the UI language;
+    /// 4. the headword's language (a one-language dictionary in the UI language).
+    static func exampleLanguage(headword: String, translation: String?, learned: [String], selected: String?,
+                                uiLanguage: String) -> String {
+        let translation = translation == headword ? nil : translation
+        let languages = [headword] + (translation.map { [$0] } ?? [])
+        if let chosen = LearningLanguages.chosen(stored: selected, learned: learned), languages.contains(chosen) {
+            return chosen
+        }
+        if let other = learned.first(where: languages.contains) {
+            return other
+        }
+        if headword == uiLanguage, let translation {
+            return translation
+        }
+        return headword
+    }
+
     /// The Definition screen's translation (0134, "Translation on the
-    /// Definition screen"): the one in `uiLanguage` (ISO 639-3) when
-    /// Tatoeba has it and it is not the sentence's own language; else the
-    /// English one, unless the sentence is English; else none.
-    static func translation(for example: ExampleSentence, uiLanguage: String) -> ExampleTranslation? {
-        if uiLanguage != example.lang, let own = example.translation(in: uiLanguage) {
-            return own
+    /// Definition screen", with #417's step for a sentence in the UI
+    /// language). `uiLanguage` and `other` are ISO 639-3; `other` is the
+    /// entry's language that is not the sentence's, nil for a one-language
+    /// source. The first of:
+    /// 1. for a sentence not in the UI language: its translation in it;
+    /// 2. for a sentence in the UI language: its translation in `other`;
+    /// 3. the English one, unless the sentence is English;
+    /// 4. none.
+    static func translation(for example: ExampleSentence, uiLanguage: String, other: String?) -> ExampleTranslation? {
+        if example.lang != uiLanguage {
+            if let own = example.translation(in: uiLanguage) { return own }
+        } else if let other, other != example.lang, let inOther = example.translation(in: other) {
+            return inOther
         }
         guard example.lang != "eng" else { return nil }
         return example.translation(in: "eng")
@@ -3080,6 +3114,112 @@ enum ExampleText {
 
     private static func format(_ key: String, bundle: Bundle) -> String {
         bundle.localizedString(forKey: key, value: key, table: nil)
+    }
+}
+
+/// The examples of a headword in another language (0134, "Examples in the
+/// learned language", #417): wait in En–El shows the Greek examples of its
+/// translations whose English translation holds wait or one of its forms.
+/// Pure; `DatabaseService` reads the definitions, the examples and the forms.
+enum ExampleLinks {
+    /// An entry's one-word translations, in the order the entry lists them,
+    /// each once, in NFC: part-of-speech headers and example lines skipped
+    /// (as `Gloss.short`); in a sense line the text before " — " (a WordNet
+    /// sense); text in parentheses dropped; the rest split at commas and
+    /// semicolons; an item kept when it is one word by the build's token
+    /// rule (`words(in:)`). En–El · FD's wait gives περίμενε, περιμένω.
+    static func translationWords(_ definition: String) -> [String] {
+        var found: [String] = []
+        for raw in definition.split(whereSeparator: \.isNewline) {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            guard !Gloss.isHeader(line), !Gloss.isExample(line) else { continue }
+            var sense = line.replacingOccurrences(of: "*", with: "")
+            if let dash = sense.range(of: " — ") {
+                sense = String(sense[..<dash.lowerBound])
+            }
+            // Innermost groups first, so nested parentheses go whole.
+            while let group = sense.range(of: #"\([^()]*\)"#, options: .regularExpression) {
+                sense.removeSubrange(group)
+            }
+            for item in sense.split(whereSeparator: { $0 == "," || $0 == ";" }) {
+                let itemWords = words(in: item.trimmingCharacters(in: .whitespaces).precomposedStringWithCanonicalMapping)
+                if itemWords.count == 1, !found.contains(itemWords[0]) {
+                    found.append(itemWords[0])
+                }
+            }
+        }
+        return found
+    }
+
+    /// The words of `text` by the build's token rule (0134, Pipeline step
+    /// 3): runs of letters and marks, an inner apostrophe (' or ’) kept, in
+    /// text order and as written.
+    static func words(in text: String) -> [String] {
+        func isLetter(_ scalar: Unicode.Scalar) -> Bool {
+            switch scalar.properties.generalCategory {
+            case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
+                 .nonspacingMark, .spacingMark, .enclosingMark:
+                return true
+            default:
+                return false
+            }
+        }
+        let scalars = Array(text.unicodeScalars)
+        var found: [String] = []
+        var start = 0
+        while start < scalars.count {
+            guard isLetter(scalars[start]) else {
+                start += 1
+                continue
+            }
+            var end = start + 1
+            while end < scalars.count {
+                if isLetter(scalars[end]) {
+                    end += 1
+                } else if scalars[end] == "'" || scalars[end] == "\u{2019}", end + 1 < scalars.count,
+                          isLetter(scalars[end + 1]) {
+                    end += 2
+                } else {
+                    break
+                }
+            }
+            found.append(String(String.UnicodeScalarView(scalars[start..<end])))
+            start = end
+        }
+        return found
+    }
+
+    /// The tokens of `text`: its words, lowercased, in NFC.
+    static func tokens(_ text: String) -> Set<String> {
+        Set(words(in: text.precomposedStringWithCanonicalMapping).map { $0.lowercased().precomposedStringWithCanonicalMapping })
+    }
+
+    /// The examples a headword in another language shows, from the
+    /// examples of its translation words (`candidates`, in the entry's
+    /// order, each word's examples in the build's order):
+    /// 1. an example is kept when its translation into `headwordLang` has a
+    ///    token in `headwordForms` (the headword and its forms, lowercased);
+    /// 2. the words are ranked by their kept examples, most first, ties in
+    ///    the given order;
+    /// 3. the kept examples are taken word by word, up to `limit`, each
+    ///    sentence once.
+    static func pick(_ candidates: [(word: String, examples: [ExampleSentence])], headwordLang: String,
+                     headwordForms: Set<String>, limit: Int = 5) -> [ExampleSentence] {
+        let kept = candidates.map { candidate in
+            candidate.examples.filter { example in
+                guard let translation = example.translation(in: headwordLang) else { return false }
+                return !tokens(translation.text).isDisjoint(with: headwordForms)
+            }
+        }
+        let ranked = kept.indices.sorted { kept[$0].count > kept[$1].count || (kept[$0].count == kept[$1].count && $0 < $1) }
+        var seen = Set<Int64>()
+        var picked: [ExampleSentence] = []
+        for index in ranked {
+            for example in kept[index] where picked.count < limit && seen.insert(example.id).inserted {
+                picked.append(example)
+            }
+        }
+        return picked
     }
 }
 

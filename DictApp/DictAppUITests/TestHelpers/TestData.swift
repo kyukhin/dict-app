@@ -51,6 +51,17 @@ struct TestData {
         static let importFixture = "custom:test_import_fixture"
     }
 
+    /// 0134, #417: English headwords of En–El for the examples in the
+    /// learned language, as the committed Greek pack gives them.
+    struct Examples {
+        /// With Greek learned: 5 Greek sentences of περιμένω.
+        static let wait = "wait"
+        /// wait's first example, as VoiceOver reads it in an English UI.
+        static let waitFirst = "Περιμένετε ένα λεπτό. Wait a minute. From Tatoeba: glavkos and rpglover64"
+        /// No Greek example whose English translation holds pull.
+        static let pull = "pull"
+    }
+
     /// Issue #91 — bundled source IDs used by the info-detail ids.
     struct Sources {
         static let wordnet = "wordnet"

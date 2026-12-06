@@ -89,6 +89,11 @@ final class GreekLocalizationTests: XCTestCase {
         if name.contains("testWordListsInGreek") {
             app.launchArguments += ["-learningLanguages", "ell,eng", "-wordListFixture", "lists"]
         }
+        // 0134, #417: the examples are in the learned language; with none
+        // learned, a Greek UI shows γράφω's English ones.
+        if name.contains("testExamplesInGreek") {
+            app.launchArguments += ["-learningLanguages", "ell"]
+        }
         // 0132, #168: Greek A1's verbs, a two-question drill.
         if name.contains("testConjugationDrillInGreek") {
             app.launchArguments += ["-learningLanguages", "ell", "-learningLists", "ky-ell-a1", "-drillLength", "2",

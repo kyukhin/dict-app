@@ -2003,13 +2003,13 @@ enum Gloss {
         return sense.trimmingCharacters(in: .whitespaces)
     }
 
-    /// `**verb**`: a part-of-speech header.
-    private static func isHeader(_ line: String) -> Bool {
+    /// `**verb**`: a part-of-speech header. Also `ExampleLinks`' (#417).
+    static func isHeader(_ line: String) -> Bool {
         line.count > 4 && line.hasPrefix("**") && line.hasSuffix("**")
     }
 
-    /// `*"…"*`: an example line, in italics.
-    private static func isExample(_ line: String) -> Bool {
+    /// `*"…"*`: an example line, in italics. Also `ExampleLinks`' (#417).
+    static func isExample(_ line: String) -> Bool {
         line.count > 2 && line.hasPrefix("*") && !line.hasPrefix("**") && line.hasSuffix("*")
     }
 

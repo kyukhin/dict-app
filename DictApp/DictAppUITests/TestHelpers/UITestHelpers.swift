@@ -1,3 +1,4 @@
+import SQLite3
 import XCTest
 
 class BasePage {
@@ -105,6 +106,40 @@ enum UITestHelpers {
     /// without U+200F (RLM, #119): the text a reader sees.
     static func visible(_ s: String) -> String {
         String(s.unicodeScalars.filter { !["\u{2068}", "\u{2069}", "\u{200F}"].contains($0) })
+    }
+
+    struct CatalogError: Error { let message: String }
+
+    /// The installed size of a language's packs: the sum of `file_size` over
+    /// its `catalog_pack` rows in the bundled dictionary file (the source
+    /// tree's, read through `#filePath`), so a later pack breaks no test.
+    static func installedBytes(ofLanguage lang: String, filePath: String = #filePath) throws -> Int64 {
+        let file = URL(fileURLWithPath: filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("DictApp/Resources/dictionaries.sqlite").path
+        var db: OpaquePointer?
+        guard sqlite3_open_v2(file, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
+            sqlite3_close(db)
+            throw CatalogError(message: "cannot open the catalog at \(file)")
+        }
+        defer { sqlite3_close(db) }
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "SELECT COALESCE(SUM(file_size), 0) FROM catalog_pack WHERE lang = ?",
+                                 -1, &statement, nil) == SQLITE_OK else {
+            throw CatalogError(message: "no catalog_pack table in \(file)")
+        }
+        defer { sqlite3_finalize(statement) }
+        sqlite3_bind_text(statement, 1, lang, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+        guard sqlite3_step(statement) == SQLITE_ROW else { throw CatalogError(message: "catalog_pack has no rows") }
+        let bytes = sqlite3_column_int64(statement, 0)
+        XCTAssertGreaterThan(bytes, 0, "the catalog lists a pack of \(lang)")
+        return bytes
+    }
+
+    /// `bytes` as the Languages row writes it (`ByteCountFormatter`'s file
+    /// style) in the locale `id`.
+    static func sizeText(_ bytes: Int64, locale id: String) -> String {
+        bytes.formatted(.byteCount(style: .file).locale(Locale(identifier: id)))
     }
 
     /// `-packDownloads <mode>` with `-packFixtures` (Issue #242): every

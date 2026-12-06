@@ -11,6 +11,9 @@ import XCTest
 ///   ("She wrote a letter.") and by odexed ("Она написала письмо.").
 /// - Greek is typed through `SearchPage.searchFor`. If "search field should
 ///   contain typed term" fails, check the simulator's hardware keyboard.
+/// - #417: the sentences are in the learned language. wait (En–El) shows
+///   the Greek examples of περιμένω with Greek learned, or with nothing
+///   learned in an English UI; pull has no Greek one and shows none.
 final class ExampleSentencesTests: XCTestCase {
 
     var app: XCUIApplication!
@@ -20,19 +23,31 @@ final class ExampleSentencesTests: XCTestCase {
 
     /// The packs each test installs: the English lists pack alone for the
     /// English word, the Greek pack alone to show that English needs the
-    /// lists pack, else every pack.
+    /// lists pack and for #417's En–El words, else every pack.
     private var packs: String {
         if name.contains("testEnglishWordShowsExamples") { return "eng-lists" }
-        if name.contains("testEnglishWordWithoutTheListsPackShowsNone") { return "ell" }
+        for test in ["testEnglishWordWithoutTheListsPackShowsNone", "testEnglishWordShowsTheLearnedLanguage",
+                     "testNoLearnedLanguageShowsTheOtherSide", "testEnglishWordWithoutGreekSentencesShowsNone"]
+        where name.contains(test) {
+            return "ell"
+        }
         return "all"
     }
 
-    /// The UI language and text size, per test.
+    /// The UI language, text size and learned languages, per test. #417:
+    /// the Greek words' tests, and the En–El words', learn Greek.
     private var extraArguments: [String] {
-        if name.contains("testRussianUIShowsRussianTranslation") { return ["-AppleLanguages", "(ru)", "-AppleLocale", "ru"] }
+        let greek = ["-learningLanguages", "ell"]
+        if name.contains("testRussianUIShowsRussianTranslation") {
+            return ["-AppleLanguages", "(ru)", "-AppleLocale", "ru"] + greek
+        }
         if name.contains("testEnglishWordShowsExamples") { return ["-AppleLanguages", "(es)", "-AppleLocale", "es"] }
         if name.contains("testExamplesFitAtTheLargestTextSize") {
             return ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        }
+        for test in ["testGreekWordShowsExamples", "testEnglishWordShowsTheLearnedLanguage",
+                     "testEnglishWordWithoutGreekSentencesShowsNone"] where name.contains(test) {
+            return greek
         }
         return []
     }
@@ -159,6 +174,43 @@ final class ExampleSentencesTests: XCTestCase {
         XCTAssertFalse(page.examplesMoreButton.exists, "no More with 3 examples")
     }
 
+    /// #417: Greek learned, an English UI, the Greek pack: wait from En–El ·
+    /// FD shows Greek sentences, περιμένω's first, with English under them;
+    /// 3 show and More shows 5.
+    func testEnglishWordShowsTheLearnedLanguage() throws {
+        let page = open(TestData.Examples.wait, source: TestData.Sources.freedictEngEll)
+        XCTAssertTrue(page.waitForExamples(), "wait has Greek examples")
+        XCTAssertEqual(page.example(1).label, TestData.Examples.waitFirst)
+        XCTAssertEqual(page.shownExamples.count, 3, "3 show")
+        for n in 1...3 {
+            let label = page.example(n).label
+            XCTAssertNotNil(label.range(of: "^\\p{Greek}", options: .regularExpression), "example \(n) is Greek: \(label)")
+            XCTAssertNotNil(label.range(of: "\\b[Ww]ait(ed)?\\b.* From Tatoeba", options: .regularExpression),
+                            "example \(n)'s English holds wait: \(label)")
+        }
+        attachScreenshot("wait, Greek examples")
+        XCTAssertTrue(reveal(page.examplesMoreButton), "More is reachable")
+        page.examplesMoreButton.tap()
+        XCTAssertTrue(page.example(5).waitForExistence(timeout: TestData.Timeouts.medium), "More shows 5")
+        XCTAssertEqual(page.shownExamples.count, 5)
+    }
+
+    /// #417: nothing learned, an English UI, the Greek pack: wait (English,
+    /// the UI language) shows the other side of En–El, Greek sentences.
+    func testNoLearnedLanguageShowsTheOtherSide() throws {
+        let page = open(TestData.Examples.wait, source: TestData.Sources.freedictEngEll)
+        XCTAssertTrue(page.waitForExamples(), "wait shows Greek examples")
+        XCTAssertEqual(page.example(1).label, TestData.Examples.waitFirst)
+    }
+
+    /// #417: Greek learned, the Greek pack: pull has no Greek example whose
+    /// English translation holds pull, so no section.
+    func testEnglishWordWithoutGreekSentencesShowsNone() throws {
+        let page = open(TestData.Examples.pull, source: TestData.Sources.freedictEngEll)
+        XCTAssertTrue(page.waitForExamples(false, timeout: TestData.Timeouts.short), "pull has no Greek example")
+        XCTAssertFalse(page.examplesTitle.exists)
+    }
+
     /// Credits names Tatoeba and its license.
     func testCreditsListTatoeba() throws {
         _ = tabBarPage.tapSettingsTab()
@@ -189,22 +241,26 @@ final class ExampleSentencesTests: XCTestCase {
     }
 
     /// At the largest accessibility text size every example lies inside the
-    /// window's width, wrapping rather than cut, and More stays reachable.
+    /// window's width, wrapping rather than cut, and More stays reachable:
+    /// γράφω's, then wait's Greek ones (#417, nothing learned, English UI).
     func testExamplesFitAtTheLargestTextSize() throws {
-        let page = open("γράφω", source: TestData.Sources.freedictEllEng)
-        XCTAssertTrue(page.waitForExamples(), "γράφω has examples")
-        XCTAssertTrue(reveal(page.examplesMoreButton), "More is reachable")
-        page.examplesMoreButton.tap()
-        XCTAssertTrue(page.example(5).waitForExistence(timeout: TestData.Timeouts.medium))
-        let window = app.windows.firstMatch.frame
-        for element in [page.examplesTitle] + page.shownExamples {
-            let frame = element.frame
-            XCTAssertGreaterThanOrEqual(frame.minX, window.minX - 0.5, "\(element.identifier) inside the window")
-            XCTAssertLessThanOrEqual(frame.maxX, window.maxX + 0.5, "\(element.identifier) inside the window")
+        for (word, source) in [("γράφω", TestData.Sources.freedictEllEng),
+                               (TestData.Examples.wait, TestData.Sources.freedictEngEll)] {
+            let page = open(word, source: source)
+            XCTAssertTrue(page.waitForExamples(), "\(word) has examples")
+            XCTAssertTrue(reveal(page.examplesMoreButton), "More is reachable")
+            page.examplesMoreButton.tap()
+            XCTAssertTrue(page.example(5).waitForExistence(timeout: TestData.Timeouts.medium))
+            let window = app.windows.firstMatch.frame
+            for element in [page.examplesTitle] + page.shownExamples {
+                let frame = element.frame
+                XCTAssertGreaterThanOrEqual(frame.minX, window.minX - 0.5, "\(word): \(element.identifier) inside the window")
+                XCTAssertLessThanOrEqual(frame.maxX, window.maxX + 0.5, "\(word): \(element.identifier) inside the window")
+            }
+            XCTAssertTrue(reveal(page.example(1)))
+            attachScreenshot("\(word), examples, largest text size")
+            XCTAssertTrue(reveal(page.examplesMoreButton), "Fewer is reachable")
         }
-        XCTAssertTrue(reveal(page.example(1)))
-        attachScreenshot("γράφω, examples, largest text size")
-        XCTAssertTrue(reveal(page.examplesMoreButton), "Fewer is reachable")
     }
 
     // MARK: - Helpers
