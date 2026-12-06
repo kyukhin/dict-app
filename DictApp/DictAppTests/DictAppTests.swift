@@ -38042,23 +38042,100 @@ final class ExampleTextTests: XCTestCase {
 
     /// The Definition screen's rule (0134): the UI language's translation
     /// when Tatoeba has it and it is not the sentence's language, else the
-    /// English one unless the sentence is English, else none.
+    /// English one unless the sentence is English, else none. #417: a
+    /// sentence in the UI language shows its translation in the entry's
+    /// other language (`other`); a one-language source as before.
     func testTranslationFollowsTheUILanguage() {
         let all = greek(["eng", "rus", "spa", "arb"])
-        XCTAssertEqual(ExampleText.translation(for: all, uiLanguage: "rus")?.lang, "rus")
-        XCTAssertEqual(ExampleText.translation(for: greek(["eng"]), uiLanguage: "rus")?.lang, "eng", "no Russian: English")
-        XCTAssertEqual(ExampleText.translation(for: all, uiLanguage: "spa")?.lang, "spa")
-        XCTAssertEqual(ExampleText.translation(for: all, uiLanguage: "arb")?.lang, "arb")
-        XCTAssertEqual(ExampleText.translation(for: all, uiLanguage: "eng")?.lang, "eng")
-        XCTAssertEqual(ExampleText.translation(for: all, uiLanguage: "ell")?.lang, "eng", "a Greek sentence in a Greek UI")
-        XCTAssertEqual(ExampleText.translation(for: greek([]), uiLanguage: "ell")?.lang, nil)
+        for other in ["eng", nil] as [String?] {
+            let note = "other \(other ?? "nil")"
+            XCTAssertEqual(ExampleText.translation(for: all, uiLanguage: "rus", other: other)?.lang, "rus", note)
+            XCTAssertEqual(ExampleText.translation(for: greek(["eng"]), uiLanguage: "rus", other: other)?.lang, "eng",
+                           "no Russian: English, \(note)")
+            XCTAssertEqual(ExampleText.translation(for: all, uiLanguage: "spa", other: other)?.lang, "spa", note)
+            XCTAssertEqual(ExampleText.translation(for: all, uiLanguage: "arb", other: other)?.lang, "arb", note)
+            XCTAssertEqual(ExampleText.translation(for: all, uiLanguage: "eng", other: other)?.lang, "eng", note)
+            XCTAssertEqual(ExampleText.translation(for: all, uiLanguage: "ell", other: other)?.lang, "eng",
+                           "a Greek sentence in a Greek UI, \(note)")
+            XCTAssertEqual(ExampleText.translation(for: greek([]), uiLanguage: "ell", other: other)?.lang, nil, note)
+        }
 
-        XCTAssertNil(ExampleText.translation(for: english(["rus", "spa", "ell"]), uiLanguage: "eng"),
+        // A one-language source (WordNet): as before #417.
+        XCTAssertNil(ExampleText.translation(for: english(["rus", "spa", "ell"]), uiLanguage: "eng", other: nil),
                      "an English sentence in an English UI")
-        XCTAssertEqual(ExampleText.translation(for: english(["rus", "ell"]), uiLanguage: "ell")?.lang, "ell")
-        XCTAssertNil(ExampleText.translation(for: english(["rus"]), uiLanguage: "ell"), "no Greek: none, never English")
-        XCTAssertEqual(ExampleText.translation(for: english(["spa"]), uiLanguage: "spa")?.lang, "spa")
-        XCTAssertNil(ExampleText.translation(for: english(["rus"]), uiLanguage: "spa"), "no Spanish: none")
+        XCTAssertEqual(ExampleText.translation(for: english(["rus", "ell"]), uiLanguage: "ell", other: nil)?.lang, "ell")
+        XCTAssertNil(ExampleText.translation(for: english(["rus"]), uiLanguage: "ell", other: nil),
+                     "no Greek: none, never English")
+        XCTAssertEqual(ExampleText.translation(for: english(["spa"]), uiLanguage: "spa", other: nil)?.lang, "spa")
+        XCTAssertNil(ExampleText.translation(for: english(["rus"]), uiLanguage: "spa", other: nil), "no Spanish: none")
+
+        // #417, step 2: a sentence in the UI language, its entry's other language.
+        XCTAssertEqual(ExampleText.translation(for: english(["rus", "spa", "ell"]), uiLanguage: "eng", other: "ell")?.lang,
+                       "ell", "English learned, English UI, wait in En–El: Greek")
+        XCTAssertNil(ExampleText.translation(for: english(["rus", "spa"]), uiLanguage: "eng", other: "ell"),
+                     "no Greek: none, never another language")
+        XCTAssertEqual(ExampleText.translation(for: greek(["rus", "eng"]), uiLanguage: "ell", other: "eng")?.lang, "eng",
+                       "Greek learned, Greek UI: English")
+        XCTAssertEqual(ExampleText.translation(for: english(["spa"]), uiLanguage: "eng", other: "spa")?.lang, "spa",
+                       "En–Es: Spanish")
+        XCTAssertEqual(ExampleText.translation(for: english(["rus", "ell"]), uiLanguage: "ell", other: "ell")?.lang, "ell",
+                       "a sentence not in the UI language keeps step 1")
+    }
+
+    /// #417: the example language, every row of 0134's table (wait in
+    /// En–El, γράφω in El–En, house in WordNet), then the edges.
+    func testExampleLanguage() {
+        struct Row {
+            let learned: [String]
+            let selected: String?
+            let ui: String
+            let wait: String, grafo: String, house: String
+        }
+        let rows = [
+            Row(learned: ["ell"], selected: nil, ui: "eng", wait: "ell", grafo: "ell", house: "eng"),
+            Row(learned: ["ell"], selected: "ell", ui: "rus", wait: "ell", grafo: "ell", house: "eng"),
+            Row(learned: ["eng"], selected: nil, ui: "ell", wait: "eng", grafo: "eng", house: "eng"),
+            Row(learned: ["eng"], selected: "eng", ui: "eng", wait: "eng", grafo: "eng", house: "eng"),
+            Row(learned: ["ell", "eng"], selected: "ell", ui: "eng", wait: "ell", grafo: "ell", house: "eng"),
+            Row(learned: ["ell", "eng"], selected: "eng", ui: "eng", wait: "eng", grafo: "eng", house: "eng"),
+            Row(learned: ["eng", "ell"], selected: nil, ui: "eng", wait: "eng", grafo: "eng", house: "eng"),
+            Row(learned: [], selected: nil, ui: "eng", wait: "ell", grafo: "ell", house: "eng"),
+            Row(learned: [], selected: nil, ui: "ell", wait: "eng", grafo: "eng", house: "eng"),
+            Row(learned: [], selected: nil, ui: "rus", wait: "eng", grafo: "ell", house: "eng"),
+        ]
+        for row in rows {
+            func language(_ headword: String, _ translation: String?) -> String {
+                ExampleText.exampleLanguage(headword: headword, translation: translation, learned: row.learned,
+                                            selected: row.selected, uiLanguage: row.ui)
+            }
+            let note = "\(row.learned) selected \(row.selected ?? "nil"), UI \(row.ui)"
+            XCTAssertEqual(language("eng", "ell"), row.wait, "wait: \(note)")
+            XCTAssertEqual(language("ell", "eng"), row.grafo, "γράφω: \(note)")
+            XCTAssertEqual(language("eng", nil), row.house, "house: \(note)")
+        }
+
+        XCTAssertEqual(ExampleText.exampleLanguage(headword: "eng", translation: "eng", learned: [], selected: nil,
+                                                   uiLanguage: "eng"), "eng",
+                       "a translation language equal to the headword's counts as none")
+        XCTAssertEqual(ExampleText.exampleLanguage(headword: "ell", translation: nil, learned: ["eng"], selected: "spa",
+                                                   uiLanguage: "ell"), "ell",
+                       "a stored tab not learned falls back to the first learned; none in the entry: the headword's")
+        XCTAssertEqual(ExampleText.exampleLanguage(headword: "eng", translation: "spa", learned: ["ell", "spa"],
+                                                   selected: "ell", uiLanguage: "eng"), "spa",
+                       "the selected tab not in the entry: another learned language of it")
+        XCTAssertEqual(ExampleText.exampleLanguage(headword: "und", translation: nil, learned: [], selected: nil,
+                                                   uiLanguage: "eng"), "und", "an import: its own language")
+        XCTAssertEqual(ExampleText.exampleLanguage(headword: "und", translation: nil, learned: ["und"], selected: "und",
+                                                   uiLanguage: "eng"), "und", "Other learned")
+    }
+
+    /// #417 (kyukhin, 2026-12-05): the translation is smaller than the
+    /// sentence, in the one view the Definition screen, learning's sheet and
+    /// the drill's panel share.
+    func testTranslationLineIsSmaller() {
+        XCTAssertEqual(ExampleSentenceView.sentenceFont, .body)
+        XCTAssertEqual(ExampleSentenceView.translationFont, .subheadline)
+        XCTAssertEqual(ExampleSentenceView.bylineFont, .caption)
     }
 
     /// Learning (0134): the via's direct translation; in a limited pair,
@@ -38253,27 +38330,198 @@ final class ExampleReadTests: XCTestCase {
     }
 }
 
-/// The Definition screen reads the examples of the entry's `WordKey`.
+/// #417: `ExampleLinks`, the examples of a headword in another language
+/// (pure).
+final class ExampleLinksTests: XCTestCase {
+    /// 0134's three entries; a part-of-speech header and an example line
+    /// dropped; a multi-word item dropped; a repeat kept once; NFC.
+    func testTranslationWords() {
+        XCTAssertEqual(ExampleLinks.translationWords("1. περίμενε, περιμένω"), ["περίμενε", "περιμένω"], "En–El · FD's wait")
+        XCTAssertEqual(ExampleLinks.translationWords("**verb**\n1. μένω στο ίδιο μέρος, περιμένω — stay in one place and "
+                                                     + "anticipate or expect something"), ["περιμένω"],
+                       "a WordNet sense: the text before the dash; a multi-word item dropped")
+        XCTAssertEqual(ExampleLinks.translationWords("1. σπίτι (το χτίριο), οίκος, στεγάζω"), ["σπίτι", "οίκος", "στεγάζω"],
+                       "text in parentheses dropped")
+        XCTAssertEqual(ExampleLinks.translationWords("1. σπίτι (κτίριο (κατοικία) συνήθως), οίκος"), ["σπίτι", "οίκος"],
+                       "nested parentheses dropped whole (CodeRabbit, PR #421)")
+        XCTAssertEqual(ExampleLinks.translationWords("""
+            **noun**
+            1. αναβολή — time during which some action is awaited
+            2. αναμονή; αναβολή — the act of waiting
+              *"he has a house on Cape Cod"*
+
+            **verb**
+            1. αναμένω — look forward to, wait
+            """), ["αναβολή", "αναμονή", "αναμένω"], "headers and the example line dropped; a repeat once; in order")
+        let decomposed = "1. περιμένω".decomposedStringWithCanonicalMapping
+        XCTAssertEqual(ExampleLinks.translationWords(decomposed), ["περιμένω"])
+        XCTAssertEqual(Array(ExampleLinks.translationWords(decomposed)[0].unicodeScalars), Array("περιμένω".unicodeScalars),
+                       "NFC")
+        XCTAssertEqual(ExampleLinks.translationWords("1. house, o'clock, rock-n-roll; e.g."), ["house", "o'clock"],
+                       "an inner apostrophe keeps one word; a hyphen makes three")
+        XCTAssertEqual(ExampleLinks.translationWords(""), [])
+    }
+
+    /// The build's token rule, lowercased and in NFC.
+    func testTokens() {
+        XCTAssertEqual(ExampleLinks.tokens("Wait a minute."), ["wait", "a", "minute"])
+        XCTAssertEqual(ExampleLinks.tokens("I don’t want to wait that long, 2 hours!"),
+                       ["i", "don’t", "want", "to", "wait", "that", "long", "hours"])
+        XCTAssertEqual(ExampleLinks.tokens("Περιμένετε ένα λεπτό.".decomposedStringWithCanonicalMapping),
+                       ["περιμένετε", "ένα", "λεπτό"])
+        XCTAssertEqual(ExampleLinks.words(in: "Tom's 'quoted' word"), ["Tom's", "quoted", "word"],
+                       "an apostrophe inside a word only")
+    }
+
+    private func example(_ id: Int64, _ word: String, english: String?) -> ExampleSentence {
+        ExampleSentence(id: id, lang: "ell", text: "\(word) \(id).", author: "Zeus", form: 0..<word.unicodeScalars.count,
+                        translations: english.map { [ExampleTranslation(lang: "eng", text: $0, author: "CK")] } ?? [])
+    }
+
+    /// Made-up rows: μένω's "Where does he live?" dropped and περιμένω's
+    /// kept; the word with more kept examples first; a sentence under two
+    /// words once; at most 5; a sentence without an English translation
+    /// dropped.
+    func testPickKeepsTheHeadwordsSentences() {
+        let forms: Set<String> = ["wait", "waited", "waiting", "waits"]
+        let candidates: [(word: String, examples: [ExampleSentence])] = [
+            ("μένω", [example(1, "Μένει", english: "Where does he live?"),
+                      example(2, "Περιμένω", english: "I wait for her here.")]),
+            ("περιμένω", [example(3, "Περιμένετε", english: "Wait a minute."),
+                          example(4, "Περίμενα", english: "I waited two hours."),
+                          example(2, "Περιμένω", english: "I wait for her here."),
+                          example(5, "Περίμενε", english: nil),
+                          example(6, "Περιμένει", english: "Tell him to wait."),
+                          example(7, "Περιμένουν", english: "They are waiting.")]),
+            ("αναμονή", [example(8, "αναμονής", english: "I'm in the waiting room."),
+                         example(9, "αναμονή", english: "The delay was long.")]),
+        ]
+        let picked = ExampleLinks.pick(candidates, headwordLang: "eng", headwordForms: forms)
+        XCTAssertEqual(picked.map(\.id), [3, 4, 2, 6, 7],
+                       "περιμένω (5 kept) before μένω (1) and αναμονή (1); 2 once; no English, dropped; at most 5")
+        XCTAssertEqual(ExampleLinks.pick(candidates, headwordLang: "eng", headwordForms: forms, limit: 7).map(\.id),
+                       [3, 4, 2, 6, 7, 8], "ties keep the given order: μένω's 2 is taken already, then αναμονή's 8")
+        XCTAssertFalse(ExampleLinks.pick(candidates, headwordLang: "eng", headwordForms: forms, limit: 10).contains { $0.id == 1 },
+                       "μένω's \"Where does he live?\" never shows under wait")
+        XCTAssertEqual(ExampleLinks.pick(candidates, headwordLang: "rus", headwordForms: forms), [],
+                       "no translation in the headword's language: none")
+        XCTAssertEqual(ExampleLinks.pick(candidates, headwordLang: "eng", headwordForms: []), [])
+        XCTAssertEqual(ExampleLinks.pick([], headwordLang: "eng", headwordForms: forms), [])
+    }
+}
+
+/// #417: `DatabaseService.headwordForms` on a test dictionary attached as
+/// the bundle and the Greek pack: English through morphy, Greek through
+/// the forms tables, exact; any other language the word itself.
+@MainActor
+final class HeadwordFormsTests: XCTestCase {
+    private var tempDir: URL!
+    private var db: DatabaseService { .shared }
+
+    override func setUp() async throws {
+        try await super.setUp()
+        await DictAppTests.waitForHostAppLaunch()
+        tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        let url = try TestDictionary.make(rows: [], at: tempDir.appendingPathComponent("forms.sqlite"))
+        try await DatabaseQueue(path: url.path).write { db in
+            try db.execute(sql: """
+                INSERT INTO morphy_exception(form, pos, base) VALUES ('went', 'v', 'go'), ('gone', 'v', 'go'),
+                    ('hopped', 'v', 'hop');
+                INSERT INTO morphy_lemma(word, pos_mask) VALUES ('wait', 3), ('waiter', 1), ('go', 3), ('hop', 3),
+                    ('hope', 3);
+                INSERT INTO lemma(id, lang, word, word_normalized, pos) VALUES
+                    (1, 'ell', 'γράφω', 'γραφω', 'verb'), (2, 'ell', 'ποτέ', 'ποτε', 'adv'),
+                    (3, 'ell', 'πότε', 'ποτε', 'adv'), (4, 'ell', 'πάω', 'παω', 'verb');
+                INSERT INTO tagset(id, tags) VALUES (1, 'first-person singular present'), (2, 'third-person singular past');
+                INSERT INTO paradigm(lemma_id, ord, form, tagset_id) VALUES (1, 1, 'γράφω', 1), (1, 2, 'έγραψε', 2),
+                    (1, 3, 'Έγραψα', 2), (2, 1, 'ποτέ', 1), (3, 1, 'πότε', 1), (4, 1, 'πάω', 1);
+                INSERT INTO form_link(form, lemma_id) VALUES ('πάει', 4);
+                """)
+        }
+        try await db.setup(userPath: tempDir.appendingPathComponent("user.sqlite").path, dictionaryURL: url,
+                           packFiles: [.ell: url])
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: tempDir)
+        try await super.tearDown()
+    }
+
+    /// waited, waiting and waits are forms of wait, waiter is not; went
+    /// and hopped are go's and hop's (exceptions); hoping is hope's, not
+    /// hop's (morphy takes the first rule whose base is a lemma).
+    func testEnglishFormsComeFromMorphy() async throws {
+        let tokens: Set<String> = ["wait", "waited", "waiting", "waits", "waiter", "went", "the", "minute"]
+        let wait = try await db.headwordForms(of: "wait", lang: "eng", among: tokens)
+        XCTAssertEqual(wait, ["wait", "waited", "waiting", "waits"])
+        let capital = try await db.headwordForms(of: "Wait", lang: "eng", among: tokens)
+        XCTAssertEqual(capital, wait, "the headword lowercased")
+        let go = try await db.headwordForms(of: "go", lang: "eng", among: ["went", "gone", "goes", "going", "good"])
+        XCTAssertEqual(go, ["went", "gone", "goes", "going"])
+        let hop = try await db.headwordForms(of: "hop", lang: "eng", among: ["hoping", "hopped", "hops"])
+        XCTAssertEqual(hop, ["hopped", "hops"], "hoping is hope's")
+        let none = try await db.headwordForms(of: "wait", lang: "eng", among: [])
+        XCTAssertEqual(none, [])
+    }
+
+    /// A Greek headword's forms are the cells and link pages of its
+    /// lemmas, lowercased, compared exactly: έγραψε and έγραψα are γράφω's,
+    /// εγραψε is not; πότε is no form of ποτέ; πάει is πάω's link page.
+    func testGreekFormsComeFromTheFormsTables() async throws {
+        let grafo = try await db.headwordForms(of: "γράφω", lang: "ell", among: ["έγραψε", "έγραψα", "εγραψε", "γράφω", "ένα"])
+        XCTAssertEqual(grafo, ["έγραψε", "έγραψα", "γράφω"])
+        let pote = try await db.headwordForms(of: "ποτέ", lang: "ell", among: ["πότε", "ποτέ"])
+        XCTAssertEqual(pote, ["ποτέ"])
+        let pao = try await db.headwordForms(of: "πάω", lang: "ell", among: ["πάει", "πάω", "πας"])
+        XCTAssertEqual(pao, ["πάει", "πάω"])
+        let noLemma = try await db.headwordForms(of: "Αμβέρσα", lang: "ell", among: ["αμβέρσα", "αμβέρσας"])
+        XCTAssertEqual(noLemma, ["αμβέρσα"], "a word without a lemma: itself, lowercased")
+    }
+
+    /// A language without forms tables: the word itself, lowercased.
+    func testOtherLanguagesUseTheWord() async throws {
+        let casa = try await db.headwordForms(of: "Casa", lang: "spa", among: ["casa", "casas", "la"])
+        XCTAssertEqual(casa, ["casa"])
+    }
+}
+
+/// The Definition screen reads the examples of the entry's `WordKey`, in
+/// the example language (#417).
 final class DefinitionViewModelExampleTests: ExerciseTestCase {
+    /// The examples `key`'s Definition screen loads in UI `uiLanguage`.
+    private func examples(_ key: EntryKey, uiLanguage: String = "eng") async throws -> [ShownExample] {
+        let entry = try await db.entry(for: key)
+        let vm = DefinitionViewModel(entry: try XCTUnwrap(entry, "\(key)"), languages: languages, hasVoice: { _ in false })
+        await vm.loadExamples(uiLanguage: uiLanguage)
+        return vm.examples
+    }
+
+    /// The committed bundle and packs (`PackFixtures`), on a new user database.
+    private func attachCommittedPacks() async throws {
+        try await db.setup(userPath: tempDir.appendingPathComponent("committed-user.sqlite").path,
+                           dictionaryURL: try TestDictionary.bundledURL(), packFiles: try PackFixtures.all())
+    }
+
     /// γράφω from El–En · FD and from El–En · WN loads the same examples;
-    /// WordNet's house loads the English ones; a word without examples, and
-    /// any word without the packs, loads none.
+    /// WordNet's house loads the English ones, and En–Es · FD's house too
+    /// with English learned; with nothing learned and an English UI, En–Es's
+    /// example language is Spanish, which has none (#417). A word without
+    /// examples, and any word without the packs, loads none.
     func testEntryUsesItsWordKey() async throws {
         try await attachExamples()
-        func examples(_ key: EntryKey) async throws -> [ExampleSentence] {
-            let entry = try await db.entry(for: key)
-            let vm = DefinitionViewModel(entry: try XCTUnwrap(entry, "\(key)"), languages: languages, hasVoice: { _ in false })
-            await vm.loadExamples()
-            return vm.examples
-        }
-        let fd = try await examples(EntryKey(source: self.fd, word: "γράφω"))
-        let wn = try await examples(EntryKey(source: self.wn, word: "γράφω"))
+        let fd = try await examples(EntryKey(source: self.fd, word: "γράφω")).map(\.sentence)
+        let wn = try await examples(EntryKey(source: self.wn, word: "γράφω")).map(\.sentence)
         XCTAssertEqual(fd.map(\.id), [101, 102, 103, 104])
         XCTAssertEqual(wn, fd, "one word, one set of examples")
-        let house = try await examples(EntryKey(source: wordnet, word: "house"))
+        let house = try await examples(EntryKey(source: wordnet, word: "house")).map(\.sentence)
         XCTAssertEqual(house.map(\.id), [301, 302, 303])
         let houseEs = try await examples(EntryKey(source: enEs, word: "house"))
-        XCTAssertEqual(houseEs, house, "En–Es · FD's house is the same English word")
+        XCTAssertEqual(houseEs, [], "nothing learned, English UI: En–Es's examples are Spanish, and none exist")
+        settings.learningLanguages = ["eng"]
+        let learnedEs = try await examples(EntryKey(source: enEs, word: "house")).map(\.sentence)
+        XCTAssertEqual(learnedEs, house, "English learned: En–Es · FD's house is the same English word")
+        settings.learningLanguages = []
         let nero = try await examples(EntryKey(source: self.fd, word: "νερό"))
         XCTAssertEqual(nero, [])
 
@@ -38281,6 +38529,128 @@ final class DefinitionViewModelExampleTests: ExerciseTestCase {
                            dictionaryURL: tempDir.appendingPathComponent("dictionary.sqlite"))
         let withoutPacks = try await examples(EntryKey(source: self.fd, word: "γράφω"))
         XCTAssertEqual(withoutPacks, [], "no Greek pack: no section")
+    }
+
+    /// The committed Greek pack, Greek learned, an English UI: wait from
+    /// En–El · FD and from En–El · WN loads the same 5 examples, all Greek,
+    /// in 0134's order, each span on a form of περιμένω and each translation
+    /// English, holding wait or waited.
+    func testEnglishHeadwordShowsTheLearnedLanguage() async throws {
+        try await attachCommittedPacks()
+        settings.learningLanguages = ["ell"]
+        let fd = try await examples(EntryKey(source: enEl, word: "wait"))
+        let wn = try await examples(EntryKey(source: wnEnEl, word: "wait"))
+        XCTAssertEqual(fd.map(\.sentence.text), [
+            "Περιμένετε ένα λεπτό.",
+            "Περίμενα δύο ώρες το λεωφορείο έξω στο χιόνι.",
+            "Αυτή τον περίμενε δύο ώρες.",
+            "Πείτε του να περιμένει.",
+            "Την περιμένω εδώ.",
+        ])
+        XCTAssertEqual(wn, fd, "both En–El entries of wait show the same examples")
+        let forms: Set<String> = ["περιμένετε", "περίμενα", "περίμενε", "περιμένει", "περιμένω"]
+        for shown in fd {
+            let sentence = shown.sentence
+            XCTAssertEqual(sentence.lang, "ell")
+            let scalars = Array(sentence.text.unicodeScalars)
+            let form = String(String.UnicodeScalarView(scalars[sentence.form])).lowercased()
+            XCTAssertTrue(forms.contains(form), "\(sentence.text): the span \(form)")
+            let translation = try XCTUnwrap(shown.translation, sentence.text)
+            XCTAssertEqual(translation.lang, "eng", sentence.text)
+            XCTAssertFalse(ExampleLinks.tokens(translation.text).isDisjoint(with: ["wait", "waited"]), translation.text)
+        }
+        XCTAssertEqual(fd.first?.translation?.text, "Wait a minute.")
+    }
+
+    /// A Greek headword keeps its own examples, Greek learned or nothing
+    /// learned, in an English UI: γράφω's, as `examples(for:)` reads them.
+    func testGreekHeadwordKeepsItsExamples() async throws {
+        try await attachExamples()
+        let own = try await db.examples(for: WordKey(lang: "ell", word: "γράφω"))
+        for learned in [["ell"], []] {
+            settings.learningLanguages = learned
+            let shown = try await examples(EntryKey(source: fd, word: "γράφω"))
+            XCTAssertEqual(shown.map(\.sentence), own, "learned \(learned)")
+            XCTAssertEqual(shown.map { $0.translation?.lang }, Array(repeating: "eng" as String?, count: own.count),
+                           "learned \(learned)")
+        }
+    }
+
+    /// Learning a language on the Definition screen loads the examples
+    /// again (CodeRabbit, PR #421): γράφω in a Greek UI with nothing learned
+    /// has English examples (none in the fixture); after Learn and Yes to
+    /// Greek, its own Greek ones, with English under them.
+    func testLearningHereReloadsTheExamples() async throws {
+        try await attachExamples()
+        let entry = try await db.entry(for: EntryKey(source: fd, word: "γράφω"))
+        let vm = DefinitionViewModel(entry: try XCTUnwrap(entry), languages: languages, hasVoice: { _ in false })
+        await vm.onAppear()
+        await vm.loadExamples(uiLanguage: "ell")
+        XCTAssertEqual(vm.examples, [], "nothing learned, Greek UI: English examples, none in the fixture")
+        await vm.toggleLearn()
+        let question = try XCTUnwrap(vm.question, "Learn asks for Greek's pair")
+        await vm.answer(question, yes: true)
+        XCTAssertNil(vm.errorMessage)
+        let own = try await db.examples(for: WordKey(lang: "ell", word: "γράφω"))
+        XCTAssertEqual(vm.examples.map(\.sentence), own, "Greek learned: γράφω's own examples, without reopening")
+        XCTAssertTrue(vm.examples.allSatisfy { $0.translation?.lang == "eng" }, "a Greek sentence in a Greek UI: English")
+    }
+
+    /// Greek and English learned, both committed packs: with Greek selected
+    /// wait loads Greek examples; with English selected, its own English
+    /// examples, each with its Greek translation where Tatoeba has one.
+    func testSelectedTabDecides() async throws {
+        try await attachCommittedPacks()
+        settings.learningLanguages = ["ell", "eng"]
+        settings.learningLanguage = "ell"
+        let greek = try await examples(EntryKey(source: enEl, word: "wait"))
+        XCTAssertFalse(greek.isEmpty)
+        XCTAssertTrue(greek.allSatisfy { $0.sentence.lang == "ell" }, "Greek selected: Greek sentences")
+        settings.learningLanguage = "eng"
+        let english = try await examples(EntryKey(source: enEl, word: "wait"))
+        let own = try await db.examples(for: WordKey(lang: "eng", word: "wait"))
+        XCTAssertFalse(own.isEmpty, "wait has English examples in the English lists pack")
+        XCTAssertEqual(english.map(\.sentence), own, "English selected: wait's own examples")
+        for shown in english {
+            XCTAssertEqual(shown.translation?.lang, shown.sentence.translation(in: "ell") == nil ? nil : "ell",
+                           "an English sentence in an English UI: its Greek translation, else none: \(shown.sentence.text)")
+        }
+        XCTAssertTrue(english.contains { $0.translation?.lang == "ell" }, "at least one Greek translation")
+    }
+
+    /// Greek learned, both committed packs: pull has no Greek example whose
+    /// English translation holds pull, so it loads none, never its English
+    /// examples.
+    func testNoLearnedSentenceShowsNone() async throws {
+        try await attachCommittedPacks()
+        settings.learningLanguages = ["ell"]
+        let ownEnglish = try await db.examples(for: WordKey(lang: "eng", word: "pull"))
+        XCTAssertFalse(ownEnglish.isEmpty, "pull has English examples")
+        for source in [enEl, wnEnEl] {
+            let pull = try await examples(EntryKey(source: source, word: "pull"))
+            XCTAssertEqual(pull, [], source)
+        }
+    }
+
+    /// QA (0134's speed row): `loadExamples` for wait, median of 3. The
+    /// bound only catches a regression such as a scan; QA records the time.
+    func testLoadExamplesIsQuick() async throws {
+        try await attachCommittedPacks()
+        settings.learningLanguages = ["ell"]
+        let found = try await db.entry(for: EntryKey(source: enEl, word: "wait"))
+        let entry = try XCTUnwrap(found)
+        var times: [Double] = []
+        for _ in 0..<4 {
+            let vm = DefinitionViewModel(entry: entry, languages: languages, hasVoice: { _ in false })
+            let start = ContinuousClock.now
+            await vm.loadExamples(uiLanguage: "eng")
+            let duration = ContinuousClock.now - start
+            times.append(Double(duration.components.seconds) * 1_000 + Double(duration.components.attoseconds) / 1e15)
+            XCTAssertEqual(vm.examples.count, 5)
+        }
+        let median = times.dropFirst().sorted()[1]
+        print("QA #417: loadExamples(wait) median of 3 after a warm-up, ms: \(median), all \(times)")
+        XCTAssertLessThan(median, 200, "loadExamples(wait): \(times) ms")
     }
 }
 

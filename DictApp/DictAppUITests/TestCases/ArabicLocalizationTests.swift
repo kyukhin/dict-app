@@ -57,7 +57,9 @@ final class ArabicLocalizationTests: XCTestCase {
         app.launchArguments.append("-resetData")
         // 0130, #154: Greek learned, its lists in the Greek pack. 0133,
         // #172: its grammar too.
-        if name.contains("testWordListsAreRightToLeft") || name.contains("testGrammarTopicRightToLeft") {
+        // 0134, #417: the examples are in the learned language.
+        if name.contains("testWordListsAreRightToLeft") || name.contains("testGrammarTopicRightToLeft")
+            || name.contains("testExamplesRightToLeft") {
             app.launchArguments += ["-learningLanguages", "ell"]
         }
         // The topics' long texts: silence the app's os_log so XCTest's log
@@ -454,7 +456,8 @@ final class ArabicLocalizationTests: XCTestCase {
     /// 0134, #178: the Examples section mirrors. Its title reads "أمثلة" on
     /// the right; the Greek sentence and its English translation keep their
     /// order (Tatoeba has no Arabic one for it); the authors come after
-    /// U+200F, "من Tatoeba: Zeus وCH".
+    /// U+200F, "من Tatoeba: Zeus وCH". #417, Greek learned: wait (En–El)
+    /// shows περιμένω's Greek sentences, mirrored the same way.
     func testExamplesRightToLeft() throws {
         search(for: "γράφω")
         let row = app.collectionViews.firstMatch.cells
@@ -479,6 +482,25 @@ final class ArabicLocalizationTests: XCTestCase {
         XCTAssertEqual(page.examplesMoreButton.label, "مزيد من الأمثلة")
         XCTAssertGreaterThan(page.examplesMoreButton.frame.minX, window.midX, "RTL: More on the right")
         attachScreenshot("γράφω, examples (ar)")
+
+        // #417: wait, from a fresh launch, so the search field starts empty.
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.waitForDictionariesReady(), "Search screen after the relaunch")
+        search(for: TestData.Examples.wait)
+        let waitRow = app.collectionViews.firstMatch.cells
+            .containing(.any, identifier: AccessibilityIdentifiers.Search.sourceBadge(source: TestData.Sources.freedictEngEll))
+            .containing(NSPredicate(format: "label == %@", TestData.Examples.wait))
+            .firstMatch
+        XCTAssertTrue(waitRow.waitForExistence(timeout: TestData.Timeouts.long), "'wait' must list the En–El FreeDict entry")
+        app.dismissKeyboardIfPresent()
+        waitRow.tap()
+        XCTAssertTrue(page.waitForExamples(timeout: TestData.Timeouts.long), "wait has Greek examples")
+        let waitLabel = page.example(1).label
+        XCTAssertTrue(waitLabel.contains("\u{200F}من Tatoeba: "), "the byline starts with U+200F: \(waitLabel)")
+        XCTAssertEqual(Self.visible(waitLabel), "Περιμένετε ένα λεπτό. Wait a minute. من Tatoeba: glavkos وrpglover64")
+        XCTAssertGreaterThan(page.examplesTitle.frame.minX, window.midX, "RTL: the title on the right")
+        attachScreenshot("wait, examples (ar)")
     }
 
     /// 0134, #178: the example sheet mirrors. After a new word's first
@@ -1036,8 +1058,13 @@ final class ArabicLocalizationTests: XCTestCase {
         XCTAssertTrue(installed.exists, "Greek is installed (`-installPacks all`)")
         XCTAssertEqual(installed.label.unicodeScalars.first, "\u{200F}", installed.label)
         XCTAssertTrue(Self.visible(installed.label).hasPrefix("مثبّت · "), installed.label)
-        XCTAssertTrue(installed.label.contains("70.1") || installed.label.contains("٧٠٫١"),
-                      "the installed size, one number: \(installed.label)")
+        // The size is the pack's `file_size` in the bundled catalog, in
+        // `ByteCountFormatter`'s file style as the row writes it, so a later
+        // pack does not break the test.
+        let packBytes = try UITestHelpers.installedBytes(ofLanguage: "ell")
+        let expectedSizes = ["ar", "en"].map { UITestHelpers.sizeText(packBytes, locale: $0) }
+        XCTAssertTrue(expectedSizes.contains { Self.visible(installed.label).contains($0) },
+                      "the installed size \(packBytes) bytes, as \(expectedSizes): \(installed.label)")
         XCTAssertGreaterThan(greek.frame.minX, installed.frame.maxX, "the name is right of its status")
         attachScreenshot("Languages (ar)")
     }
@@ -1055,6 +1082,10 @@ final class ArabicLocalizationTests: XCTestCase {
     }
 
     // MARK: - Flow helpers
+
+    /// The installed size of a language's packs: the sum of `file_size` over
+    /// its `catalog_pack` rows in the bundled dictionary file (the source
+    /// tree's, read through `#filePath`; the simulator shares the Mac's files).
 
     /// `s` without U+200F (RLM) and Foundation's U+2068/U+2069 isolates: the
     /// text a reader sees, in logical order.

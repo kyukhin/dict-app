@@ -140,7 +140,10 @@ struct DefinitionView: View {
             await vm.loadInflection(locale: locale)
         }
         .task {
-            await vm.loadExamples()
+            // #417: the translations follow the in-app language; a switch
+            // rebuilds the screen (`.id(language)`), which loads them again.
+            await vm.loadExamples(uiLanguage: LearningPairs.code(
+                ofUILanguage: locale.language.languageCode?.identifier ?? locale.identifier))
         }
         .task {
             await vm.onAppear()
@@ -368,27 +371,23 @@ private struct ReadingModeHint: View {
 
 /// The Examples section: up to 5 examples, 3 at first. "More examples"
 /// shows the rest and becomes "Fewer examples"; hidden with 3 or fewer.
-/// The state is not stored, as with "All forms".
+/// The state is not stored, as with "All forms". Each example comes with
+/// its translation chosen (#417, `DefinitionViewModel.loadExamples`).
 struct ExamplesSection: View {
     static let visibleCount = 3
 
-    let examples: [ExampleSentence]
+    let examples: [ShownExample]
     @State private var showsAll = false
-    @Environment(\.locale) private var locale
 
     var body: some View {
-        let uiLanguage = LearningPairs.code(ofUILanguage: locale.language.languageCode?.identifier ?? locale.identifier)
         let shown = showsAll ? examples : Array(examples.prefix(Self.visibleCount))
         VStack(alignment: .leading, spacing: 16) {
             Text("examples.title")
                 .font(.title3.bold())
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("examples_title")
-            ForEach(Array(shown.enumerated()), id: \.element.id) { index, example in
-                ExampleSentenceView(example: ShownExample(sentence: example,
-                                                          translation: ExampleText.translation(for: example,
-                                                                                               uiLanguage: uiLanguage)),
-                                    number: index + 1)
+            ForEach(Array(shown.enumerated()), id: \.element.sentence.id) { index, example in
+                ExampleSentenceView(example: example, number: index + 1)
             }
             if examples.count > Self.visibleCount {
                 Button {
@@ -407,13 +406,21 @@ struct ExamplesSection: View {
 }
 
 /// One example: the sentence with the word's form in bold and the accent
-/// colour (selectable, like the definition), its translation in the
-/// secondary colour, and the byline in small print. VoiceOver reads it as
-/// one element: the sentence and the translation in their own voices, then
-/// "From Tatoeba: Zeus and Shishir". `number` (from 1, in display order)
-/// numbers the identifiers; `identifier` (#364: the drill's `drill_example`)
-/// replaces the element's own, `example_<number>`.
+/// colour (selectable, like the definition), its translation under it in
+/// smaller secondary type (#417), and the byline in small print. VoiceOver
+/// reads it as one element: the sentence and the translation in their own
+/// voices, then "From Tatoeba: Zeus and Shishir". `number` (from 1, in
+/// display order) numbers the identifiers; `identifier` (#364: the drill's
+/// `drill_example`) replaces the element's own, `example_<number>`. The
+/// Definition screen, learning's sheet and the drill's panel all draw it.
 struct ExampleSentenceView: View {
+    /// The sentence's type.
+    static let sentenceFont = Font.body
+    /// The translation's: smaller than the sentence (kyukhin, 2026-12-05, #417).
+    static let translationFont = Font.subheadline
+    /// The byline's small print.
+    static let bylineFont = Font.caption
+
     let example: ShownExample
     let number: Int
     var identifier: String?
@@ -423,19 +430,19 @@ struct ExampleSentenceView: View {
         let bundle = SettingsViewModel.localizedBundle(for: locale)
         VStack(alignment: .leading, spacing: 4) {
             Text(ExampleText.sentence(example.sentence))
-                .font(.body)
+                .font(Self.sentenceFont)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
                 .accessibilityIdentifier("example_sentence_\(number)")
             if let translation = example.translation {
                 Text(ExampleText.spoken(translation.text, lang: translation.lang))
-                    .font(.body)
+                    .font(Self.translationFont)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("example_translation_\(number)")
             }
             Text(verbatim: ExampleText.byline(example.sentence, translation: example.translation, bundle: bundle))
-                .font(.caption)
+                .font(Self.bylineFont)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("example_byline_\(number)")

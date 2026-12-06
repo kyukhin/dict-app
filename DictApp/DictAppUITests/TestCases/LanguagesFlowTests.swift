@@ -74,7 +74,9 @@ final class LanguagesFlowTests: XCTestCase {
 
         languages.tapDownload("ell")
         XCTAssertTrue(languages.waitForInstalled("ell"), "Greek installs")
-        XCTAssertEqual(Self.visible(languages.element(IDs.installed("ell")).label), "Installed · 70.1 MB")
+        let greekBytes = try UITestHelpers.installedBytes(ofLanguage: "ell")
+        XCTAssertEqual(Self.visible(languages.element(IDs.installed("ell")).label),
+                       "Installed · \(UITestHelpers.sizeText(greekBytes, locale: "en"))")
         languages.tapDownload("spa")
         XCTAssertTrue(languages.waitForInstalled("spa"), "Spanish installs")
         attachScreenshot("Languages, Greek and Spanish installed")

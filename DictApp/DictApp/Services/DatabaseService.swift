@@ -1786,22 +1786,182 @@ actor DatabaseService {
                 WHERE w.lang = ? AND w.word = ? ORDER BY w.ord LIMIT ?
                 """, arguments: [lang, word, limit])
             guard !rows.isEmpty else { return [] }
-            let ids: [Int64] = rows.map { $0["id"] }
-            var translations: [Int64: [ExampleTranslation]] = [:]
+            let translations = try Self.exampleTranslations(of: rows.map { $0["id"] }, schema: schema, in: db)
+            return rows.map { Self.exampleSentence($0, translations: translations) }
+        }
+    }
+
+    /// The translations of the sentences `ids` in `schema`, by sentence:
+    /// `example_translation` by its primary-key prefix, in chunks of 500.
+    private static func exampleTranslations(of ids: [Int64], schema: String,
+                                            in db: Database) throws -> [Int64: [ExampleTranslation]] {
+        var translations: [Int64: [ExampleTranslation]] = [:]
+        for start in stride(from: 0, to: ids.count, by: 500) {
+            let chunk = Array(ids[start..<min(start + 500, ids.count)])
             for row in try Row.fetchAll(db, sql: """
                 SELECT sentence_id, lang, text, author FROM \(schema).example_translation
-                WHERE sentence_id IN (\(Self.placeholders(ids.count))) ORDER BY sentence_id, lang
-                """, arguments: StatementArguments(ids)) {
+                WHERE sentence_id IN (\(placeholders(chunk.count))) ORDER BY sentence_id, lang
+                """, arguments: StatementArguments(chunk)) {
                 translations[row["sentence_id"], default: []].append(
                     ExampleTranslation(lang: row["lang"], text: row["text"], author: row["author"]))
             }
-            return rows.map { row in
-                let id: Int64 = row["id"]
-                let start: Int = row["form_start"], length: Int = row["form_length"]
-                return ExampleSentence(id: id, lang: row["lang"], text: row["text"], author: row["author"],
-                                       form: start..<(start + max(length, 0)), translations: translations[id] ?? [])
+        }
+        return translations
+    }
+
+    /// An `example_word` row joined with its sentence, and its translations.
+    private static func exampleSentence(_ row: Row, translations: [Int64: [ExampleTranslation]]) -> ExampleSentence {
+        let id: Int64 = row["id"]
+        let start: Int = row["form_start"], length: Int = row["form_length"]
+        return ExampleSentence(id: id, lang: row["lang"], text: row["text"], author: row["author"],
+                               form: start..<(start + max(length, 0)), translations: translations[id] ?? [])
+    }
+
+    // MARK: Examples in the learned language (0134, #417)
+    //
+    // An English headword of En–El shows the Greek examples of its
+    // translations whose English translation holds the headword or one of
+    // its forms. The choice is `ExampleLinks`'; these are its reads.
+
+    /// The definitions of `word` (its stored spelling, `COLLATE NOCASE`, as
+    /// entry keys match) in the installed dictionaries from `from` into
+    /// `to`, in `sourceOrder` (Dictionary Order, enabled first, as
+    /// `LearningPairs.sourceOrder` gives it), then the others by source ID:
+    /// one query per file that holds such a dictionary (the Greek pack for
+    /// En–El). As 0131's meanings, the pair's dictionaries include imports
+    /// that record both languages (#208).
+    func translationDefinitions(of word: String, from: String, to: String,
+                                sourceOrder: [String]) async throws -> [String] {
+        let pool = try await userPool()
+        let schemas = schemas
+        return try await read(pool) { db in
+            let sources = try Self.pairSources(lang: from, meaningsLang: to, order: sourceOrder, in: db)
+            let byWord = try Self.definitions(of: [word], in: sources, schemas: schemas, db: db)
+            let definitions = byWord[Self.foldedWord(word)] ?? [:]
+            return sources.compactMap { definitions[$0] }
+        }
+    }
+
+    /// The examples of several words of one language or more, at most
+    /// `limit` each, in the build's order, with their translations: one
+    /// read, `example_word` by `lang` and `word IN (…)` (its primary-key
+    /// prefix) in chunks of 500, then the sentences' translations. A word
+    /// without examples, or of a language without examples, has no entry.
+    func examples(for keys: [WordKey], limit: Int = 5) async throws -> [WordKey: [ExampleSentence]] {
+        let byLanguage = Dictionary(grouping: Set(keys), by: \.lang).compactMap { lang, group in
+            DictionarySchemas.examplesSchema(for: lang).map { (lang: lang, schema: $0, keys: group) }
+        }
+        guard limit > 0, !byLanguage.isEmpty else { return [:] }
+        guard let pool = dbPool else { throw DBError.notConnected }
+        #if DEBUG
+        exampleReadCount += 1
+        #endif
+        return try await read(pool) { db in
+            var found: [WordKey: [ExampleSentence]] = [:]
+            for group in byLanguage {
+                var keysOfWord: [String: [WordKey]] = [:]
+                for key in group.keys {
+                    keysOfWord[key.word.precomposedStringWithCanonicalMapping, default: []].append(key)
+                }
+                let words = Array(keysOfWord.keys)
+                var rows: [Row] = []
+                for start in stride(from: 0, to: words.count, by: 500) {
+                    let chunk = Array(words[start..<min(start + 500, words.count)])
+                    rows += try Row.fetchAll(db, sql: """
+                        SELECT w.word, s.id, s.lang, s.text, s.author, w.form_start, w.form_length
+                        FROM \(group.schema).example_word w JOIN \(group.schema).example_sentence s ON s.id = w.sentence_id
+                        WHERE w.lang = ? AND w.word IN (\(Self.placeholders(chunk.count))) ORDER BY w.word, w.ord
+                        """, arguments: StatementArguments([group.lang] + chunk))
+                }
+                var rowsOfWord: [String: [Row]] = [:]
+                for row in rows {
+                    let word: String = row["word"]
+                    if rowsOfWord[word, default: []].count < limit {
+                        rowsOfWord[word, default: []].append(row)
+                    }
+                }
+                let ids = rowsOfWord.values.flatMap { $0.map { $0["id"] as Int64 } }
+                let translations = try Self.exampleTranslations(of: ids, schema: group.schema, in: db)
+                for (word, wordRows) in rowsOfWord {
+                    let examples = wordRows.map { Self.exampleSentence($0, translations: translations) }
+                    for key in keysOfWord[word] ?? [] {
+                        found[key] = examples
+                    }
+                }
+            }
+            return found
+        }
+    }
+
+    /// The tokens among `tokens` (lowercased, NFC) that are `word` or one of
+    /// its forms in `lang`, for `ExampleLinks.pick`:
+    /// - English: WordNet's morphy (`Morphy`, as Search's English form step,
+    ///   #143): a token is a form when its analyses give the word as a base
+    ///   (waited, waiting → wait; went → go). One `morphyExceptionSQL` per
+    ///   token, then one `morphyLemmaSQL` for the rule bases of the tokens
+    ///   whose bases hold the word;
+    /// - any other language: the word, lowercased, and the cells and link
+    ///   pages of its lemmas in the forms tables of any installed file
+    ///   (0136: `lemma` by `(lang, word)`, `paradigm`, `form_link`),
+    ///   lowercased in NFC and compared exactly, not folded (πότε is no form
+    ///   of ποτέ). A language without forms tables, or a word without a
+    ///   lemma, has only the word.
+    func headwordForms(of word: String, lang: String, among tokens: Set<String>) async throws -> Set<String> {
+        let headword = word.precomposedStringWithCanonicalMapping.lowercased().precomposedStringWithCanonicalMapping
+        guard !tokens.isEmpty else { return [] }
+        let pool = try await userPool()
+        let schemas = schemas
+        return try await read(pool) { db in
+            if lang == "eng" {
+                return try Self.englishForms(of: headword, among: tokens, in: db)
+            }
+            var forms: Set<String> = [headword]
+            let spellings = Array(Set([word.precomposedStringWithCanonicalMapping, headword]))
+            for schema in DictionarySchemas.all where schemas.installed.contains(schema) {
+                let ids = try Int64.fetchAll(db, sql: """
+                    SELECT id FROM \(schema).lemma WHERE lang = ? AND word IN (\(Self.placeholders(spellings.count)))
+                    """, arguments: StatementArguments([lang] + spellings))
+                guard !ids.isEmpty else { continue }
+                let list = Self.placeholders(ids.count)
+                let cells = try String.fetchAll(db, sql: """
+                    SELECT form FROM \(schema).paradigm WHERE lemma_id IN (\(list))
+                    UNION SELECT form FROM \(schema).form_link WHERE lemma_id IN (\(list))
+                    """, arguments: StatementArguments(ids + ids))
+                forms.formUnion(cells.map { $0.lowercased().precomposedStringWithCanonicalMapping })
+            }
+            return forms.intersection(tokens)
+        }
+    }
+
+    /// `headwordForms` for English: the tokens that are `word` or whose
+    /// morphy analyses give it as a base.
+    private static func englishForms(of word: String, among tokens: Set<String>, in db: Database) throws -> Set<String> {
+        var forms: Set<String> = tokens.contains(word) ? [word] : []
+        var candidates: [(token: String, exceptions: [Morphy.Exception])] = []
+        for token in tokens.sorted() where token != word {
+            let exceptions = try Row.fetchAll(db, sql: morphyExceptionSQL, arguments: [token]).compactMap { row in
+                Morphy.PartOfSpeech(rawValue: row["pos"]).map { Morphy.Exception(pos: $0, base: row["base"]) }
+            }
+            if exceptions.contains(where: { $0.base == word }) || Morphy.ruleBases(of: token).contains(word) {
+                candidates.append((token, exceptions))
             }
         }
+        guard !candidates.isEmpty else { return forms }
+        let bases = Array(Set(candidates.flatMap { Morphy.ruleBases(of: $0.token) }))
+        var lemmas: [String: Int] = [:]
+        for start in stride(from: 0, to: bases.count, by: 500) {
+            let chunk = Array(bases[start..<min(start + 500, bases.count)])
+            for row in try Row.fetchAll(db, sql: morphyLemmaSQL(count: chunk.count), arguments: StatementArguments(chunk)) {
+                let base: String = row["word"], mask: Int = row["pos_mask"]
+                lemmas[base] = mask
+            }
+        }
+        for candidate in candidates
+        where Morphy.analyses(of: candidate.token, exceptions: candidate.exceptions, lemmas: lemmas)
+            .contains(where: { $0.base == word }) {
+            forms.insert(candidate.token)
+        }
+        return forms
     }
 
     // MARK: - Conjugation drill (0132, #167)

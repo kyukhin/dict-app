@@ -65,9 +65,13 @@ final class DefinitionViewModel: ObservableObject {
         let meaningsLang: String
     }
 
-    /// 0134, #178: the examples of the entry's word (`wordKey(for:)`), in
-    /// the build's order; empty for words without examples.
-    @Published private(set) var examples: [ExampleSentence] = []
+    /// 0134, #178: the examples the screen shows, each with its translation,
+    /// in the example language (#417, `loadExamples(uiLanguage:)`); empty
+    /// for a word without examples in it.
+    @Published private(set) var examples: [ShownExample] = []
+    /// The UI language the examples were loaded for: learning a language
+    /// here loads them again, as the example language may change (#417).
+    private var examplesUILanguage: String?
 
     let entry: DictionaryEntry
     /// Issue #325: what the speaker reads, the search target
@@ -174,6 +178,8 @@ final class DefinitionViewModel: ObservableObject {
         } catch {
             errorMessage = error.localizedDescription
         }
+        // #417: a language learned here may change the example language.
+        if yes { await reloadExamples() }
     }
 
     private func refreshLearning() async throws {
@@ -292,6 +298,7 @@ final class DefinitionViewModel: ObservableObject {
             errorMessage = error.localizedDescription
             return
         }
+        await reloadExamples()
         startPractise(drillVerb)
     }
 
@@ -304,12 +311,69 @@ final class DefinitionViewModel: ObservableObject {
 
     // MARK: - 0134, #178: example sentences
 
-    /// Loads the examples of the entry's `WordKey`: γράφω from El–En · FD
-    /// and from El–En · WN shows the same ones. Examples are extra: a failed
-    /// read leaves the screen without them.
-    func loadExamples() async {
-        guard let key = try? await db.wordKey(for: EntryKey(entry)),
-              let found = try? await db.examples(for: key) else { return }
-        examples = found
+    /// Loads the examples in the example language (0134, "Examples in the
+    /// learned language", #417: `ExampleText.exampleLanguage` of the
+    /// entry's two languages, the learned languages and the selected tab),
+    /// each with its translation for `uiLanguage` (ISO 639-3). A headword
+    /// in that language shows its own `WordKey`'s examples (γράφω from El–En
+    /// · FD and from El–En · WN the same ones); a headword in the other
+    /// language those of its translations (`examplesOfTranslations`).
+    /// Examples are extra: a failed read leaves the screen without them.
+    func loadExamples(uiLanguage: String) async {
+        examplesUILanguage = uiLanguage
+        guard let key = try? await db.wordKey(for: EntryKey(entry)) else { return }
+        let translationLang = SpeechService.translationLanguage(forSource: entry.source).flatMap { $0 == key.lang ? nil : $0 }
+        let lang = ExampleText.exampleLanguage(headword: key.lang, translation: translationLang, learned: languages.learned,
+                                               selected: languages.chosen, uiLanguage: uiLanguage)
+        let found: [ExampleSentence]
+        do {
+            if lang == key.lang {
+                found = try await db.examples(for: key)
+            } else {
+                found = try await examplesOfTranslations(of: key, in: lang)
+            }
+        } catch {
+            return
+        }
+        let other = [key.lang, translationLang].compactMap { $0 }.first { $0 != lang }
+        examples = found.map {
+            ShownExample(sentence: $0, translation: ExampleText.translation(for: $0, uiLanguage: uiLanguage, other: other))
+        }
+    }
+
+    /// After a language is learned here: the examples again, for the UI
+    /// language they were loaded for; nothing before the first load.
+    private func reloadExamples() async {
+        guard let examplesUILanguage else { return }
+        await loadExamples(uiLanguage: examplesUILanguage)
+    }
+
+    /// The examples of a headword in the other language (wait for a Greek
+    /// learner), in `lang`: the definitions of the dictionaries from its
+    /// language into `lang`, their one-word translations, those words'
+    /// examples, the headword's forms among their translations' tokens, then
+    /// `ExampleLinks.pick`. None for a language without examples.
+    private func examplesOfTranslations(of key: WordKey, in lang: String) async throws -> [ExampleSentence] {
+        guard DictionarySchemas.examplesSchema(for: lang) != nil else { return [] }
+        let sourceOrder = try await languages.sourceOrder(lang: key.lang, meaningsLang: lang)
+        let definitions = try await db.translationDefinitions(of: entry.word, from: key.lang, to: lang,
+                                                              sourceOrder: sourceOrder)
+        var words: [(word: String, key: WordKey)] = []
+        for word in definitions.flatMap(ExampleLinks.translationWords) {
+            let wordKey = WordKey(lang: lang, word: word)
+            if !words.contains(where: { $0.key == wordKey }) {
+                words.append((word, wordKey))
+            }
+        }
+        guard !words.isEmpty else { return [] }
+        let byKey = try await db.examples(for: words.map(\.key))
+        let candidates = words.map { (word: $0.word, examples: byKey[$0.key] ?? []) }
+        let tokens = candidates.flatMap(\.examples).reduce(into: Set<String>()) { tokens, example in
+            if let translation = example.translation(in: key.lang) {
+                tokens.formUnion(ExampleLinks.tokens(translation.text))
+            }
+        }
+        let forms = try await db.headwordForms(of: entry.word, lang: key.lang, among: tokens)
+        return ExampleLinks.pick(candidates, headwordLang: key.lang, headwordForms: forms)
     }
 }
