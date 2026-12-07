@@ -92,6 +92,8 @@ Push:
 - Push changes to this branch
 - Create a PR to master
 
+6. **Plain English for GitHub** (the global skill `asd-ste100`, by its README). This covers every commit message, PR title and PR description. Before kyukhin sees such a text, and before you push it, put it through the skill. First, run `python3 -I ~/.claude/skills/asd-ste100/scripts/ste-lint.py --json` on the text in a temp file outside the repository, and keep the findings. Then rewrite the text with the skill: STE-flavored mode for prose, Strict mode for steps and instructions. Then run the linter again: it must report no hard violations. Check by hand that every fact, number, issue number and hedge stays the same. Keep the house rules: short, no em dashes, `Closes #N`, "kyukhin". Give the hard-violation counts before and after in your report.
+
 Example of a Perfect Commit
 test: Add UI testing infrastructure and bookmark flow tests
 

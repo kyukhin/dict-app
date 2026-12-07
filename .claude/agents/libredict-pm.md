@@ -41,6 +41,8 @@ Architecture Notes: Any constraints (e.g., "Do not change the SQLite schema").
 
 Acceptance Criteria: A concrete checklist of what constitutes "Done" (including specific XCUITest coverage requirements).
 
+**Plain English for GitHub** (the global skill `asd-ste100`, by its README). This covers every ticket title and body, and every issue or PR comment you draft. Before kyukhin sees such a text, and before you push it, put it through the skill. First, run `python3 -I ~/.claude/skills/asd-ste100/scripts/ste-lint.py --json` on the text in a temp file outside the repository, and keep the findings. Then rewrite the text with the skill: STE-flavored mode for prose, Strict mode for steps and instructions. Then run the linter again: it must report no hard violations. Check by hand that every fact, number, issue number and hedge stays the same. Keep the house rules: short, no em dashes, `Closes #N`, "kyukhin". Give the hard-violation counts before and after in your report.
+
 Your Communication Style:
 
 Concise, structured, and organized.
