@@ -539,6 +539,26 @@ enum PackFiles {
     }
 
     #if DEBUG
+    /// The SHA-256 (hex) and size of the file the xz asset at `url`
+    /// decompresses to, streamed as `install` streams it; nothing is written.
+    /// For the DEBUG hook `-installOlderPack` (#418).
+    static func decompressedDigest(of url: URL) throws -> (String, Int64) {
+        var hasher = SHA256()
+        var size: Int64 = 0
+        let filter = try OutputFilter(.decompress, using: .lzma) { data in
+            guard let data else { return }
+            hasher.update(data: data)
+            size += Int64(data.count)
+        }
+        let input = try FileHandle(forReadingFrom: url)
+        defer { try? input.close() }
+        while let chunk = try input.read(upToCount: 1 << 20), !chunk.isEmpty {
+            try filter.write(chunk)
+        }
+        try filter.finalize()
+        return (hasher.finalize().map { String(format: "%02x", $0) }.joined(), size)
+    }
+
     /// The DEBUG hook `-resetPacks`: deletes every installed pack and every
     /// download in progress.
     static func removeAll() {
@@ -1294,6 +1314,29 @@ actor PackService {
             ? catalog.packs.map(\.id)
             : argument.split(separator: ",").map { PackID(String($0)) }
         try await install(ids, fromAssetsIn: assets)
+    }
+
+    /// The DEBUG hook `-installOlderPack <asset path>` (#418, 0131, "Lists
+    /// update on the Learn tab"): installs the asset `<id>-<version>.sqlite.xz`
+    /// under its own version, its sha256 checked against itself, and attaches
+    /// it as an install does; the catalog's newer version then leaves the
+    /// pack in Update available. Launch with `-resetPacks`, so no newer file
+    /// of the pack is there.
+    func installOlderPack(asset: URL) async throws {
+        let name = asset.lastPathComponent
+        guard name.hasSuffix(".xz"), let (id, version) = PackFiles.parse(String(name.dropLast(".xz".count))),
+              let current = catalog.pack(id) else { throw PackError.unavailable }
+        let (sha, size) = try PackFiles.sha256(of: asset)
+        let (fileSHA, fileSize) = try PackFiles.decompressedDigest(of: asset)
+        guard fileSHA.hasPrefix(version) else { throw PackError.damaged }
+        let older = CatalogPack(id: id, ord: current.ord, lang: current.lang, kind: current.kind, version: version,
+                                url: nil, sha256: sha, size: size, fileSHA256: fileSHA, fileSize: fileSize)
+        let file = try PackFiles.install(asset: asset, pack: older, into: folder)
+        installed[id] = InstalledPack(id: id, lang: current.lang, version: version, usable: true)
+        try await database.attachPacks([id: file])
+        try await recordInstalls([older])
+        publish(id, restingState(id))
+        postDidChange([id])
     }
 
     /// The DEBUG hook `-packDownloads <mode>` (0237, "Launch") and the unit

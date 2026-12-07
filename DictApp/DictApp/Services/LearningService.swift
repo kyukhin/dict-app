@@ -63,6 +63,9 @@ protocol PairPacksInstalling: Sendable {
     /// Throws the first pack's `PackError`; each pack's progress and
     /// failure show in `PackStatusModel`.
     func installPair(lang: String, via: String) async throws
+    /// #418: installs or updates one pack to the catalog's version
+    /// (`PackService.install`); at once when it is current.
+    func install(_ id: PackID) async throws
 }
 
 /// 0237's catalog and `PackService`: the pairs' packs and sizes come from
@@ -88,6 +91,10 @@ struct CatalogPairPacks: PairPacksInstalling {
 
     func installPair(lang: String, via: String) async throws {
         try await service.installPair(lang: lang, via: via)
+    }
+
+    func install(_ id: PackID) async throws {
+        try await service.install(id)
     }
 
     private func catalogPair(_ pair: LearningPair) async -> CatalogPair? {
@@ -223,8 +230,30 @@ final class LearningLanguageService {
     /// which calls this again.
     @discardableResult
     func install(_ pair: LearningPair) -> Task<Void, any Error> {
+        install(pair, retrying: [])
+    }
+
+    /// Try again (#418): installs `failed`, packs of `pair` whose install or
+    /// update failed, each by its id, then the pair's missing packs, in the
+    /// background. An update that failed leaves its pack usable at the older
+    /// version, which the pair's install skips.
+    @discardableResult
+    func install(_ pair: LearningPair, retrying failed: [PackID]) -> Task<Void, any Error> {
         let packs = packs
-        return Task { try await packs.installPair(lang: pair.lang, via: pair.via) }
+        return Task {
+            for id in failed {
+                try await packs.install(id)
+            }
+            try await packs.installPair(lang: pair.lang, via: pair.via)
+        }
+    }
+
+    /// #418: the update of one pack (the lists update row on the Learn
+    /// home), in the background, as the Languages screen's Update runs it.
+    @discardableResult
+    func update(_ id: PackID) -> Task<Void, any Error> {
+        let packs = packs
+        return Task { try await packs.install(id) }
     }
 }
 

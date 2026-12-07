@@ -221,6 +221,10 @@ struct AccessibilityIdentifiers {
         static let installRow = "learn_install_row"
         static let installError = "learn_install_error"
         static let installRetry = "learn_install_retry"
+        /// #418: the update of a language's lists pack (the English lists):
+        /// its name ("English word lists") and Update.
+        static let listsUpdateRow = "learn_lists_update_row"
+        static let listsUpdateButton = "learn_lists_update_button"
     }
 
     // MARK: - Statistics (0166, #164)
@@ -304,6 +308,8 @@ struct AccessibilityIdentifiers {
         static let close = "exercise_close"
         static let progress = "exercise_progress"
         static let prompt = "exercise_prompt"
+        /// #418: the forms line under a large word (be, do, have).
+        static let promptForms = "exercise_prompt_forms"
         static let newBadge = "exercise_new_badge"
         /// `exercise_option_0` … `exercise_option_3`.
         static func option(_ index: Int) -> String {

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - [#417] The Definition screen shows example sentences in the language you learn, each with its translation under it in a smaller font, the same in learning and the drill. An English word of English–Greek shows Greek sentences of its translations whose English holds the word (wait: Περιμένετε ένα λεπτό.), and a word with no sentence in the learned language shows no Examples section.
+- [#418] The English lists have one card each for be, do and have, which shows all their forms ("I am, you are, he/she/it is …"), instead of a card for every form such as 're, was or had. A learner's progress on a form moves to the verb's card, and English's Learn tab offers the English word lists update that brings this.
 - [#363] The Greek conjugation drill marks an aorist-stem form of an irregular verb (πήρα, θα πάρω, πάρε) with a small "irregular" note, which VoiceOver reads. The Irregular aorists topic now lists 87 verbs, and the future, να and imperative topics link to it.
 - [#362] The Greek conjugation drill no longer asks the imperative of 83 verbs Greeks hardly give orders with (θέλω, μπορώ, πεινάω), and the imperative cells lose the past forms Wiktionary put there; βλέπω shows δες, σερβίρω its regular passive, and έρχομαι's imperative links to its grammar rule.
 

@@ -26,6 +26,10 @@ The step, per series:
      lowest level, translations joined with "; ", endings with " / " and
      parts of speech with ", " in file order (a repeated value once), the
      first row's `seq`;
+     #418: then folds the English rows tagged be-verb, do-verb or
+     have-verb into the word of be, do or have: the verb keeps its own
+     row's `seq`, `pos`, link and rank, takes the lowest level (A1), and
+     its endings are its forms line (`VERB_FORMS`);
   3. links each word to a headword of the language's dictionaries with the
      rules of the app's `ListLinking` (exact, cleaned, near, form), then
      applies `Scripts/data/wordlists/links.tsv`, the reviewed overrides;
@@ -47,7 +51,12 @@ letter inside a Latin word of a translation; an input row that becomes no
 word or has no level of its series; the Greek series linked below 84%, the
 English series below 95%; a `wordlist.word_count` that differs from its
 rows; an empty list; an override whose term is not in the series or whose
-headword is none of the language's; the E3 tables above 4 MB.
+headword is none of the language's; the E3 tables above 4 MB. #418: a row
+tagged be-verb, do-verb or have-verb whose verb is not a term of the
+series; a folded term that is no word of its verb's forms line (a
+contraction counts as the end of one: 'm in I'm); an English variant that
+holds a semicolon, the mark that the app's `GenderForms.variants` reads as
+a forms line.
 
 Usage (from the repository root):
     python3 Scripts/build_wordlists.py --full Scripts/.cache/dictionaries-full.sqlite
@@ -135,6 +144,20 @@ ENGLISH = Series(
     link_gate=0.95, frequency="frequencywords/en_50k.txt")
 SERIES = [GREEK, ENGLISH]
 
+# #418 (0130, "One card for be, do and have"): CEFR-J lists the forms of be,
+# do and have as words of their own, tagged with their verb. Each tagged row
+# folds into its verb's word, whose endings are its forms line: every form
+# that folds into it, with a person only where the person decides the form.
+# A forms line holds a semicolon, which tells the app it is no list of
+# spellings (`GenderForms.variants`).
+VERB_TAGS = {"be-verb": "be", "do-verb": "do", "have-verb": "have"}
+VERB_FORMS = {
+    "be": "I am, you are, he/she/it is, we/you/they are; was, were; been; "
+          "I'm, you're, he's, she's, it's, we're, they're",
+    "do": "he/she/it does; did; done; doing",
+    "have": "he/she/it has; had",
+}
+
 
 @dataclass
 class Row:
@@ -160,6 +183,8 @@ class Word:
     computed: str | None = None  # the rules' headword, before an override
     rank: int | None = None
     sort_key: str = ""
+    folded: list[Row] = field(default_factory=list)  # #418: the rows of its forms, folded into it
+    forms: str = ""  # #418: its forms line, which replaces the rows' endings
 
     @property
     def seq(self) -> int:
@@ -171,7 +196,7 @@ class Word:
 
     @property
     def endings(self) -> str:
-        return joined((r.endings for r in self.rows), " / ")
+        return self.forms or joined((r.endings for r in self.rows), " / ")
 
     @property
     def pos(self) -> str:
@@ -185,6 +210,7 @@ class Built:
     rows: list[Row]
     words: list[Word]
     case_pairs: list[tuple[str, str]] = field(default_factory=list)
+    verbs: list[Word] = field(default_factory=list)  # #418: the words that took folded rows
 
 
 def joined(values, separator: str) -> str:
@@ -287,6 +313,11 @@ def read_english(series: Series, cache_dir: Path, d: "Dictionaries", failures: l
                 failures.append(f"{key}:{line}: not a row of a {series.id} level: {record}")
                 continue
             variants = list(dict.fromkeys(v for v in (nfc(v).strip() for v in record[0].split("/")) if v))
+            # #418: a semicolon in the endings marks a forms line, never a spelling.
+            for v in variants:
+                if ";" in v:
+                    failures.append(f"{key}:{line}: the variant {v!r} holds a semicolon, "
+                                    "which the app reads as a forms line")
             first = variants[0] if variants else ""
             term = next((v for v in variants if link(v, series.lang, d)), first)
             rows.append(Row(level, line, term, ", ".join(v for v in variants if v != term), "", len(rows),
@@ -313,6 +344,52 @@ def merge(rows: list[Row], failures: list[str]) -> tuple[list[Word], list[tuple[
     for word in words.values():
         word.level = min((r.level for r in word.rows), key=LEVELS.__getitem__)
     return list(words.values()), pairs
+
+
+FORMS_LINE_WORD = re.compile(r"[^\s,;/]+")
+
+
+def in_forms_line(term: str, line: str) -> bool:
+    """Whether `term` is a word of the forms line `line`; a contraction
+    counts as the end of one ('m in I'm)."""
+    words = FORMS_LINE_WORD.findall(line)
+    return term in words or term.startswith("'") and any(w.endswith(term) and w != term for w in words)
+
+
+def fold(words: list[Word], failures: list[str]) -> tuple[list[Word], list[Word]]:
+    """#418 (spec, "Forms of be, do and have"): each row tagged be-verb,
+    do-verb or have-verb that is not its verb's own row folds into the word
+    of that verb. The verb keeps its own rows, so its `seq`, `pos`, link and
+    rank; it takes the lowest level of its rows and the folded ones (A1),
+    and its forms line as endings. A word left with no row is no word.
+    Returns the words and the verbs that took rows, in word order."""
+    by_term = {nocase(w.term): w for w in words}
+    verbs: dict[str, Word] = {}
+    for w in words:
+        kept = []
+        for r in w.rows:
+            verb_term = VERB_TAGS.get(r.pos)
+            if verb_term is None or nocase(w.term) == verb_term:
+                kept.append(r)
+                continue
+            verb = by_term.get(verb_term)
+            if verb is None:
+                failures.append(f"{r.level} line {r.line}: {r.term!r} is tagged {r.pos}, "
+                                f"but {verb_term!r} is not a term of the series")
+                kept.append(r)
+                continue
+            if not in_forms_line(w.term, VERB_FORMS[verb_term]):
+                failures.append(f"{r.level} line {r.line}: {w.term!r} folds into {verb_term!r}, "
+                                f"but is no word of its forms line {VERB_FORMS[verb_term]!r}")
+            verb.folded.append(r)
+            verbs[verb_term] = verb
+        w.rows = kept
+    for verb_term, verb in verbs.items():
+        verb.forms = VERB_FORMS[verb_term]
+    kept_words = [w for w in words if w.rows]
+    for w in kept_words:  # the same level for a word the fold did not touch
+        w.level = min((r.level for r in w.rows + w.folded), key=LEVELS.__getitem__)
+    return kept_words, [w for w in kept_words if w.folded]
 
 
 # ---------------------------------------------------------------------------
@@ -591,6 +668,9 @@ def build_series(conn: sqlite3.Connection, series: Series, cache_dir: Path, rank
     d = Dictionaries(conn, series.lang)
     rows = read_greek(series, failures) if series.lang == "ell" else read_english(series, cache_dir, d, failures)
     words, pairs = merge(rows, failures)
+    verbs: list[Word] = []
+    if series.lang == "eng":
+        words, verbs = fold(words, failures)
     by_term = {w.term: w for w in words}
     for (s, term), headword in overrides.items():
         if s != series.id:
@@ -620,7 +700,7 @@ def build_series(conn: sqlite3.Connection, series: Series, cache_dir: Path, rank
             "rank, seq, sort_key) VALUES (?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?)",
             [(series.id, w.term, w.headword, w.translation, w.endings, w.pos, w.level, LEVELS[w.level], w.rank,
               w.seq, w.sort_key) for w in words])
-    return Built(series, rows, words, pairs)
+    return Built(series, rows, words, pairs, verbs)
 
 
 def check(conn: sqlite3.Connection, built: list[Built], failures: list[str]) -> list[tuple[str, str, str, bool]]:
@@ -693,7 +773,8 @@ def build(conn: sqlite3.Connection, cache_dir: Path, report_path: Path = REPORT)
     if total > SIZE_BUDGET:
         failures.append(f"E3 tables: {total:,} bytes, the budget is {SIZE_BUDGET:,}")
     gates.insert(0, ("Input problems (Latin letters in Greek, Greek letters in Latin words, rows that become "
-                     "no word, rows without a level of their series, bad rows, overrides)",
+                     "no word, rows without a level of their series, bad rows, overrides, forms of be, do and have "
+                     "that do not fold, semicolons in English variants)",
                      str(input_problems), "0", not input_problems))
 
     report_path.parent.mkdir(parents=True, exist_ok=True)
@@ -757,7 +838,9 @@ def report(built: list[Built], gates, failures: list[str], table_sizes: dict[str
             ranked = sum(1 for w in words if w.rank is not None)
             out.append(f"| {level} | {len(rows):,} | {len(words):,} | {percent(linked, len(words))} | "
                        f"{percent(ranked, len(words))} |")
-        out += ["", f"{len(b.rows) - len(b.words):,} rows merged into other rows' words (below).", "",
+        folded_rows = sum(len(w.folded) for w in b.verbs)
+        of_them = f", {folded_rows:,} of them forms of be, do and have" if folded_rows else ""
+        out += ["", f"{len(b.rows) - len(b.words):,} rows merged into other rows' words{of_them} (below).", "",
                 "### Link classes", "", "| Level | " + " | ".join(rules) + " | unlinked |",
                 "|---" * (len(rules) + 2) + "|"]
         for level in levels + ["all"]:
@@ -793,6 +876,16 @@ def report(built: list[Built], gates, failures: list[str], table_sizes: dict[str
         out += [f"| {w.level} | {cell(w.term)} | "
                 + ", ".join(f"{r.level}:{r.line} {cell(r.term)}" for r in w.rows)
                 + f" | {cell(details(w))} | {cell(w.endings)} |" for w in merged]
+
+        if b.verbs:
+            out += ["", f"### Forms of be, do and have ({sum(len(w.folded) for w in b.verbs):,} rows into "
+                        f"{len(b.verbs)} words)", "",
+                    "#418: each row tagged be-verb, do-verb or have-verb folds into its verb, which takes the "
+                    "lowest level and its forms line as endings.", "",
+                    "| Level | Verb | Folded rows (level:line term) | Endings |", "|---|---|---|---|"]
+            out += [f"| {w.level} | {cell(w.term)} | "
+                    + ", ".join(f"{r.level}:{r.line} {cell(r.term)}" for r in w.folded)
+                    + f" | {cell(w.endings)} |" for w in b.verbs]
 
         later = [r for r in b.rows if r.first and r.term != r.first]
         if later:

@@ -20,14 +20,21 @@ final class PairTabsTests: XCTestCase {
         if name.contains("testDraggedOrderSurvivesRelaunch") { return ["-learningLanguages", "ell,eng"] }
         if name.contains("testGoalAndStreakShared") { return ["-learningFixture", "stats"] }
         if name.contains("testConjugationWhileTrainersAreOff") { return ["-learningLanguages", "ell"] }
+        if name.contains("testEnglishListsUpdateRow") { return ["-learningLanguages", "eng"] }
         return ["-learningFixture", "bilingual"]
+    }
+
+    /// The packs: from the committed assets; #418's update row starts from
+    /// the 2.0 English lists alone, with downloads from the assets.
+    private var packArguments: [String] {
+        name.contains("testEnglishListsUpdateRow")
+            ? UITestHelpers.olderEnglishListsArguments() : UITestHelpers.packArguments()
     }
 
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-disableReviewPrompt", "-resetData"] + learningArguments
-            + UITestHelpers.packArguments()
+        app.launchArguments = ["-disableReviewPrompt", "-resetData"] + learningArguments + packArguments
         // Sim orientation persists across sessions; landscape breaks swipes.
         XCUIDevice.shared.orientation = .portrait
         app.launch()
@@ -43,6 +50,35 @@ final class PairTabsTests: XCTestCase {
     }
 
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
+    // MARK: - Lists update (#418)
+
+    /// 0131, "Lists update on the Learn tab": English learned with the 2.0
+    /// English lists installed. English's tab shows "English word lists"
+    /// with Update above Today; a tap shows the install row's progress, then
+    /// both rows go, and English A1 reads 1,050 words: the folded lists.
+    func testEnglishListsUpdateRow() throws {
+        XCTAssertTrue(learnPage.listsUpdateRow.waitForExistence(timeout: TestData.Timeouts.medium),
+                      "the update row on English's tab")
+        XCTAssertEqual(learnPage.listsUpdateRow.label, "English word lists")
+        XCTAssertTrue(app.staticTexts["A new version of these lists is ready."].exists)
+        let update = learnPage.listsUpdateButton
+        XCTAssertTrue(update.exists)
+        XCTAssertTrue(update.label.hasPrefix("Update · "), update.label)
+        XCTAssertFalse(learnPage.installRow.exists, "nothing on its way yet")
+
+        update.tap()
+        XCTAssertTrue(learnPage.installRow.waitForExistence(timeout: TestData.Timeouts.medium)
+                        || !learnPage.listsUpdateRow.exists, "the install row shows the update's progress")
+        XCTAssertTrue(learnPage.listsUpdateRow.waitForNonExistence(timeout: TestData.Timeouts.long),
+                      "updated: the update row goes")
+        XCTAssertTrue(learnPage.installRow.waitForNonExistence(timeout: TestData.Timeouts.long),
+                      "installed: the install row goes")
+
+        let lists = learnPage.tapAllLists()
+        XCTAssertTrue(lists.row("cefr-eng-a1").waitForExistence(timeout: TestData.Timeouts.medium), "English A1")
+        XCTAssertEqual(lists.count("cefr-eng-a1").label, "1,050 words", "the folded English lists")
+    }
 
     // MARK: - Tabs, "+" and "…"
 

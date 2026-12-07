@@ -550,6 +550,18 @@ actor DatabaseService {
         wordListsDidChange()
         // Queued on the writer behind the re-attach.
         try await pool.writeWithoutTransaction { _ in }
+        // #418: the folded English lists move a learner's cards of the forms
+        // of be, do and have to the verb's. A failure leaves every row as it
+        // was and does not fail the attach: the next attach (the next launch)
+        // runs the step again.
+        if changed.contains(PackID.engLists.schema), case .some(.some) = changes[.engLists] {
+            do {
+                try await foldVerbForms()
+            } catch {
+                let code = (error as? DatabaseError)?.extendedResultCode.rawValue ?? -1
+                Self.logger.error("Moving the cards of be, do and have failed with SQLite error \(code)")
+            }
+        }
     }
 
     /// 0237, "Download and install", step 7: the imported rows of `sources`
@@ -2857,6 +2869,9 @@ actor DatabaseService {
                 UPDATE learn_card SET suspended = 0
                 WHERE lang = ? AND word = ? AND suspended = 1 AND kind IN \(LearningSQL.wordKinds)
                 """, arguments: [word.lang, word.word])
+            if word.lang == VerbFormFold.lang, VerbFormFold.verbs.contains(word.word) {
+                try Self.fillVerbForms(db)
+            }
         }
     }
 
@@ -2867,6 +2882,9 @@ actor DatabaseService {
         try await dictionaryWrite(pool) { db in
             try db.execute(sql: LearningSQL.enrolMyWords, arguments: [lang])
             try db.execute(sql: LearningSQL.createLanguageCards, arguments: [lang, today.rawValue])
+            if lang == VerbFormFold.lang {
+                try Self.fillVerbForms(db)
+            }
         }
     }
 
@@ -2926,6 +2944,203 @@ actor DatabaseService {
                                arguments: [item.key.lang, item.key.word, today.rawValue])
             }
         }
+    }
+
+    // MARK: - One card for be, do and have (#418)
+    //
+    // 0131, "Data: one card for be, do and have": the folded English lists
+    // (0130) have no word for a form of be, do or have, so a learner's cards
+    // of the forms move to the verb's card. `attachPacks` runs the step when
+    // it attaches the English lists: at launch, through the pack scan, and
+    // after an install or update of `eng-lists`. Not a migration: GRDB
+    // migrations run in `setup`, before the scan attaches the packs.
+
+    #if DEBUG
+    /// Unit-test seam: `foldVerbForms` throws inside its write, before the
+    /// commit, as a kill there would stop it.
+    private var verbFoldFailsBeforeCommit = false
+
+    func failVerbFoldBeforeCommit(_ fail: Bool) {
+        verbFoldFailsBeforeCommit = fail
+    }
+
+    struct VerbFoldFailure: Error {}
+    #endif
+
+    /// A verb of the folded lists and what moves into it.
+    private struct VerbFold {
+        /// The verb's list item: term, headword, forms line, pos and list.
+        let item: Row
+        /// Its `learn_word` row, if in learning.
+        let verb: Row?
+        /// The folded words in learning from an English list, oldest first.
+        let movers: [Row]
+
+        var endings: String { item["endings"] }
+        var pos: String { item["pos"] }
+        /// A verb from the English lists or My words gets the forms line and
+        /// the list's part of speech, each checked on its own, so a later run
+        /// repairs a row folded before; one from an imported list keeps the
+        /// user's content (0130: imported lists fold nothing).
+        var needsUpdate: Bool {
+            guard let verb else { return false }
+            let list: String? = verb["list_id"]
+            let fromImport = list.map { !$0.hasPrefix(VerbFormFold.series + "-") } ?? false
+            return !fromImport && ((verb["endings"] as String) != endings || (verb["pos"] as String) != pos)
+        }
+    }
+
+    /// Moves a learner's cards of the forms of be, do and have to the verb's
+    /// cards, once the attached English lists are the folded ones (`cefr-eng`
+    /// holds `be` and none of the folded terms); with the 2.0 lists it does
+    /// nothing, since they still offer the forms as new words. In one write,
+    /// idempotent: a verb in learning gets its forms line as endings; each
+    /// folded word from an English list moves into its verb (a new verb row
+    /// with the oldest's source, added_at and the earliest introduced_day;
+    /// per kind the most advanced card wins; a new verb row is paused only
+    /// when every folded word was; their log rows take the verb's word; their
+    /// rows go). My words, imported lists and a kept lesson are left as they
+    /// are. With nothing to move it makes one read of at most 18 keys.
+    func foldVerbForms() async throws {
+        guard let schema = DictionarySchemas.listsSchema(for: VerbFormFold.lang) else { return }
+        let pool = try await userPool()
+        let pending = try await read(pool) { db in try Self.verbFolds(db, schema: schema) }
+        guard pending.contains(where: { $0.needsUpdate || !$0.movers.isEmpty }) else { return }
+        #if DEBUG
+        let fail = verbFoldFailsBeforeCommit
+        #else
+        let fail = false
+        #endif
+        try await pool.write { db in
+            // Read again inside the write: another write may have run since.
+            for fold in try Self.verbFolds(db, schema: schema) {
+                try Self.apply(fold, db)
+            }
+            #if DEBUG
+            if fail { throw VerbFoldFailure() }
+            #endif
+        }
+    }
+
+    /// What each verb of the folded lists takes; empty when the attached
+    /// English lists are not the folded ones. Reads the 18 keys of the pack
+    /// and of `learn_word`.
+    private static func verbFolds(_ db: Database, schema: String) throws -> [VerbFold] {
+        let terms = VerbFormFold.terms
+        let marks = placeholders(terms.count)
+        let items = try Row.fetchAll(db, sql: """
+            SELECT i.term, i.headword, i.endings, i.pos, l.id AS list_id, l.translation_lang
+            FROM \(schema).wordlist_item i
+            JOIN \(schema).wordlist l ON l.series = i.series AND l.level_ord = i.level_ord
+            WHERE i.series = ? AND i.term IN (\(marks))
+            """, arguments: StatementArguments([VerbFormFold.series] + terms))
+        let listTerms = Set(items.map { ($0["term"] as String).lowercased() })
+        guard VerbFormFold.isFolded(listTerms: listTerms) else { return [] }
+        let words = try Row.fetchAll(db, sql: """
+            SELECT * FROM learn_word WHERE lang = ? AND word IN (\(marks)) ORDER BY added_at, word
+            """, arguments: StatementArguments([VerbFormFold.lang] + terms))
+        // A form also in My words stays a word of its own, with its cards.
+        let saved = Set(try String.fetchAll(db, sql: """
+            SELECT word FROM (\(LearningSQL.myWordsKeys)) WHERE lang = ? AND word IN (\(marks))
+            """, arguments: StatementArguments([VerbFormFold.lang] + terms)))
+        let listPrefix = VerbFormFold.series + "-"
+        return VerbFormFold.verbs.compactMap { verb in
+            guard let item = items.first(where: { ($0["term"] as String).lowercased() == verb }) else { return nil }
+            let folded = VerbFormFold.folded[verb] ?? []
+            return VerbFold(item: item, verb: words.first { ($0["word"] as String) == verb },
+                            movers: words.filter {
+                                folded.contains($0["word"] as String) && !saved.contains($0["word"] as String)
+                                    && (($0["list_id"] as String?)?.hasPrefix(listPrefix) ?? false)
+                            })
+        }
+    }
+
+    /// A be, do or have enrolled while the folded lists are attached (Learn
+    /// on its entry, choosing English) gets its forms line and part of speech
+    /// at once: the attach-time step has run already. With the 2.0 lists, or
+    /// for a verb of an imported list, nothing.
+    private static func fillVerbForms(_ db: Database) throws {
+        guard let schema = DictionarySchemas.listsSchema(for: VerbFormFold.lang) else { return }
+        for fold in try verbFolds(db, schema: schema) where fold.needsUpdate {
+            try updateVerb(fold, db)
+        }
+    }
+
+    /// The verb's forms line and part of speech from its list item.
+    private static func updateVerb(_ fold: VerbFold, _ db: Database) throws {
+        try db.execute(sql: "UPDATE learn_word SET endings = ?, pos = ? WHERE lang = ? AND word = ?",
+                       arguments: [fold.endings, fold.pos, VerbFormFold.lang, (fold.item["term"] as String).lowercased()])
+    }
+
+    /// One verb's step of `foldVerbForms`, inside its write.
+    private static func apply(_ fold: VerbFold, _ db: Database) throws {
+        let lang = VerbFormFold.lang
+        let verb: String = (fold.item["term"] as String).lowercased()
+        if fold.needsUpdate {
+            try updateVerb(fold, db)
+        }
+        guard !fold.movers.isEmpty else { return }
+        let movers: [String] = fold.movers.map { $0["word"] }
+        let moverMarks = placeholders(movers.count)
+        let moverArguments = StatementArguments([lang] + movers)
+        let cards = try Row.fetchAll(db, sql: """
+            SELECT * FROM learn_card WHERE lang = ? AND word IN (\(placeholders(movers.count + 1)))
+              AND kind IN \(LearningSQL.wordKinds)
+            """, arguments: StatementArguments([lang, verb] + movers)).map(cardState)
+        let introduced = (fold.movers + [fold.verb].compactMap { $0 })
+            .compactMap { $0["introduced_day"] as String? }.min()
+        let verbPaused: Bool
+        if fold.verb == nil {
+            // A new verb row: the folded words' content gives way to the
+            // list item's; the oldest folded word gives its source and date.
+            let oldest = fold.movers[0]
+            let source: String? = oldest["source"]
+            let wordPaused = { (word: String) -> Bool in
+                let own = cards.filter { $0.key.word.word == word }
+                return !own.isEmpty && own.allSatisfy(\.isSuspended)
+            }
+            verbPaused = movers.allSatisfy(wordPaused)
+            try db.execute(sql: """
+                INSERT INTO learn_word(lang, word, term, endings, pos, translation, translation_lang, source,
+                                       headword, list_id, added_at, introduced_day)
+                VALUES (?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?)
+                """, arguments: [lang, verb, fold.item["term"], fold.endings, fold.item["pos"],
+                                 fold.item["translation_lang"], source,
+                                 source == nil ? nil : fold.item["headword"] as String?, fold.item["list_id"],
+                                 oldest["added_at"], introduced])
+        } else {
+            verbPaused = cards.contains { $0.key.word.word == verb && $0.isSuspended }
+            try db.execute(sql: """
+                UPDATE learn_word SET introduced_day = ? WHERE lang = ? AND word = ?
+                """, arguments: [introduced, lang, verb])
+        }
+        for kind in CardKind.wordKinds {
+            let own = cards.first { $0.key.word.word == verb && $0.key.kind == kind && $0.key.facet.isEmpty }
+            let theirs = movers.compactMap { mover in
+                cards.first { $0.key.word.word == mover && $0.key.kind == kind && $0.key.facet.isEmpty }
+            }
+            guard let winner = VerbFormFold.mostAdvanced([own].compactMap { $0 } + theirs) else { continue }
+            if own != nil {
+                try db.execute(sql: """
+                    UPDATE learn_card SET step = ?, due_day = ?, last_day = ?
+                    WHERE lang = ? AND word = ? AND kind = ? AND facet = ''
+                    """, arguments: [winner.step, winner.dueDay.rawValue, winner.lastDay?.rawValue,
+                                     lang, verb, kind.rawValue])
+            } else {
+                try db.execute(sql: """
+                    INSERT INTO learn_card(lang, word, kind, facet, step, due_day, last_day, suspended)
+                    VALUES (?, ?, ?, '', ?, ?, ?, ?)
+                    """, arguments: [lang, verb, kind.rawValue, winner.step, winner.dueDay.rawValue,
+                                     winner.lastDay?.rawValue, verbPaused])
+            }
+        }
+        // The log keeps every answer, now the verb's, as #208's remap does.
+        try db.execute(sql: "UPDATE learn_review SET word = ? WHERE lang = ? AND word IN (\(moverMarks))",
+                       arguments: StatementArguments([verb]) + moverArguments)
+        try db.execute(sql: "DELETE FROM learn_card WHERE lang = ? AND word IN (\(moverMarks))",
+                       arguments: moverArguments)
+        try db.execute(sql: "DELETE FROM learn_word WHERE lang = ? AND word IN (\(moverMarks))",
+                       arguments: moverArguments)
     }
 
     /// Every word in learning, paused ones included: the exclusion set for

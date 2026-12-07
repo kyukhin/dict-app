@@ -26,6 +26,7 @@ final class WordListsFlowTests: XCTestCase {
             return ["-learningLanguages", "ell", "-learningLists", "ky-ell-a1,ky-ell-a2"]
         }
         if name.contains("testEnglishListMeaningsFollowTheVia") { return ["-learningLanguages", "eng:spa"] }
+        if name.contains("testBeShowsItsForms") { return ["-learningLanguages", "eng"] }
         if name.contains("testListRowsShowProgress") { return ["-learningFixture", "due"] }
         if name.contains("testNewWordsFromCheckedLists") {
             // #161's Start, every question a choice answered by its hint.
@@ -38,7 +39,9 @@ final class WordListsFlowTests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = LibreDictApp()
-        app.launchArguments = ["-disableReviewPrompt", "-resetData"] + testArguments + UITestHelpers.packArguments()
+        // #418's be row needs the English lists only.
+        let packs = name.contains("testBeShowsItsForms") ? "eng-lists" : "all"
+        app.launchArguments = ["-disableReviewPrompt", "-resetData"] + testArguments + UITestHelpers.packArguments(packs)
         // Lists of thousands of rows: silence the app's os_log so XCTest's
         // log volume cannot crash it while it scrolls (iOS 17.5, #125).
         app.launchEnvironment["OS_ACTIVITY_MODE"] = "disable"
@@ -93,7 +96,7 @@ final class WordListsFlowTests: XCTestCase {
         page.goBack()
         page = openLists(tab: "eng")
         XCTAssertTrue(page.row("cefr-eng-a1").waitForExistence(timeout: TestData.Timeouts.medium), "English A1")
-        let counts = [("cefr-eng-a1", "1,063 words"), ("cefr-eng-a2", "1,241 words"), ("cefr-eng-b1", "2,138 words"),
+        let counts = [("cefr-eng-a1", "1,050 words"), ("cefr-eng-a2", "1,239 words"), ("cefr-eng-b1", "2,138 words"),
                       ("cefr-eng-b2", "2,417 words"), ("cefr-eng-c1", "913 words"), ("cefr-eng-c2", "875 words")]
         for (id, count) in counts {
             XCTAssertTrue(app.scrollToElement(page.row(id)), id)
@@ -104,6 +107,25 @@ final class WordListsFlowTests: XCTestCase {
         XCTAssertTrue(app.scrollToElement(page.row("my-words")), "My lists follow")
         XCTAssertTrue(app.scrollToElement(page.row(englishFixture)), "the English import")
         XCTAssertFalse(page.row(greekFixture).exists, "the Greek import is on Greek's tab")
+    }
+
+    /// #418 (0130, "One card for be, do and have"), `-learningLanguages
+    /// eng` with the English lists pack: English A1 reads 1,050 words; its
+    /// be row shows be's forms line after the term, and no form of be, do
+    /// or have is a row of its own.
+    func testBeShowsItsForms() throws {
+        let page = openLists()
+        XCTAssertTrue(page.row("cefr-eng-a1").waitForExistence(timeout: TestData.Timeouts.medium), "English A1")
+        XCTAssertEqual(page.count("cefr-eng-a1").label, "1,050 words")
+        page.openList("cefr-eng-a1")
+        let be = page.word("be")
+        XCTAssertTrue(page.scrollTo(be, maxSwipes: 30), "be in English A1")
+        let term = page.listScreen.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "be ")).firstMatch
+        XCTAssertTrue(term.exists, "be's row text")
+        XCTAssertTrue(term.label.contains("I am, you are"), "the forms line after the term: \(term.label)")
+        for form in ["am", "are", "been", "'m"] {
+            XCTAssertFalse(page.word(form).exists, "\(form) is no row of its own")
+        }
     }
 
     /// Greek B1 is one section of its own 2,486 words, alphabetical from

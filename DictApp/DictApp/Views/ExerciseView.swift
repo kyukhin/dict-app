@@ -179,11 +179,15 @@ struct RecognitionQuestion: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     var body: some View {
+        // #418: a forms line goes under the word, not inline at its size.
+        let forms = GenderForms.isFormsLine(question.promptEndings, lang: question.promptLanguage)
+            ? question.promptEndings : ""
         VStack(alignment: .leading, spacing: 24) {
             VStack(alignment: .leading, spacing: 8) {
                 NewWordBadge(isNew: question.isNew)
                 HStack(alignment: .firstTextBaseline) {
-                    LearnWordText(term: question.prompt, endings: question.promptEndings, lang: question.promptLanguage)
+                    LearnWordText(term: question.prompt, endings: forms.isEmpty ? question.promptEndings : "",
+                                  lang: question.promptLanguage)
                         .font(.largeTitle.bold())
                         .fixedSize(horizontal: false, vertical: true)
                         // VoiceOver turned on mid-question would read the word twice.
@@ -200,8 +204,10 @@ struct RecognitionQuestion: View {
                         .accessibilityLabel(Text("definition.a11y.speakWord"))
                     }
                 }
+                FormsLineText(forms: forms, lang: question.promptLanguage)
+                    .accessibilityIdentifier("exercise_prompt_forms")
                 if !question.word.partOfSpeech.isEmpty {
-                    Text(question.word.partOfSpeech)
+                    Text(PartOfSpeechText.shown(question.word.partOfSpeech))
                         .font(.subheadline)
                         .italic()
                         .foregroundStyle(.secondary)
@@ -329,6 +335,25 @@ private struct NewWordBadge: View {
                 .foregroundStyle(.white)
                 .background(Capsule().fill(Color.accentColor))
                 .accessibilityIdentifier("exercise_new_badge")
+        }
+    }
+}
+
+/// #418 (kyukhin, 2026-12-06): the forms line of a word shown large (the
+/// Recognition prompt, the example sheet's header), on its own line under
+/// the word, at body size, in the secondary colour, as the translation
+/// under an example. Nothing for an empty line.
+struct FormsLineText: View {
+    let forms: String
+    /// ISO 639-3; nil: the UI language's voice.
+    var lang: String?
+
+    var body: some View {
+        if !forms.isEmpty {
+            Text(AttributedString.learning(forms, lang: lang))
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -728,16 +753,26 @@ struct ExampleSheet: View {
     let onContinue: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+    /// #418: the word's forms line, shown under it; empty for other words.
+    private var forms: String {
+        GenderForms.isFormsLine(content.word.endings, lang: content.word.key.lang) ? content.word.endings : ""
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     FeedbackResultLine(feedback: content.feedback)
-                    LearnWordText(term: content.word.term, endings: content.word.endings, lang: content.word.key.lang)
-                        .font(.title.bold())
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityIdentifier("example_sheet_word")
+                    VStack(alignment: .leading, spacing: 8) {
+                        LearnWordText(term: content.word.term, endings: forms.isEmpty ? content.word.endings : "",
+                                      lang: content.word.key.lang)
+                            .font(.title.bold())
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                            .accessibilityIdentifier("example_sheet_word")
+                        FormsLineText(forms: forms, lang: content.word.key.lang)
+                            .accessibilityIdentifier("example_sheet_forms")
+                    }
                     ForEach(Array(content.examples.enumerated()), id: \.element.sentence.id) { index, example in
                         ExampleSentenceView(example: example, number: index + 1)
                     }
@@ -1415,7 +1450,9 @@ struct MatchPairsView: View {
             ForEach(Array(order.enumerated()), id: \.offset) { position, index in
                 let tile: MatchRound.Tile = words ? .word(position) : .meaning(position)
                 let word = round.words[index]
-                MatchTile(text: words ? word.term : word.meaning, endings: words ? word.endings : "",
+                // #418: a forms line does not fit a tile (it ran past its edges): be, do and have show alone.
+                MatchTile(text: words ? word.term : word.meaning,
+                          endings: words && !GenderForms.isFormsLine(word.endings, lang: word.key.lang) ? word.endings : "",
                           lang: words ? word.key.lang : vm.meaningsLang, mark: mark(of: tile, index, in: round),
                           value: hint(for: tile, index, in: round),
                           identifier: words ? "match_word_\(position)" : "match_meaning_\(position)") {

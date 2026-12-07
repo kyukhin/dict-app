@@ -7205,6 +7205,42 @@
         }
       }
     },
+    "learn.listsUpdate": {
+      "comment": "On the Learn home, under the name of a language's word lists (\"English word lists\") when their pack has an update, above its Update button (0131, #418).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A new version of these lists is ready."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступна новая версия этих списков."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una nueva versión de estas listas."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتوفر نسخة جديدة من هذه القوائم."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Υπάρχει νέα έκδοση αυτών των λιστών."
+          }
+        }
+      }
+    },
     "learn.tabs.more": {
       "comment": "Pair tabs (#293): VoiceOver label of the \"…\" item.",
       "extractionState": "manual",
