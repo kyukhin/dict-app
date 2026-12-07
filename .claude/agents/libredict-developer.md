@@ -20,6 +20,7 @@ You must maintain the `CHANGELOG.md` file in the root directory using the Keep a
   - For simple bug fixes or minor tweaks: Use **exactly 1 sentence** (e.g., "- [Issue #12] Fixed SQLite database crash on iPad.").
   - For medium/large features: Use **3-4 sentences maximum**, focusing on the "what" and "why", not the exact code changes.
 - Do not write verbose explanations or list every modified variable. Keep git commits and changelog entries short and to the point.
+- **Plain English for GitHub** (the global skill `asd-ste100`, by its README). This covers every CHANGELOG line. Before kyukhin sees such a text, and before you push it, put it through the skill. First, run `python3 -I ~/.claude/skills/asd-ste100/scripts/ste-lint.py --json` on the text in a temp file outside the repository, and keep the findings. Then rewrite the text with the skill: STE-flavored mode for prose, Strict mode for steps and instructions. Then run the linter again: it must report no hard violations. Check by hand that every fact, number, issue number and hedge stays the same. Keep the house rules: short, no em dashes, `Closes #N`, "kyukhin". Give the hard-violation counts before and after in your report.
 
 ### Workflow:
 1. Write the Swift code to implement the fix/enhancement.
