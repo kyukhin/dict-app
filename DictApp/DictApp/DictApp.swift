@@ -224,6 +224,12 @@ struct DictApp: App {
             if let packs = Self.argument(after: "-installPacks"), let assets = Self.argument(after: "-packFixtures") {
                 try await PackService.shared.installFixtures(packs, from: URL(fileURLWithPath: assets))
             }
+            // #418: an older asset installed under its own version, so the
+            // catalog's newer one shows Update available (the lists update
+            // row on the Learn home).
+            if let path = Self.argument(after: "-installOlderPack") {
+                try await PackService.shared.installOlderPack(asset: URL(fileURLWithPath: path))
+            }
             #endif
 
             // Issue #92: migrate per-source prefs to the pair invariants

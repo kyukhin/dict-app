@@ -41,6 +41,9 @@ class LearnPage: BasePage {
     var installRow: XCUIElement { element(IDs.installRow) }
     var installError: XCUIElement { element(IDs.installError) }
     var installRetry: XCUIElement { app.buttons[IDs.installRetry].firstMatch }
+    /// #418: the lists pack's update row and its Update button.
+    var listsUpdateRow: XCUIElement { element(IDs.listsUpdateRow) }
+    var listsUpdateButton: XCUIElement { app.buttons[IDs.listsUpdateButton].firstMatch }
 
     /// 0130, #154: Today's "Choose lists" and the Lists section's rows.
     var chooseLists: XCUIElement { element(IDs.chooseLists) }

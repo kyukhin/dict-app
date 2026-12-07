@@ -50,7 +50,7 @@ Verb ranking (QA only): `frequencywords/el_50k.txt`, sha256 `7ec8f6de52c38f36a04
 |---|---|---|---|
 | Top-500 Greek verbs with 3+ examples | 430 of 500 (86.0%) | ≥ 85% of 500 | pass |
 | Every Greek sentence has an English translation, every English one a rus, spa, arb or ell one; every text an author | 0 problems | 0 | pass |
-| English list words with 3+ examples (reported, not gated) | 6,662 of 8,431 | — | pass |
+| English list words with 3+ examples (reported, not gated) | 6,650 of 8,419 | — | pass |
 | Every span lies inside its text, and its token gives its key | 0 problems | 0 | pass |
 | No stored sentence or translation has a blocking tag | 0 | 0 | pass |
 | Word example tables of all files (the drill rows not counted, #364) | 9.36 MB | ≤ 10 MB | pass |
@@ -251,17 +251,17 @@ A token that is a one-word term of the Greek lists, as written or lowercased, ke
 
 | Language | Candidates with one | Stored | Usable links | No author | Blocking tag |
 |---|---|---|---|---|---|
-| rus | 530,364 | 24,734 | 696,593 | 13 | 261 |
-| spa | 227,707 | 21,251 | 245,482 | 3 | 287 |
-| arb | 42,267 | 5,487 | 45,009 | 308 | 129 |
-| ell | 21,980 | 4,121 | 29,857 | 204 | 154 |
+| rus | 530,364 | 24,724 | 696,593 | 13 | 261 |
+| spa | 227,707 | 21,241 | 245,482 | 3 | 287 |
+| arb | 42,267 | 5,478 | 45,009 | 308 | 129 |
+| ell | 21,980 | 4,115 | 29,857 | 204 | 154 |
 
 ### Keys
 
 - Candidates: 647,787, of them by a native author: 498,678
-- Keys with an example: 7,496; with 3 or more: 6,662
-- Stored: 29,040 sentences, 33,676 word rows, 55,593 translations
-- English list words (one-word terms of `cefr-eng`): 8,431; with an example: 7,496; with 3 or more (reported, not gated): 6,662
+- Keys with an example: 7,484; with 3 or more: 6,650
+- Stored: 29,030 sentences, 33,616 word rows, 55,558 translations
+- English list words (one-word terms of `cefr-eng`): 8,419; with an example: 7,484; with 3 or more (reported, not gated): 6,650
 
 ### Morphy ambiguity (CodeRabbit, #177)
 
@@ -269,12 +269,12 @@ Morphy's suffix rules over-generate (0136; evening → even, singing → singe).
 
 | Rule | List words with an example | With 3 or more | Tokens whose inferred keys are skipped | List words whose examples differ from no rule |
 |---|---|---|---|---|
-| no inferred key when two are list words, nor a suffix guess for a list word (built) | 7,496 | 6,662 | 306 | 278 |
-| no inferred key when two or more are list words | 7,498 | 6,677 | 11 | 19 |
-| an inferred key only as the token's one list-word key, the token included | 7,496 | 6,661 | 380 | 332 |
-| no rule | 7,499 | 6,679 | 0 | 0 |
+| no inferred key when two are list words, nor a suffix guess for a list word (built) | 7,484 | 6,650 | 304 | 277 |
+| no inferred key when two or more are list words | 7,486 | 6,665 | 11 | 19 |
+| an inferred key only as the token's one list-word key, the token included | 7,484 | 6,649 | 368 | 329 |
+| no rule | 7,487 | 6,667 | 0 | 0 |
 
-The 60 most frequent of the 306 tokens whose inferred keys are skipped, with their morphy lemmas and occurrences in the candidates: does (do, doe; 5,697), better (good, well; 3,677), doing (do; 3,565), used (use; 2,618), best (good, well; 1,918), being (be; 1,787), tired (tire; 1,629), lives (live, life; 1,593), working (work; 1,430), trying (try; 1,413), times (time; 1,242), living (live; 1,193), reading (read; 1,116), meeting (meet; 1,076), later (late; 988), surprised (surprise; 939), interesting (interest; 897), scared (scare; 742), learning (learn; 735), thanks (thank; 727), interested (interest; 716), closed (close; 705), smoking (smoke; 679), evening (even; 616), feeling (feel; 607), building (build; 603), glasses (glass; 600), writing (write; 593), means (mean; 509), expected (expect; 484), walking (walk; 444), leaves (leave, leaf; 405), united (unite; 400), fishing (fish; 394), singing (sing, singe; 393), convinced (convince; 373), bored (bore; 331), cooking (cook; 330), missing (miss; 323), dressed (dress; 322), standing (stand; 319), injured (injure; 297), disappointed (disappoint; 296), boring (bore; 291), moving (move; 286), painting (paint; 281), prepared (prepare; 280), dating (date; 266), sports (sport; 257), abandoned (abandon; 250), pleased (please; 243), fixed (fix; 225), teaching (teach; 222), following (follow; 214), meaning (mean; 209), dancing (dance; 207), hearing (hear; 201), complicated (complicate; 197), divorced (divorce; 196), fighting (fight; 194).
+The 60 most frequent of the 304 tokens whose inferred keys are skipped, with their morphy lemmas and occurrences in the candidates: better (good, well; 3,677), used (use; 2,618), best (good, well; 1,918), being (be; 1,787), tired (tire; 1,629), lives (live, life; 1,593), working (work; 1,430), trying (try; 1,413), times (time; 1,242), living (live; 1,193), reading (read; 1,116), meeting (meet; 1,076), later (late; 988), surprised (surprise; 939), interesting (interest; 897), scared (scare; 742), learning (learn; 735), thanks (thank; 727), interested (interest; 716), closed (close; 705), smoking (smoke; 679), evening (even; 616), feeling (feel; 607), building (build; 603), glasses (glass; 600), writing (write; 593), means (mean; 509), expected (expect; 484), walking (walk; 444), leaves (leave, leaf; 405), united (unite; 400), fishing (fish; 394), singing (sing, singe; 393), convinced (convince; 373), bored (bore; 331), cooking (cook; 330), missing (miss; 323), dressed (dress; 322), standing (stand; 319), injured (injure; 297), disappointed (disappoint; 296), boring (bore; 291), moving (move; 286), painting (paint; 281), prepared (prepare; 280), dating (date; 266), sports (sport; 257), abandoned (abandon; 250), pleased (please; 243), fixed (fix; 225), teaching (teach; 222), following (follow; 214), meaning (mean; 209), dancing (dance; 207), hearing (hear; 201), complicated (complicate; 197), divorced (divorce; 196), fighting (fight; 194), impressed (impress; 192), growing (grow; 191).
 
 ### Samples
 
@@ -6370,17 +6370,17 @@ Sentences and translations each tag kept out.
 
 | Table | Rows | sha256 of the rows in key order |
 |---|---|---|
-| `example_sentence` | 65,542 | `61cb667d999258b4a693c100dc3d56df122a9d7a91c3a01359c9ddbae33da203` |
-| `example_translation` | 119,054 | `e87fd40ccf66d1a88150e7d0804462c3d458b808c5c172d1eaaad524f1fd75c2` |
-| `example_word` | 78,218 | `09bfea1c96ede1d9ae0c98fe17c072b97c6190312f7b599215167d29bcb1b80f` |
+| `example_sentence` | 65,532 | `ca794e70fa5e28e907a538f28a3c4aae1c9f44cb39198aff4692b7472b13388f` |
+| `example_translation` | 119,019 | `94be3722a784f784de8e96310709ee2e68e70c15da71c4145f74388e4523deb5` |
+| `example_word` | 78,158 | `80c1bd296bc7fac76b6b4fa0653eb121c57e385d44039b93d625fbcf632e08f9` |
 
 The word examples alone (the rows of word keys, their sentences and translations), which the drill rows leave unchanged (#364):
 
 | Table | Rows | sha256 of the rows in key order |
 |---|---|---|
-| `example_sentence` | 40,301 | `3d4adc6d1a57fd6957d57f1719425791de627180011ce3f3225da5771c17b5df` |
-| `example_translation` | 69,971 | `017019962e710ccc61903cecc00ff0cb7b1340041f490957c865decd1da9f96d` |
-| `example_word` | 50,977 | `78df621fbb89e7321e0814bdb75108c9be044058c590d7aabdb4a33278aff89f` |
+| `example_sentence` | 40,291 | `1abe92ed95bf295f2feecf136b875aacc71ace51395e2f98be7a156eaeee6771` |
+| `example_translation` | 69,936 | `16cae392d2ede44dabbe25bd6b64f61e02752c9b02d2edb1326e4953e8959059` |
+| `example_word` | 50,917 | `23b0eac99b83ae4ff8df27fe5ca9367839e2a931cac2573eb2c462ea6c691253` |
 
 The drill rows (the cell rows, and the sentences and translations only they use, #364):
 
@@ -6392,10 +6392,10 @@ The drill rows (the cell rows, and the sentences and translations only they use,
 
 | Rows | `example_sentence` | `example_translation` | `example_word` | Installed | Download (xz) |
 |---|---|---|---|---|---|
-| all | 5,648,384 | 9,965,568 | 3,063,808 | 18,677,760 | 4,714,804 |
+| all | 5,648,384 | 9,969,664 | 3,063,808 | 18,681,856 | 4,715,496 |
 | Greek (ell pack) | 3,985,408 | 5,529,600 | 2,195,456 | 11,710,464 | 2,443,624 |
-| English (eng-lists pack) | 1,662,976 | 4,440,064 | 880,640 | 6,983,680 | 2,338,624 |
-| Word examples (all files) | 2,629,632 | 5,275,648 | 1,454,080 | 9,359,360 | 2,962,252 |
+| English (eng-lists pack) | 1,662,976 | 4,435,968 | 876,544 | 6,975,488 | 2,335,908 |
+| Word examples (all files) | 2,629,632 | 5,271,552 | 1,454,080 | 9,355,264 | 2,960,560 |
 | Drill rows and the sentences only they use | 3,022,848 | 4,694,016 | 1,613,824 | 9,330,688 | 1,767,808 |
 
 Bytes from `dbstat` on a VACUUMed file of the rows alone; the xz size is of that file (preset 6), an estimate of each pack's growth.

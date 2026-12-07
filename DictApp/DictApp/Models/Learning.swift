@@ -2163,12 +2163,15 @@ enum GenderForms {
     /// endings (split at " / ") of one word of Greek letters, not an article
     /// (ο, η, το, οι, τα), without a dash, parentheses or a comma; none at all
     /// after an "&" (κοιτάω, "& -ώ / κοιτάζω"). English
-    /// ("A.M., am, AM"): each of the comma-separated variants. Empty for
-    /// anything else, other languages and gender endings.
+    /// ("A.M., am, AM"): each of the comma-separated variants; none when the
+    /// endings hold a semicolon, as a forms line does (#418: be's "I am, you
+    /// are, …; was, were; …" lists forms, which a typed answer must not
+    /// give). Empty for anything else, other languages and gender endings.
     static func variants(_ endings: String, lang: String) -> [String] {
         let endings = endings.precomposedStringWithCanonicalMapping
         switch lang {
         case "eng":
+            guard !isFormsLine(endings, lang: lang) else { return [] }
             return endings.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         case "ell":
             guard !endings.contains("&") else { return [] }
@@ -2179,6 +2182,15 @@ enum GenderForms {
         default:
             return []
         }
+    }
+
+    /// #418: whether a list word's endings are a forms line (be, do and
+    /// have: "I am, you are, …; was, were; …"): English endings that hold a
+    /// semicolon, which the build allows in no spelling variant. A forms
+    /// line is no list of spellings, and where the word is shown large it
+    /// goes on its own line under it.
+    static func isFormsLine(_ endings: String, lang: String?) -> Bool {
+        lang == "eng" && endings.contains(";")
     }
 
     private static func isGreekLetter(_ character: Character) -> Bool {
@@ -2243,6 +2255,62 @@ enum GenderForms {
             }
             return String(stem) + ending
         }
+    }
+}
+
+/// #418 (kyukhin, 2026-12-06): a list word's part of speech as the app
+/// shows it. CEFR-J tags be, do and have be-verb, do-verb and have-verb;
+/// they show as "verb". The data keeps the tags. Pure.
+enum PartOfSpeechText {
+    static let verbTags: Set<String> = ["be-verb", "do-verb", "have-verb"]
+
+    /// `pos` with each CEFR-J verb tag as "verb", a repeated label once:
+    /// "be-verb" gives "verb", "noun, verb" stays.
+    static func shown(_ pos: String) -> String {
+        let labels = pos.components(separatedBy: ", ").map { verbTags.contains($0) ? "verb" : $0 }
+        var seen: Set<String> = []
+        return labels.filter { seen.insert($0).inserted }.joined(separator: ", ")
+    }
+}
+
+/// #418 (0130 and 0131, "One card for be, do and have"): the English lists
+/// fold the forms of be, do and have into their verb, which shows them in
+/// its forms line. `DatabaseService.foldVerbForms` moves a learner's cards
+/// of the forms to the verb's with this map; the forms lines themselves
+/// come from the pack. Pure.
+enum VerbFormFold {
+    /// The language and the series of the lists that fold.
+    static let lang = "eng"
+    static let series = "cefr-eng"
+
+    /// Each verb's folded terms (`WordKey.word`), the 15 of 0130.
+    static let folded: [String: [String]] = [
+        "be": ["'m", "'re", "'s", "am", "are", "is", "was", "were", "been"],
+        "do": ["did", "does", "doing", "done"],
+        "have": ["had", "has"],
+    ]
+
+    /// The three verbs, in a fixed order.
+    static let verbs = ["be", "do", "have"]
+
+    /// The verbs and their folded terms: the 18 keys the step reads.
+    static var terms: [String] { verbs + verbs.flatMap { folded[$0] ?? [] } }
+
+    /// Whether the English lists attached are the folded ones: they hold
+    /// the verb `be` and none of the folded terms. The 2.0 lists hold both.
+    static func isFolded(listTerms: Set<String>) -> Bool {
+        listTerms.contains("be") && listTerms.isDisjoint(with: folded.values.joined())
+    }
+
+    /// The card that wins among one kind's cards of a verb and its folded
+    /// words: the highest `step`, then the latest `lastDay` (never answered
+    /// last). On a tie the first wins, so the caller lists the verb's own
+    /// card first.
+    static func mostAdvanced(_ cards: [CardState]) -> CardState? {
+        cards.enumerated().max { a, b in
+            let left = (a.element.step, a.element.lastDay?.rawValue ?? ""), right = (b.element.step, b.element.lastDay?.rawValue ?? "")
+            return left != right ? left < right : a.offset > b.offset
+        }?.element
     }
 }
 

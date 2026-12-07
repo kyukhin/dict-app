@@ -96,6 +96,20 @@ enum UITestHelpers {
         [skipWelcome, "-installPacks", packs, "-packFixtures", packAssets.path]
     }
 
+    /// #418: the English lists pack of 2.0, before the forms of be, do and
+    /// have folded (`DictAppUITests/Fixtures/`, Git LFS).
+    static let englishLists20 = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("Fixtures/eng-lists-ea49aa5cc448.sqlite.xz")
+
+    /// #418: no other pack installed (`-resetPacks`), the 2.0 English lists
+    /// installed under their own version (`-installOlderPack`), so the
+    /// catalog's lists show Update available, and every download answered
+    /// from the committed assets (`-packDownloads ok`).
+    static func olderEnglishListsArguments() -> [String] {
+        [skipWelcome, "-resetPacks", "-installOlderPack", englishLists20.path] + downloadArguments("ok")
+    }
+
     /// The 1.4.0 database the unit tests move (`DictAppTests/`), for
     /// `-legacyFixture <path>` (Issue #244): this launch is an update from 1.x.
     static let legacyFixture140 = URL(fileURLWithPath: #filePath)

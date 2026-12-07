@@ -433,7 +433,7 @@ final class WordListViewModel: ObservableObject {
         return byLevel.keys.sorted { ($0 == 0 ? Int.max : $0) < ($1 == 0 ? Int.max : $1) }.map { order in
             let items = byLevel[order] ?? []
             return LevelSection(level: items.first?.level ?? "", levelOrder: order, rows: items.map { item in
-                Row(item: item, meaning: meanings[item.key] ?? item.partOfSpeech)
+                Row(item: item, meaning: meanings[item.key] ?? PartOfSpeechText.shown(item.partOfSpeech))
             })
         }
     }

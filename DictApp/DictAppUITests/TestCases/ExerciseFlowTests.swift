@@ -36,8 +36,16 @@ final class ExerciseFlowTests: XCTestCase {
         if name.contains("testRightAnswerShowsTheEndings") {
             return ["-learningLanguages", "ell", "-learningLists", "ky-ell-a2"]
         }
+        // #418: no words in learning; the trainer starts English A1's most frequent words.
+        if name.contains("testRecognitionShowsTheFormsOfBe") {
+            return ["-learningLanguages", "eng", "-learningLists", "cefr-eng-a1"]
+        }
         return ["-learningFixture", "due"]
     }
+
+    /// The packs, from the committed assets: #418's English test needs the
+    /// English lists only.
+    private var packs: String { name.contains("testRecognitionShowsTheFormsOfBe") ? "eng-lists" : "all" }
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -45,7 +53,7 @@ final class ExerciseFlowTests: XCTestCase {
         // Issue #237: no first-launch sheet; the Greek and Spanish packs,
         // which hold the meanings, installed from the committed assets.
         app.launchArguments = ["-disableReviewPrompt", "-resetData", "-learningAnswerHints", "-learningSeed", "159"]
-            + learningArguments + UITestHelpers.packArguments()
+            + learningArguments + UITestHelpers.packArguments(packs)
         app.launchEnvironment["OS_ACTIVITY_MODE"] = "disable"
         // Sim orientation persists across sessions; landscape breaks swipes.
         XCUIDevice.shared.orientation = .portrait
@@ -180,6 +188,44 @@ final class ExerciseFlowTests: XCTestCase {
             return
         }
         XCTFail("τόσος was not asked among the 10 new words")
+    }
+
+    /// #418 (0131, "Forms of be, do and have"): the Recognition trainer on
+    /// English A1, by frequency, reaches be among its new words (its rank is
+    /// 3); its prompt shows be, with its forms line on its own line under it
+    /// (kyukhin, 2026-12-06) and its part of speech as "verb", not be-verb;
+    /// no prompt is a form of be, do or have alone.
+    func testRecognitionShowsTheFormsOfBe() throws {
+        let run = learnPage.openTrainer()
+        let folded: Set<String> = ["'m", "'re", "'s", "am", "are", "is", "was", "were", "been",
+                                   "did", "does", "doing", "done", "had", "has"]
+        var previous: String?
+        var sawBe = false
+        for _ in 0..<10 {
+            guard let prompt = nextPrompt(run, after: previous) else { break }
+            let term = String(prompt.split(separator: " ").first ?? "")
+            XCTAssertFalse(folded.contains(term), "a form asked alone: \(prompt)")
+            if term == "be" {
+                sawBe = true
+                XCTAssertEqual(prompt, "be", "the word alone at its size")
+                let forms = app.staticTexts[AccessibilityIdentifiers.Exercise.promptForms]
+                XCTAssertTrue(forms.exists, "be's forms line under it")
+                XCTAssertTrue(forms.label.hasPrefix("I am, you are"), "the forms line: \(forms.label)")
+                XCTAssertTrue(app.staticTexts["verb"].exists, "the part of speech reads verb")
+                XCTAssertFalse(app.staticTexts["be-verb"].exists, "never CEFR-J's tag")
+            } else if term == "do" || term == "have" {
+                XCTAssertEqual(prompt, term, "the word alone at its size")
+                XCTAssertTrue(app.staticTexts[AccessibilityIdentifiers.Exercise.promptForms].exists, "\(term)'s forms line")
+            } else {
+                XCTAssertFalse(app.staticTexts[AccessibilityIdentifiers.Exercise.promptForms].exists,
+                               "no forms line for \(prompt)")
+            }
+            run.choose(right: true)
+            XCTAssertEqual(run.waitForFeedback(), "right", prompt)
+            previous = prompt
+            run.tapContinue()
+        }
+        XCTAssertTrue(sawBe, "be among the trainer's new words")
     }
 
     /// Strict, set in Settings: the word without its accents is wrong, with

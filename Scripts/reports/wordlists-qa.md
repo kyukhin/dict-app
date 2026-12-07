@@ -18,9 +18,9 @@ Written by `Scripts/build_wordlists.py` on every dictionary build (docs/specs/01
 
 | Gate | Measured | Needed | |
 |---|---|---|---|
-| Input problems (Latin letters in Greek, Greek letters in Latin words, rows that become no word, rows without a level of their series, bad rows, overrides) | 0 | 0 | ok |
+| Input problems (Latin letters in Greek, Greek letters in Latin words, rows that become no word, rows without a level of their series, bad rows, overrides, forms of be, do and have that do not fold, semicolons in English variants) | 0 | 0 | ok |
 | ky-ell linked | 87.4% (4,145 of 4,742) | ≥ 84% | ok |
-| cefr-eng linked | 98.6% (8,529 of 8,647) | ≥ 95% | ok |
+| cefr-eng linked | 98.6% (8,514 of 8,632) | ≥ 95% | ok |
 | word_count equals rows | all | all | ok |
 | Empty lists | 0 | 0 | ok |
 | E3 tables | 3.28 MB | ≤ 4 MB | ok |
@@ -1856,47 +1856,36 @@ Written by `Scripts/build_wordlists.py` on every dictionary build (docs/specs/01
 
 | Level | Rows | Words | Linked | Ranked |
 |---|---|---|---|---|
-| A1 | 1,164 | 1,063 | 100.0% | 98.6% |
-| A2 | 1,411 | 1,241 | 99.8% | 96.5% |
+| A1 | 1,164 | 1,050 | 100.0% | 98.6% |
+| A2 | 1,411 | 1,239 | 99.8% | 96.4% |
 | B1 | 2,446 | 2,138 | 99.4% | 96.0% |
 | B2 | 2,778 | 2,417 | 99.0% | 91.1% |
 | C1 | 1,111 | 913 | 97.2% | 77.7% |
 | C2 | 1,025 | 875 | 93.9% | 52.8% |
-| all | 9,935 | 8,647 | 98.6% | 88.7% |
+| all | 9,935 | 8,632 | 98.6% | 88.7% |
 
-1,288 rows merged into other rows' words (below).
+1,303 rows merged into other rows' words, 15 of them forms of be, do and have (below).
 
 ### Link classes
 
 | Level | exact | cleaned | near | form | override | unlinked |
 |---|---|---|---|---|---|---|
-| A1 | 1,053 | 0 | 0 | 4 | 6 | 0 |
-| A2 | 1,237 | 0 | 0 | 1 | 0 | 3 |
+| A1 | 1,050 | 0 | 0 | 0 | 0 | 0 |
+| A2 | 1,236 | 0 | 0 | 0 | 0 | 3 |
 | B1 | 2,125 | 0 | 0 | 0 | 0 | 13 |
 | B2 | 2,394 | 0 | 0 | 0 | 0 | 23 |
 | C1 | 884 | 0 | 0 | 3 | 0 | 26 |
 | C2 | 821 | 0 | 0 | 1 | 0 | 53 |
-| all | 8,514 | 0 | 0 | 9 | 6 | 118 |
+| all | 8,510 | 0 | 0 | 4 | 0 | 118 |
 
 ### A1: the 20 most frequent words, before the shuffle
 
-you, I, am, are, be, is, 'm, 're, was, were, the, to, a, 's, it, and, that, of, in, had
+you, I, be, the, to, a, it, and, that, of, in, have, what, we, do, me, this, he, get, for
 
-### Links to review: cleaned, near, form and override (15)
+### Links to review: cleaned, near, form and override (4)
 
 | Level | Term | Headword | Rule | The rules' link |
 |---|---|---|---|---|
-| A1 | am | be | override | am |
-| A1 | are | be | override | are |
-| A1 | did | do | form |  |
-| A1 | does | do | override | — |
-| A1 | had | have | form |  |
-| A1 | is | be | override | IS |
-| A1 | 'm | be | override | — |
-| A1 | 're | be | override | — |
-| A1 | was | be | form |  |
-| A1 | were | be | form |  |
-| A2 | been | be | form |  |
 | C1 | chiselled | chisel | form |  |
 | C1 | criteria | criterion | form |  |
 | C1 | minutiae | minutia | form |  |
@@ -4166,6 +4155,16 @@ you, I, am, are, be, is, 'm, 're, was, were, the, to, a, 's, it, and, that, of, 
 | C2 | trifle | C2:2052 trifle, C2:2053 trifle | noun, verb | — |
 | C2 | utilitarian | C2:1162 utilitarian, C2:1231 utilitarian | adjective | — |
 | C2 | verbatim | C2:1981 verbatim, C2:1982 verbatim | adjective, adverb | — |
+
+### Forms of be, do and have (15 rows into 3 words)
+
+#418: each row tagged be-verb, do-verb or have-verb folds into its verb, which takes the lowest level and its forms line as endings.
+
+| Level | Verb | Folded rows (level:line term) | Endings |
+|---|---|---|---|
+| A1 | be | A1:233 am, A1:357 are, A2:611 been, A1:3649 is, A1:4030 'm, A1:5496 're, A1:5866 's, A1:7543 was, A1:7609 were | I am, you are, he/she/it is, we/you/they are; was, were; been; I'm, you're, he's, she's, it's, we're, they're |
+| A1 | do | A1:1862 did, A1:2003 does, A1:2005 doing, A2:2013 done | he/she/it does; did; done; doing |
+| A1 | have | A1:3080 had, A1:3138 has | he/she/it has; had |
 
 ### Terms from a later variant (4)
 

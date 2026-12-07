@@ -78,13 +78,17 @@ final class LearnViewModel: ObservableObject {
     private let settings: SettingsService
     private let languages: LearningLanguageService
     private let clock: LearningClock
+    /// Each pack's state: Try again installs the failed ones (#418).
+    private let status: PackStatusModel
 
     init(db: DatabaseService = .shared, settings: SettingsService = .shared,
-         languages: LearningLanguageService? = nil, clock: LearningClock = LearningClock()) {
+         languages: LearningLanguageService? = nil, clock: LearningClock = LearningClock(),
+         status: PackStatusModel? = nil) {
         self.db = db
         self.settings = settings
         self.languages = languages ?? .shared
         self.clock = clock
+        self.status = status ?? .shared
     }
 
     /// The languages with built-in lists: the picker's first group.
@@ -155,10 +159,25 @@ final class LearnViewModel: ObservableObject {
         }
     }
 
-    /// Try again on the home's install row: the chosen pair's missing packs.
-    func retryInstall() {
-        guard let pair else { return }
-        languages.install(pair)
+    /// Try again on the home's install row: each failed pack of the chosen
+    /// pair by its id, then the pair's missing packs. #418: a failed update
+    /// of a pack still usable at its older version is installed by its id,
+    /// since `installPair` installs missing packs only.
+    @discardableResult
+    func retryInstall() -> Task<Void, any Error>? {
+        guard let pair else { return nil }
+        let failed = pairPacks.filter {
+            if case .failed = status.state(of: $0) { return true }
+            return false
+        }
+        return languages.install(pair, retrying: failed)
+    }
+
+    /// #418: Update on the lists update row: the pack's update, as the
+    /// Languages screen's Update runs it. The install row shows its progress.
+    @discardableResult
+    func updateLists(_ id: PackID) -> Task<Void, any Error> {
+        languages.update(id)
     }
 
     /// The picker: learns `pair`, then shows its language's home.

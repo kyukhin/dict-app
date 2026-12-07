@@ -171,9 +171,11 @@ struct LearnView: View {
                     .textCase(nil)
                     .listRowInsets(EdgeInsets())
             }
-            PairInstallSection(packs: vm.pairPacks) {
+            PairInstallSection(packs: vm.pairPacks, onRetry: {
                 vm.retryInstall()
-            }
+            }, onUpdate: { id in
+                vm.updateLists(id)
+            })
             Section("learn.today") {
                 goalAndStreak
                 today
@@ -759,10 +761,14 @@ struct LanguagePickerView: View {
 }
 
 /// The chosen pair's install on the Learn home (0237, "Learning a pair";
-/// 0131), in its own section while `PairInstallRow` shows something.
+/// 0131), in its own section while `PairInstallRow` shows something; else,
+/// #418, the update of the pair's lists pack (`ListsUpdateRow`) while it
+/// has one.
 struct PairInstallSection: View {
     let packs: [PackID]
     let onRetry: () -> Void
+    /// #418: Update on the lists pack's row.
+    let onUpdate: (PackID) -> Void
     @ObservedObject var status: PackStatusModel = .shared
 
     var body: some View {
@@ -770,6 +776,51 @@ struct PairInstallSection: View {
             Section {
                 PairInstallRow(packs: packs, onRetry: onRetry, status: status)
             }
+        } else if let id = ListsUpdateRow.pack(packs, status: status, catalog: PackCatalog.shared) {
+            Section {
+                ListsUpdateRow(id: id, onUpdate: onUpdate)
+            }
+        }
+    }
+}
+
+/// #418 (0131, "Lists update on the Learn tab"): a language whose word
+/// lists are a pack of their own (kind `lists`: the English lists) shows
+/// its update above Today while the pack has one: "English word lists",
+/// "A new version of these lists is ready." and "Update · 2.8 MB". Update
+/// runs the pack's update, whose progress `PairInstallRow` then shows.
+/// Greek's lists are in the Greek pack, whose updates stay in Settings →
+/// Dictionaries → Languages.
+struct ListsUpdateRow: View {
+    let id: PackID
+    let onUpdate: (PackID) -> Void
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let pack = PackCatalog.shared.pack(id)
+        VStack(alignment: .leading, spacing: 8) {
+            // The row's id on its title, not the stack: a container id
+            // would shadow the button's.
+            Text(verbatim: pack.map { PackTexts.name(of: $0, locale: locale) } ?? "")
+                .font(.headline)
+                .accessibilityIdentifier("learn_lists_update_row")
+            Text("learn.listsUpdate")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            Button(PackTexts.update(pack?.size ?? 0, locale: locale)) {
+                onUpdate(id)
+            }
+            .accessibilityIdentifier("learn_lists_update_button")
+        }
+    }
+
+    /// The first of a pair's packs whose catalog kind is `lists` and whose
+    /// state is Update available; nil otherwise: not installed, up to date,
+    /// on its way, failed, or Update required (the launch sheet offers that
+    /// one).
+    static func pack(_ packs: [PackID], status: PackStatusModel, catalog: PackCatalog) -> PackID? {
+        packs.first { id in
+            catalog.pack(id)?.kind == "lists" && status.state(of: id) == .updateAvailable
         }
     }
 }
