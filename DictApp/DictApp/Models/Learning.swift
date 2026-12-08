@@ -2391,8 +2391,8 @@ enum DistractorPicker {
     /// source sample; within each, the same primary part of speech first,
     /// in an order shuffled by `rng`. A candidate is dropped if it is the
     /// word itself, has no meaning, folds like an option already taken
-    /// (term or meaning), or shares a comma-separated part of its meaning
-    /// with one: no two options read alike. The caller gives every
+    /// (term or meaning), or shares a comma- or semicolon-separated part of
+    /// its meaning with one: no two options read alike. The caller gives every
     /// candidate its meaning in the word's meanings language, so the four
     /// options are in one language.
     static func pick(for word: WordChoice, candidates: [WordChoice], count: Int = defaultCount,
@@ -2422,10 +2422,12 @@ enum DistractorPicker {
         return taken
     }
 
-    /// The comma-separated parts of a meaning, folded; a whole meaning
-    /// folds to the union of its parts.
+    /// The comma- or semicolon-separated parts of a meaning, folded; a
+    /// whole meaning folds to the union of its parts. #386: a semicolon
+    /// separates senses (`to erase; to switch off`), so `to erase` is a part.
     static func meaningParts(_ meaning: String) -> Set<String> {
-        Set(meaning.split(separator: ",").map { AnswerChecker.fold(String($0), lang: "") }.filter { !$0.isEmpty })
+        Set(meaning.split(whereSeparator: { $0 == "," || $0 == ";" })
+            .map { AnswerChecker.fold(String($0), lang: "") }.filter { !$0.isEmpty })
     }
 }
 
@@ -2756,9 +2758,10 @@ struct MatchRound: Hashable, Sendable {
     /// The words of a round, in order of preference (0131): the words on
     /// the Learning stage, then new words within the daily limit, then the
     /// lowest rungs, as the caller lists them. Each word once and with a
-    /// meaning; no two that read alike: a meaning sharing a comma-separated
-    /// part with one taken (folded, as `DistractorPicker` compares them), or
-    /// a term folding like one taken. nil with fewer than `count`.
+    /// meaning; no two that read alike: a meaning sharing a comma- or
+    /// semicolon-separated part with one taken (folded, as `DistractorPicker`
+    /// compares them), or a term folding like one taken. nil with fewer than
+    /// `count`.
     static func pick(_ candidates: [WordChoice], count: Int = size) -> [WordChoice]? {
         var taken: [WordChoice] = []
         var keys = Set<WordKey>()

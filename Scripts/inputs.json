@@ -180,7 +180,7 @@
     "rows": 596211
   },
   "Scripts/data/wordlists/ky-ell-a1.csv": {
-    "sha256": "4c4c91298d7fc5de19985eabea14a5b7a3de16e99ac979691ea0003f6ba8c9aa",
+    "sha256": "2030d53730f4cb3e2c335c17f867a91a6957c5aa0992a4c9d67e9ee9ac51f3d3",
     "about": "Kirill Yukhin's Greek list, CC BY-SA 4.0 (docs/specs/0130-word-lists.md, Decisions): his file of 2026-10-22 with the Latin lookalike letters in the Greek columns and the Greek ones in the English column fixed, είμαι moved to A1, and 7, 9 and 21 spelled as grammar topic 12 (επτά/εφτά and εννέα/εννιά one word each, merged into A1)"
   },
   "Scripts/data/wordlists/ky-ell-a2.csv": {
@@ -188,7 +188,7 @@
     "about": "Kirill Yukhin's Greek list, CC BY-SA 4.0 (docs/specs/0130-word-lists.md, Decisions): his file of 2026-10-22 with the Latin lookalike letters in the Greek columns and the Greek ones in the English column fixed, είμαι moved to A1, and 7, 9 and 21 spelled as grammar topic 12 (επτά/εφτά and εννέα/εννιά one word each, merged into A1)"
   },
   "Scripts/data/wordlists/ky-ell-b1.csv": {
-    "sha256": "cc71e1c7b3fbbc6c71280741a73cb11f26cb8d581d2a01994774f1f9b1245125",
+    "sha256": "293bc1efae0bb84848b595cfb78fb12df23e40f944cb6cc7e455032cdfbdbe77",
     "about": "Kirill Yukhin's Greek list, CC BY-SA 4.0 (docs/specs/0130-word-lists.md, Decisions): his file of 2026-10-22 with the Latin lookalike letters in the Greek columns and the Greek ones in the English column fixed, είμαι moved to A1, and 7, 9 and 21 spelled as grammar topic 12 (επτά/εφτά and εννέα/εννιά one word each, merged into A1)"
   },
   "freedict/freedict-ell-eng-2025.11.23.src.tar.xz": {

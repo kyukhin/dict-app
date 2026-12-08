@@ -1,6 +1,6 @@
 # Dictionaries as one read-only file
 
-> Status: Approved by kyukhin on 2026-11-04 with #237 (before it on 2026-10-30, first on 2026-10-28) · Epic: #129 · Tickets: #112, #138, #139, #140, #213, #216; #237 changes it ([0237](0237-downloads.md)) · Updated: 2026-11-08
+> Status: Approved by kyukhin on 2026-11-04 with #237 (before it on 2026-10-30, first on 2026-10-28). #396 (FreeDict's Δεκέμβριος) approved by kyukhin on 2026-12-07 · Epic: #129 · Tickets: #112, #138, #139, #140, #213, #216, #396; #237 changes it ([0237](0237-downloads.md)) · Updated: 2026-12-07
 
 This spec is the #112 design. It replaces the Bundled data, Database, Launch and Imported dictionaries sections of [0000-overview.md](0000-overview.md) once implemented. Order: #138, then #139 and #140, then #213.
 
@@ -171,6 +171,23 @@ Owners of the DDL: E2 #136 (`lemma`, `form_lookup`, `form_link`, `paradigm`, `ta
 - `generate_seed_db.py` and `download_wordnet.py` (legacy, unused) are deleted.
 - **#237**: the full file goes to the build cache; `Scripts/cut_packs.py` cuts it by `Scripts/packs.json` into the English bundle, the stub and one file per pack, writes the xz assets (`Packs/`, Git LFS) and the catalog, and checks that every row lands in exactly one file. `--verify` compares every output. Assets are published on a GitHub release `packs-YYYYMMDD` (0237, "Build and release").
 
+#### FreeDict Greek–English: a dropped translation (#396)
+
+FreeDict Greek–English 2025.11.23 gives Δεκέμβριος as `December, ærra geola`. "ærra geola" is Old English. These places show it:
+- the Definition screen and the snippet of its Search row
+- the speaker on a Definition opened from a Search row that matched the headword, which reads `Gloss.short` of the entry (#325)
+- learning, where a meaning comes from this entry: Δεκέμβριος from My words (0131, Meanings, rule 2), and an option from the dictionary sample
+
+The list word Δεκέμβριος (Greek A1) has its own gloss, "December". So the list gloss does not change.
+
+- **Where it enters**: the TEI entry has one `<cit type="trans" xml:lang="en">` with two `<quote>` elements, `December` and `ærra geola`. `parse_tei` in `build_freedict_eng_spa.py` joins all quotes of a sense with ", " (#108). The markup gives no language to a single quote.
+- **Every Old English gloss of FreeDict is this one** (measured 2026-12-07 on the pinned release). 16 of its 60,080 quotes contain æ, þ or ð. The other 15 are English spellings and names (archæology, hæmato-, Læsø, Höðr). A rule by letters would therefore drop English text too. So the smallest rule is the rule for one entry.
+- **The rule**: `build_greek.py` holds `FREEDICT_ELL_ENG_DROPPED = {"Δεκέμβριος": ("ærra geola",)}`, with #396 in a comment. `build_freedict_ell_eng` passes it through `download_and_parse` to `parse_tei`. `parse_tei` skips a `<quote>` whose text the table lists for its headword. The argument is optional and empty by default, so the eng-spa build does not change. Δεκέμβριος then reads `**proper noun**` and `1. December`.
+- **The gate**: the build fails when:
+  - a `freedict-ell-eng` definition contains a listed translation
+  - a listed translation is not in its entry. Then the rule is dead, for example after a new FreeDict release.
+- In the Greek pack, only this row and its FTS index change. So a search for "geola" no longer finds Δεκέμβριος. The bundle, the other packs and the probe set do not change. The PR cuts the Greek pack again once, together with #386 (0130, 0237).
+
 ### User database: `user.sqlite`
 
 - A GRDB `DatabaseMigrator` creates the schema. It replaces `Schema.sql`, `inlineSchema`, `applySchema` and `migrate`.
@@ -328,6 +345,7 @@ The probe set is ~25 queries across en, ru, es, ar and el (`house`, `a`, `the`, 
 | #213: no more first-test failures on iPads in the UI suites | UI: the four-simulator regression per the overview recipe, each suite in its own `xcodebuild` run with the app uninstalled before it. On both iPads every suite passes its first test, and the 7 suites that failed it in #139 QA (BookmarkFlow, DictionaryInfo, DictionaryOrderRefresh, GreekDictionary, HistoryFlow, SearchFlow, SearchHighlight) pass 3 runs of 3. That recipe cannot invalidate the file: after an uninstall the install shares no file with an old bundle. An update install exercises the fix, on the iPhone and both iPads: `simctl install` the app, run a suite with `xcodebuild test-without-building`, which installs over it, and once the app holds the file on its writer and a reader, remove the old bundle's link from containermanagerd's `Dead` folder, as its clean-up does. The simulator log (process `DictApp`) shows "vnode unlinked while in use", then the reopen line, and the suite passes |
 | #237: the bundle holds English only; packs attach without a restart; the 1.x move with packs missing | 0237's test plan: `PackFileTests`, `PackServiceTests`, `LegacyMigrationTests.testMoveWithPacksMissing`, `testImportUnderAPackSourceMovesUntilThePackArrives`, `DictionaryReopenTests` re-attaching every name |
 | #213: the TestFlight check is recorded in History | Pending until that build, after this PR merges. QA device check, on the first 2.0 TestFlight build after #213 merges. The same build takes #140's device size measurement. The device is connected to the Mac, with Console.app streaming process `DictApp`. (a) Update: install the build over LibreDict 1.4.0 from the App Store, holding some History and bookmarks. Then, with LibreDict open in the foreground, delete another app (from the Mac, since the device stays in LibreDict), so the `Dead` folder gets cleared. (b) Fresh install: delete the app, then install the build. Each time open the app at once, stay in the foreground (the background recycles readers), and search a different probe-set word every 2 s or so for about 20 s, so reads miss the page cache. Record in History: whether SQLite's "vnode unlinked while in use" and the reopen line appeared, whether every search returned results, whether History and My words came through the update, and Settings → General → iPhone Storage → LibreDict, App Size and Documents & Data, after each install (#140) |
+| #396: the type-the-word question and the Definition screen show Δεκέμβριος as "December" | The build gate (Build, #396). Unit `DictAppTests.testFreeDictDropsTheOldEnglishGloss`, next to `testSeedFreeDictKeepsEveryTranslation`, on the Greek pack: Δεκέμβριος in `freedict-ell-eng` reads `**proper noun**` and `1. December`. No `freedict-ell-eng` definition contains "ærra geola". Unit `LearningStoreTests.testDecemberMeaningIsDecember`: Δεκέμβριος learned from My words (El–En · FD), in Greek via English, has the meaning "December". This meaning is the prompt of its typed question. UI `GreekDictionaryTests.testDecemberReadsDecember` (the suite installs every pack): the El–En · FD row of Δεκέμβριος opens a definition with "December" and without "ærra geola" |
 
 ## History
 
@@ -373,3 +391,5 @@ The probe set is ~25 queries across en, ru, es, ar and el (`house`, `a`, `the`, 
 - 2026-11-05: Review fix: the fresh-install target and its test cover English and the installed packs under #237.
 - 2026-11-06: #240 registers `build_wordlists`, `build_examples` and `build_grammar` in `STEPS`, their tables empty, in format 4. The bundle is 56.2 MB, the four language packs 101.2 MB installed (0237).
 - 2026-11-08: #180: Credits does not read `data_source`; its lines are in the app, and `CreditsTests` checks that every row of the bundle and the packs has one.
+- 2026-12-07 (#396, approved by kyukhin on 2026-12-07): the FreeDict Greek–English build drops the Old English "ærra geola" from Δεκέμβριος. A rule for one entry in `build_greek.py` does it. A gate fails the build if the gloss comes back (Build). The PR cuts the Greek pack again once, together with #386 (0130, 0237). S, 0.5 day.
+- 2026-12-07 (#396, as built): `parse_tei` takes the table as `dropped` and fails the build when a listed translation is not in its entry. `build_greek.py` fails it when a `freedict-ell-eng` definition still holds one. Δεκέμβριος reads `**proper noun**` and `1. December` in `ell-e1bbbc5e07b3` (0237), and "geola" finds nothing. The unit test is in `DictAppTests`, next to `testSeedFreeDictKeepsEveryTranslation`, and not in `DictionaryInfoDetailTests` (Test plan).

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#371] The Greek conjugation drill shows example sentences for the verbs and tenses up to B1 (about 17,300 new ones), and twelve verb tables Wiktionary had wrong are fixed (απελπίζομαι, συναντάω, καίω, προσθέτω, απασχολούμαι, εμφανίζομαι, κλίνω, παράγω, πετάω, συνθέτω, μελετάω, προτιμάω). The Irregular aorists topic also lists καταστρέφομαι, πλένομαι and συμπεριλαμβάνομαι.
 
 ### Changed
+- [#386] Five Greek list verbs get glosses that cover what the conjugation drill asks (κλίνομαι, λούζομαι, λησμονιέμαι, κυνηγάω and σβήνω). A word already in learning gets the new gloss when you install the Greek pack update. A semicolon now separates senses, so two meanings with the same sense do not show together as options or in Match the pairs.
 - [#417] The Definition screen shows example sentences in the language you learn, each with its translation under it in a smaller font, the same in learning and the drill. An English word of English–Greek shows Greek sentences of its translations whose English holds the word (wait: Περιμένετε ένα λεπτό.), and a word with no sentence in the learned language shows no Examples section.
 - [#418] The English lists have one card each for be, do and have, which shows all their forms ("I am, you are, he/she/it is …"), instead of a card for every form such as 're, was or had. A learner's progress on a form moves to the verb's card, and English's Learn tab offers the English word lists update that brings this.
 - [#363] The Greek conjugation drill marks an aorist-stem form of an irregular verb (πήρα, θα πάρω, πάρε) with a small "irregular" note, which VoiceOver reads. The Irregular aorists topic now lists 87 verbs, and the future, να and imperative topics link to it.
@@ -20,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - [#424] An English lists update that ends while a learning run is open no longer brings back a card for was, did or had. The run skips a question whose card the update removed, and an answer given across the update counts for the verb's card.
+- [#396] Δεκέμβριος in FreeDict Greek–English reads "December", without the Old English "ærra geola", on the Definition screen and in learning.
 - [#390] πηγαίνω's continuous future and subjunctive no longer show the simple forms θα πάω and να πάτε, and 57 drill cells that showed a one-act or habit sentence of the wrong aspect, or υπόγραψες for υπογράφω, show a checked one.
 - [#389] The Greek conjugation drill asks the form its example sentence shows (βαριόμουνα, not βαριόμουν) when a cell has several.
 - [#378] Eleven Greek verb tables are fixed by hand where Wiktionary was wrong (επιμένω, προβάλλω, τεμπελιάζω, περιμένω, απέχω and others), so the drill asks their real aorists and imperatives.

@@ -307,15 +307,37 @@ def build_omw(cache_dir: Path) -> tuple[list[tuple], list[tuple], str]:
 # FreeDict Greek → English (WikDict)
 # ---------------------------------------------------------------------------
 
+# #396 (docs/specs/0129-dictionary-file.md, "FreeDict Greek–English: a
+# dropped translation"): translations the build leaves out, by headword.
+# FreeDict 2025.11.23 gives Δεκέμβριος as "December, ærra geola"; ærra geola
+# is Old English, and the only Old English gloss of the release. The build
+# fails if a listed translation is not in its entry (the rule is dead) or
+# if a definition still holds one.
+FREEDICT_ELL_ENG_DROPPED: dict[str, tuple[str, ...]] = {"Δεκέμβριος": ("ærra geola",)}
+
+
+def _check_dropped(rows: list[tuple]) -> None:
+    """#396, the gate: no `freedict-ell-eng` definition holds a dropped
+    translation."""
+    listed = sorted({q for quotes in FREEDICT_ELL_ENG_DROPPED.values() for q in quotes})
+    for word, _key, definition, *_ in rows:
+        text = unicodedata.normalize("NFC", definition)
+        found = [q for q in listed if q in text]
+        if found:
+            raise RuntimeError(f"{FREEDICT_ELL_ENG}: {word!r} holds the dropped translations {found} (#396)")
+
+
 def build_freedict_ell_eng(cache_dir: Path) -> tuple[list[tuple], str]:
     """Parse with the shared FreeDict importer, then merge homographs by the
     NOCASE key (125 of them; unmerged, `INSERT OR IGNORE` would keep e.g.
     the `suffix` entry of λάτρης and hide "worshipper"). Definition blocks
     are joined with a blank line in file order, `phonetic` is the first
-    non-empty one, `pos` the sorted distinct labels."""
+    non-empty one, `pos` the sorted distinct labels. The translations of
+    `FREEDICT_ELL_ENG_DROPPED` are left out (#396)."""
     from build_freedict_eng_spa import download_and_parse
 
-    parsed, version = download_and_parse(pair="ell-eng", cache_dir=cache_dir)
+    parsed, version = download_and_parse(pair="ell-eng", cache_dir=cache_dir,
+                                         dropped=FREEDICT_ELL_ENG_DROPPED)
     groups: dict[str, list[tuple]] = {}
     for word, definition, phonetic, pos, _source in parsed:
         groups.setdefault(nocase_key(word), []).append((word, definition, phonetic, pos))
@@ -327,6 +349,7 @@ def build_freedict_ell_eng(cache_dir: Path) -> tuple[list[tuple], str]:
         pos = ", ".join(sorted({p for _, _, _, p in items if p}))
         rows.append(_row(items[0][0], "\n\n".join(blocks), phonetic, pos,
                          FREEDICT_ELL_ENG))
+    _check_dropped(rows)
     return rows, version
 
 

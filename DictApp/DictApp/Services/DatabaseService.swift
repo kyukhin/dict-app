@@ -562,6 +562,20 @@ actor DatabaseService {
                 Self.logger.error("Moving the cards of be, do and have failed with SQLite error \(code)")
             }
         }
+        // #386: a fixed list gloss reaches the words already in learning
+        // (0130, "Glosses of picked words"). As above, a failure is logged
+        // and does not fail the attach: the next attach runs it again.
+        let attachedLists = Self.listsSchemas.filter { schema in
+            changed.contains(schema) && changes.contains { $0.key.schema == schema && $0.value != nil }
+        }
+        if !attachedLists.isEmpty {
+            do {
+                try await refreshListGlosses(schemas: attachedLists)
+            } catch {
+                let code = (error as? DatabaseError)?.extendedResultCode.rawValue ?? -1
+                Self.logger.error("Refreshing the list glosses of words in learning failed with SQLite error \(code)")
+            }
+        }
     }
 
     /// 0237, "Download and install", step 7: the imported rows of `sources`
@@ -3180,6 +3194,41 @@ actor DatabaseService {
                        arguments: moverArguments)
         try db.execute(sql: "DELETE FROM learn_word WHERE lang = ? AND word IN (\(moverMarks))",
                        arguments: moverArguments)
+    }
+
+    // MARK: - Glosses of picked words (#386)
+    //
+    // 0130, "Glosses of picked words": a word copies its gloss from its list
+    // when learning picks it (`introduce`). A later fix to a list gloss
+    // reaches it when the pack of the list attaches: at launch, through the
+    // pack scan, and after an install or update. Not a migration: GRDB
+    // migrations run in `setup`, before the scan attaches the packs.
+
+    /// The schemas of the packs with built-in lists: `ell` and `eng_lists`.
+    static let listsSchemas = ["ell", "eng"].compactMap(DictionarySchemas.listsSchema(for:))
+
+    /// In one write, idempotent: a `learn_word` row picked from a built-in
+    /// list of `schemas` (its `list_id` a list of that file, its `term` a
+    /// term of that list's series) takes the item's `translation` when the
+    /// two differ and the row's `translation_lang` is the list's. Words of My
+    /// words (`list_id` NULL) and of imported lists keep their glosses. A
+    /// pack that is not installed is the stub, with no list.
+    func refreshListGlosses(schemas: [String] = listsSchemas) async throws {
+        let pool = try await userPool()
+        try await pool.write { db in
+            for schema in schemas {
+                let item = """
+                    FROM \(schema).wordlist l
+                    JOIN \(schema).wordlist_item i ON i.series = l.series AND i.term = learn_word.term
+                    WHERE l.id = learn_word.list_id AND l.translation_lang = learn_word.translation_lang
+                    """
+                try db.execute(sql: """
+                    UPDATE learn_word SET translation = (SELECT i.translation \(item))
+                    WHERE list_id IN (SELECT id FROM \(schema).wordlist)
+                      AND EXISTS (SELECT 1 \(item) AND i.translation <> learn_word.translation)
+                    """)
+            }
+        }
     }
 
     /// Every word in learning, paused ones included: the exclusion set for
