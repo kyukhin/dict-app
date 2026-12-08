@@ -41502,18 +41502,20 @@ final class VerbFormFoldTests: ExerciseTestCase {
 
     /// An English lists pack: A1 with be, do, have and house, and in the 2.0
     /// shape the forms too (been and done in A2).
-    private func listsPack(folded: Bool) throws -> URL {
+    private func listsPack(folded: Bool, ranks: [String: Int] = [:], keep: Set<String>? = nil,
+                           tag: String = "") throws -> URL {
         typealias Item = WordListFixture.Item
         func item(_ term: String, headword: String?, level: Int = 1, rank: Int?, endings: String = "",
                   pos: String) -> Item {
             Item(series: "cefr-eng", term: term, headword: headword, level: level == 1 ? "A1" : "A2", levelOrd: level,
-                 rank: rank, seq: 0, endings: endings, pos: pos)
+                 rank: ranks[term] ?? rank, seq: 0, endings: endings, pos: pos)
         }
         var items = [
             item("be", headword: "be", rank: 3, endings: folded ? beLine : "", pos: "be-verb"),
             item("do", headword: "do", rank: 18, endings: folded ? doLine : "", pos: "do-verb"),
             item("have", headword: "have", rank: 15, endings: folded ? haveLine : "", pos: "have-verb"),
             item("house", headword: "house", rank: 500, pos: "noun"),
+            item("cat", headword: "cat", rank: 600, pos: "noun"),
         ]
         if !folded {
             for (verb, forms) in VerbFormFold.folded {
@@ -41524,6 +41526,7 @@ final class VerbFormFoldTests: ExerciseTestCase {
                 }
             }
         }
+        if let keep { items = items.filter { keep.contains($0.term) } }
         items = items.enumerated().map { index, item in
             var item = item
             item.seq = index
@@ -41532,7 +41535,7 @@ final class VerbFormFoldTests: ExerciseTestCase {
         return try WordListFixture.make(rows: [], lists: [
             .init(id: a1, lang: "eng", series: "cefr-eng", level: "A1", levelOrd: 1),
             .init(id: "cefr-eng-a2", lang: "eng", series: "cefr-eng", level: "A2", levelOrd: 2),
-        ], items: items, at: tempDir.appendingPathComponent("eng-lists-\(folded ? "418" : "20").sqlite"))
+        ], items: items, at: tempDir.appendingPathComponent("eng-lists-\(folded ? "418" : "20")\(tag).sqlite"))
     }
 
     /// The service on `ExerciseTestCase`'s files with `pack` as the English
@@ -41543,13 +41546,30 @@ final class VerbFormFoldTests: ExerciseTestCase {
                            packFiles: pack.map { [.engLists: $0] } ?? [:])
     }
 
+    /// Like `open(lists:)`, on a dictionary that also has WordNet's be, do,
+    /// have and cat, so the pack's words have meanings (#424).
+    private func openWithMeanings(lists pack: URL) async throws {
+        typealias R = TestDictionary.Row
+        let extra = [("be", "have the quality of being", "verb"), ("do", "engage in", "verb"),
+                     ("have", "have or possess", "verb"), ("cat", "a feline mammal", "noun")].map {
+            R(word: $0.0, definition: "**\($0.2)**\n1. \($0.1)", pos: $0.2, source: wordnet)
+        }
+        let url = try TestDictionary.make(rows: ExerciseFixture.rows + extra, metadata: ExerciseFixture.metadata,
+                                          at: tempDir.appendingPathComponent("dictionary-424.sqlite"))
+        try await db.setup(userPath: tempDir.appendingPathComponent("user.sqlite").path, dictionaryURL: url,
+                           packFiles: [.engLists: pack])
+    }
+
     private func key(_ word: String) -> WordKey { WordKey(lang: "eng", word: word) }
 
     /// An English word in learning with two new cards: from `list` (nil: My
     /// words), its entry the word in WordNet.
     private func learn(_ word: String, list: String? = "cefr-eng-a1", endings: String = "",
                        added: String = "2026-11-01 10:00:00") async throws {
-        try await insertListWord(word, lang: "eng", endings: endings, pos: "be-verb", translation: "",
+        // Each form has its own CEFR-J tag: did and does are do-verb, had and has have-verb (#424).
+        let verb = VerbFormFold.verb(of: word) ?? word
+        try await insertListWord(word, lang: "eng", endings: endings,
+                                 pos: VerbFormFold.verbs.contains(verb) ? "\(verb)-verb" : "noun", translation: "",
                                  translationLang: "", list: list, entry: EntryKey(source: wordnet, word: word),
                                  addedAt: added)
     }
@@ -41619,24 +41639,29 @@ final class VerbFormFoldTests: ExerciseTestCase {
         XCTAssertEqual(log, ["be|recognition", "be|production", "be|recognition"], "statistics keep every answer")
     }
 
-    /// be on step 1, and were's recognition card on step 5: be's recognition
-    /// card gets step 5 with its days, and its production card keeps its own.
+    /// be in learning with new cards and no first answer, and were's
+    /// recognition card on step 5: be's recognition card gets step 5 with its
+    /// days, and its production card stays new. be keeps its `added_at` and
+    /// takes were's first-answer day, so `newPool` no longer offers it (#424).
     func testTheMostAdvancedCardWins() async throws {
         try await open(lists: listsPack(folded: true))
         try await learn("be", endings: beLine, added: "2026-10-30 10:00:00")
-        try await cards("be", step: 1, last: today.adding(days: -2), due: today.adding(days: -1))
         try await learn("were")
         try await setCard(key("were"), .recognition, step: 5, due: today.adding(days: 29), last: today.adding(days: -1))
+        let offered = try await db.newPool(lang: "eng", limit: 10).map(\.key.word)
+        XCTAssertEqual(offered, ["be"], "before the step be is a new word")
 
         try await db.foldVerbForms()
 
         let cards = try await cardRows()
         XCTAssertEqual(cards, [
-            "be|production|1|\(today.adding(days: -1).rawValue)|\(today.adding(days: -2).rawValue)|0",
+            "be|production|0|\(today.rawValue)|∅|0",
             "be|recognition|5|\(today.adding(days: 29).rawValue)|\(today.adding(days: -1).rawValue)|0",
         ])
         let words = try await rows("SELECT word, added_at, introduced_day FROM learn_word WHERE lang = 'eng'")
-        XCTAssertEqual(words, ["be|2026-10-30 10:00:00|\(today.adding(days: -2).rawValue)"], "be keeps its own row")
+        XCTAssertEqual(words, ["be|2026-10-30 10:00:00|\(today.adding(days: -1).rawValue)"], "be keeps its own row")
+        let after = try await db.newPool(lang: "eng", limit: 10)
+        XCTAssertTrue(after.isEmpty, "be has a first answer now")
     }
 
     /// be picked from the 2.0 lists, with empty endings, and do from My
@@ -41851,6 +41876,9 @@ final class VerbFormFoldTests: ExerciseTestCase {
         try await db.attachPacks([.engLists: folded])
         let after = try await snapshot()
         XCTAssertEqual(after, before, "the failed step wrote nothing")
+        let items = try await db.wordListItems(WordListID(rawValue: a1))
+        XCTAssertEqual(items.first { $0.term == "be" }?.endings, beLine, "the folded lists stay attached")
+        XCTAssertFalse(items.contains { $0.term == "was" }, "and offer no form")
 
         // The next launch: the stub, then the launch scan attaches the pack.
         await db.failVerbFoldBeforeCommit(false)
@@ -41860,6 +41888,212 @@ final class VerbFormFoldTests: ExerciseTestCase {
         XCTAssertEqual(words, ["be|\(beLine)"], "the folded lists were attached, so the next run moves was into be")
         let log = try await rows("SELECT word FROM learn_review WHERE lang = 'eng'")
         XCTAssertEqual(log, ["be"])
+    }
+
+    // MARK: An update during a run (#424)
+
+    private func session(seed: UInt64 = 424) -> ExerciseRunViewModel {
+        ExerciseRunViewModel(run: .session, lang: "eng", meaningsLang: "eng", db: db, settings: settings,
+                             languages: languages, clock: TestClock("2026-11-04T12:00:00Z").clock,
+                             player: FeedbackPlayer(settings: settings, sink: RecordingFeedbackSink()),
+                             reminder: nil, seed: seed, answerHints: true)
+    }
+
+    /// Learning words with meanings of their own, from English A1.
+    private func learnNouns(_ words: [String]) async throws {
+        let meanings = ["house": "a building", "water": "a liquid", "dog": "an animal", "cat": "a pet",
+                        "was": "existed"]
+        for word in words {
+            try await insertListWord(word, lang: "eng", pos: word == "was" ? "be-verb" : "noun",
+                                     translation: meanings[word] ?? word, translationLang: "eng", list: a1)
+        }
+    }
+
+    private func answerRight(_ vm: ExerciseRunViewModel) async throws {
+        let question = try XCTUnwrap(vm.question)
+        await vm.choose(try XCTUnwrap(question.rightIndex))
+    }
+
+    /// The verb of a folded term; nil for any other word.
+    func testVerbOfAFoldedTerm() {
+        XCTAssertEqual(VerbFormFold.verb(of: "was"), "be")
+        XCTAssertEqual(VerbFormFold.verb(of: "'re"), "be")
+        XCTAssertEqual(VerbFormFold.verb(of: "did"), "do")
+        XCTAssertEqual(VerbFormFold.verb(of: "had"), "have")
+        for word in ["be", "do", "have", "house", "being"] {
+            XCTAssertNil(VerbFormFold.verb(of: word), word)
+        }
+    }
+
+    /// The 2.0 lists offer was and house. The folded lists attach, then
+    /// `introduce` gets both: house has its row and two cards, was has none,
+    /// and its key is returned.
+    func testIntroduceSkipsAFormTheListsDropped() async throws {
+        try await openWithMeanings(lists: listsPack(folded: false))
+        settings.learningListIDs = [WordListID(rawValue: a1)]
+        settings.learningNewPerDay = 50
+        let picked = try await NewWordPicker(db: db, settings: settings)
+            .pick(lang: "eng", meaningsLang: "eng", sourceOrder: [wordnet], today: today)
+        let items = picked.lists.filter { ["was", "house"].contains($0.term) }
+        XCTAssertEqual(Set(items.map(\.term)), ["was", "house"], "the 2.0 lists offer both")
+
+        try await db.attachPacks([.engLists: listsPack(folded: true)])
+        let skipped = try await db.introduce(items, sourceOrder: [wordnet], today: today)
+
+        XCTAssertEqual(skipped, [key("was")])
+        let words = try await rows("SELECT word FROM learn_word WHERE lang = 'eng'")
+        XCTAssertEqual(words, ["house"])
+        let cards = try await rows("SELECT word, kind FROM learn_card WHERE lang = 'eng' ORDER BY kind")
+        XCTAssertEqual(cards, ["house|production", "house|recognition"])
+    }
+
+    /// The Recognition trainer on the 2.0 pack: the folded lists attach
+    /// between its pick and its write. No question asks a form, `learn_word`
+    /// holds no form, and be has its forms line.
+    func testTrainerDropsAPickTheMoveRemoved() async throws {
+        let old = try listsPack(folded: false, ranks: ["be": 1], tag: "-424a")
+        let folded = try listsPack(folded: true, ranks: ["be": 1], tag: "-424a")
+        try await openWithMeanings(lists: old)
+        settings.learningListIDs = [WordListID(rawValue: a1)]
+        settings.learningNewPerDay = 50
+        let service = db
+        await service.setIntroduceGate { try? await service.attachPacks([.engLists: folded]) }
+        let vm = ExerciseRunViewModel(run: .trainer(.recognition), lang: "eng", meaningsLang: "eng", db: db,
+                                      settings: settings, languages: languages,
+                                      clock: TestClock("2026-11-04T12:00:00Z").clock,
+                                      player: FeedbackPlayer(settings: settings, sink: RecordingFeedbackSink()),
+                                      reminder: nil, seed: 424, answerHints: true)
+        await vm.start()
+        await service.setIntroduceGate(nil)
+
+        XCTAssertNil(vm.errorMessage)
+        let folds = Set(VerbFormFold.folded.values.joined())
+        XCTAssertFalse(folds.contains(vm.question?.word.term ?? ""), "no question asks a form")
+        let words = try await rows("SELECT word, endings FROM learn_word WHERE lang = 'eng' ORDER BY word")
+        XCTAssertFalse(words.contains { folds.contains(String($0.split(separator: "|")[0])) }, "\(words)")
+        XCTAssertTrue(words.contains("be|\(beLine)"), "be has its forms line: \(words)")
+    }
+
+    /// Match the pairs: was, did, had, house and cat are picked from the 2.0
+    /// lists, then the folded lists attach before the write. The round picks
+    /// again: five words, none a form, each with its two cards.
+    func testMatchRoundPicksAgainAfterTheMove() async throws {
+        let old = try listsPack(folded: false, keep: ["was", "did", "had", "house", "cat"], tag: "-424b")
+        let folded = try listsPack(folded: true, keep: ["be", "do", "have", "house", "cat"], tag: "-424b")
+        try await openWithMeanings(lists: old)
+        settings.learningListIDs = [WordListID(rawValue: a1)]
+        settings.learningNewPerDay = 5
+        let service = db
+        await service.setIntroduceGate { try? await service.attachPacks([.engLists: folded]) }
+        let vm = matchPairs(lang: "eng", meaningsLang: "eng")
+        await vm.start()
+        await service.setIntroduceGate(nil)
+
+        XCTAssertNil(vm.errorMessage)
+        XCTAssertEqual(vm.phase, .playing)
+        let round = try XCTUnwrap(vm.round?.words.map(\.term))
+        XCTAssertEqual(Set(round), ["be", "do", "have", "house", "cat"])
+        let words = try await rows("SELECT word FROM learn_word WHERE lang = 'eng' ORDER BY word")
+        XCTAssertEqual(words, ["be", "cat", "do", "have", "house"])
+        let cards = try await rows("SELECT word, count(*) FROM learn_card WHERE lang = 'eng' GROUP BY word")
+        XCTAssertEqual(Set(cards.map { String($0.split(separator: "|")[1]) }), ["2"], "each word has two cards")
+    }
+
+    /// An answer to a card of was after the step goes to be's: `recordAnswer`
+    /// returns be's card, the log row reads be, and was gets no card. A
+    /// missing card of house still throws.
+    func testRecordAnswerOnAFoldedCard() async throws {
+        try await open(lists: listsPack(folded: true))
+        try await learn("be", endings: beLine)
+        let record = { (word: String) in
+            AnswerRecord(card: CardKey(word: self.key(word), kind: .recognition), exercise: .recognition,
+                         mode: .trainer, runID: UUID(), outcome: .right)
+        }
+
+        let card = try await db.recordAnswer(record("was"), today: today, goal: 10)
+
+        XCTAssertEqual(card.key, CardKey(word: key("be"), kind: .recognition))
+        XCTAssertEqual(card.step, 1)
+        let log = try await rows("SELECT word, kind, step_before, step_after FROM learn_review")
+        XCTAssertEqual(log, ["be|recognition|0|1"])
+        let cards = try await rows("SELECT word FROM learn_card WHERE lang = 'eng' AND word = 'was'")
+        XCTAssertTrue(cards.isEmpty, "no card for the form")
+        do {
+            try await db.recordAnswer(record("house"), today: today, goal: 10)
+            XCTFail("house has no card")
+        } catch DatabaseService.DBError.cardMissing {}
+    }
+
+    /// A kept lesson of house, was and cat. The run shows house, then the
+    /// step deletes was's cards. After the answer the next question is cat,
+    /// the total goes from 3 to 2, and the kept lesson holds no was.
+    func testRunSkipsAQuestionTheMoveDeleted() async throws {
+        try await open(lists: listsPack(folded: false))
+        try await learnNouns(["house", "water", "dog", "cat", "was"])
+        let item = { (word: String) in LessonItem(card: CardKey(word: self.key(word), kind: .recognition), isRetry: false) }
+        try await db.saveLesson(KeptLesson(lang: "eng", day: today, runID: UUID(), answered: 0,
+                                           items: [item("house"), item("was"), item("cat")]))
+        settings.learningAnswerMode = .choice
+        let vm = session()
+        await vm.start()
+        XCTAssertEqual(vm.question?.word.term, "house")
+        XCTAssertEqual(vm.total, 3)
+
+        try await db.attachPacks([.engLists: listsPack(folded: true)])
+        try await answerRight(vm)
+        await vm.next()
+
+        XCTAssertNil(vm.errorMessage)
+        XCTAssertEqual(vm.question?.word.term, "cat", "was is skipped")
+        XCTAssertEqual(vm.total, 2)
+        let lesson = try await db.keptLesson(lang: "eng", today: today)
+        XCTAssertEqual(lesson?.items.map(\.card.word.word), ["cat"])
+    }
+
+    /// The run shows was, then the step runs. A right answer shows no error;
+    /// the log has one row, be's, and be's recognition card is on step 1.
+    func testAnswerAcrossTheMoveGoesToTheVerb() async throws {
+        try await open(lists: listsPack(folded: false))
+        try await learnNouns(["house", "water", "dog", "cat", "was"])
+        let was = LessonItem(card: CardKey(word: key("was"), kind: .recognition), isRetry: false)
+        try await db.saveLesson(KeptLesson(lang: "eng", day: today, runID: UUID(), answered: 0, items: [was]))
+        settings.learningAnswerMode = .choice
+        let vm = session()
+        await vm.start()
+        XCTAssertEqual(vm.question?.word.term, "was")
+
+        try await db.attachPacks([.engLists: listsPack(folded: true)])
+        try await answerRight(vm)
+        await vm.next()
+
+        XCTAssertNil(vm.errorMessage)
+        let log = try await rows("SELECT word, kind FROM learn_review")
+        XCTAssertEqual(log, ["be|recognition"])
+        let card = try await rows("SELECT step FROM learn_card WHERE lang = 'eng' AND word = 'be' AND kind = 'recognition'")
+        XCTAssertEqual(card, ["1"])
+        XCTAssertEqual(vm.phase, .summary)
+        XCTAssertEqual(vm.summary?.exercises, 1)
+    }
+
+    /// A round with was among its words, then the step: matching was writes
+    /// be's recognition answer, with no error.
+    func testMatchAnswerAcrossTheMoveGoesToTheVerb() async throws {
+        try await open(lists: listsPack(folded: false))
+        try await learnNouns(["house", "water", "dog", "cat", "was"])
+        for word in ["house", "water", "dog", "cat", "was"] {
+            try await setCard(key(word), .recognition, step: 0, due: today, last: today.adding(days: -1))
+        }
+        let vm = matchPairs(lang: "eng", meaningsLang: "eng")
+        await vm.start()
+        XCTAssertEqual(vm.phase, .playing)
+        let at = try index(of: "was", in: vm)
+
+        try await db.attachPacks([.engLists: listsPack(folded: true)])
+        try await tapPair(vm, word: at, meaning: at)
+
+        XCTAssertNil(vm.errorMessage)
+        let log = try await rows("SELECT word, kind, outcome FROM learn_review")
+        XCTAssertEqual(log, ["be|recognition|right"])
     }
 
     /// A kept lesson holding a folded word: the word has no card now, so the

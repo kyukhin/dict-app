@@ -2926,12 +2926,30 @@ actor DatabaseService {
     /// IGNORE`, so a repeated call keeps the content and progress already
     /// stored and only adds a missing card. It reads entries from the
     /// dictionary file, so it retries after an I/O error, like `learnWord`.
-    func introduce(_ items: [WordListItem], sourceOrder: [String], today: LearnDay) async throws {
-        guard !items.isEmpty else { return }
+    /// #424 (0131, "An update during a run"): a pick of a folded term of the
+    /// English lists is written only when the lists attached at that moment
+    /// still hold it, so an update that ends between the pick and this write
+    /// cannot bring back a form's card. The keys it skipped are returned.
+    @discardableResult
+    func introduce(_ items: [WordListItem], sourceOrder: [String], today: LearnDay) async throws -> Set<WordKey> {
+        guard !items.isEmpty else { return [] }
         let pool = try await userPool()
         let schemas = schemas
-        try await dictionaryWrite(pool) { db in
+        #if DEBUG
+        await introduceGate?()
+        #endif
+        return try await dictionaryWrite(pool) { db in
+            var skipped: Set<WordKey> = []
+            var hasVerb = false
             for item in items {
+                if item.key.lang == VerbFormFold.lang, item.listID.rawValue.hasPrefix(VerbFormFold.series + "-") {
+                    if VerbFormFold.verb(of: item.key.word) != nil,
+                       try !Self.englishListsHold(item.key.word, db) {
+                        skipped.insert(item.key)
+                        continue
+                    }
+                    if VerbFormFold.verbs.contains(item.key.word) { hasVerb = true }
+                }
                 let entry = try Self.entry(for: item, sourceOrder: sourceOrder, in: db, schemas: schemas).map(EntryKey.init)
                 try db.execute(sql: """
                     INSERT OR IGNORE INTO learn_word(lang, word, term, endings, pos, translation, translation_lang,
@@ -2943,8 +2961,29 @@ actor DatabaseService {
                 try db.execute(sql: LearningSQL.createWordCards,
                                arguments: [item.key.lang, item.key.word, today.rawValue])
             }
+            // A be, do or have picked from the folded lists gets its forms line.
+            if hasVerb { try Self.fillVerbForms(db) }
+            return skipped
         }
     }
+
+    /// Whether the attached English lists hold `term` in the `cefr-eng` series.
+    private nonisolated static func englishListsHold(_ term: String, _ db: Database) throws -> Bool {
+        guard let schema = DictionarySchemas.listsSchema(for: VerbFormFold.lang) else { return false }
+        return try Row.fetchOne(db, sql: """
+            SELECT 1 FROM \(schema).wordlist_item WHERE series = ? AND lower(term) = ? LIMIT 1
+            """, arguments: [VerbFormFold.series, term]) != nil
+    }
+
+    #if DEBUG
+    private var introduceGate: (@Sendable () async -> Void)?
+
+    /// Unit-test seam (#424): `introduce` awaits `gate` before its write, as
+    /// an update that ends between a pick and its write does.
+    func setIntroduceGate(_ gate: (@Sendable () async -> Void)?) {
+        introduceGate = gate
+    }
+    #endif
 
     // MARK: - One card for be, do and have (#418)
     //
@@ -3165,16 +3204,28 @@ actor DatabaseService {
                       scheduler: any Scheduler = FixedLadder(), lesson: KeptLesson? = nil) async throws -> CardState {
         let pool = try await userPool()
         return try await pool.write { db in
-            let key = answer.card
-            let keyArguments: StatementArguments = [key.word.lang, key.word.word, key.kind.rawValue, key.facet]
+            var key = answer.card
+            var keyArguments: StatementArguments = [key.word.lang, key.word.word, key.kind.rawValue, key.facet]
             if key.kind == .conjugation {
                 try db.execute(sql: """
                     INSERT OR IGNORE INTO learn_card(lang, word, kind, facet, due_day) VALUES (?, ?, ?, ?, ?)
                     """, arguments: keyArguments + [today.rawValue])
             }
-            guard let row = try Row.fetchOne(db, sql: """
-                SELECT * FROM learn_card WHERE lang = ? AND word = ? AND kind = ? AND facet = ?
-                """, arguments: keyArguments) else { throw DBError.cardMissing }
+            let select = "SELECT * FROM learn_card WHERE lang = ? AND word = ? AND kind = ? AND facet = ?"
+            var found = try Row.fetchOne(db, sql: select, arguments: keyArguments)
+            // #424: an answer to a card of a folded form that the step deleted goes to the verb's card.
+            if found == nil, key.word.lang == VerbFormFold.lang, CardKind.wordKinds.contains(key.kind),
+               let verb = VerbFormFold.verb(of: key.word.word) {
+                let verbKey = CardKey(word: WordKey(lang: key.word.lang, word: verb), kind: key.kind, facet: key.facet)
+                let verbArguments: StatementArguments = [verbKey.word.lang, verbKey.word.word, verbKey.kind.rawValue,
+                                                         verbKey.facet]
+                if let row = try Row.fetchOne(db, sql: select, arguments: verbArguments) {
+                    found = row
+                    key = verbKey
+                    keyArguments = verbArguments
+                }
+            }
+            guard let row = found else { throw DBError.cardMissing }
             let card = try Self.cardState(row)
             let next = scheduler.next(card, outcome: answer.outcome, today: today)
             try db.execute(sql: """

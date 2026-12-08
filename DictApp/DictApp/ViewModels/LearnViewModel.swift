@@ -770,7 +770,10 @@ final class ExerciseRunViewModel: ObservableObject {
         spokenWord = ""
         while index < plan.count {
             let card = plan[index].card
-            if let word = words[card.key.word], let built = await build(card, word) {
+            // #424: a card the English lists update deleted is skipped, like a card
+            // without a meaning. A failed read shows the question as before.
+            if let word = words[card.key.word], !(await cardIsGone(card.key)),
+               let built = await build(card, word) {
                 sheetExamples = await shownExamples(of: built.word.key)
                 question = built
                 if run == .session, answered == 0, !isResumed, !isLeft {
@@ -802,6 +805,12 @@ final class ExerciseRunViewModel: ObservableObject {
         }
         await loadSummary()
         phase = .summary
+    }
+
+    /// #424: whether the read finds no card for `key`; false when the read fails.
+    private func cardIsGone(_ key: CardKey) async -> Bool {
+        guard let states = try? await db.cardStates([key]) else { return false }
+        return states[key] == nil
     }
 
     /// #331: speaks the word of the question shown at `shown`, while it
@@ -1682,15 +1691,30 @@ final class MatchPairsViewModel: ObservableObject {
         finishedAt = nil
         do {
             let today = clock.today
-            let newWords = try await NewWordPicker(db: db, settings: settings)
-                .pick(lang: lang, meaningsLang: meaningsLang, sourceOrder: sourceOrder, today: today)
-            guard let pick = try await MatchWordPicker(db: db).pick(lang: lang, meaningsLang: meaningsLang,
-                                                                    sourceOrder: sourceOrder, newWords: newWords) else {
+            // #424: a pick that `introduce` skips (an English lists update ended since the
+            // pick) means a round of fewer than five words, so the round picks again from
+            // the lists attached now.
+            var picked: MatchWordPicker.Pick?
+            for _ in 0..<3 {
+                let newWords = try await NewWordPicker(db: db, settings: settings)
+                    .pick(lang: lang, meaningsLang: meaningsLang, sourceOrder: sourceOrder, today: today)
+                guard let pick = try await MatchWordPicker(db: db).pick(lang: lang, meaningsLang: meaningsLang,
+                                                                        sourceOrder: sourceOrder, newWords: newWords) else {
+                    phase = .unavailable
+                    return
+                }
+                var skipped: Set<WordKey> = []
+                if !pick.lists.isEmpty {
+                    skipped = try await db.introduce(pick.lists, sourceOrder: sourceOrder, today: today)
+                }
+                if skipped.isEmpty {
+                    picked = pick
+                    break
+                }
+            }
+            guard let pick = picked else {
                 phase = .unavailable
                 return
-            }
-            if !pick.lists.isEmpty {
-                try await db.introduce(pick.lists, sourceOrder: sourceOrder, today: today)
             }
             round = MatchRound(words: pick.words, rng: &rng)
             answeredBefore = (try? await db.answeredCount(on: today)) ?? 0

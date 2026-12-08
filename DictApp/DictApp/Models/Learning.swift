@@ -2302,6 +2302,12 @@ enum VerbFormFold {
         listTerms.contains("be") && listTerms.isDisjoint(with: folded.values.joined())
     }
 
+    /// The verb a folded term belongs to (was is be, did is do, had is have);
+    /// nil for any other word, the verbs included (#424).
+    static func verb(of term: String) -> String? {
+        verbs.first { folded[$0]?.contains(term) ?? false }
+    }
+
     /// The card that wins among one kind's cards of a verb and its folded
     /// words: the highest `step`, then the latest `lastDay` (never answered
     /// last). On a tie the first wins, so the caller lists the verb's own
