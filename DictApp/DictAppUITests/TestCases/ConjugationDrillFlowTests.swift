@@ -36,6 +36,10 @@ final class ConjugationDrillFlowTests: XCTestCase {
         if name.contains("testDrillSpeaksItsVerb") { return greekA1 + ["-drillLength", "2"] }
         if name.contains("testTenseInfoExplainsTheForm") { return greekA1 + ["-drillLength", "2"] }
         if name.contains("testSessionOfFifteen") { return greekA1 }
+        // #386: σβήνω's present εγώ, from Greek A1, under its new gloss.
+        if name.contains("testDrillShowsTheNewGloss") {
+            return greekA1 + ["-drillLength", "1", "-drillPlan", "σβήνω|present.active|1sg"]
+        }
         // #364: Practise on κάνω asks the imperative εσύ twice; the open cell is a B2 passive.
         if name.contains("testAnswerShowsTheCellsExample") {
             let plan = "κάνω|imperativeSimple.active|2sg;κάνω|imperativeSimple.active|2sg"
@@ -811,6 +815,17 @@ final class ConjugationDrillFlowTests: XCTestCase {
             drill.run.tapContinue()
         }
         XCTAssertTrue(drill.run.summary.waitForExistence(timeout: TestData.Timeouts.medium), "the summary")
+    }
+
+    /// #386 (0130, "Five verb glosses"): Greek A1 checked, the Conjugation
+    /// row of Greek's Grammar section starts the drill, and its σβήνω
+    /// question shows the new gloss under the verb.
+    func testDrillShowsTheNewGloss() throws {
+        let drill = openConjugation()
+        drill.start()
+        XCTAssertTrue(drill.waitForQuestion(), "the σβήνω question")
+        XCTAssertEqual(drill.promptVerb.label.precomposedStringWithCanonicalMapping, "σβήνω")
+        XCTAssertEqual(drill.promptTranslation.label, "to erase; to switch off, to put out (a fire)")
     }
 
     /// No Greek pack (`-resetPacks`): "Download Greek to practise

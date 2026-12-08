@@ -6,9 +6,9 @@ Written by `Scripts/build_wordlists.py` on every dictionary build (docs/specs/01
 
 | Input | sha256 |
 |---|---|
-| `Scripts/data/wordlists/ky-ell-a1.csv` | `4c4c91298d7fc5de19985eabea14a5b7a3de16e99ac979691ea0003f6ba8c9aa` |
+| `Scripts/data/wordlists/ky-ell-a1.csv` | `2030d53730f4cb3e2c335c17f867a91a6957c5aa0992a4c9d67e9ee9ac51f3d3` |
 | `Scripts/data/wordlists/ky-ell-a2.csv` | `074571559e446d25199a0ab7ab963032dbb859b78090f4b10e0f9d14460e0b0c` |
-| `Scripts/data/wordlists/ky-ell-b1.csv` | `cc71e1c7b3fbbc6c71280741a73cb11f26cb8d581d2a01994774f1f9b1245125` |
+| `Scripts/data/wordlists/ky-ell-b1.csv` | `293bc1efae0bb84848b595cfb78fb12df23e40f944cb6cc7e455032cdfbdbe77` |
 | `openlanguageprofiles/cefrj-vocabulary-profile-1.5.csv` | `b0dd3c635f1c9a4fdf1490c7e5b7c48e8bbe55b652ad0c9860a95f98e10ae498` |
 | `openlanguageprofiles/octanove-vocabulary-profile-c1c2-1.0.csv` | `18c33a407f2f89f7b8de9671c6d45fe3ea0bce45e7d2d7dcaab48d73e0f7b380` |
 | `frequencywords/el_50k.txt` | `7ec8f6de52c38f36a04add5d1613b116aed576e10c5e3b40d0001e8572de978c` |

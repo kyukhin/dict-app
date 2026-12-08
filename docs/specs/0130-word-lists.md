@@ -1,6 +1,6 @@
 # Word lists by level and list import
 
-> Status: Implemented, with a revision for epic #292 (#295: lists per pair tab; #298: "Learning from"), approved by kyukhin on 2026-11-10 and built (PRs #303, #304, #305); the rest approved by kyukhin on 2026-11-04, and #418 (one card for be, do and have) approved by kyukhin on 2026-12-06, and #424 (the English lists install before the move) approved by kyukhin on 2026-12-07 · Epic: #130 · Tickets: #151, #152, #153, #154, #155; #295, #298; #339, #346, #418, #424 · Updated: 2026-12-07
+> Status: Implemented, with a revision for epic #292 (#295: lists per pair tab; #298: "Learning from"), approved by kyukhin on 2026-11-10 and built (PRs #303, #304, #305); the rest approved by kyukhin on 2026-11-04, and #418 (one card for be, do and have) approved by kyukhin on 2026-12-06, and #424 (the English lists install before the move) approved by kyukhin on 2026-12-07, and #386 (five Greek verb glosses) approved by kyukhin on 2026-12-07 · Epic: #130 · Tickets: #151, #152, #153, #154, #155; #295, #298; #339, #346, #418, #424, #386 · Updated: 2026-12-07
 
 Read [0000-overview.md](0000-overview.md), [0129-dictionary-file.md](0129-dictionary-file.md) and [0136-word-forms.md](0136-word-forms.md) first, and 0237 (#237, downloads), written in parallel. E3 adds static list data, which ships in each language's pack (0237's install of the language's lists), one migration to the user database, a Lists screen in the Learn tab and list import. E4 (#131, learning, spec 0131) and E10 (#166, statistics, spec 0166) are drafted in parallel and build on the interface in "For E4 and E10". Numbers marked "measured" come from a prototype run on 2026-11-03 against master `7df5f05` (`dictionaries.sqlite` format 3), kyukhin's three CSVs of 2026-10-22, CEFR-J and Octanove at the pinned commit, and FrequencyWords 2018.
 
@@ -131,6 +131,41 @@ Now each of the three verbs is one word that shows all its forms. A form is neve
 - **Not folded**: being, an A2 noun ("a living thing"), stays a word. The issue asked about the C1 and C2 words that are forms of another word, and they do not fold. criteria and minutiae are plurals, and their singulars are not list words, so no list word can take them. chiselled (C1) and metalled (C2) are adjectives in Octanove. They are other words than the verb chisel (C1) and the noun metal (A2). Imported lists fold nothing: a user's list stays as the user wrote it. A form that the learner saved to My words also stays a word of its own, with its cards (0131, #424).
 - **When a learner gets it**: the forms fold in the English lists pack (`eng-lists`). So a learner gets the change with that pack's update. English's Learn tab offers it (0131, "Lists update on the Learn tab"), and so does Settings → Dictionaries → Languages ("Update"). With the 2.0 English lists, the app works as before.
 
+### Five verb glosses (#386)
+
+The conjugation drill shows the list gloss of a verb with every question (0132). Three B1 rows list a verb by its passive, with a passive gloss. They link to the active verb by the Form rule of Linking: κλίνομαι to κλίνω, λούζομαι to λούζω, λησμονιέμαι to λησμονώ. So the drill cites the active and asks both voices. For example, it shows κλίνω as `to be formed, to be conjugated` next to «Κλίνετε το ρήμα…». κυνηγάω names only one of its two core senses, but its example sentences use both. σβήνω (A1) reads `to rub, to erase`. The issue's table gives each verb a gloss that covers what the drill asks (kyukhin, #386, 2026-11-27):
+
+| List row | File | Gloss before | Gloss after |
+|---|---|---|---|
+| κλίνομαι | `ky-ell-b1.csv` | `to be formed, to be conjugated` | `to conjugate, to decline; to be conjugated` |
+| λούζομαι | `ky-ell-b1.csv` | `to take a shower` | `to wash (someone's hair); to take a shower` |
+| λησμονιέμαι | `ky-ell-b1.csv` | `to be forgotten` | `to forget; to be forgotten` |
+| κυνηγάω | `ky-ell-b1.csv` | `to hunt` | `to chase, to hunt` |
+| σβήνω | `ky-ell-a1.csv` | `to rub, to erase` | `to erase; to switch off, to put out (a fire)` |
+
+kyukhin added "(a fire)" to the last sense of σβήνω on 2026-12-07 (Open question 12). The other four glosses are the issue's.
+
+- **Where the gloss lives**: in kyukhin's CSV row. `build_wordlists.py` writes it into `wordlist_item.translation` of series `ky-ell` in the Greek pack (`ell`). No other field of the five rows changes. Their terms, endings, links, ranks and levels stay. The counts stay too: Greek A1 1,507, A2 749, B1 2,486.
+- **Where it shows**: in Greek via English, and in the limited Greek via Russian, whose meanings are English (0131, Meanings, rule 1).
+  - The drill shows it on the line under the verb (`drill_prompt_translation`). The pool reads the pack each time it loads. So every learner sees the new gloss after the new pack installs. The drill cites κλίνω, λούζω, λησμονώ, κυνηγάω and σβήνω. B1's σβησμένος merges into A1's σβήνω (0132).
+  - The List screen shows it in the row of the word.
+  - Learning shows it in five places:
+    - the right option of the Recognition question
+    - the prompt of the Production questions
+    - "Right answer" and "You chose" in the feedback bar
+    - the tile in Match the pairs
+    - the row in the hardest words of Statistics
+  - The Recognition questions of other words can show it as an option.
+  - A word copies its gloss from the list when learning picks it. A word that learning picked before the update takes the new gloss when the new pack attaches (Design, "Glosses of picked words"). kyukhin decided this on 2026-12-07 (Open question 10). It replaces the rule of 0131 that a fix to a list translation does not reach words already picked.
+  - Practise on the Definition screen shows the sense of the dictionary, not the list gloss (0132). So it does not change.
+- **The semicolon** separates two senses. 72 of the 4,742 Greek glosses already have one, for example σπίτι `house, residence; (family) home` and έξω `out; outside`. With #386, 76 have one. Every place above shows the gloss as one text that wraps. Today 72 glosses are as long as the longest new gloss (44 characters) or longer, up to 144 characters. So the new glosses read as the other glosses do.
+
+  The distractor rule is the one rule that reads the text (0131, `DistractorPicker`). Two meanings that share a part never stand in one question or one match round. Before #386, the rule split a meaning at commas only. So `to erase; to switch off` was one part, and it was not equal to `to erase`. Then the new glosses would let σβήνω stand next to διαγράφω (`to delete, to erase`). They would also let λησμονιέμαι stand next to ξεχνάω (`to forget`) and ξεχνιέμαι (`to be forgotten, to forget myself, to lose track of time`).
+
+  So the rule now also splits a meaning at semicolons (kyukhin, 2026-12-07, Open question 11). The rule keeps these three pairs apart. It also keeps apart the 28 pairs that the lists already held (measured 2026-12-07), for example αίθουσα `classroom; hall` and τάξη `classroom`.
+- **σβήνω τη φωτιά** (A2) keeps `to put out`. The gloss of σβήνω ends in `to put out (a fire)` (kyukhin, 2026-12-07, Open question 12). The two glosses now share no part, so the distractor rule does not keep the two words apart. A typed question that shows `to put out` expects σβήνω τη φωτιά, and the answer σβήνω is wrong there.
+- **When a learner gets it**: with the update of the Greek pack. Settings → Dictionaries → Languages offers it ("Update"), as for every Greek cut since 2.0 (0237). The update row of the Learn tab shows only for a lists pack (0131), so it does not show for Greek.
+
 ### Credits
 
 Credits gains four lines in all five languages: "Greek word lists by Kirill Yukhin"; "The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of Foreign Studies. Retrieved from https://github.com/openlanguageprofiles/olp-en-cefrj on <the #153 date>"; "Octanove Vocabulary Profile C1/C2 1.0, Octanove Labs (CC BY-SA 4.0)"; "Word frequencies: FrequencyWords by Hermit Dave, from OpenSubtitles 2018 (CC BY-SA 4.0)". The citations stay in English; only the lead-in is translated.
@@ -165,8 +200,10 @@ Credits gains four lines in all five languages: "Greek word lists by Kirill Yukh
 - 2026-11-06 (kyukhin): A2's εννέα/εννιά and B1's εφτά merge into A1's εννέα and επτά, so each number is learned once; the teens stay as he wrote them. Greek A1 1,457, A2 756, B1 2,435.
 - 2026-11-10 (kyukhin, #295): each pair tab holds everything about its language; its Lists, Learning from and My words show only that language.
 - 2026-11-10 (kyukhin, #298): "New words from" becomes "Learning from", with the checked lists as the row's value ("Greek A1, A2").
+- 2026-11-27 (kyukhin, #386): five Greek list verbs get a gloss that covers what the drill asks. The glosses are those of the issue's table (Five verb glosses).
 - 2026-12-05 (kyukhin, #418): one card per verb for be, do and have, which shows all its forms. Exercises ask the verb and its meaning, never a form or a contraction alone. A learner's progress on a folded card moves to the headword's card. be is a very common verb and must be worked out in full. A forms drill for English is #419 (v2.2.0), and #176's English grammar starts with a topic on be. Milestone v2.1.0, due 2026-12-18.
 - 2026-12-06 (kyukhin, #418): English's Learn tab offers the update of the English lists pack (Open question 9). The forms line on the card is enough. The full table, with negatives and questions, goes to #176, and the practice of the forms goes to #419.
+- 2026-12-07 (kyukhin, #386, Open questions 10 to 12): a word already in learning takes the new gloss when the new pack attaches. The distractor rule also splits a meaning at semicolons. σβήνω reads `to erase; to switch off, to put out (a fire)`.
 
 Design choices of this spec, for review:
 - My words stays in 0129's `my_words` table, exposed as a list (answers 0129's Q3). No data moves, and #139's 1.x move and the #213 tests stay as they are.
@@ -253,6 +290,18 @@ CREATE TABLE word_rank (
 - **Size** (measured): 1.2 MB for `wordlist_item`, 2.2 MB for `word_rank`, 3.4 MB in all. Budget 4 MB.
 - Every dictionary file shares one schema (0237, "The catalog"). #240 registers the step and puts E3's tables, empty, into format 4 of the bundle, the stub and every pack, so #152 and #153 add rows only, which changes only their pack's version, never the format. #152 and #153 still merge one after the other, since they share the step.
 - #418 changes only the `eng-lists` pack. `build_examples.py` reads the English list words, so the folded words lose their example rows (60 rows in the 2.0 pack). QA records what changes for be, do and have. The build cuts the pack again with a new version. The bundle's `catalog_pack` row and `catalog_list` counts change with it, and 0237's History records the sizes. The Greek pack, the stub and the format (4) do not change.
+- **#386** changes the glosses of five rows.
+  - σβήνω is in `ky-ell-a1.csv`, and the other four are in `ky-ell-b1.csv`. The sha256 pins of the two files in `Scripts/inputs.json` change with them (`inputs.committed()`). The build code does not change.
+  - In the Greek pack, only the `translation` of these five `wordlist_item` rows changes. `wordlist`, `word_rank`, the counts, the links and the ranks stay as they are. In `wordlists-qa.md`, only the sha256 lines of the two files change, because the report lists the pins of its inputs (as built).
+  - The example and drill tables read no translation: `build_examples.py` reads the terms, and `drill_cells.py` reads no translation. So these tables stay too.
+  - The PR cuts the Greek pack again once, together with the #396 change to FreeDict's Δεκέμβριος (0129). The placeholder release is `packs-20261221` (0237).
+  - **Glosses of picked words** (Open question 10): `DatabaseService.refreshListGlosses(schemas:)` runs at the end of `attachPacks`, after `foldVerbForms`. It runs when the change attaches a pack with built-in lists (`ell`, `eng_lists`), on the packs it attaches. It makes one write to the user database:
+    - The rows are the `learn_word` rows whose `list_id` is a list of that pack and whose `term` is a term of the series of that list.
+    - Such a row takes the `translation` of its item when the two differ and the row's `translation_lang` is the list's.
+    - Words of My words (`list_id` NULL) and words of imported lists keep their glosses.
+
+    The step is idempotent. As for `foldVerbForms` (0131), the app logs a failure, and the failure does not fail the attach. The step is not a migration, because GRDB migrations run before the scan attaches the packs.
+  - **Semicolons in the distractor rule** (Open question 11): `DistractorPicker.meaningParts` (`Models/Learning.swift`) splits a meaning at `,` and at `;`. The options of a question and a match round both use it (0131).
 
 **Inputs** (`Scripts/inputs.json`, 0129):
 
@@ -423,6 +472,12 @@ Data stream: #152, then #153 (they share the step, so they merge one after the o
 
 The size includes the update row on English's tab (0.5 day, Open question 9).
 
+**#386** (v2.1.0, due 2026-12-18) is one ticket, after approval. It ships in one PR with #396 (0129), because both change the Greek pack:
+
+| Ticket | Contents | Depends on | Size |
+|---|---|---|---|
+| #386 Five verb glosses | 0130: the five glosses in the two CSVs, and their pins. With #396: one cut of `ell` and of the catalog in the bundle (0237). The glosses step of Open question 10 and the semicolon rule of Open question 11 (0131). Unit and UI tests | Approval (kyukhin, 2026-12-07). kyukhin publishes the new `ell` asset on GitHub Releases | M, 1.25 days. 1.75 days in one PR with #396 |
+
 ### For E4 and E10
 
 E4 relies on these, and E3 keeps them stable:
@@ -476,6 +531,9 @@ Unit classes go in `DictAppTests.swift`. Classes that read the built list tables
 | #155: imported words link like built-in lists | Unit `ListImportTests.testImportLinksLikeTheBuild`: kyukhin's three files imported in the app link each word to the same headword as the Greek pack's `wordlist_item`, except the terms in `links.tsv`; ranks equal too. `testImportPreviewAndSaveTimes` (the targets above) |
 | #155 (kyukhin, 2026-11-03): a Formats help; a list of a language not learned asks first | UI `WordListImportTests.testFormatsHelp` (`list_import_formats` opens `list_import_help` with the three examples), `testImportInANewLanguageAsks` (`-learningLanguages ell`, English UI, an English file: "Learn English via English?"; No: saved, not on Lists; Yes on a second import: English gets the last tab and the list shows on it). Unit `ListImportViewModelTests.testAsksOnlyForANewLanguage` |
 | #418 (kyukhin, 2026-12-05): English A1 has one be item that shows its forms. do and have likewise. No list word is a form of them | Build gates (List data, "Forms of be, do and have"). Unit `WordListDataTests.testEnglishListsAndCounts` with the new counts: A1 1,050, A2 1,239, 8,632 in all. Unit `WordListDataTests.testBeDoHaveHoldTheirForms` on the `eng-lists` pack: none of the 15 terms is in `cefr-eng`. be, do and have are A1 words, with their forms lines as `endings`, ranks 3, 18 and 15, and their own `pos`. being stays an A2 noun. criteria, minutiae, chiselled and metalled stay words of C1 and C2. UI `WordListsFlowTests.testBeShowsItsForms` (`-learningLanguages eng`, `-installPacks eng-lists`): English A1 reads 1,050 words, and its be row's text holds "I am, you are" (the row's label stays the term, which VoiceOver reads before the meaning). Updated with the folded lists: `testEnglishListsAndCounts` ranks chiselled with chisel (was with be before), `testBuildLinksLikeTheAppInEnglish` finds no English override, and UI `WordListsFlowTests.testBuiltInListsShowTheirCounts` reads the new counts |
+| #386 (kyukhin, 2026-11-27): the drill and the word card show the five new glosses | Unit `WordListDataTests.testFiveVerbGlosses`. On the Greek pack, the five `translation`s equal the table in Behaviour. The counts stay 1,507, 749 and 2,486. Unit `DrillVerbPoolTests.testFiveVerbsShowTheirNewGloss`: with the three Greek lists checked, in Greek via English, κλίνω, λούζω, λησμονώ, κυνηγάω and σβήνω have the new glosses. Unit `LearningStoreTests.testPickedVerbTakesTheNewGloss`: σβήνω, picked from Greek A1, stores the new gloss, and its meaning is that gloss. UI `ConjugationDrillFlowTests.testDrillShowsTheNewGloss` (`-learningLanguages ell`, `-learningLists ky-ell-a1`, `-drillPlan "σβήνω\|present.active\|1sg"`): the Conjugation row of Greek's Grammar section starts the drill, and `drill_prompt_translation` reads the new gloss. QA: the new pack's `wordlist_item` differs from master's only in the five `translation`s. `wordlists-qa.md` changes only in the sha256 lines of the two files |
+| #386 (kyukhin, 2026-12-07, Open question 10): a word picked before the update shows the new gloss | Unit `LearningStoreTests.testListGlossFixReachesPickedWords`. The word σβήνω, picked with the old gloss, takes the new gloss when the new pack attaches. A My words word and a word of an imported list keep their glosses. A second run changes nothing |
+| #386 (kyukhin, 2026-12-07, Open question 11): two meanings that share a sense across a semicolon never stand together | Unit `DistractorPickerTests.testSemicolonSeparatesMeaningParts` (pure). The new gloss of σβήνω and the gloss of διαγράφω share `to erase`. λησμονιέμαι and ξεχνάω share `to forget`, and αίθουσα and τάξη share `classroom`. The rule drops such a candidate from the options and from a match round |
 | No regression | `BookmarkFlowTests`, `LegacyMigrationTests`, `UserDatabaseTests`, `DictionaryReopenTests`, `SearchProbeTests` stay green unchanged; `DictionaryFileTests.testDictionaryFileFormat` and 0237's `PackFileTests.testEveryFileHasTheFormat` pass (every file has the E3 tables, empty or filled, since #240) |
 
 QA records in History: the measured counts and link rates from the report, the size of the E3 tables, the performance targets, and the matrix results.
@@ -493,6 +551,9 @@ QA records in History: the measured counts and link rates from the report, the s
 7. **"Random" order.** Resolved 2026-11-03: within each level (Decisions).
 8. **English words open the user's dictionary.** Resolved 2026-11-03: every English dictionary, opened through Dictionary Order (Decisions).
 9. **The 2.0 English lists** (#418). Resolved (kyukhin, 2026-12-06): (b). A 2.0 learner gets the fold with the `eng-lists` update, and the app updates a pack only when the user taps Update (0237). So English's Learn tab also offers that update (0131, "Lists update on the Learn tab"), besides Settings → Dictionaries → Languages.
+10. **Words already in learning** (#386). Resolved (kyukhin, 2026-12-07): (b). When the new pack attaches, a word already in learning takes the new gloss of its list item (Design, "Glosses of picked words"). This adds 0.5 day.
+11. **The semicolon in the distractor rule** (#386). Resolved (kyukhin, 2026-12-07): (a). The rule also splits a meaning at semicolons. This adds 0.25 day.
+12. **σβήνω τη φωτιά** (A2, #386). Resolved (kyukhin, 2026-12-07): the gloss of σβήνω becomes `to erase; to switch off, to put out (a fire)`. A2's σβήνω τη φωτιά keeps `to put out`.
 
 ## History
 
@@ -536,3 +597,5 @@ QA records in History: the measured counts and link rates from the report, the s
 - 2026-12-06 (#418, as built): the build folds the 15 rows (report, "Forms of be, do and have"); English A1 1,050, A2 1,239, 8,632 words, 98.6% linked, no English override left. The `eng-lists` pack is cut again as `eng-lists-3a7a91d8cc9d` (0237). Its `wordlist_item` rows differ only in the 15 folded terms (gone) and the endings of be, do and have; `word_rank` is unchanged. The example tables lose the 60 word rows of the 12 folded terms that had examples, 10 sentences and 35 translations, and do changes 2 of its 5 sentences (the token does is no list word now). The tests read be's forms on its row's text, not its label (Test plan).
 - 2026-12-07 (#424, CodeRabbit on PR #423): the install of the folded English lists finishes before a learner's cards of the forms move. No screen reloads for the update in between. A failed move leaves the cards of the forms as words of their own until the next launch. A form saved in My words stays a word of its own (0131). This part is a Draft, waiting for kyukhin's review.
 - 2026-12-07: #424 approved by kyukhin.
+- 2026-12-07 (#386, approved by kyukhin on 2026-12-07): five Greek list verbs get the glosses of the issue's table. They are κλίνομαι, λούζομαι, λησμονιέμαι and κυνηγάω (B1), and σβήνω (A1). Only their `wordlist_item.translation` changes. The PR cuts the Greek pack again once, together with #396 (0129, 0237). kyukhin resolved Open questions 10 to 12. A word already in learning takes the new gloss when the pack attaches. The distractor rule also splits at semicolons. σβήνω reads `to erase; to switch off, to put out (a fire)`. Size: 1.25 days, or 1.75 days in one PR with #396.
+- 2026-12-07 (#386, as built): the five glosses are in the two CSVs and their pins, and the Greek pack is cut again as `ell-e1bbbc5e07b3` (0237). Its `wordlist_item` differs from master's only in the five `translation`s. 76 Greek glosses have a semicolon (measured). One deviation: `wordlists-qa.md` lists the sha256 of its inputs, so its lines for the two files change. The rest of the report does not change. The step also runs at each launch, because the pack scan attaches the installed packs.

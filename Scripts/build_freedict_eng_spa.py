@@ -203,14 +203,22 @@ def _aggregate_definition(senses_by_pos: dict[str, list[str]]) -> str:
     return "\n".join(parts).strip()
 
 
-def parse_tei(tei_path: Path, source: str = SOURCE) -> list[tuple]:
+def parse_tei(tei_path: Path, source: str = SOURCE,
+              dropped: dict[str, tuple[str, ...]] | None = None) -> list[tuple]:
     """Stream the TEI file and produce one row per headword.
 
     Returned tuples are `(word, definition, phonetic, pos, source)` and
     match the schema of the existing `entries` table.
+
+    `dropped` maps a headword to the translations (`<quote>` texts) its
+    entry leaves out (#396: `build_greek.FREEDICT_ELL_ENG_DROPPED`); empty
+    by default. A listed translation that is not in its entry fails the
+    build: the rule is dead, for example after a new release.
     """
+    dropped = dropped or {}
     rows: list[tuple] = []
     skipped_no_sense = 0
+    skipped_quotes: set[tuple[str, str]] = set()
 
     # iterparse keeps memory bounded — the TEI file can be tens of MB.
     # defusedxml's iterparse hardens against XML entity-expansion attacks.
@@ -231,6 +239,9 @@ def parse_tei(tei_path: Path, source: str = SOURCE) -> list[tuple]:
 
         pron_elem = elem.find(".//t:pron", NS)
         phonetic = _text(pron_elem)
+        # The translations this entry leaves out, by any of its headwords.
+        headwords = [_text(orth) for orth in orths]
+        drop = {(w, q) for w in headwords for q in dropped.get(w, ())}
 
         # Aggregate senses; group by POS so a multi-POS entry renders cleanly.
         senses_by_pos: dict[str, list[str]] = {pos_label: []}
@@ -243,6 +254,10 @@ def parse_tei(tei_path: Path, source: str = SOURCE) -> list[tuple]:
                     continue
                 for quote in cit.findall("t:quote", NS):
                     qtxt = _text(quote)
+                    left_out = {(w, q) for w, q in drop if q == qtxt}
+                    if left_out:
+                        skipped_quotes |= left_out
+                        continue
                     if qtxt and qtxt not in translation_chunks:
                         translation_chunks.append(qtxt)
             if not translation_chunks:
@@ -271,6 +286,13 @@ def parse_tei(tei_path: Path, source: str = SOURCE) -> list[tuple]:
 
     if skipped_no_sense:
         print(f"  Skipped {skipped_no_sense} entries with no usable translation.")
+    # #396, the gate: every listed translation was in its entry.
+    dead = sorted({(w, q) for w, qs in dropped.items() for q in qs} - skipped_quotes)
+    if dead:
+        raise RuntimeError(f"{source}: dropped translations not in their entries: {dead}. "
+                           "Remove them from the rule (#396).")
+    for word, quote in sorted(skipped_quotes):
+        print(f"  Dropped {quote!r} from {word} (#396).")
     return rows
 
 
@@ -332,9 +354,11 @@ def fetch_tei(pair: str = DEFAULT_PAIR,
 
 
 def download_and_parse(pair: str = DEFAULT_PAIR,
-                       cache_dir: Path = inputs.DEFAULT_CACHE_DIR) -> tuple[list[tuple], str]:
+                       cache_dir: Path = inputs.DEFAULT_CACHE_DIR,
+                       dropped: dict[str, tuple[str, ...]] | None = None) -> tuple[list[tuple], str]:
     """Fetch, verify, extract and parse the pinned TEI of `pair` (a
     `<cit><quote>`-shaped FreeDict release such as eng-spa or ell-eng).
+    `dropped`: the translations to leave out, as `parse_tei` takes them.
 
     Returns:
         (rows, version) where `rows` is the list of
@@ -343,7 +367,7 @@ def download_and_parse(pair: str = DEFAULT_PAIR,
         for `dict_metadata.version`).
     """
     tei_path, version = fetch_tei(pair, cache_dir)
-    rows = parse_tei(tei_path, source=f"freedict-{pair}")
+    rows = parse_tei(tei_path, source=f"freedict-{pair}", dropped=dropped)
     return rows, version
 
 

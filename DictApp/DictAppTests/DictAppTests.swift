@@ -5205,6 +5205,22 @@ extension DictAppTests {
         XCTAssertEqual(items.count, Set(items).count, "no duplicate translation in '\(firstLine)'")
     }
 
+    /// #396: the build drops FreeDict's Old English "ærra geola" from
+    /// Δεκέμβριος (0129, "FreeDict Greek–English: a dropped translation"). In
+    /// the Greek pack the entry reads `**proper noun**` and `1. December`, and
+    /// no `freedict-ell-eng` definition holds "ærra geola".
+    func testFreeDictDropsTheOldEnglishGloss() throws {
+        let queue = BundledDictionary(url: try PackFixtures.file(.ell))
+        let december = try Self.seedDefinition(queue, word: "Δεκέμβριος", source: "freedict-ell-eng")
+        XCTAssertEqual(december, "**proper noun**\n1. December")
+        let left = try queue.read { conn in
+            try Int.fetchOne(conn, sql: """
+                SELECT COUNT(*) FROM entries WHERE source = 'freedict-ell-eng' AND instr(definition, ?) > 0
+                """, arguments: ["ærra geola"]) ?? -1
+        }
+        XCTAssertEqual(left, 0, "no FreeDict Greek–English definition holds ærra geola")
+    }
+
     /// No duplicate `word COLLATE NOCASE` within any Greek source, the unique
     /// index that enforces it ships in the seed, and each source's
     /// `dict_metadata.word_count` equals its row count.
@@ -20344,6 +20360,117 @@ final class LearningStoreTests: XCTestCase {
     }
 }
 
+// MARK: - #386, #396: list glosses and FreeDict's Δεκέμβριος in learning
+//
+// 0130, Test plan, the #386 rows: a picked verb stores the new gloss, and a
+// word picked before the update takes it when the new Greek pack attaches
+// (Open question 10). 0129, Test plan, the #396 row: Δεκέμβριος from My words
+// means "December" in Greek via English.
+
+extension LearningStoreTests {
+    /// The new gloss of σβήνω in Greek A1 (0130, "Five verb glosses").
+    static let svinoNewGloss = "to erase; to switch off, to put out (a fire)"
+
+    /// Greek via English as the app offers it, with its source order
+    /// (El–En · FD first, `preferredMeaningSources`).
+    private func greekViaEnglish() async throws -> (pair: LearningPair, order: [String]) {
+        let offered = try await db.learningPairs()
+        let pair = try XCTUnwrap(LearningPairs.pair(for: "ell", stored: ["ell": "eng"], offered: offered.keys,
+                                                    uiLanguage: "en"), "Greek via English is offered")
+        return (pair, LearningPairs.sourceOrder(pair: pair, pairSources: offered, dictionaryOrder: []))
+    }
+
+    /// #386: σβήνω, picked from Greek A1, stores the new gloss, in English,
+    /// and its meaning in Greek via English is that gloss.
+    @MainActor
+    func testPickedVerbTakesTheNewGloss() async throws {
+        try await openShipped()
+        let items = try await db.wordListItems("ky-ell-a1")
+        let item = try XCTUnwrap(items.first { $0.term == "σβήνω" }, "σβήνω is a Greek A1 word")
+        XCTAssertEqual(item.translation, Self.svinoNewGloss)
+
+        let greek = try await greekViaEnglish()
+        try await db.introduce([item], sourceOrder: greek.order, today: today)
+        let picked = try await state(item.key)
+        XCTAssertEqual(picked.word.translation, Self.svinoNewGloss)
+        XCTAssertEqual(picked.word.translationLang, "eng")
+        XCTAssertEqual(picked.word.listID, "ky-ell-a1")
+        let meanings = try await db.meanings(of: [MeaningQuery(picked.word)], lang: "ell",
+                                             meaningsLang: greek.pair.meaningsLang, sourceOrder: greek.order)
+        XCTAssertEqual(meanings[item.key], Self.svinoNewGloss, "rule 1: the list translation")
+    }
+
+    /// #386 (kyukhin, 2026-12-07, Open question 10): σβήνω, picked from
+    /// Greek A1 with the old gloss, takes the new gloss when the new Greek
+    /// pack attaches; its cards and its log stay. A My words word and a word
+    /// of an imported list keep their glosses, though their terms are list
+    /// terms with old glosses. A second run changes nothing.
+    @MainActor
+    func testListGlossFixReachesPickedWords() async throws {
+        var packs = try PackFixtures.all()
+        let greekPack = try XCTUnwrap(packs.removeValue(forKey: .ell))
+        try await db.setup(userPath: userPath, dictionaryURL: try TestDictionary.bundledURL(), packFiles: packs)
+        let svino = WordKey(lang: "ell", word: "σβήνω")
+        let words: [(term: String, translation: String, lang: String, list: String?)] = [
+            ("σβήνω", "to rub, to erase", "eng", "ky-ell-a1"),                // picked before the update
+            ("λούζομαι", "to take a shower", "eng", nil),                    // My words
+            ("κλίνομαι", "to be formed, to be conjugated", "", "user-1"),    // an imported list
+        ]
+        for word in words {
+            let key = WordKey(lang: "ell", word: word.term)
+            try await execute("""
+                INSERT INTO learn_word(lang, word, term, translation, translation_lang, list_id) VALUES (?, ?, ?, ?, ?, ?)
+                """, [key.lang, key.word, word.term, word.translation, word.lang, word.list])
+            try await execute(LearningSQL.createWordCards, [key.lang, key.word, today.rawValue])
+        }
+        try await answer(svino, .recognition)
+        let progress = try await rows("SELECT * FROM learn_card ORDER BY word, kind")
+            + rows("SELECT word, kind, outcome FROM learn_review ORDER BY id")
+
+        try await db.attachPacks([.ell: greekPack])
+
+        let glosses = try await rows("SELECT word, translation, translation_lang, list_id FROM learn_word ORDER BY word")
+        XCTAssertEqual(glosses, [
+            "κλίνομαι|to be formed, to be conjugated||user-1",
+            "λούζομαι|to take a shower|eng|∅",
+            "σβήνω|\(Self.svinoNewGloss)|eng|ky-ell-a1",
+        ])
+        let after = try await rows("SELECT * FROM learn_card ORDER BY word, kind")
+            + rows("SELECT word, kind, outcome FROM learn_review ORDER BY id")
+        XCTAssertEqual(after, progress, "only the gloss changes")
+
+        let snapshot = try await rows("SELECT * FROM learn_word ORDER BY word")
+        try await db.refreshListGlosses()
+        let again = try await rows("SELECT * FROM learn_word ORDER BY word")
+        XCTAssertEqual(again, snapshot, "a second run changes nothing")
+    }
+
+    /// #396: Δεκέμβριος learned from My words (El–En · FD), in Greek via
+    /// English, means "December", without the Old English "ærra geola". The
+    /// meaning is the prompt of its typed question.
+    @MainActor
+    func testDecemberMeaningIsDecember() async throws {
+        try await openShipped()
+        try await db.learnWord(EntryKey(source: "freedict-ell-eng", word: "Δεκέμβριος"), today: today)
+        let greek = try await greekViaEnglish()
+        XCTAssertEqual(greek.pair.meaningsLang, "eng")
+        XCTAssertEqual(greek.order.first, "freedict-ell-eng", "El–En · FD gives Greek's meanings first")
+
+        let choices = try await db.wordChoices(lang: "ell", meaningsLang: greek.pair.meaningsLang,
+                                               sourceOrder: greek.order)
+        let december = try XCTUnwrap(choices.first { $0.term == "Δεκέμβριος" }, "Δεκέμβριος is in learning")
+        XCTAssertEqual(december.meaning, "December")
+        XCTAssertEqual(december.meaningSource, "freedict-ell-eng")
+
+        var rng = SplitMix64(seed: 1)
+        let question = try XCTUnwrap(QuestionBuilder.build(
+            card: LearningFixture.card(.production, word: december.key, step: 1), word: december,
+            candidates: [], mode: .strict, meaningsLang: greek.pair.meaningsLang, rng: &rng))
+        XCTAssertEqual(question.input, .typed)
+        XCTAssertEqual(question.prompt, "December")
+    }
+}
+
 // MARK: - Issue #152: the built Greek lists
 //
 // 0130-word-lists.md, Test plan: Kirill's lists in the Greek pack, read as
@@ -20549,6 +20676,27 @@ final class WordListDataTests: XCTestCase {
         let rows = try WordListData.levels.flatMap(WordListData.rows)
         XCTAssertEqual(rows.filter { $0.endings.contains("ο — ") || $0.endings.contains("—") }.map(\.term), [])
         XCTAssertEqual(rows.filter { $0.term.hasSuffix(",") || $0.term.contains(",η") }.map(\.term), [])
+    }
+
+    /// #386 (kyukhin, 2026-11-27; σβήνω's "(a fire)" on 2026-12-07): five
+    /// Greek list verbs have the glosses of 0130's table in the Greek pack,
+    /// and the counts stay 1,507, 749 and 2,486.
+    func testFiveVerbGlosses() throws {
+        let file = try BundledDictionary(url: try PackFixtures.file(.ell)).read { db in
+            (glosses: try GRDB.Row.fetchAll(db, sql: """
+                SELECT term, translation FROM wordlist_item
+                WHERE series = 'ky-ell' AND term IN ('κλίνομαι', 'λούζομαι', 'λησμονιέμαι', 'κυνηγάω', 'σβήνω')
+                """).map { ($0["term"] as String, $0["translation"] as String) },
+             counts: try Int.fetchAll(db, sql: "SELECT word_count FROM wordlist WHERE series = 'ky-ell' ORDER BY level_ord"))
+        }
+        XCTAssertEqual(Dictionary(uniqueKeysWithValues: file.glosses), [
+            "κλίνομαι": "to conjugate, to decline; to be conjugated",
+            "λούζομαι": "to wash (someone's hair); to take a shower",
+            "λησμονιέμαι": "to forget; to be forgotten",
+            "κυνηγάω": "to chase, to hunt",
+            "σβήνω": "to erase; to switch off, to put out (a fire)",
+        ])
+        XCTAssertEqual(file.counts, [1_507, 749, 2_486])
     }
 
     /// #130, #152: at least 84% of the 4,742 words have a headword, and
@@ -26121,6 +26269,29 @@ final class DrillVerbPoolTests: XCTestCase {
         XCTAssertEqual(Set(verbs.map(\.word)).count, verbs.count)
     }
 
+    /// #386: with the three Greek lists checked, in Greek via English, the
+    /// drill cites the five verbs of 0130's table with their new glosses:
+    /// κλίνομαι, λούζομαι and λησμονιέμαι by their active verbs, and B1's
+    /// σβησμένος merged into A1's σβήνω.
+    @MainActor
+    func testFiveVerbsShowTheirNewGloss() async throws {
+        try await db.setup(userPath: tempDir.appendingPathComponent("packs.sqlite").path,
+                           dictionaryURL: try TestDictionary.bundledURL(), packFiles: try PackFixtures.all())
+        let verbs = try await db.drillVerbs(lists: DrillScope.lists.map(\.id), meaningsLang: "eng")
+        let glosses = [
+            "κλίνω": "to conjugate, to decline; to be conjugated",
+            "λούζω": "to wash (someone's hair); to take a shower",
+            "λησμονώ": "to forget; to be forgotten",
+            "κυνηγάω": "to chase, to hunt",
+            "σβήνω": "to erase; to switch off, to put out (a fire)",
+        ]
+        for (word, gloss) in glosses {
+            let verb = try XCTUnwrap(verbs.first { $0.word == word }, "\(word) is a drill verb")
+            XCTAssertEqual(verb.translation, gloss, word)
+        }
+        XCTAssertEqual(verbs.first { $0.word == "σβήνω" }?.listLevel, 1, "σβήνω is A1's")
+    }
+
     /// #362: every word of `DrillVerb.noImperative` is the card word of a
     /// verb of the three lists whose table has imperative forms, so a typo
     /// or a verb that left the lists fails; none of them has an imperative
@@ -29796,6 +29967,42 @@ final class DistractorPickerTests: XCTestCase {
         XCTAssertEqual(DistractorPicker.meaningParts("house, Home ,  dwelling."), ["house", "home", "dwelling"])
         XCTAssertEqual(DistractorPicker.meaningParts(" , "), [])
         XCTAssertEqual(DistractorPicker.meaningParts(""), [])
+    }
+
+    /// #386 (kyukhin, 2026-12-07, Open question 11): a semicolon separates
+    /// parts too. σβήνω's new gloss and διαγράφω share "to erase",
+    /// λησμονιέμαι and ξεχνάω share "to forget", αίθουσα and τάξη share
+    /// "classroom": such a candidate never stands in the options or in a
+    /// match round with the word. σβήνω τη φωτιά's "to put out" is no part
+    /// of "to put out (a fire)", so it may.
+    func testSemicolonSeparatesMeaningParts() {
+        XCTAssertEqual(DistractorPicker.meaningParts("to erase; to switch off, to put out (a fire)"),
+                       ["to erase", "to switch off", "to put out (a fire)"])
+        XCTAssertEqual(DistractorPicker.meaningParts("classroom;hall ; "), ["classroom", "hall"])
+
+        let pairs = [
+            (choice("σβήνω", "to erase; to switch off, to put out (a fire)"), choice("διαγράφω", "to delete, to erase")),
+            (choice("λησμονιέμαι", "to forget; to be forgotten"), choice("ξεχνάω", "to forget")),
+            (choice("αίθουσα", "classroom; hall", pos: "noun"), choice("τάξη", "classroom", pos: "noun")),
+        ]
+        let others = [choice("τρώω", "to eat"), choice("πίνω", "to drink"), choice("τρέχω", "to run"),
+                      choice("νερό", "water", pos: "noun"), choice("πόλη", "city", pos: "noun")]
+        for (word, twin) in pairs {
+            for seed in UInt64(0)..<40 {
+                let picked = pick(word, [twin] + others, count: 6, seed: seed).map(\.term)
+                XCTAssertFalse(picked.contains(twin.term), "\(word.term) and \(twin.term), seed \(seed): \(picked)")
+                XCTAssertEqual(picked.count, others.count, "the others stay")
+            }
+            let round = MatchRound.pick([word, twin] + others, count: others.count + 1)
+            XCTAssertEqual(round?.map(\.term), [word.term] + others.map(\.term), "\(twin.term) leaves the round")
+        }
+
+        let putOut = choice("σβήνω τη φωτιά", "to put out")
+        let svino = pairs[0].0
+        XCTAssertTrue(DistractorPicker.meaningParts(svino.meaning).isDisjoint(with: DistractorPicker.meaningParts(putOut.meaning)))
+        for seed in UInt64(0)..<10 {
+            XCTAssertEqual(pick(svino, [putOut], seed: seed).map(\.term), [putOut.term], "seed \(seed)")
+        }
     }
 
     /// Too few enrolled candidates: the source sample fills the options,

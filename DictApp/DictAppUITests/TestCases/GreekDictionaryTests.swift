@@ -139,6 +139,26 @@ final class GreekDictionaryTests: XCTestCase {
                       "definition shows 'quickly'; got '\(definition.getDefinitionText())'")
     }
 
+    /// #396: the El–En · FD row of Δεκέμβριος opens a definition that reads
+    /// "December", without FreeDict's Old English "ærra geola"; neither does
+    /// the row's snippet show it.
+    func testDecemberReadsDecember() throws {
+        let search = isolateGreekPair()
+        search.searchFor("δεκεμβριος")
+        XCTAssertTrue(search.waitForResults(), "'δεκεμβριος' must return results")
+        let row = resultCell(word: "Δεκέμβριος", source: TestData.Sources.freedictEllEng)
+        XCTAssertTrue(row.waitForExistence(timeout: TestData.Timeouts.medium), "'δεκεμβριος' must find Δεκέμβριος (El–En · FD)")
+        XCTAssertEqual(row.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", "geola")).count, 0,
+                       "the row snippet has no Old English")
+
+        search.dismissKeyboard()
+        let definition = search.tapResult(word: "Δεκέμβριος", source: TestData.Sources.freedictEllEng)
+        XCTAssertTrue(definition.waitForDefinitionToLoad(), "definition view must load")
+        let text = nfc(definition.getDefinitionText())
+        XCTAssertTrue(text.contains("December"), "definition shows 'December'; got '\(text)'")
+        XCTAssertFalse(text.contains("ærra geola"), "no Old English; got '\(text)'")
+    }
+
     /// `tomorrow` → first result "tomorrow" with `source_badge_freedict-eng-ell`;
     /// the definition shows `αύριο` (stored decomposed, compared after NFC).
     /// OMW `eng-ell` has no "tomorrow".
