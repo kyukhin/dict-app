@@ -326,3 +326,59 @@ lemma	tags	wrong	right	kind
 σερβίρω	active imperfective indicative plural present second-person	σερβίρετε	-	keep
 σερβίρω	active imperfective indicative plural present third-person	σερβίρουν	-	keep
 σερβίρω	active imperfective indicative plural present third-person	σερβίρουνε	-	keep
+# #388 (kyukhin 2026-12-09, 0136 "The everyday form first"): the everyday or standard form first in the
+# cells of eight verbs, so the table and the drill show it; every other form stays in its cell.
+# ακούω: the continuous imperative εσύ άκου asked, άκουγε accepted after it.
+ακούω	active imperative imperfective second-person singular	άκουγε	άκου	first
+# σηκώνω (the drill's σηκώνομαι): the passive simple imperative εσύ σήκω asked, σηκώσου accepted after it.
+σηκώνω	imperative passive perfective second-person singular	σηκώσου	σήκω	first
+# ελπίζω: the imperfect and the aorist εγώ, εσύ, αυτός and αυτοί with ήλπιζα … and ήλπισα … first.
+ελπίζω	active first-person imperfect imperfective indicative singular	έλπιζα	ήλπιζα	first
+ελπίζω	active imperfect imperfective indicative second-person singular	έλπιζες	ήλπιζες	first
+ελπίζω	active imperfect imperfective indicative singular third-person	έλπιζε	ήλπιζε	first
+ελπίζω	active imperfect imperfective indicative plural third-person	έλπιζαν	ήλπιζαν	first
+ελπίζω	active first-person indicative past perfective singular	έλπισα	ήλπισα	first
+ελπίζω	active indicative past perfective second-person singular	έλπισες	ήλπισες	first
+ελπίζω	active indicative past perfective singular third-person	έλπισε	ήλπισε	first
+ελπίζω	active indicative past perfective plural third-person	έλπισαν	ήλπισαν	first
+# κλέβω: the passive aorist, dependent, aorist infinitive and simple imperative εσείς with the κλαπ- forms first;
+# κλέφτηκα … stay accepted after them.
+κλέβω	dependent first-person indicative passive perfective singular	κλεφτώ	κλαπώ	first
+κλέβω	dependent indicative passive perfective second-person singular	κλεφτείς	κλαπείς	first
+κλέβω	dependent indicative passive perfective singular third-person	κλεφτεί	κλαπεί	first
+κλέβω	dependent first-person indicative passive perfective plural	κλεφτούμε	κλαπούμε	first
+κλέβω	dependent indicative passive perfective plural second-person	κλεφτείτε	κλαπείτε	first
+κλέβω	dependent indicative passive perfective plural third-person	κλεφτούν	κλαπούν	first
+κλέβω	dependent indicative passive perfective plural third-person	κλεφτούν	κλαπούνε	first
+κλέβω	first-person indicative passive past perfective singular	κλέφτηκα	κλάπηκα	first
+κλέβω	indicative passive past perfective second-person singular	κλέφτηκες	κλάπηκες	first
+κλέβω	indicative passive past perfective singular third-person	κλέφτηκε	κλάπηκε	first
+κλέβω	first-person indicative passive past perfective plural	κλεφτήκαμε	κλαπήκαμε	first
+κλέβω	indicative passive past perfective plural second-person	κλεφτήκατε	κλαπήκατε	first
+κλέβω	indicative passive past perfective plural third-person	κλέφτηκαν	κλάπηκαν	first
+κλέβω	indicative passive past perfective plural third-person	κλέφτηκαν	κλαπήκαν	first
+κλέβω	indicative passive past perfective plural third-person	κλέφτηκαν	κλαπήκανε	first
+κλέβω	imperative passive perfective plural second-person	κλεφτείτε	κλαπείτε	first
+κλέβω	infinitive-aorist passive	κλεφτεί	κλαπεί	first
+# αναζητάω: the passive present αυτός and αυτοί αναζητείται, αναζητούνται asked; αναζητιέται, αναζητιούνται after them.
+αναζητάω	imperfective indicative passive present singular third-person	αναζητιέται	αναζητείται	first
+αναζητάω	imperfective indicative passive plural present third-person	αναζητιούνται	αναζητούνται	first
+# παρακαλώ: the present εγώ, εμείς and αυτοί with παρακαλώ, παρακαλούμε, παρακαλούν / παρακαλούνε first.
+παρακαλώ	active first-person imperfective indicative present singular	παρακαλάω	παρακαλώ	first
+παρακαλώ	active first-person imperfective indicative plural present	παρακαλάμε	παρακαλούμε	first
+παρακαλώ	active imperfective indicative plural present third-person	παρακαλάνε	παρακαλούν	first
+παρακαλώ	active imperfective indicative plural present third-person	παρακαλάνε	παρακαλούνε	first
+# ερευνάω (the list's ερευνώ): the present εγώ, αυτός, εμείς and αυτοί with ερευνώ, ερευνά, ερευνούμε,
+# ερευνούν / ερευνούνε first.
+ερευνάω	active first-person imperfective indicative present singular	ερευνάω	ερευνώ	first
+ερευνάω	active imperfective indicative present singular third-person	ερευνάει	ερευνά	first
+ερευνάω	active first-person imperfective indicative plural present	ερευνάμε	ερευνούμε	first
+ερευνάω	active imperfective indicative plural present third-person	ερευνάνε	ερευνούν	first
+ερευνάω	active imperfective indicative plural present third-person	ερευνάνε	ερευνούνε	first
+# απογοητεύω: the passive aorist εγώ, εσύ, αυτός and αυτοί with the -τ- forms first, as εμείς and εσείς have them.
+απογοητεύω	first-person indicative passive past perfective singular	απογοητεύθηκα	απογοητεύτηκα	first
+απογοητεύω	indicative passive past perfective second-person singular	απογοητεύθηκες	απογοητεύτηκες	first
+απογοητεύω	indicative passive past perfective singular third-person	απογοητεύθηκε	απογοητεύτηκε	first
+απογοητεύω	indicative passive past perfective plural third-person	απογοητεύθηκαν	απογοητεύτηκαν	first
+απογοητεύω	indicative passive past perfective plural third-person	απογοητεύθηκαν	απογοητευτήκαν	first
+απογοητεύω	indicative passive past perfective plural third-person	απογοητεύθηκαν	απογοητευτήκανε	first

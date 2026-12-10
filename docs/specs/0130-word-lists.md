@@ -1,6 +1,6 @@
 # Word lists by level and list import
 
-> Status: Implemented, with a revision for epic #292 (#295: lists per pair tab; #298: "Learning from"), approved by kyukhin on 2026-11-10 and built (PRs #303, #304, #305); the rest approved by kyukhin on 2026-11-04, and #418 (one card for be, do and have) approved by kyukhin on 2026-12-06, and #424 (the English lists install before the move) approved by kyukhin on 2026-12-07, and #386 (five Greek verb glosses) approved by kyukhin on 2026-12-07 · Epic: #130 · Tickets: #151, #152, #153, #154, #155; #295, #298; #339, #346, #418, #424, #386 · Updated: 2026-12-07
+> Status: Implemented, with a revision for epic #292 (#295: lists per pair tab; #298: "Learning from"), approved by kyukhin on 2026-11-10 and built (PRs #303, #304, #305); the rest approved by kyukhin on 2026-11-04, and #418 (one card for be, do and have) approved by kyukhin on 2026-12-06, and #424 (the English lists install before the move) approved by kyukhin on 2026-12-07, and #386 (five Greek verb glosses) approved by kyukhin on 2026-12-07, and two more verb glosses (#388) approved by kyukhin on 2026-12-09, with the reviewer's edits · Epic: #130 · Tickets: #151, #152, #153, #154, #155; #295, #298; #339, #346, #418, #424, #386, #388 · Updated: 2026-12-09
 
 Read [0000-overview.md](0000-overview.md), [0129-dictionary-file.md](0129-dictionary-file.md) and [0136-word-forms.md](0136-word-forms.md) first, and 0237 (#237, downloads), written in parallel. E3 adds static list data, which ships in each language's pack (0237's install of the language's lists), one migration to the user database, a Lists screen in the Learn tab and list import. E4 (#131, learning, spec 0131) and E10 (#166, statistics, spec 0166) are drafted in parallel and build on the interface in "For E4 and E10". Numbers marked "measured" come from a prototype run on 2026-11-03 against master `7df5f05` (`dictionaries.sqlite` format 3), kyukhin's three CSVs of 2026-10-22, CEFR-J and Octanove at the pinned commit, and FrequencyWords 2018.
 
@@ -166,6 +166,21 @@ kyukhin added "(a fire)" to the last sense of σβήνω on 2026-12-07 (Open que
 - **σβήνω τη φωτιά** (A2) keeps `to put out`. The gloss of σβήνω ends in `to put out (a fire)` (kyukhin, 2026-12-07, Open question 12). The two glosses now share no part, so the distractor rule does not keep the two words apart. A typed question that shows `to put out` expects σβήνω τη φωτιά, and the answer σβήνω is wrong there.
 - **When a learner gets it**: with the update of the Greek pack. Settings → Dictionaries → Languages offers it ("Update"), as for every Greek cut since 2.0 (0237). The update row of the Learn tab shows only for a lists pack (0131), so it does not show for Greek.
 
+### Two more verb glosses (#388, approved by kyukhin on 2026-12-09, with the reviewer's edits)
+
+The reviewer of #388's spec found two more glosses that do not fit what the drill asks. That is Claude's read in a separate session, accepted by kyukhin on 2026-12-09. παρακαλώ (A1, rank 150) reads `to please`, but all its drill sentences mean "ask". σχεδιάζω reads `to plan`, but its main sense is "to draw, to design" (0134, Open question 39).
+
+| List row | File | Gloss before | Gloss after |
+|---|---|---|---|
+| παρακαλώ | `ky-ell-a1.csv` | `to please` | `to ask, to beg; please` |
+| σχεδιάζω | `ky-ell-a1.csv` | `to plan` | `to plan; to draw, to design` |
+
+- **Where the gloss lives, where it shows and when a learner gets it**: as for #386's glosses, above. The rows "(Σε/Σας) παρακαλώ!" and "Παρακαλώ!" do not change.
+- **The cut**: #388's PR A cuts the Greek pack once, with 0136's table order (0134, "Passive skips read again (#388)").
+- **The semicolon**: 78 Greek glosses then have one, against 76 today.
+- **The distractor rule** (0131, `DistractorPicker`) needs no change. The new gloss of παρακαλώ has the part `to ask`, which is the whole gloss of ζητάω and of ρωτάω (A1). So the rule keeps these words out of one question. No other list gloss has `to beg`, `to draw` or `to design` (measured 2026-12-09).
+- The return of the corpus row of σχεδιάζω that went back under the old gloss waits for 2.2.0 (0134, Open question 39).
+
 ### Credits
 
 Credits gains four lines in all five languages: "Greek word lists by Kirill Yukhin"; "The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of Foreign Studies. Retrieved from https://github.com/openlanguageprofiles/olp-en-cefrj on <the #153 date>"; "Octanove Vocabulary Profile C1/C2 1.0, Octanove Labs (CC BY-SA 4.0)"; "Word frequencies: FrequencyWords by Hermit Dave, from OpenSubtitles 2018 (CC BY-SA 4.0)". The citations stay in English; only the lead-in is translated.
@@ -302,6 +317,7 @@ CREATE TABLE word_rank (
 
     The step is idempotent. As for `foldVerbForms` (0131), the app logs a failure, and the failure does not fail the attach. The step is not a migration, because GRDB migrations run before the scan attaches the packs.
   - **Semicolons in the distractor rule** (Open question 11): `DistractorPicker.meaningParts` (`Models/Learning.swift`) splits a meaning at `,` and at `;`. The options of a question and a match round both use it (0131).
+- **#388** changes the glosses of two rows of `ky-ell-a1.csv`, as #386 changed five. The pin of the file changes with them, and only those two `translation`s of the Greek pack change.
 
 **Inputs** (`Scripts/inputs.json`, 0129):
 
@@ -534,6 +550,7 @@ Unit classes go in `DictAppTests.swift`. Classes that read the built list tables
 | #386 (kyukhin, 2026-11-27): the drill and the word card show the five new glosses | Unit `WordListDataTests.testFiveVerbGlosses`. On the Greek pack, the five `translation`s equal the table in Behaviour. The counts stay 1,507, 749 and 2,486. Unit `DrillVerbPoolTests.testFiveVerbsShowTheirNewGloss`: with the three Greek lists checked, in Greek via English, κλίνω, λούζω, λησμονώ, κυνηγάω and σβήνω have the new glosses. Unit `LearningStoreTests.testPickedVerbTakesTheNewGloss`: σβήνω, picked from Greek A1, stores the new gloss, and its meaning is that gloss. UI `ConjugationDrillFlowTests.testDrillShowsTheNewGloss` (`-learningLanguages ell`, `-learningLists ky-ell-a1`, `-drillPlan "σβήνω\|present.active\|1sg"`): the Conjugation row of Greek's Grammar section starts the drill, and `drill_prompt_translation` reads the new gloss. QA: the new pack's `wordlist_item` differs from master's only in the five `translation`s. `wordlists-qa.md` changes only in the sha256 lines of the two files |
 | #386 (kyukhin, 2026-12-07, Open question 10): a word picked before the update shows the new gloss | Unit `LearningStoreTests.testListGlossFixReachesPickedWords`. The word σβήνω, picked with the old gloss, takes the new gloss when the new pack attaches. A My words word and a word of an imported list keep their glosses. A second run changes nothing |
 | #386 (kyukhin, 2026-12-07, Open question 11): two meanings that share a sense across a semicolon never stand together | Unit `DistractorPickerTests.testSemicolonSeparatesMeaningParts` (pure). The new gloss of σβήνω and the gloss of διαγράφω share `to erase`. λησμονιέμαι and ξεχνάω share `to forget`, and αίθουσα and τάξη share `classroom`. The rule drops such a candidate from the options and from a match round |
+| #388 (kyukhin, 2026-12-09): the drill and the word card show the two new glosses | Unit `WordListDataTests.testTwoMoreVerbGlosses`. On the Greek pack, the `translation`s of παρακαλώ and σχεδιάζω equal the table in "Two more verb glosses". The counts stay 1,507, 749 and 2,486. `DistractorPickerTests.testSemicolonSeparatesMeaningParts`, unchanged |
 | No regression | `BookmarkFlowTests`, `LegacyMigrationTests`, `UserDatabaseTests`, `DictionaryReopenTests`, `SearchProbeTests` stay green unchanged; `DictionaryFileTests.testDictionaryFileFormat` and 0237's `PackFileTests.testEveryFileHasTheFormat` pass (every file has the E3 tables, empty or filled, since #240) |
 
 QA records in History: the measured counts and link rates from the report, the size of the E3 tables, the performance targets, and the matrix results.
@@ -599,3 +616,5 @@ QA records in History: the measured counts and link rates from the report, the s
 - 2026-12-07: #424 approved by kyukhin.
 - 2026-12-07 (#386, approved by kyukhin on 2026-12-07): five Greek list verbs get the glosses of the issue's table. They are κλίνομαι, λούζομαι, λησμονιέμαι and κυνηγάω (B1), and σβήνω (A1). Only their `wordlist_item.translation` changes. The PR cuts the Greek pack again once, together with #396 (0129, 0237). kyukhin resolved Open questions 10 to 12. A word already in learning takes the new gloss when the pack attaches. The distractor rule also splits at semicolons. σβήνω reads `to erase; to switch off, to put out (a fire)`. Size: 1.25 days, or 1.75 days in one PR with #396.
 - 2026-12-07 (#386, as built): the five glosses are in the two CSVs and their pins, and the Greek pack is cut again as `ell-e1bbbc5e07b3` (0237). Its `wordlist_item` differs from master's only in the five `translation`s. 76 Greek glosses have a semicolon (measured). One deviation: `wordlists-qa.md` lists the sha256 of its inputs, so its lines for the two files change. The rest of the report does not change. The step also runs at each launch, because the pack scan attaches the installed packs.
+- 2026-12-09 (#388, approved by kyukhin on 2026-12-09, with the reviewer's edits): "Two more verb glosses". παρακαλώ reads `to ask, to beg; please`, and σχεδιάζω reads `to plan; to draw, to design`. #388's PR A cuts the Greek pack with them (0134).
+- 2026-12-09 (#388, PR A, as built): the two glosses are in `ky-ell-a1.csv` and its pin. In the Greek pack `ell-9d7a57b084ef`, only these two `wordlist_item` rows change (their `translation`). 78 Greek glosses have a semicolon (measured). `wordlists-qa.md` changes only in the sha256 line of the file. No code changes: `refreshListGlosses` brings the new glosses to words in learning (#386).

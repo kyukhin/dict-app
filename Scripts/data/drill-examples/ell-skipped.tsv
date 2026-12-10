@@ -195,8 +195,8 @@ cell	reason	checked_by
 αναζητάω|futureContinuous.passive|1sg	αναζητιέμαι has no everyday use; the passive lives only in the learned ad form αναζητείται/αναζητούνται	claude-opus-5-5 2026-11-27
 αναζητάω|futureContinuous.passive|2pl	αναζητιέστε has no everyday use	claude-opus-5-5 2026-11-27
 αναζητάω|futureContinuous.passive|2sg	αναζητιέσαι has no everyday use (passive only in ads, 3rd person present)	claude-opus-5-5 2026-11-27
-αναζητάω|futureContinuous.passive|3pl	the passive is only the present ad formula (αναζητούνται εθελοντές); θα αναζητιούνται is not said	claude-opus-5-5 2026-11-27
-αναζητάω|futureContinuous.passive|3sg	the passive is only the present ad formula (αναζητείται υπάλληλος); θα αναζητιέται is not said	claude-opus-5-5 2026-11-27
+αναζητάω|futureContinuous.passive|3pl	the passive lives in the present formula of notices (αναζητείται υπάλληλος); θα αναζητούνται is not everyday speech, Greeks say θα ψάχνουν	Claude's read in a separate session, accepted by kyukhin 2026-12-09
+αναζητάω|futureContinuous.passive|3sg	the passive lives in the present formula of notices (αναζητείται υπάλληλος); θα αναζητείται is not everyday speech, Greeks say θα ψάχνουν	Claude's read in a separate session, accepted by kyukhin 2026-12-09
 αναζητάω|imperativeContinuous.active|2pl	pattern Z: no natural standing plural order; a bare «αναζητάτε» reads as the present	claude-opus-5-5 2026-11-26
 αναζητάω|present.passive|1pl	no real use: a person is not "sought" in the first person; only the notice style αναζητείται / αναζητούνται is said	claude-opus-5-5 2026-11-26
 αναζητάω|present.passive|1sg	no real use: a person is not "sought" in the first person; only the notice style αναζητείται / αναζητούνται is said	claude-opus-5-5 2026-11-26
@@ -206,8 +206,8 @@ cell	reason	checked_by
 αναζητάω|subjunctiveContinuous.passive|1sg	αναζητιέμαι has no everyday use	claude-opus-5-5 2026-11-27
 αναζητάω|subjunctiveContinuous.passive|2pl	αναζητιέστε has no everyday use	claude-opus-5-5 2026-11-27
 αναζητάω|subjunctiveContinuous.passive|2sg	αναζητιέσαι has no everyday use	claude-opus-5-5 2026-11-27
-αναζητάω|subjunctiveContinuous.passive|3pl	the passive is only the learned present ad formula; να αναζητιούνται is not said	claude-opus-5-5 2026-11-27
-αναζητάω|subjunctiveContinuous.passive|3sg	the passive is only the learned present ad formula; να αναζητιέται is not said	claude-opus-5-5 2026-11-27
+αναζητάω|subjunctiveContinuous.passive|3pl	the passive lives in the present formula of notices (αναζητείται υπάλληλος); να αναζητούνται is not everyday speech, Greeks say να ψάχνουν	Claude's read in a separate session, accepted by kyukhin 2026-12-09
+αναζητάω|subjunctiveContinuous.passive|3sg	the passive lives in the present formula of notices (αναζητείται υπάλληλος); να αναζητείται is not everyday speech, Greeks say να ψάχνουν	Claude's read in a separate session, accepted by kyukhin 2026-12-09
 ανακαινίζω|futureContinuous.passive|1pl	ανακαινίζομαι has no use for a person	claude-opus-5-5 2026-11-27
 ανακαινίζω|futureContinuous.passive|1sg	ανακαινίζομαι has no use for a person	claude-opus-5-5 2026-11-27
 ανακαινίζω|futureContinuous.passive|2pl	ανακαινίζομαι has no use for a person	claude-opus-5-5 2026-11-27
