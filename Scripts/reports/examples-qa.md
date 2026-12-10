@@ -61,7 +61,7 @@ Verb ranking (QA only): `frequencywords/el_50k.txt`, sha256 `7ec8f6de52c38f36a04
 | Drill rows and the sentences only they use, installed | 9.33 MB | ≤ 11.0 MB | pass |
 | Drill: every cell of the gate's scope (Verbs up to B1, tenses up to B1 (2.1)) has a sentence or is listed as skipped, and no skipped cell has one but its own corpus row (#365, #385) | 0 open, 0 skipped with a sentence | 0, 0 | pass |
 | Drill: the data files pass the form gate (0134, Checks 1; #365) and the corpus gate (#385, Checks 1 to 9) | 0 problems | 0 | pass |
-| Drill: every cell row's (cell, sentence) is its data row's own cell or `ok` in the readings file, each with the hash of the Greek, English and Russian the pair ships with (#371) | 0 unchecked, 2 stale verdicts | 0 unchecked | pass |
+| Drill: every cell row's (cell, sentence) is its data row's own cell or `ok` in the readings file, each with the hash of the Greek, English and Russian the pair ships with (#371) | 0 unchecked, 3 stale verdicts | 0 unchecked | pass |
 | Drill: every cell spelt like its twin shows a sentence with an `ok` aspect line in the readings file (reason `aspect`, the hash of what the pair ships with; #390) | 0 unread of 581 | 0 unread | pass |
 
 ## Greek
@@ -324,16 +324,16 @@ The cells: every cell the conjugation drill can ask (`drill_cells.py`, a port of
 
 - The pool: 595 verbs: A1 196, A2 66, B1 333; 102 with passive forms only, 4 impersonal
 - Cells: 56,728; with a sentence: 27,241 (48.0%); sentences: 27,034, of them already word examples: 1,793, new: 25,241
-- Homographs: aspect-only cells (one sentence serves both) 321; cells with a spelling of another reading 4,285, of them with a sentence through that spelling (an `ok` verdict, or a data row written for the cell) 2,165, through another of their forms 295, waiting for a reading verdict 239; reading verdicts in `ell-readings.tsv`: ok 4,222, no 1,408
+- Homographs: aspect-only cells (one sentence serves both) 321; cells with a spelling of another reading 4,285, of them with a sentence through that spelling (an `ok` verdict, or a data row written for the cell) 2,165, through another of their forms 295, waiting for a reading verdict 239; reading verdicts in `ell-readings.tsv`: ok 4,223, no 1,408
 - Spellings in the cells of two verbs (43): έχει φερθεί, έχεις φερθεί, έχετε φερθεί, έχουμε φερθεί, έχουν φερθεί, έχω φερθεί, είχα φερθεί, είχαμε φερθεί, είχαν φερθεί, είχατε φερθεί, είχε φερθεί, είχες φερθεί, θα έχει φερθεί, θα έχεις φερθεί, θα έχετε φερθεί, θα έχουμε φερθεί, θα έχουν φερθεί, θα έχω φερθεί, θα φερθεί, θα φερθείς, θα φερθείτε, θα φερθούμε, θα φερθούν, θα φερθούνε, θα φερθώ, να φερθεί, να φερθείς, να φερθείτε, να φερθούμε, να φερθούν, να φερθούνε, να φερθώ, πέστε, πιέστε, φέρθηκα, φέρθηκαν, φέρθηκε, φέρθηκες, φερθήκαμε, φερθήκαν, φερθήκανε, φερθήκατε, φερθείτε.
 
 ### Data files (#365)
 
 - `ell.tsv`: wiktionary 351 rows, 351 in the pack, generated 23,205 rows, 21,415 in the pack; stale (cells the drill no longer asks, skipped): 2
-- `ell-readings.tsv`: 5,630 verdicts (ok 4,222, no 1,408); stale (no drill cell, or no candidate sentence): 176; stale (the sentence's text or a translation changed since the check, #371): 2; data rows whose own check was given on other texts: 0
+- `ell-readings.tsv`: 5,631 verdicts (ok 4,223, no 1,408); stale (no drill cell, or no candidate sentence): 176; stale (the sentence's text or a translation changed since the check, #371): 3; data rows whose own check was given on other texts: 0
 - `ell-skipped.tsv`: 5,042 cells, 4,979 in the gate's scope; of them with their own corpus row, which ships over the skip line (#385): 43; with a found sentence, left out: 11; stale: 63
 - The coverage gate's scope (Verbs up to B1, tenses up to B1 (2.1)): 31,769 cells; with a sentence 26,833, skipped 4,936, open 0
-- The data file's date (`libredict-drill-ell`'s version): 2026-11-30; Wiktionary: enwiktionary 2026-10-01
+- The data file's date (`libredict-drill-ell`'s version): 2026-12-09; Wiktionary: enwiktionary 2026-10-01
 - `ell-corpus.tsv` (#385): 1,839 rows, 1,838 in the pack; `ell-corpus-documents.tsv`: 1,009 documents ("Corpus sentences" below)
 
 ### By verb list and tense level
@@ -1269,9 +1269,10 @@ A cell's twin is the cell of the same verb, voice and person in the other aspect
 ### Stale verdicts (#371)
 
 - No drill cell, or no candidate sentence: 176
-- The sentence's text or a translation changed since the check, never used: 2
+- The sentence's text or a translation changed since the check, never used: 3
   - γνωρίζω\|imperativeSimple.passive\|2pl 2000023041 no (8466cdca6734bbee)
   - γνωρίζω\|subjunctiveSimple.passive\|1pl 2000022521 ok (841fa5423c51af9a)
+  - περιμένω\|subjunctiveContinuous.active\|3pl 2000000166 no (a9a00c66913ce5f3)
 - A data row's own check, given on other texts (the row edited since), never used: 0
 
 ### List words in the generated rows
@@ -1511,8 +1512,8 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | αναζητάω\|futureContinuous.passive\|1sg | yes | αναζητιέμαι has no everyday use; the passive lives only in the learned ad form αναζητείται/αναζητούνται |
 | αναζητάω\|futureContinuous.passive\|2pl | yes | αναζητιέστε has no everyday use |
 | αναζητάω\|futureContinuous.passive\|2sg | yes | αναζητιέσαι has no everyday use (passive only in ads, 3rd person present) |
-| αναζητάω\|futureContinuous.passive\|3pl | yes | the passive is only the present ad formula (αναζητούνται εθελοντές); θα αναζητιούνται is not said |
-| αναζητάω\|futureContinuous.passive\|3sg | yes | the passive is only the present ad formula (αναζητείται υπάλληλος); θα αναζητιέται is not said |
+| αναζητάω\|futureContinuous.passive\|3pl | yes | the passive lives in the present formula of notices (αναζητείται υπάλληλος); θα αναζητούνται is not everyday speech, Greeks say θα ψάχνουν |
+| αναζητάω\|futureContinuous.passive\|3sg | yes | the passive lives in the present formula of notices (αναζητείται υπάλληλος); θα αναζητείται is not everyday speech, Greeks say θα ψάχνουν |
 | αναζητάω\|imperativeContinuous.active\|2pl | yes | pattern Z: no natural standing plural order; a bare «αναζητάτε» reads as the present |
 | αναζητάω\|present.passive\|1pl | yes | no real use: a person is not "sought" in the first person; only the notice style αναζητείται / αναζητούνται is said |
 | αναζητάω\|present.passive\|1sg | yes | no real use: a person is not "sought" in the first person; only the notice style αναζητείται / αναζητούνται is said |
@@ -1522,8 +1523,8 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | αναζητάω\|subjunctiveContinuous.passive\|1sg | yes | αναζητιέμαι has no everyday use |
 | αναζητάω\|subjunctiveContinuous.passive\|2pl | yes | αναζητιέστε has no everyday use |
 | αναζητάω\|subjunctiveContinuous.passive\|2sg | yes | αναζητιέσαι has no everyday use |
-| αναζητάω\|subjunctiveContinuous.passive\|3pl | yes | the passive is only the learned present ad formula; να αναζητιούνται is not said |
-| αναζητάω\|subjunctiveContinuous.passive\|3sg | yes | the passive is only the learned present ad formula; να αναζητιέται is not said |
+| αναζητάω\|subjunctiveContinuous.passive\|3pl | yes | the passive lives in the present formula of notices (αναζητείται υπάλληλος); να αναζητούνται is not everyday speech, Greeks say να ψάχνουν |
+| αναζητάω\|subjunctiveContinuous.passive\|3sg | yes | the passive lives in the present formula of notices (αναζητείται υπάλληλος); να αναζητείται is not everyday speech, Greeks say να ψάχνουν |
 | ανακαινίζω\|futureContinuous.passive\|1pl | yes | ανακαινίζομαι has no use for a person |
 | ανακαινίζω\|futureContinuous.passive\|1sg | yes | ανακαινίζομαι has no use for a person |
 | ανακαινίζω\|futureContinuous.passive\|2pl | yes | ανακαινίζομαι has no use for a person |
@@ -6370,9 +6371,9 @@ Sentences and translations each tag kept out.
 
 | Table | Rows | sha256 of the rows in key order |
 |---|---|---|
-| `example_sentence` | 65,532 | `ca794e70fa5e28e907a538f28a3c4aae1c9f44cb39198aff4692b7472b13388f` |
-| `example_translation` | 119,019 | `94be3722a784f784de8e96310709ee2e68e70c15da71c4145f74388e4523deb5` |
-| `example_word` | 78,158 | `80c1bd296bc7fac76b6b4fa0653eb121c57e385d44039b93d625fbcf632e08f9` |
+| `example_sentence` | 65,532 | `1d2286b5cdce4e7647ab452d926f6b24a2de45433a8dc18872671815d3a1c78a` |
+| `example_translation` | 119,019 | `1f396450d9a6de2168456264084c0fb0bac6238fce9a7f406572f4dc15edcd60` |
+| `example_word` | 78,158 | `8485b9bf5fc772cfdc1d443592fb745f6732a8b62ac8baca350e74e5fba6f21d` |
 
 The word examples alone (the rows of word keys, their sentences and translations), which the drill rows leave unchanged (#364):
 
@@ -6386,16 +6387,16 @@ The drill rows (the cell rows, and the sentences and translations only they use,
 
 | Table | Rows | sha256 of the rows in key order |
 |---|---|---|
-| `example_sentence` | 25,241 | `c6b4042be87c95502eb5e1c064131d6f7c68983864525e413f03a2d4d3d81b79` |
-| `example_translation` | 49,083 | `7fd9c52156f74851d798289e17a97ca898432640e67fd308e5f59dfbff97e0c7` |
-| `example_word` | 27,241 | `a3611a18795116c4bd4a21469a70f4bac6658ab8bcd46dc0bf0719e228d359a8` |
+| `example_sentence` | 25,241 | `310277f80806b2c0680efa12f8fe2caac6247a5f8bdeb82d760a54c45b0ac221` |
+| `example_translation` | 49,083 | `d59d5af04970487876333b62fadd2031112f45aea1f0eea2b8a6d3bf5acdf351` |
+| `example_word` | 27,241 | `75e104c2a2d6c4ca4c128f5aec8b96dfbc989d28947bc05c555c9a99f121dbf7` |
 
 | Rows | `example_sentence` | `example_translation` | `example_word` | Installed | Download (xz) |
 |---|---|---|---|---|---|
-| all | 5,648,384 | 9,969,664 | 3,063,808 | 18,681,856 | 4,715,496 |
-| Greek (ell pack) | 3,985,408 | 5,529,600 | 2,195,456 | 11,710,464 | 2,443,624 |
+| all | 5,648,384 | 9,969,664 | 3,063,808 | 18,681,856 | 4,715,120 |
+| Greek (ell pack) | 3,985,408 | 5,529,600 | 2,195,456 | 11,710,464 | 2,444,080 |
 | English (eng-lists pack) | 1,662,976 | 4,435,968 | 876,544 | 6,975,488 | 2,335,908 |
 | Word examples (all files) | 2,629,632 | 5,271,552 | 1,454,080 | 9,355,264 | 2,960,560 |
-| Drill rows and the sentences only they use | 3,022,848 | 4,694,016 | 1,613,824 | 9,330,688 | 1,767,808 |
+| Drill rows and the sentences only they use | 3,022,848 | 4,694,016 | 1,613,824 | 9,330,688 | 1,763,824 |
 
 Bytes from `dbstat` on a VACUUMed file of the rows alone; the xz size is of that file (preset 6), an estimate of each pack's growth.

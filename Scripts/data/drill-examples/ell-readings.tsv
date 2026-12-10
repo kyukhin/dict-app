@@ -2144,6 +2144,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 κλέβω|aorist.active|3sg	2854947	051da4d3aea7b06a	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κλέβω|aorist.passive|3pl	11225511	8c10d5a86b9785b2	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κλέβω|aorist.passive|3sg	7798618	5d2cd8c501ccfccb	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κλέβω|aorist.passive|3sg	12057991	e2172d5cf4a39664	ok	claude-opus-5-5 2026-12-09	Tatoeba check
 κλέβω|perfect.passive|3sg	5541207	845c3bb57f7055f5	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κλέβω|present.active|3sg	8236360	6d0da47772c67f87	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: Tom is stealing, a crime.
 κλέβω|present.active|3sg	8236361	6fab03eae51014d7	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: a crime, Tom is stealing.

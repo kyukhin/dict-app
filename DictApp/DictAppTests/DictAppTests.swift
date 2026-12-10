@@ -13029,6 +13029,92 @@ final class WordFormsLookupTests: XCTestCase {
         XCTAssertEqual(verb.forms(ConjugationFacet(.present, .active), .firstSingular), ["πηγαίνω", "πάω"])
     }
 
+    /// #388 (0136, "The everyday form first"): in the 37 cells of the table
+    /// the everyday form comes first, and each cell still holds every form it
+    /// held, the old first one included (the 44 `first` rows of
+    /// `Scripts/data/forms-fixes.tsv`). πετιέμαι's present cells, in πετάω's
+    /// table, keep their order. The drill follows: `DrillVerb.make` asks the
+    /// first form, and the prompt cites παρακαλώ and ερευνώ.
+    func testEverydayFormFirst() throws {
+        let after: [(String, String, [String])] = [
+            ("ακούω", "active imperative imperfective second-person singular", ["άκου", "άκουγε"]),
+            ("σηκώνω", "imperative passive perfective second-person singular", ["σήκω", "σηκώσου"]),
+            ("ελπίζω", "active first-person imperfect imperfective indicative singular", ["ήλπιζα", "έλπιζα"]),
+            ("ελπίζω", "active imperfect imperfective indicative second-person singular", ["ήλπιζες", "έλπιζες"]),
+            ("ελπίζω", "active imperfect imperfective indicative singular third-person", ["ήλπιζε", "έλπιζε"]),
+            ("ελπίζω", "active imperfect imperfective indicative plural third-person",
+             ["ήλπιζαν", "έλπιζαν", "ελπίζαν", "ελπίζανε"]),
+            ("ελπίζω", "active first-person indicative past perfective singular", ["ήλπισα", "έλπισα"]),
+            ("ελπίζω", "active indicative past perfective second-person singular", ["ήλπισες", "έλπισες"]),
+            ("ελπίζω", "active indicative past perfective singular third-person", ["ήλπισε", "έλπισε"]),
+            ("ελπίζω", "active indicative past perfective plural third-person",
+             ["ήλπισαν", "έλπισαν", "ελπίσαν", "ελπίσανε"]),
+            ("κλέβω", "dependent first-person indicative passive perfective singular", ["κλαπώ", "κλεφτώ"]),
+            ("κλέβω", "dependent indicative passive perfective second-person singular", ["κλαπείς", "κλεφτείς"]),
+            ("κλέβω", "dependent indicative passive perfective singular third-person", ["κλαπεί", "κλεφτεί"]),
+            ("κλέβω", "dependent first-person indicative passive perfective plural", ["κλαπούμε", "κλεφτούμε"]),
+            ("κλέβω", "dependent indicative passive perfective plural second-person", ["κλαπείτε", "κλεφτείτε"]),
+            ("κλέβω", "dependent indicative passive perfective plural third-person",
+             ["κλαπούν", "κλαπούνε", "κλεφτούν", "κλεφτούνε"]),
+            ("κλέβω", "first-person indicative passive past perfective singular", ["κλάπηκα", "κλέφτηκα"]),
+            ("κλέβω", "indicative passive past perfective second-person singular", ["κλάπηκες", "κλέφτηκες"]),
+            ("κλέβω", "indicative passive past perfective singular third-person", ["κλάπηκε", "κλέφτηκε"]),
+            ("κλέβω", "first-person indicative passive past perfective plural", ["κλαπήκαμε", "κλεφτήκαμε"]),
+            ("κλέβω", "indicative passive past perfective plural second-person", ["κλαπήκατε", "κλεφτήκατε"]),
+            ("κλέβω", "indicative passive past perfective plural third-person",
+             ["κλάπηκαν", "κλαπήκαν", "κλαπήκανε", "κλέφτηκαν", "κλεφτήκαν", "κλεφτήκανε"]),
+            ("κλέβω", "imperative passive perfective plural second-person", ["κλαπείτε", "κλεφτείτε"]),
+            ("κλέβω", "infinitive-aorist passive", ["κλαπεί", "κλεφτεί"]),
+            ("αναζητάω", "imperfective indicative passive present singular third-person", ["αναζητείται", "αναζητιέται"]),
+            ("αναζητάω", "imperfective indicative passive plural present third-person", ["αναζητούνται", "αναζητιούνται"]),
+            ("παρακαλώ", "active first-person imperfective indicative present singular", ["παρακαλώ", "παρακαλάω"]),
+            ("παρακαλώ", "active first-person imperfective indicative plural present", ["παρακαλούμε", "παρακαλάμε"]),
+            ("παρακαλώ", "active imperfective indicative plural present third-person",
+             ["παρακαλούν", "παρακαλούνε", "παρακαλάνε", "παρακαλάν"]),
+            ("ερευνάω", "active first-person imperfective indicative present singular", ["ερευνώ", "ερευνάω"]),
+            ("ερευνάω", "active imperfective indicative present singular third-person", ["ερευνά", "ερευνάει"]),
+            ("ερευνάω", "active first-person imperfective indicative plural present", ["ερευνούμε", "ερευνάμε"]),
+            ("ερευνάω", "active imperfective indicative plural present third-person",
+             ["ερευνούν", "ερευνούνε", "ερευνάνε", "ερευνάν"]),
+            ("απογοητεύω", "first-person indicative passive past perfective singular", ["απογοητεύτηκα", "απογοητεύθηκα"]),
+            ("απογοητεύω", "indicative passive past perfective second-person singular",
+             ["απογοητεύτηκες", "απογοητεύθηκες"]),
+            ("απογοητεύω", "indicative passive past perfective singular third-person", ["απογοητεύτηκε", "απογοητεύθηκε"]),
+            ("απογοητεύω", "indicative passive past perfective plural third-person",
+             ["απογοητεύτηκαν", "απογοητευτήκαν", "απογοητευτήκανε", "απογοητεύθηκαν", "απογοητευθήκαν", "απογοητευθήκανε"]),
+        ]
+        XCTAssertEqual(after.count, 37)
+        var tables: [String: [ParadigmCell]] = [:]
+        for (lemma, tags, forms) in after {
+            if tables[lemma] == nil { tables[lemma] = try verbCells(lemma) }
+            XCTAssertEqual(self.forms(tables[lemma] ?? [], tags), forms, "\(lemma): \(tags)")
+        }
+        let petao = try verbCells("πετάω")
+        let flying: [(String, [String])] = [
+            ("first-person imperfective indicative passive present singular", ["πετιέμαι", "πετάγομαι"]),
+            ("imperfective indicative passive present second-person singular", ["πετιέσαι", "πετάγεσαι"]),
+            ("imperfective indicative passive present singular third-person", ["πετιέται", "πετάγεται"]),
+            ("first-person imperfective indicative passive plural present", ["πετιόμαστε", "πεταγόμαστε"]),
+            ("imperfective indicative passive plural present second-person",
+             ["πετιέστε", "πετιόσαστε", "πετάγεστε", "πεταγόσαστε"]),
+            ("imperfective indicative passive plural present third-person", ["πετιούνται", "πετιόνται", "πετάγονται"]),
+        ]
+        for (tags, forms) in flying {
+            XCTAssertEqual(self.forms(petao, tags), forms, "πετιέμαι keeps its order: \(tags)")
+        }
+        let akouo = try drillVerb("ακούω", try verbCells("ακούω"))
+        XCTAssertEqual(akouo.forms(ConjugationFacet(.imperativeContinuous, .active), .secondSingular).first, "άκου")
+        let elpizo = try drillVerb("ελπίζω", tables["ελπίζω"] ?? [])
+        XCTAssertEqual(elpizo.forms(ConjugationFacet(.aorist, .active), .firstSingular).first, "ήλπισα")
+        let klevo = try drillVerb("κλέβω", tables["κλέβω"] ?? [])
+        XCTAssertEqual(klevo.forms(ConjugationFacet(.future, .passive), .firstSingular).first, "θα κλαπώ")
+        let parakalo = try drillVerb("παρακαλώ", tables["παρακαλώ"] ?? [])
+        XCTAssertEqual(parakalo.forms(ConjugationFacet(.futureContinuous, .active), .firstPlural).first,
+                       "θα παρακαλούμε")
+        XCTAssertEqual(parakalo.citation, "παρακαλώ")
+        XCTAssertEqual(try drillVerb("ερευνάω", tables["ερευνάω"] ?? []).citation, "ερευνώ")
+    }
+
     // MARK: #378: verb tables fixed by hand (0136, "Three tables", "More tables")
 
     /// A verb's cells in the pack, in table order.
@@ -20695,6 +20781,26 @@ final class WordListDataTests: XCTestCase {
             "λησμονιέμαι": "to forget; to be forgotten",
             "κυνηγάω": "to chase, to hunt",
             "σβήνω": "to erase; to switch off, to put out (a fire)",
+        ])
+        XCTAssertEqual(file.counts, [1_507, 749, 2_486])
+    }
+
+    /// #388 (kyukhin, 2026-12-09, the reviewer's edits): παρακαλώ and
+    /// σχεδιάζω have the glosses of 0130's "Two more verb glosses" in the
+    /// Greek pack; "(Σε/Σας) παρακαλώ!" keeps its own, and the counts stay
+    /// 1,507, 749 and 2,486.
+    func testTwoMoreVerbGlosses() throws {
+        let file = try BundledDictionary(url: try PackFixtures.file(.ell)).read { db in
+            (glosses: try GRDB.Row.fetchAll(db, sql: """
+                SELECT term, translation FROM wordlist_item
+                WHERE series = 'ky-ell' AND term IN ('παρακαλώ', 'σχεδιάζω', '(Σε/Σας) παρακαλώ!')
+                """).map { ($0["term"] as String, $0["translation"] as String) },
+             counts: try Int.fetchAll(db, sql: "SELECT word_count FROM wordlist WHERE series = 'ky-ell' ORDER BY level_ord"))
+        }
+        XCTAssertEqual(Dictionary(uniqueKeysWithValues: file.glosses), [
+            "παρακαλώ": "to ask, to beg; please",
+            "σχεδιάζω": "to plan; to draw, to design",
+            "(Σε/Σας) παρακαλώ!": "Please!",
         ])
         XCTAssertEqual(file.counts, [1_507, 749, 2_486])
     }
@@ -29082,6 +29188,59 @@ final class DrillExampleDataTests: XCTestCase {
         let row = try XCTUnwrap(try cellRows().first { $0.key == "υπογράφω|aorist.active|2sg" })
         XCTAssertGreaterThanOrEqual(row.sentenceID, 2_000_000_000, "a generated sentence: \(row.text)")
         XCTAssertEqual(row.span?.precomposedStringWithCanonicalMapping.lowercased(), "υπέγραψες", row.text)
+    }
+
+    /// #388 (0134, "The table-order cells"; 0136, "The everyday form
+    /// first"): the 21 cells whose generated sentence changed one word show
+    /// that row, and its highlight is the cell's new first form, so the drill
+    /// asks it (#389). The 4 skip lines of αναζητάω's continuous passive
+    /// αυτός and αυτοί carry the reviewer's reason and `checked_by`.
+    @MainActor
+    func testTableOrderCellsShowTheFirstForm() async throws {
+        let rows: [(String, Int64)] = [
+            ("ελπίζω|aorist.active|1sg", 2_000_003_027), ("ελπίζω|aorist.active|2sg", 2_000_003_028),
+            ("ελπίζω|aorist.active|3sg", 2_000_003_029), ("ελπίζω|imperfect.active|2sg", 2_000_014_198),
+            ("ελπίζω|imperfect.active|3pl", 2_000_014_201), ("παρακαλώ|present.active|3pl", 2_000_000_166),
+            ("παρακαλώ|subjunctiveContinuous.active|3pl", 2_000_017_104),
+            ("παρακαλώ|futureContinuous.active|1pl", 2_000_022_691),
+            ("παρακαλώ|futureContinuous.active|3pl", 2_000_022_693),
+            ("παρακαλώ|subjunctiveContinuous.active|1pl", 2_000_022_696),
+            ("παρακαλώ|futureContinuous.active|1sg", 2_000_017_098),
+            ("παρακαλώ|subjunctiveContinuous.active|1sg", 2_000_017_100),
+            ("ερευνάω|futureContinuous.active|3sg", 2_000_020_557),
+            ("ερευνάω|futureContinuous.active|3pl", 2_000_020_560),
+            ("ερευνάω|subjunctiveContinuous.active|3sg", 2_000_020_563),
+            ("ερευνάω|subjunctiveContinuous.active|3pl", 2_000_020_565),
+            ("ερευνάω|futureContinuous.active|1sg", 2_000_020_555),
+            ("ερευνάω|subjunctiveContinuous.active|1sg", 2_000_020_561),
+            ("ερευνάω|present.active|1pl", 2_000_006_569),
+            ("ερευνάω|futureContinuous.active|1pl", 2_000_020_558),
+            ("ερευνάω|subjunctiveContinuous.active|1pl", 2_000_021_750),
+        ]
+        XCTAssertEqual(rows.count, 21)
+        let cells = try await drillCells()
+        let shown = Dictionary(uniqueKeysWithValues: try cellRows().map { ($0.key, $0) })
+        let data = Dictionary(uniqueKeysWithValues: try Self.dataRows("ell.tsv").map { ($0["id"] ?? "", $0) })
+        for (key, id) in rows {
+            let first = try XCTUnwrap(cells[key]?.first, "\(key) is a drill cell")
+            let row = try XCTUnwrap(shown[key], "\(key) shows a sentence")
+            XCTAssertEqual(row.sentenceID, id, "\(key) shows its own row: \(row.text)")
+            XCTAssertTrue(Self.holds(Self.words(row.span ?? ""), first),
+                          "\(key): «\(row.span ?? "")» of «\(row.text)» is the first form \(first)")
+            let line = try XCTUnwrap(data[String(id)], "\(id) in ell.tsv")
+            XCTAssertEqual(line["text"], row.text, "\(id): the pack ships the row's text")
+            XCTAssertEqual(line["checked_by"], "Claude's read in a separate session, accepted by kyukhin 2026-12-09")
+        }
+        let skips = try Self.dataRows("ell-skipped.tsv").filter {
+            ($0["cell"] ?? "").hasPrefix("αναζητάω|") && ($0["cell"] ?? "").contains("Continuous.passive|3")
+        }
+        XCTAssertEqual(skips.count, 4, "the continuous future and subjunctive passive, αυτός and αυτοί")
+        for line in skips {
+            XCTAssertTrue((line["reason"] ?? "").hasPrefix("the passive lives in the present formula of notices"),
+                          "\(line)")
+            XCTAssertEqual(line["checked_by"], "Claude's read in a separate session, accepted by kyukhin 2026-12-09")
+            XCTAssertNil(shown[line["cell"] ?? ""], "\(line["cell"] ?? "") stays skipped")
+        }
     }
 
     /// #390 (0134, "The choice in a twin cell"): in a cell spelt like its

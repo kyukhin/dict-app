@@ -70,8 +70,11 @@ Written by `Scripts/build_forms.py` on every build of the forms step ([0136-word
 - παρά in the table of παράς (noun)
 - παρά → παράς (noun, form_of)
 
-### Table fixes (262, all; `Scripts/data/forms-fixes.tsv`)
+### Table fixes (306, all; `Scripts/data/forms-fixes.tsv`)
 
+- άκουγε → άκου (first) in the table of ακούω: active imperative imperfective second-person singular
+- αναζητιέται → αναζητείται (first) in the table of αναζητάω: imperfective indicative passive present singular third-person
+- αναζητιούνται → αναζητούνται (first) in the table of αναζητάω: imperfective indicative passive plural present third-person
 - ανέκραξε (drop) in the table of ανακράζω: active imperative perfective second-person singular
 - ανέκραζε (drop) in the table of ανακράζω: active imperative imperfective second-person singular
 - ανέκτησε (drop) in the table of ανακτώ: active imperative perfective second-person singular
@@ -99,6 +102,12 @@ Written by `Scripts/build_forms.py` on every build of the forms step ([0136-word
 - απελπισόσασταν → απελπιζόσασταν (replace) in the table of απελπίζω: imperfect imperfective indicative passive plural second-person
 - απελπισόσαστε → απελπιζόσαστε (replace) in the table of απελπίζω: imperfect imperfective indicative informal passive plural second-person
 - απελπισόντουσαν → απελπιζόντουσαν (replace) in the table of απελπίζω: imperfect imperfective indicative informal passive plural third-person
+- απογοητεύθηκα → απογοητεύτηκα (first) in the table of απογοητεύω: first-person indicative passive past perfective singular
+- απογοητεύθηκες → απογοητεύτηκες (first) in the table of απογοητεύω: indicative passive past perfective second-person singular
+- απογοητεύθηκε → απογοητεύτηκε (first) in the table of απογοητεύω: indicative passive past perfective singular third-person
+- απογοητεύθηκαν → απογοητεύτηκαν (first) in the table of απογοητεύω: indicative passive past perfective plural third-person
+- απογοητεύθηκαν → απογοητευτήκαν (first) in the table of απογοητεύω: indicative passive past perfective plural third-person
+- απογοητεύθηκαν → απογοητευτήκανε (first) in the table of απογοητεύω: indicative passive past perfective plural third-person
 - απεκόμισε (drop) in the table of αποκομίζω: active imperative perfective second-person singular
 - αποσυνέδεσε (drop) in the table of αποσυνδέω: active imperative perfective second-person singular
 - απέτυχε (drop) in the table of αποτυγχάνω: active imperative perfective second-person singular
@@ -137,6 +146,14 @@ Written by `Scripts/build_forms.py` on every build of the forms step ([0136-word
 - διέφερε (drop) in the table of διαφέρω: active imperative imperfective second-person singular
 - ελάφρυνε (drop) in the table of ελαφραίνω: active imperative imperfective second-person singular
 - ήλπισε (drop) in the table of ελπίζω: active imperative perfective second-person singular
+- έλπιζα → ήλπιζα (first) in the table of ελπίζω: active first-person imperfect imperfective indicative singular
+- έλπιζες → ήλπιζες (first) in the table of ελπίζω: active imperfect imperfective indicative second-person singular
+- έλπιζε → ήλπιζε (first) in the table of ελπίζω: active imperfect imperfective indicative singular third-person
+- έλπιζαν → ήλπιζαν (first) in the table of ελπίζω: active imperfect imperfective indicative plural third-person
+- έλπισα → ήλπισα (first) in the table of ελπίζω: active first-person indicative past perfective singular
+- έλπισες → ήλπισες (first) in the table of ελπίζω: active indicative past perfective second-person singular
+- έλπισε → ήλπισε (first) in the table of ελπίζω: active indicative past perfective singular third-person
+- έλπισαν → ήλπισαν (first) in the table of ελπίζω: active indicative past perfective plural third-person
 - εμφανστήκαν → εμφανιστήκαν (replace) in the table of εμφανίζω: indicative passive past perfective plural third-person
 - εμφανστήκανε → εμφανιστήκανε (replace) in the table of εμφανίζω: indicative passive past perfective plural third-person
 - επαναπροώθησε (keep) in the table of επαναπροωθώ: active imperative perfective second-person singular
@@ -158,6 +175,11 @@ Written by `Scripts/build_forms.py` on every build of the forms step ([0136-word
 - επιμείναν (add) in the table of επιμένω: active indicative past perfective plural third-person
 - επιμείνανε (add) in the table of επιμένω: active indicative past perfective plural third-person
 - επιμένουσα → επιμένοντας (replace) in the table of επιμένω: active indeclinable participle present
+- ερευνάω → ερευνώ (first) in the table of ερευνάω: active first-person imperfective indicative present singular
+- ερευνάει → ερευνά (first) in the table of ερευνάω: active imperfective indicative present singular third-person
+- ερευνάμε → ερευνούμε (first) in the table of ερευνάω: active first-person imperfective indicative plural present
+- ερευνάνε → ερευνούν (first) in the table of ερευνάω: active imperfective indicative plural present third-person
+- ερευνάνε → ερευνούνε (first) in the table of ερευνάω: active imperfective indicative plural present third-person
 - θυμήζω → θυμίζω (replace) in the table of θυμίζω: active first-person imperfective indicative present singular
 - θυμήζεις → θυμίζεις (replace) in the table of θυμίζω: active imperfective indicative present second-person singular
 - θυμήζει → θυμίζει (replace) in the table of θυμίζω: active imperfective indicative present singular third-person
@@ -175,6 +197,23 @@ Written by `Scripts/build_forms.py` on every build of the forms step ([0136-word
 - καίγετε → καίτε (replace) in the table of καίω: active imperative imperfective plural second-person
 - καρτέρησε (keep) in the table of καρτερώ: active imperative perfective second-person singular
 - καρτέραγε (drop) in the table of καρτερώ: active imperative imperfective second-person singular
+- κλεφτώ → κλαπώ (first) in the table of κλέβω: dependent first-person indicative passive perfective singular
+- κλεφτείς → κλαπείς (first) in the table of κλέβω: dependent indicative passive perfective second-person singular
+- κλεφτεί → κλαπεί (first) in the table of κλέβω: dependent indicative passive perfective singular third-person
+- κλεφτούμε → κλαπούμε (first) in the table of κλέβω: dependent first-person indicative passive perfective plural
+- κλεφτείτε → κλαπείτε (first) in the table of κλέβω: dependent indicative passive perfective plural second-person
+- κλεφτούν → κλαπούν (first) in the table of κλέβω: dependent indicative passive perfective plural third-person
+- κλεφτούν → κλαπούνε (first) in the table of κλέβω: dependent indicative passive perfective plural third-person
+- κλέφτηκα → κλάπηκα (first) in the table of κλέβω: first-person indicative passive past perfective singular
+- κλέφτηκες → κλάπηκες (first) in the table of κλέβω: indicative passive past perfective second-person singular
+- κλέφτηκε → κλάπηκε (first) in the table of κλέβω: indicative passive past perfective singular third-person
+- κλεφτήκαμε → κλαπήκαμε (first) in the table of κλέβω: first-person indicative passive past perfective plural
+- κλεφτήκατε → κλαπήκατε (first) in the table of κλέβω: indicative passive past perfective plural second-person
+- κλέφτηκαν → κλάπηκαν (first) in the table of κλέβω: indicative passive past perfective plural third-person
+- κλέφτηκαν → κλαπήκαν (first) in the table of κλέβω: indicative passive past perfective plural third-person
+- κλέφτηκαν → κλαπήκανε (first) in the table of κλέβω: indicative passive past perfective plural third-person
+- κλεφτείτε → κλαπείτε (first) in the table of κλέβω: imperative passive perfective plural second-person
+- κλεφτεί → κλαπεί (first) in the table of κλέβω: infinitive-aorist passive
 - κλίντε → κλίνετε (first) in the table of κλίνω: active imperative perfective plural second-person
 - μαλώσε → μάλωσε (replace) in the table of μαλώνω: active imperative perfective second-person singular
 - μαλώνε → μάλωνε (replace) in the table of μαλώνω: active imperative imperfective second-person singular
@@ -186,6 +225,10 @@ Written by `Scripts/build_forms.py` on every build of the forms step ([0136-word
 - παρήγαγε (drop) in the table of παράγω: active imperative perfective second-person singular
 - παρήγε (drop) in the table of παράγω: active imperative imperfective second-person singular
 - παραγάγτε → παραγάγετε (replace) in the table of παράγω: active imperative perfective plural second-person
+- παρακαλάω → παρακαλώ (first) in the table of παρακαλώ: active first-person imperfective indicative present singular
+- παρακαλάμε → παρακαλούμε (first) in the table of παρακαλώ: active first-person imperfective indicative plural present
+- παρακαλάνε → παρακαλούν (first) in the table of παρακαλώ: active imperfective indicative plural present third-person
+- παρακαλάνε → παρακαλούνε (first) in the table of παρακαλώ: active imperfective indicative plural present third-person
 - παράτησε → παράτα (first) in the table of παρατάω: active imperative perfective second-person singular
 - παρέτεινε (drop) in the table of παρατείνω: active imperative perfective second-person singular
 - παρέτεινε (drop) in the table of παρατείνω: active imperative imperfective second-person singular
@@ -282,6 +325,7 @@ Written by `Scripts/build_forms.py` on every build of the forms step ([0136-word
 - σερβίρετε (keep) in the table of σερβίρω: active imperfective indicative plural present second-person
 - σερβίρουν (keep) in the table of σερβίρω: active imperfective indicative plural present third-person
 - σερβίρουνε (keep) in the table of σερβίρω: active imperfective indicative plural present third-person
+- σηκώσου → σήκω (first) in the table of σηκώνω: imperative passive perfective second-person singular
 - έσπευσε (drop) in the table of σπεύδω: active imperative perfective second-person singular
 - έσπευδε (drop) in the table of σπεύδω: active imperative imperfective second-person singular
 - σταμάτησε → σταμάτα (first) in the table of σταματάω: active imperative perfective second-person singular
@@ -410,7 +454,7 @@ The aspect flag and the row of `forms-fixes.tsv` that reviewed it: θα / να +
 | Top-5,000 findable | 89.2% | ≥ 87% | pass |
 | Stoplisted forms mapping to a verb | 0 | 0 | pass |
 | Forms tables | 24.3 MB | ≤ 25 MB | pass |
-| Table fixes (forms-fixes.tsv) that apply: the wrong form in its cell of the subset; an `add`'s verb with a table, its cell without the form (#378); a `keep` on a flag; a `present-only` on the aspect flag | 262 of 262 | all | pass |
+| Table fixes (forms-fixes.tsv) that apply: the wrong form in its cell of the subset; an `add`'s verb with a table, its cell without the form (#378); a `keep` on a flag; a `present-only` on the aspect flag | 306 of 306 | all | pass |
 | Imperative cells spelt like a past form (#362) with a drop or keep row | 38 of 38 | all | pass |
 | Present forms spelt like the dependent beside another present form (#390) with a present-only or keep row | 14 of 14 | all | pass |
 
@@ -434,7 +478,7 @@ The aspect flag and the row of `forms-fixes.tsv` that reviewed it: θα / να +
 |---|---|---|---|
 | `lemma` | 27,352 | 3,170,304 | `e57399c4ea3ee798431d4fcfff0333a16314ed4a7f39fd1c791df0213f55e963` |
 | `tagset` | 981 | 106,496 | `58c2165adf614389fbf7981d52d5acf4ef47dd7cdea8bc7cc718a21fcdf1b1ec` |
-| `paradigm` | 390,621 | 12,967,936 | `2908be688fcc632ec209047beaa0f23ba65141f795f17b4a8f0c8bf3f737d38f` |
+| `paradigm` | 390,621 | 12,967,936 | `c587745541a4374bf7cfae50dbfd695072dda09ec56d7adc15b1479aaee41dce` |
 | `form_lookup` | 247,484 | 7,806,976 | `6ec1994213bc7fc656ed086751fe6cf6332c9aa0801bcb70bfcfb2665cff8a68` |
 | `form_link` | 8,993 | 249,856 | `1731aa15873488b41f2572d27f7291e9a6e1afed6d5e2d2f82a8336f036b5c8d` |
 | total | | 24,301,568 | |

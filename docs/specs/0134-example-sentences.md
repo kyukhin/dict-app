@@ -1,6 +1,6 @@
 # Example sentences
 
-> Status: Implemented (approved by kyukhin on 2026-11-04); the drill examples (#364, #365) approved by kyukhin on 2026-11-22; the B1 drill examples (#371) approved by kyukhin on 2026-11-25, its size budget set after the pilot; the asked form (#389) approved by kyukhin on 2026-11-29; the simple and continuous cells spelt alike (#390, with #389's data task) approved by kyukhin on 2026-11-29; the corpus sentences (#385) approved by kyukhin on 2026-11-28, and their review round (the replacement rule, a passive's own sense, a second sample) approved by kyukhin on 2026-11-30, and the Definition examples in the learned language (#417) approved by kyukhin on 2026-12-06 · Epic: #134 · Tickets: #177, #178, #339, #364, #365, #362, #378, #371, #389, #390, #385, #395, #417 · Updated: 2026-12-06
+> Status: Implemented (approved by kyukhin on 2026-11-04); the drill examples (#364, #365) approved by kyukhin on 2026-11-22; the B1 drill examples (#371) approved by kyukhin on 2026-11-25, its size budget set after the pilot; the asked form (#389) approved by kyukhin on 2026-11-29; the simple and continuous cells spelt alike (#390, with #389's data task) approved by kyukhin on 2026-11-29; the corpus sentences (#385) approved by kyukhin on 2026-11-28, and their review round (the replacement rule, a passive's own sense, a second sample) approved by kyukhin on 2026-11-30, and the Definition examples in the learned language (#417) approved by kyukhin on 2026-12-06, and the passive skips read again and the table-order cells (#388) approved by kyukhin on 2026-12-09, with the reviewer's edits · Epic: #134 · Tickets: #177, #178, #339, #364, #365, #362, #378, #371, #389, #390, #385, #395, #417, #388 · Updated: 2026-12-09
 
 Read [0000-overview.md](0000-overview.md), [0129-dictionary-file.md](0129-dictionary-file.md) and [0136-word-forms.md](0136-word-forms.md) first, then the approved specs this epic builds on, still in open PRs: 0237 (downloads: the English bundle and the language packs), 0130 (word lists: `WordKey`) and 0131 (learning). Numbers marked "measured" come from a prototype of the pipeline, run on 2026-11-04 against the Tatoeba export of 2026-10-31 (pinned below) and the dictionary file of master `e9997dd` (151,674,880 bytes, sha256 `24a1494d…`), Python 3.14.0, SQLite 3.51.2.
 
@@ -203,6 +203,17 @@ After #371, 21,816 of the 25,426 cells of the B1/B1 scope that have a sentence s
   - in the B1/B1 cells that have a sentence, the share written by people goes from 14.2% to 23.2%;
   - the cells with a sentence go from 25,426 to 27,008: 45 skipped cells take a corpus sentence, and 1,537 a re-read one.
 
+### Passive skips read again (#388, approved by kyukhin on 2026-12-09, with the reviewer's edits)
+
+- **More cells with a sentence.** A passive form can show in its real everyday sense when the list's gloss does not name that sense. This is kyukhin's rule of 2026-11-28, approved on 2026-11-30 ("A passive in its own everyday sense", Design). Writers skipped such cells before the rule. #388 reads those skip lines again.
+- **An example from the skip file.** The gloss of ασφαλίζω is "to secure". Its passive ασφαλίζομαι means "get insured", and a skip line says so.
+- **The translation shows the sense that the Greek has.** The drill's prompt still shows the list gloss (0132).
+- **No slang ships.** A cell whose passive is slang, or has no real use, stays without a sentence. Its skip line says what Greek says instead.
+- **Which lines.** The re-read takes the skip lines whose reason rests on the list gloss. That is about 650 to 900 of the 5,042 lines (Design, "Passive skips read again"). The issue's "about 490" came from a simpler search, which finds 495 lines today.
+- **Expected result.** About 200 to 350 more cells of the B1/B1 scope show a sentence. The app does not change.
+- **The table order** (0136, "The everyday form first (#388)"). In the cells of the issue's table and in three more cells, the table and the drill show the everyday form first: άκου before άκουγε. In 21 of these cells, the sentence changes one word, so it shows that form (Open question 37).
+- **Two glosses** (0130, "Two more verb glosses (#388)"). παρακαλώ reads `to ask, to beg; please`, and σχεδιάζω reads `to plan; to draw, to design`.
+
 ### Decisions
 
 - 2026-10-22 (kyukhin, #134): example sentences ship in 2.0.0. Acceptance: at least 85% of the top-500 Greek verbs show 3+ examples; each example has a translation, the highlighted form and its author; a Russian translation with the Russian UI when Tatoeba has one; offensive sentences filtered out; added size ≤ 10 MB; Tatoeba (CC BY 2.0 FR) credited.
@@ -288,8 +299,23 @@ After #371, 21,816 of the 25,426 cells of the B1/B1 scope that have a sentence s
   - a textbook task line is a place to look, not a reason to send a row back (A4 and A44 stayed). The re-check's 121 backs for task lines are judged again.
 - 2026-11-29 (kyukhin, #390): every form in both the simple and the continuous cell of one verb and person is judged under the aspect rule, and the table or the pair is fixed; πηγαίνω's eight Tatoeba pairs with θα πάω, να πάτε, να πάνε are `no` and their cells take checked sentences with πηγαίνω. The same PR carries #389's data task: υπογράφω's aorist εσύ takes a sentence with υπέγραψες instead of Tatoeba's «Υπόγραψες το συμβόλαιο;» (one pack, not two). It is backported to release/2.0 after the merge.
 - 2026-11-29 (kyukhin, #390, Open questions 19 to 24, with Claude's reviewer's read in a separate session, which kyukhin accepted): the checker's verdicts stand, with ακούω's and γελάω's continuous imperative εσύ rejected too and the reviewer's sentence for περιμένω's continuous future αυτοί; the reviewer also read the 89 imperfect cells spelt like their aorist (all right) and the 27 cells whose master sentence the checker had not read (all right). Every aspect verdict is recorded, `ok` too (reason `aspect`), and the build fails when a cell spelt like its twin shows a sentence without one. In such a cell a checked row written for it comes before Tatoeba, so no reading round. The 6 generated rows take a `no` for their own cell. On release/2.0, master's 93 `no` verdicts on overlap cells are carried, with no unread pair shipping, and the twin rule goes there too; χωράω's noun sentences are fixed there only if 2.0's skip list can empty those cells.
+- 2026-11-28 and 2026-11-29 (kyukhin, issue #388, milestone v2.1.0). A re-read takes the skip lines that cite a sense outside the list gloss, with the passive rule. A second checker pass follows, then a sample for kyukhin, then a new Greek pack. The issue's table puts the everyday form first in the cells of eight verbs. πετιέμαι changes only if its gloss is "jump up, butt in". Acceptance:
+  - A writer judges every such skip again. A kept skip names what Greek says instead.
+  - No slang ships.
+  - The rule and the counts are in 0134.
 - 2026-12-05 (kyukhin, #417): on a Definition screen the examples are in the language that the user learns. Each example has its translation in the UI language under it, smaller. Example: with Greek learned and an English UI, wait (an English headword of En–El) shows Greek sentences with περιμένω highlighted and English under them. Not in the UI language.
 - 2026-12-06 (kyukhin, #417, Open questions 33 to 35, as recommended): kyukhin approved the spec. An English headword shows the examples of its translations, kept when their translation holds the headword. #417 changes no data. With no sentence in the learned language, the screen shows no Examples section. The translation line is smaller everywhere, in learning's sheet too.
+- 2026-12-09 (kyukhin, #388, on the reviewer's read of this spec, Claude's read in a separate session, accepted by kyukhin). Approved, with the reviewer's edits:
+  - PR A, the table order, goes into 2.1.0. PR B, the re-read, starts in parallel, with the cutoff 2026-12-16 (Open question 36).
+  - PR A gains three cells: παρακαλώ's present εγώ, and ερευνάω's present εγώ and εμείς (0136).
+  - 21 generated sentences show the old first form. Each changes one word, as the reviewer wrote it, and its translations stay (Open question 37).
+  - The four αναζητάω skips stay, with a new reason. No writer or checker reads them.
+  - PR A's pack cut also changes the glosses of παρακαλώ and σχεδιάζω (0130). The return of corpus row 3000002254 waits for 2.2.0 (Open question 39).
+  - The active lines stay out (Open question 38). No ticket follows until #388's sample shows that rows in a passive's own sense read well.
+  - PR B's writer gets #395's lessons and the verb's passive rows that ship.
+  - A bodily function joins the slang rule. A new rule keeps the skip when a Greek adult hears the slang or sexual sense first (Open question 40).
+  - Each sample row shows its gloss and its sense. A list of one line per verb goes with the sample. A bad sense sends all new rows of its verb back to skips.
+  - When the second pass skips more than 30% of the rows, the round draws no sample and reports.
 
 Design choices of this spec, for review:
 - Greek examples ship in the Greek pack, English examples in the English lists pack; the bundle gains only empty tables.
@@ -319,6 +345,12 @@ Design choices of this spec, for review:
   - An English headword of En–El shows the examples of its Greek translations. It keeps only those whose English translation holds the headword. #417 changes no data (Open question 33).
   - The screen shows no sentences of another language in place of missing ones (Open question 34).
   - The shared view gets one smaller translation line (Open question 35).
+- The passive skips read again (#388, approved by kyukhin on 2026-12-09, with the reviewer's edits):
+  - A classifier and a wider search select the lines. The issue's three-word search misses lines that name a sense with other words.
+  - The re-read takes only passive cells, as the rule of 2026-11-28 says (Open question 38).
+  - The new rows of a verb use the sense of its passive rows that ship, when that sense is outside the gloss. After #388 a verb can have two passive senses (Design).
+  - The existing build, gates and tools do the work: `--add`, `--pairs` and `--sample --base`. No code changes.
+  - Two PRs: the table order with its 21 changed rows and two glosses, and the re-read.
 
 ### Out of scope
 
@@ -1158,7 +1190,7 @@ The translations are checked again with it: the sense the Greek has (γελιέ�
 **A passive in its own everyday sense** (kyukhin, 2026-11-28, from the reviewer's pattern 6; approved by kyukhin on 2026-11-30). One rule for corpus and generated rows:
 - A cell's sentence uses the verb in its list sense. A passive form may also be used in the real everyday sense of that passive when the list's gloss does not name it: ασκούμαι "exercise", αφαιρούμαι "get distracted", συγχωρείστε. Slang stays out.
 - It holds for the corpus rounds' two passes, the generator's brief and the second pass (#365, #371), and both re-checks of the review round. It widens #365's skipped cells ("forms not used in the list's sense") and #371's "a B1 verb in its list sense" for passives only.
-- Before it, writers skipped passives for this reason (αγριεύομαι, ρίχνομαι, χαρίζομαι), while the corpus rows used them. The skip lines whose reason cites a sense outside the gloss (about 490; a search of `ell-skipped.tsv` for "sense", "gloss" or "meaning" finds 493 on 2026-11-28) are read again with this rule in #388 (v2.1.0), not in #385. Until then they stay.
+- Before it, writers skipped passives for this reason (αγριεύομαι, ρίχνομαι, χαρίζομαι), while the corpus rows used them. The skip lines whose reason cites a sense outside the gloss (about 490; a search of `ell-skipped.tsv` for "sense", "gloss" or "meaning" finds 493 on 2026-11-28) are read again with this rule in #388 (v2.1.0), not in #385. Until then they stay. #388's selection, which also finds lines that name a sense with other words, is in "Passive skips read again (#388)".
 
 **Variant forms** (kyukhin, 2026-11-28, from the reviewer's pattern 1; approved by kyukhin on 2026-11-30).
 - A cell can hold several forms, and its sentence shows one of them. A person's sentence often shows a colloquial or regional variant: χρώσταγα, φιλάνε, προχωράμε, ξεχνάει, χαλάμε. Such a row stays.
@@ -1242,6 +1274,7 @@ The translations are checked again with it: the sense the Greek has (γελιέ�
    - **What changes in the data**: a `skip` leaves `ell.tsv`, and its cell's skip line comes back with the checker's reason and `checked_by` claude-opus-5-5 2026-12-02 (the sample's row: its line as it was, claude-opus-5-5 2026-11-26). No line of `ell-readings.tsv` names these rows. A kept row does not change, also where the checker noted a loose translation (17 notes: the pass judged the Greek).
    - **Counts after it**, as built (2026-12-04): 1,839 corpus rows (1,838 ship), 1,364 re-read rows (739 in the continuous future), 5,042 skip lines (4,936 skipped cells of the B1/B1 scope without a sentence). Sentences written by people are 20.1% of the scope's 26,833 cells with a sentence (Tatoeba 3,239, Wiktionary 319, corpus 1,831). Drill rows 9,330,688 bytes installed and 1,767,808 to download, in `ell-2311de5b741c`. Every gate passes, open 0.
    - **The sample**, for the reviewer: 20 of the 727 kept rows, drawn at random (`random.Random(20261202).sample`, the rows in id order; the second sample's 13 are not among them), and 6 of the 86 rows of «Στα μυστικά του βάλτου» that ship, drawn the same way, leaving out the one the second sample read. `--sample` cannot draw them, since none of its groups is one tense or one book (`--by-risk` takes old literature from all of Πηνελόπη Δέλτα's works), so a script outside the repository draws them and shows each row as `--sample` does. The bar: 18 of the 20 fine and none wrong; a corpus row the reviewer would not leave as it is goes back to its generated row.
+7. **The passive skips read again** (#388, after the merge of #385): "Passive skips read again (#388)", below. It uses the passive rule of point 4 on the skip lines that rest on the list gloss.
 
 **The generated rows a corpus row replaces** stay in `ell.tsv`, unchanged. They stop shipping where no other cell uses them. As built: 2,597 of the 2,614 cells that showed a generated sentence showed their own row; 2,592 of those rows leave the pack, and 5 still serve another cell through an `ok` verdict (the other 17 cells showed a row written for another cell, which stays where it serves).
 - They are checked data and the fallback. When a corpus row goes, its cell gets its generated row back at the next build with no new generation; a cell a writer had skipped gets its skip line back (Skipped cells). A corpus row can go when:
@@ -1375,6 +1408,223 @@ The translations are checked again with it: the sense the Greek has (γελιέ�
 One data stream and one UI stream run in parallel; the UI part starts on a fixture pack. The UI PR merges first: until the pack exists it reads nothing new. The data PR carries the catalog pin. On master for 2.1.0.
 
 **Out of scope**: corpus sentences as word examples (Definition screen, learning); the waiting pairs' round; the ticket's other sources (Common Voice, MASSIVE, Pame!, each with its own licence check); Spanish and Arabic translations; the skip lines that cite a sense outside the gloss, read again in #388 (A passive in its own everyday sense); the table orders that list an everyday form second (άκουγε before άκου), #388's first fixes (Variant forms). For a later round: the match keeps accents exactly (Match rule 1), so «Διάβασέ το» can never serve an imperative cell; if that changes, 0132's `shownForm` must follow the same rule. Also for a later round (kyukhin, 2026-11-30): cutting a speech tag such as «είπε η μητέρα» could win back some of the 810 corpus backs, each cut an edit that needs its own check.
+
+### Passive skips read again (#388, approved by kyukhin on 2026-12-09, with the reviewer's edits)
+
+2.1.0, on master. The rule is kyukhin's of 2026-11-28, approved on 2026-11-30 ("A passive in its own everyday sense", above). The pipeline is #385's re-read and #395's pass, with their gates. The table order of the issue is 0136's "The everyday form first (#388)". Its drill rows are here ("The table-order cells", below). Measured on 2026-12-08 on master `51f11e9` and the Greek pack `ell-e1bbbc5e07b3`.
+
+**What the issue's search finds.**
+- `ell-skipped.tsv` has 5,042 lines. The issue's search ("sense", "gloss" or "meaning" in the reason, any case) finds 495 of them. On 2026-11-28 it found 493.
+- 383 of the 495 are passive cells: 361 of a verb with both voices, 22 of a verb with passive forms only. 111 are active cells. 1 is stale.
+- The search misses lines. A reason can name another sense with other words: "means", "slang", "idiom", "figurative", "outside the list's". A wider search with 17 such words finds 830 lines, 660 of them passive.
+- The rule is for passives only (kyukhin, 2026-11-28: it widens the sense rule of #365 and #371 "for passives only"). So the 111 active lines stay as they are (Open question 38).
+
+**The candidates.** Every skip line of a passive cell that the drill asks: 3,595 lines. Three groups stay out:
+1. 22 lines of cells that show a corpus sentence. Each such line is the fallback of its corpus row (kyukhin, 2026-11-28), and the cell already shows a person's sentence.
+2. 87 lines of cells whose re-read row (#385) left `ell.tsv` in the review round or in #395. That row failed a check of its quality. kyukhin's rules for those rounds give such a cell its skip and no new Greek (Open question 32, and #395's two outcomes).
+3. The 4 lines of αναζητάω's passive cells that the table order changes. "The table-order cells" reads them.
+
+That leaves 3,482 candidate lines of 368 verbs. The issue's search finds 377 of them, and the wider search finds 651.
+
+**The selection.** A pass in the round's working files, outside the repository, with no code change:
+1. A classifier reads every candidate line with its cell and the list gloss. It returns `sense` or `other` for each line.
+   - `sense`: the reason names a sense of the passive outside the gloss, or says that the passive has no use in the gloss's sense. The classifier names that sense, or writes "gloss only".
+   - `other`: the reason rests on something else. Examples: no personal use at all, the active with the same meaning, a homograph, the register, the content rule.
+2. The selection takes a line when the classifier returns `sense`, or when the wider search finds it.
+3. The check of the selection:
+   - False positives: the writer returns `not-sense` for a selected line that does not rest on the gloss. That line does not change. History counts them.
+   - False negatives: a reviewer reads 50 unselected candidate lines, drawn with a fixed seed (Claude's read in a separate session). When a line cites a sense, its wording goes into the classifier's brief. The classifier then reads all unselected lines again. Zero findings in the 50 lines bound the miss rate only to about 6%. So the check does not prove that the selection finds every line.
+   - The round's working files list each line that only the classifier or only the search selects.
+
+**The estimate.** These figures come from Claude's read of samples in this spec's session. They are not a measure.
+- Of 30 lines that the issue's search finds, 2 are false positives: the reason says that Greeks use the active with the same meaning.
+- All 30 lines that only the wider search finds cite a sense.
+- Of 40 lines that neither search finds, 3 cite a sense, about 7%. That gives about 200 of the 2,831 such lines.
+- So the selection holds about 650 to 900 lines.
+- In the 30 lines of the issue's search, about 12 name a sense in real everyday use. The others are slang, content or no use. So about 250 to 350 cells can get a row before the checks, and about 200 to 350 after them.
+
+**The re-read** (#385's re-read, batches s1 to s6, with the passive rule):
+- Batches of about 300 selected cells, whole verbs in each batch, so the new rows of one verb use one sense. About 3 batches.
+- Each batch also gives the writer the verb's passive rows that ship.
+- The old rule "one verb, one sense" (`GENERATE.md`) changes. After #388 a verb can have two passive senses. A thing is the subject in the list's sense (old rows), and a person in its own sense (new rows).
+- In each batch a writer, then a checker. Each works in a fresh model context. A checker never wrote the rows that it reads.
+- Model: Claude Opus (`claude-opus-5-5`), as in #385 and #395. `model` and `checked_by` record the model id and the date.
+- The briefs of #385's re-read (`GENERATE.md`, `CHECK.md`, `SKIPS.md`) and of #395 (`CHECK-CF.md`) live in the rounds' working files, outside the repository. The briefs below add to them.
+
+The writer's brief:
+1. Read `GENERATE.md`, `CHECK.md` and `SKIPS.md` of #385's re-read, and `CHECK-CF.md` of #395. They apply, except where this brief differs.
+2. Read the fields of each input cell. They are the cell, its first form, the tense line, the list gloss, the old reason and the classifier's sense. Read also the verb's passive rows that ship.
+3. Write a row when the passive has a real everyday use in this person and tense.
+4. The sense of the row can be outside the gloss.
+5. If a row of the verb already shows the passive in a sense outside the gloss, use that sense. If not, use the everyday sense that Greek speakers use most.
+6. Keep the skip when the only use is slang. Slang is a word of youth or group speech. Slang is also a vulgar, sexual or drug sense, or the sense of a bodily function (Open question 40).
+7. Keep the skip when a Greek adult hears the slang or sexual sense of the form first, even if another sense exists.
+8. A colloquial sense that adults use in everyday talk is not slang. Write a row for it.
+9. Keep the skip when the use is offensive, sexual or violent (the content rule, rule 7).
+10. Keep the skip when the passive has no real use in this person and tense.
+11. Do not use the frame that the old reason rules out. This does not apply when the old reason rests on the gloss only.
+12. Do not write a frame only to fill the cell. Keep the skip for a first- or second-person passive where Greek uses the active or an indefinite "they".
+13. Give a continuous form a reason to be continuous: a habit, a process over time or a repeated act.
+14. Write the English and the Russian in the sense that the Greek has.
+15. For a kept skip, write a reason that names what Greek says instead. Keep the old reason when it does that.
+16. Return `not-sense` for a line whose reason does not rest on the gloss. Change nothing for that line.
+17. Run the form gate on each row before you return the batch.
+
+The writer returns `out-<b>.tsv` and `notes-<b>.tsv`:
+- `out-<b>.tsv` has one row for each cell that gets a sentence: `cell`, `text`, `eng`, `rus` and `sense`.
+- `notes-<b>.tsv` has `cell`, then `skip: <reason>` or `not-sense`.
+- Each input cell is in exactly one of the two files.
+
+The checker's brief:
+1. Read the writer's brief and `CHECK.md`.
+2. Read every row and every kept skip of the batch.
+3. Give each row one verdict: `ok`, `fix` with the fixed fields, or `reject` with a reason.
+4. Reject a row with slang, with a wrong form, or with a sense that its translation does not show.
+5. Keep the skip when a Greek adult hears the slang or sexual sense of the form first, even if another sense exists. Reject such a row.
+6. Reject a row with one of #395's two failures. They are a frame built to fill the cell, and a sentence that Greeks do not say.
+7. Reject a continuous row that reads as one finished act.
+8. Give each kept skip one verdict: `ok`, or `write` when a natural sentence exists.
+9. For a row in a twin cell (#390), also give the aspect verdict: `ok` with the reason `aspect`, or `no`.
+
+The checker returns `check-<b>.tsv`: `cell`, `verdict`, the fixed fields and `reason`.
+
+**One fix round.** A fresh writer writes a row for each `write` cell. A fresh checker then reads each `fix` row and each new row. A row that fails this check goes, and its cell keeps its skip line. The round writes no further row for that cell (kyukhin, 2026-11-29, Open question 32: no third rewrite).
+
+**The second checker pass** (the issue's third task, as #395's pass). A model in a fresh context, which wrote none of the rows, reads every row that the checks passed. It writes no Greek. It returns `keep`, or `skip`, which brings back the cell's skip line with the pass's reason.
+
+Its brief:
+1. Read #395's brief, `CHECK-CF.md`. It applies, except where this brief differs.
+2. Read every row with its old skip reason and the list gloss.
+3. Skip a row that exists only to fill the cell. Above all, skip a row that uses the frame that its old reason ruled out.
+4. Skip a row that Greeks do not say. Example 1: a verb in another verb's place. Example 2: a first- or second-person passive where Greek uses the active or an indefinite "they".
+5. Skip a row whose sense is slang or offensive.
+6. Keep the skip when a Greek adult hears the slang or sexual sense of the form first, even if another sense exists. Return `skip` for such a row.
+7. Skip a row whose translation does not show the sense of the Greek.
+8. Skip a continuous row that shows one act and no habit or duration.
+9. Do not skip a row for a clumsy translation alone. Write a note in `reason` and keep the row.
+10. For each `skip`, write one sentence that says what Greek says instead.
+
+It returns `n`, `id`, `cell`, `verdict` and `reason`, as #395's `check-<b>.tsv`. The expected share of `skip` is 10% to 30%, as for #395. The round looks again at a count far outside that range before the sample. 2,469 of the 3,602 passive skip lines are in the continuous future and the continuous subjunctive, the hardest cells. If the share of `skip` is above 30%, the round draws no sample. It reports to kyukhin instead.
+
+**What changes in the data.**
+- `ell.tsv`: each row that passes every check gets an id after the highest (`--add`). Its `source` is `generated`, its `page` is empty, its `model` is the writer's id and date, its `check` is `ok`, its `checked_by` is the last checker's id and date, and `--add` gives its `texts_sha256`.
+- `ell-skipped.tsv`: the line of each cell with a new row goes. Each selected line that stays gets the writer's reason, or keeps its old one. It gets the `checked_by` of the checker that read it, with the date. A `not-sense` line does not change.
+- `ell-readings.tsv`: the verdicts of the new pairs (`--pairs`) and the aspect lines of twin cells.
+- The build, its gates and the tools do not change.
+
+**The gates** (the build fails, as for #385 and #395):
+1. The form gate (Checks, 1). Each row holds its cell by the match rule, with at most 15 words, in NFC, with both translations, `check` ok and its `texts_sha256`.
+2. The pair gate. A new row that holds another cell makes a new pair, which needs an `ok` verdict. `--pairs` lists these pairs, and a pair check reads them until none is left.
+3. The aspect gate (#390). A twin cell that shows a new row needs an `ok` aspect line.
+4. The coverage gate on B1/B1: open 0. No skipped cell has a row, except its own corpus row.
+5. `DRILL_BUDGET`, 11 MB.
+
+**The sample** for kyukhin, as #395's:
+- 20 of the new rows. `drill_examples.py --sample 20 --base <rev> --source <full file>` draws them, with no code change. `<rev>` is the master commit before #388's rows. The seed is the sha256 of `ell.tsv`, so nobody picks the sample. Each row shows its cell's tense line and the skip line that it replaces. Each row also shows the list gloss and the writer's `sense`. `ell.tsv` holds neither, so a script outside the repository adds them from the round's working files.
+- Beside them, 10 kept skips of the selection. A script outside the repository draws them with `random.Random(seed)`, as #395's script did. The file's header states the seed.
+- A list with one line per verb of the new rows: the lemma, the gloss, the chosen sense and the number of new rows. The reviewer reads it in full.
+- The bar: at least 18 of the 20 rows fine, and none wrong. "Fine" means that the reader leaves the row as it is. "Wrong" means a wrong form, a wrong meaning, slang, or a sense that the translation hides. The bar is #395's, because the rows come from the same pipeline.
+- The unit of error is the verb, not the row. A slang or wrong sense, in the sample or in the verb list, sends all new rows of that verb back to skips.
+- The 10 kept skips do not count against the bar. A wrong skip leaves its cell as it is today. History notes each skip that the reader would fill.
+- Below the bar, a sweep checks the pattern across every new row (#371, "Sweeps"). Then a new sample is drawn.
+- kyukhin reads the sample, or accepts a reviewer's read, as for #395. His ok goes into History. The merge and the `ell` release follow it.
+
+**The table-order cells** (0136, "The everyday form first (#388)"). 76 drill cells get a new first form:
+- 12 cells already show the new form, so the drill asks it today (#389). Only the table changes.
+- 41 cells show no sentence. 37 of them are B2 cells of κλέβω and απογοητεύω, which ask the new form at "Tenses up to" B2. 4 are αναζητάω's continuous future and continuous subjunctive passive αυτός and αυτοί.
+- 23 cells show the old first form, and the drill asks that form (#389). 2 are κλέβω's aorist passive αυτός and αυτοί, from Tatoeba, with κλέφτηκε for "was stolen" of a thing. 21 show generated rows of the B1/B1 scope: ελπίζω 5, παρακαλώ 7 and ερευνάω 9.
+- κλέβω's αυτός takes another Tatoeba sentence (as built), «Τ' αμάξι μας κλάπηκε.» (12057991), which shows the new first form. Choice 2 puts it first, and the Tatoeba check passed the pair (`claude-opus-5-5` 2026-12-09, in a fresh context). αυτοί keeps its sentence: no Tatoeba sentence shows κλάπηκαν.
+
+**The 21 rows** (Open question 37). Each sentence changes one word, the verb's form, so it shows the cell's new first form. Its translations stay. The texts are the reviewer's, word for word (Claude's read in a separate session, accepted by kyukhin on 2026-12-09):
+
+| id | Cell | New text |
+|---|---|---|
+| 2000003027 | `ελπίζω\|aorist.active\|1sg` | Για μια στιγμή ήλπισα ότι θα έρθεις. |
+| 2000003028 | `ελπίζω\|aorist.active\|2sg` | Για μια στιγμή κι εσύ ήλπισες ότι θα κερδίσουμε, έτσι; |
+| 2000003029 | `ελπίζω\|aorist.active\|3sg` | Για μια στιγμή η Σοφία ήλπισε ότι ήταν ο Νίκος. |
+| 2000014198 | `ελπίζω\|imperfect.active\|2sg` | Ήλπιζες ακόμα ότι θα σε πάρει τηλέφωνο; |
+| 2000014201 | `ελπίζω\|imperfect.active\|3pl` | Οι γονείς του ήλπιζαν ότι θα γυρίσει στο χωριό. |
+| 2000000166 | `παρακαλώ\|present.active\|3pl` | Οι σερβιτόροι παρακαλούν τους πελάτες να περιμένουν λίγο. |
+| 2000017104 | `παρακαλώ\|subjunctiveContinuous.active\|3pl` | Τα παιδιά συνεχίζουν να με παρακαλούν για παγωτό. |
+| 2000022691 | `παρακαλώ\|futureContinuous.active\|1pl` | Από τώρα θα παρακαλούμε τους επισκέπτες να μη φωτογραφίζουν. |
+| 2000022693 | `παρακαλώ\|futureContinuous.active\|3pl` | Τα παιδιά θα σε παρακαλούν όλη μέρα για θάλασσα. |
+| 2000022696 | `παρακαλώ\|subjunctiveContinuous.active\|1pl` | Κουραστήκαμε να παρακαλούμε τον γείτονα να κλείνει τη μουσική. |
+| 2000017098 | `παρακαλώ\|futureContinuous.active\|1sg` | Δεν θα σε παρακαλώ κάθε φορά να πλύνεις τα πιάτα! |
+| 2000017100 | `παρακαλώ\|subjunctiveContinuous.active\|1sg` | Δεν μου αρέσει να παρακαλώ κανέναν για βοήθεια. |
+| 2000020557 | `ερευνάω\|futureContinuous.active\|3sg` | Η Άννα θα ερευνά τα παραδοσιακά τραγούδια της Κρήτης. |
+| 2000020560 | `ερευνάω\|futureContinuous.active\|3pl` | Οι επιστήμονες θα ερευνούν τα ψάρια του Αιγαίου. |
+| 2000020563 | `ερευνάω\|subjunctiveContinuous.active\|3sg` | Η εταιρεία συνεχίζει να ερευνά νέα υλικά. |
+| 2000020565 | `ερευνάω\|subjunctiveContinuous.active\|3pl` | Οι γιατροί δεν σταματούν να ερευνούν νέες θεραπείες. |
+| 2000020555 | `ερευνάω\|futureContinuous.active\|1sg` | Τα επόμενα χρόνια θα ερευνώ τα πουλιά του νησιού. |
+| 2000020561 | `ερευνάω\|subjunctiveContinuous.active\|1sg` | Έχω αρχίσει να ερευνώ την ιστορία της οικογένειάς μου. |
+| 2000006569 | `ερευνάω\|present.active\|1pl` | Στο εργαστήριο ερευνούμε νέα φάρμακα. |
+| 2000020558 | `ερευνάω\|futureContinuous.active\|1pl` | Στο πρόγραμμα θα ερευνούμε πώς μαθαίνουν τα παιδιά γλώσσες. |
+| 2000021750 | `ερευνάω\|subjunctiveContinuous.active\|1pl` | Στο εργαστήριο συνεχίζουμε να ερευνούμε τα φυτά του νησιού. |
+
+- Each row keeps its id, `cell`, `source`, `eng` and `rus`. It also keeps `model`, because its writer wrote the sentence.
+- Its `text` becomes the text above, and its `checked_by` becomes "Claude's read in a separate session, accepted by kyukhin 2026-12-09". Its `texts_sha256` is the hash of the new text and the old translations.
+- No writer or checker reads these rows. The form gate checks that each row holds its cell.
+- The rows keep their cells, so the choice gives each cell its row again. PR A adds no row to `ell.tsv`.
+
+**The four αναζητάω skips** stay skips, and no writer or checker reads them. Their reason is the reviewer's: `the passive lives in the present formula of notices (αναζητείται υπάλληλος); θα αναζητείται is not everyday speech, Greeks say θα ψάχνουν`. Each line puts in its own particle, θα or να, in both places, and its own form, αναζητείται or αναζητούνται. Their `checked_by` is "Claude's read in a separate session, accepted by kyukhin 2026-12-09".
+
+Choice 2 can also give a cell another sentence that the build found. The pair gate lists each new pair, and the Tatoeba check reads it. As built, the pair gate listed one pair, κλέβω's aorist passive αυτός with 12057991, above.
+
+**Two glosses** (0130, "Two more verb glosses (#388)"). PR A's pack cut changes two glosses of Greek A1:
+- παρακαλώ: `to please` becomes `to ask, to beg; please`. The drill shows `to please`, while all sentences of παρακαλώ mean "ask" (A1, rank 150).
+- σχεδιάζω: `to plan` becomes `to plan; to draw, to design`.
+
+**Size of the data.** #385 measured a re-read row at about 410 bytes installed. #371 measured a generated row at 68 bytes to download.
+- About 200 to 350 new rows add about 0.1 to 0.15 MB installed and about 0.02 MB to download.
+- The drill rows go from 9.33 MB to about 9.45 MB, within the 11 MB budget.
+- `ell.tsv` grows by about 0.1 MB.
+
+**The pack** (0237, "Release"):
+- Each PR cuts `ell` once. Only `ell` and its catalog row change. The format stays 4.
+- The release is `packs-20261222`, a placeholder that kyukhin can change before he publishes it.
+- PR #402 (open) cuts `ell` with the placeholder `packs-20261219`. The second PR to merge cuts `ell` again on top of the other (0129: one rebuilt file per data PR).
+- Today `ell-e1bbbc5e07b3` takes 69,967,872 bytes installed and 13,674,036 to download. #388 adds about 0.1 MB installed and 0.02 MB to download.
+- The PR adds the line with the sizes as built to 0237's History.
+
+**Two PRs, in parallel.**
+- PR A, the table order: the 44 `first` rows of 0136, and the 21 rows and 4 skip lines of "The table-order cells". It also changes two glosses (0130). Then the rebuild, the tests and the `ell` cut.
+- PR B, the re-read: the selection, the batches, the fix round, the second pass, the rebuild, the sample and the `ell` cut.
+- Both start on 2026-12-09. PR A adds no row, so `--add` gives B's rows the same ids either way. B's data step still waits for A's merge, so that B's rebuild has A's order and texts.
+
+Steps of PR A:
+1. Add the 44 `first` rows to `forms-fixes.tsv`. Rebuild.
+2. Change the 21 rows and the 4 skip lines as "The table-order cells" gives them. Change the two glosses in `ky-ell-a1.csv` and its pin (0130).
+3. Run `--pairs` and the pair check until no pair is left. Rebuild, run the gates, write the reports, run the tests. Cut `ell`.
+
+Steps of PR B:
+1. Run the classifier on the 3,482 candidate lines. Get the reviewer's read of 50 unselected lines.
+2. Run the writer and the checker on each batch. Run the fix round.
+3. Run the second checker pass. If it skips more than 30% of the rows, stop and report.
+4. After A merges, add the rows (`--add`) and change the skip lines. Rebuild, run `--pairs` until no pair is left, run the gates, write the reports.
+5. Draw the sample and the verb list. After kyukhin's ok, cut `ell` for its release.
+
+**Code map** (#388):
+
+| Path | Change | PR |
+|---|---|---|
+| `Scripts/data/forms-fixes.tsv`, `Scripts/reports/forms-qa.md` | 44 `first` rows (0136) | A |
+| `Scripts/data/wordlists/ky-ell-a1.csv`, `Scripts/inputs.json`, `Scripts/reports/wordlists-qa.md` | The glosses of παρακαλώ and σχεδιάζω, and the file's pin (0130) | A |
+| `Scripts/data/drill-examples/ell.tsv`, `ell-skipped.tsv`, `ell-readings.tsv` | A: the 21 rows changed in place, the 4 skip lines and the verdict of one new pair. B: the new rows, the skip lines and the verdicts of new pairs | A, B |
+| `Scripts/reports/examples-qa.md`, `drill-examples-sample.md` | Rebuilt. The sample in B | A, B |
+| `Packs/ell-*.sqlite.xz`, the bundle's `catalog_pack` row | Rebuilt `ell`, a new version and its pin | A, B |
+| `DictApp/DictAppTests/DictAppTests.swift` | `WordFormsLookupTests.testEverydayFormFirst`, `DrillExampleDataTests.testTableOrderCellsShowTheFirstForm`, `WordListDataTests.testTwoMoreVerbGlosses` | A |
+| `DictApp/DictAppUITests/TestCases/InflectionTableTests.swift` | `testEverydayFormFirst` | A |
+| `CHANGELOG.md` | One line under Unreleased for each PR, starting with #388 | A, B |
+| `docs/specs/0134-example-sentences.md`, `0136-word-forms.md`, `0130-word-lists.md`, `0237-downloads.md` | The counts as built, History, the `ell` pack's sizes | A, B |
+
+No build or tool code changes. No app code, string, identifier, dependency or Xcode step. The UI test file is in the synchronized folder. `INFOPLIST_KEY_CFBundleDisplayName` stays `LibreDict`.
+
+**Size of the work.**
+- PR A: S, about 0.75 stream-day. The rows and the rebuild take 0.25. The 21 rows, the 4 skip lines and the two glosses take 0.25. The tests and QA take 0.25.
+- PR B: M, about 2.5 stream-days. The selection takes 0.25. The writers and checkers with the fix round take 1.0. The second pass takes 0.25. The data step and the rebuild take 0.5. The sample and the tests take 0.25, and QA takes 0.25.
+- The read of the sample's 30 lines and of the verb list comes on top.
+
+**Out of scope** (#388): the 111 active lines that cite a sense (Open question 38). The return of corpus row 3000002254, in 2.2.0 (Open question 39). The B2 tenses, which come in 2.2. Spanish and Arabic translations.
 
 ### Identifiers
 
@@ -1519,6 +1769,13 @@ Examples in the learned language (#417, approved by kyukhin on 2026-12-06):
 |---|---|---|---|---|
 | #417 Definition examples in the learned language | The pure logic (0.5); the three reads (0.25); the view model and the view (0.25); the unit tests (0.5); the UI tests on the matrix (0.5) | kyukhin's approval of this part | M, 2 | UI |
 
+The passive skips read again (#388, approved by kyukhin on 2026-12-09, with the reviewer's edits). #388 lands on master for 2.1 (milestone v2.1.0, due 2026-12-18) in two PRs. They run in parallel on two data streams ("Two PRs, in parallel"). PR B's cutoff is 2026-12-16 (Open question 36). The last PR to merge carries `Closes #388`.
+
+| Ticket | Scope | Needs | Size | Stream |
+|---|---|---|---|---|
+| #388, PR A: the everyday form first | The 44 `first` rows of 0136. The 21 rows and the 4 skip lines of "The table-order cells". The glosses of παρακαλώ and σχεδιάζω (0130). The pair check of new pairs. The unit and UI tests, the rebuilt `ell` | kyukhin's approval (2026-12-09) | S, about 0.75 | Data |
+| #388, PR B: the passive skips read again | The selection and 3 batches with writer and checker. The fix round and the second checker pass. The data step, the rebuild, the pairs and the reports. The sample and the rebuilt `ell` | kyukhin's approval (2026-12-09). PR A merged before B's data step. The ok on the sample and the verb list. The cutoff 2026-12-16 | M, about 2.5 | Data |
+
 ## Test plan
 
 Unit classes go in `DictAppTests.swift`; async tests are `@MainActor` (#229). Data tests read the committed Greek and English lists packs through 0237's `PackFixtures`; read tests use `TestDictionary.make(rows:metadata:examples:)` attached as the `ell` or `eng_lists` pack through 0237's `DictionaryFiles` seam. UI suites run on the four-simulator matrix, one suite per `xcodebuild` run with the app uninstalled before it, with `-skipWelcome -installPacks ell,eng-lists -packFixtures <path>` (0237) unless a test says otherwise.
@@ -1625,6 +1882,20 @@ Examples in the learned language (#417, approved by kyukhin on 2026-12-06). Unit
 | #417: learning keeps its rule | `ExerciseRunViewModelTests.testExampleUsesTheLanguagesVia` and `SessionFlowTests.testNewWordShowsTheExampleSheet`, unchanged |
 | #417: speed; VoiceOver, Dynamic Type, Arabic | QA records `loadExamples` for wait on the iPhone 15 Pro simulator (iOS 17.5, median of 3; expected under 10 ms); `DefinitionViewModelExampleTests.testLoadExamplesIsQuick` prints it and fails only over 200 ms, a regression such as a scan. `ExampleSentencesTests.testExamplesFitAtTheLargestTextSize` and `ArabicLocalizationTests.testExamplesRightToLeft`, each with wait added |
 
+The passive skips read again (#388, approved by kyukhin on 2026-12-09, with the reviewer's edits). Data tests read the committed Greek pack through `PackFixtures` and the data files under `Scripts/data/drill-examples/`, as `testEveryShippedPairWasChecked` does.
+
+| Acceptance criterion | Test |
+|---|---|
+| #388: a writer judges again every skip line that cites a sense outside the list gloss | Review: the round's working files list each candidate line with the classifier's verdict and the search's hit. Each selected line has the writer's verdict: a row, a kept skip or `not-sense`. History gives the counts and the false positives. The reviewer's 50 unselected lines show no line that cites a sense, which bounds the miss rate only to about 6%. Data: each selected cell has a row in `ell.tsv`, or a skip line with the `checked_by` of #388's checker, or an unchanged `not-sense` line |
+| #388: a kept skip names what Greek says instead | Review: the checker gives each kept skip its verdict. The sample shows 10 kept skips, and History notes each one that the reader would fill |
+| #388: no slang ships | Review: the writer's, the checker's and the second pass's briefs keep slang out. The sample's bar counts a row with slang as wrong |
+| #388: the new rows hold their cells and pass every gate | Build gates: the form gate, the pair gate with `--pairs` until no pair is left, and the aspect gate. The coverage gate on B1/B1: open 0, and the line of each cell with a new row goes. `DRILL_BUDGET`. `--self-check`, unchanged. Unit `DrillExampleDataTests.testEveryCellInScopeHasASentence`, `testEveryShippedPairWasChecked`, `testSpansHoldTheCellsForm` and `testReadingVerdictsDecide`, unchanged, on the new pack |
+| #388: a second checker pass, then a sample for kyukhin | Review: the second pass gives each row `keep` or `skip`, and History counts them beside the expected 10% to 30%. `drill-examples-sample.md` from `--sample 20 --base <rev> --source <full file>`, seeded by the sha256 of `ell.tsv`. The 10 kept skips, drawn outside the repository with the seed in the header. Each sample row shows its gloss and `sense`. The verb list has one line per verb, and the reviewer reads it in full. The bar: at least 18 of 20 fine and none wrong. A slang or wrong sense sends all new rows of its verb back to skips. Above 30% `skip` in the second pass, the round draws no sample and reports. kyukhin's ok goes into History, and the merge and the `ell` release follow it |
+| #388 with 0136: the 21 table-order rows show the new first form | Unit `DrillExampleDataTests.testTableOrderCellsShowTheFirstForm` (the pack): each of the 21 cells shows its row, and the row's highlight ends on the cell's new first form. Review: the 21 texts equal the reviewer's, word for word, and their translations do not change. αναζητάω's 4 skip lines have the reviewer's reason |
+| #388 with 0130: the glosses of παρακαλώ and σχεδιάζω | 0130's Test plan (`WordListDataTests.testTwoMoreVerbGlosses`) |
+| #388: only `ell` changes | `cut_packs.py --verify`: only `ell` and its catalog row change. `PackFileTests.testEveryFileHasTheFormat` (format 4). The gate "the word examples do not change" |
+| #388: the rule and the counts are in 0134 | This section, and History as built |
+
 ## Open questions
 
 1. **English examples in 2.0.** Resolved 2026-11-04: yes, in the `eng-lists` pack, downloaded only when the user starts learning English (Decisions).
@@ -1680,6 +1951,14 @@ Examples in the learned language (#417):
 33. **Which Greek sentences for an English headword?** Resolved (kyukhin, 2026-12-06): B, as recommended. An English headword shows the examples of its translations, kept when their translation holds the headword. With B, 2,674 of the 6,948 English list words of En–El get an example, and 1,455 get three or more. #417 changes no data (Decisions).
 34. **No sentence in the learned language: nothing, or the headword's own examples?** Resolved (kyukhin, 2026-12-06): nothing, as recommended. The screen shows no Examples section, as for a word without examples (Decisions).
 35. **The smaller translation: everywhere, or on the Definition screen only?** Resolved (kyukhin, 2026-12-06): everywhere, as recommended. The shared view draws the Definition screen, learning's sheet and the drill's panel, so all three keep one look. 0132 gets a History line in #417's PR (Decisions).
+
+The passive skips read again (#388, approved by kyukhin on 2026-12-09, with the reviewer's edits):
+
+36. **The timing.** Resolved (kyukhin, 2026-12-09, the reviewer's answer): both PRs start on 2026-12-09, and PR B's cutoff is 2026-12-16. PR A goes into 2.1.0. PR B gets no separate 2.1.1 build. If it misses the cutoff, it goes into the next build, whichever that is (kyukhin's release choice).
+37. **The generated rows that show the old first form.** Resolved (kyukhin, 2026-12-09): (a), by a one-word change in the same checked sentence. The translations stay. The reviewer's three extra cells add 7 rows, so 21 rows change ("The table-order cells").
+38. **The 111 active lines that cite a sense.** Resolved (kyukhin, 2026-12-09): they stay out of #388. No ticket follows until #388's sample shows that rows in a passive's own sense read well.
+39. **σχεδιάζω's gloss.** Resolved (kyukhin, 2026-12-09): the glosses of παρακαλώ and σχεδιάζω change in 2.1.0, in PR A's pack cut (0130). The return of corpus row 3000002254 waits for 2.2.0.
+40. **Slang or everyday.** Resolved (kyukhin, 2026-12-09): as recommended, with two additions. A bodily function joins the slang list, as the data has ενεργούμαι. The writer and the checker get a new rule. "Keep the skip when a Greek adult hears the slang or sexual sense of the form first, even if another sense exists." Examples: ψωνίζομαι, εκδίδομαι.
 
 ## History
 
@@ -1799,3 +2078,17 @@ Examples in the learned language (#417):
   - wait: 5 Greek sentences of περιμένω.
 - 2026-12-06 (#417, as built): the code follows Design, with these details. `translationDefinitions` reads a pair's dictionaries as 0131's `meanings` does, so an import that records both languages counts too. `headwordForms` reads the forms tables of every installed file and adds the link pages (`form_link`), as the build keys a token; English asks `morphy_lemma` only for the rule bases of the tokens that could give the word. `ExampleLinks.words(in:)` is the token rule as written, and `Gloss.isHeader` and `isExample` are no longer private. The UI test reads `example_1`'s label: an example is one VoiceOver element, so XCUITest sees no `example_sentence_1`. `GreekLocalizationTests.testExamplesInGreek` learns Greek, as a Greek UI with nothing learned shows γράφω's English examples. As built, wait with Greek learned shows Behaviour's 5 sentences, and pull shows none.
 - 2026-12-06 (#417, CodeRabbit on PR #421): `translationWords` drops nested parentheses whole, innermost first, so σπίτι of "σπίτι (κτίριο (κατοικία) συνήθως)" stays. Learning a language from the Definition screen (Learn or Practise, then Yes) loads the examples again for the same UI language, so the screen does not keep examples in the old example language until it reopens.
+- 2026-12-08 (#388, Draft, waiting for kyukhin's review): "Passive skips read again" in Behaviour and Design. Decisions, the tickets (PR A and PR B), the Test plan and Open questions 36 to 40 gain #388's parts. Measured on master `51f11e9` and `ell-e1bbbc5e07b3`:
+  - The issue's search finds 495 of the 5,042 skip lines: 383 passive, 111 active, 1 stale.
+  - A wider search finds 830 lines, 660 of them passive. The candidates are 3,482 passive lines of 368 verbs.
+  - The selection is a classifier pass and the wider search, checked for false positives and false negatives.
+  - The re-read follows #385's re-read with the passive rule. Then come a fix round and a second checker pass as #395's. The sample has 20 rows and 10 kept skips, with the bar 18 of 20 fine and none wrong.
+  - The table order (0136) gives 69 drill cells a new first form. 14 generated rows that show the old form get new rows (Open question 37).
+  - The release placeholder is `packs-20261222`. No build, tool or app code changes.
+- 2026-12-09 (#388): kyukhin approved this part with the reviewer's edits (Claude's read in a separate session, accepted by kyukhin). The edits:
+  - PR A: three more cells (44 `first` rows in 37 cells, `forms-fixes.tsv` 262 to 306, 76 drill cells with a new first form). 21 rows change one word, and the four αναζητάω skips get a new reason. The glosses of παρακαλώ and σχεδιάζω change (0130).
+  - PR B: the writer's brief gains `CHECK-CF.md`, the frame point, the verb's own passive sense and the end of "one verb, one sense". The slang rule gains a bodily function and the rule "a Greek adult hears the slang or sexual sense first".
+  - The sample shows each row's gloss and sense, with a verb list read in full. Above 30% `skip` in the second pass, no sample is drawn.
+  - The check of missed lines: zero findings in 50 lines bound the miss rate only to about 6%. The selection does not claim to find every line.
+  - kyukhin resolved Open questions 36 to 40.
+- 2026-12-09 (#388, PR A, as built): the 21 rows of "The table-order cells" have the reviewer's texts, taken word for word from the answer by a script, which also checked that each text changes one word. Their translations and `model` do not change, and `--add` is not used: the rows keep their ids. The 4 αναζητάω skip lines have the reviewer's reason, with θα or να and αναζητείται or αναζητούνται. The first rebuild failed the pair gate on one pair: κλέβω's aorist passive αυτός with Tatoeba 12057991 «Τ' αμάξι μας κλάπηκε.», which Choice 2 puts before 7798618 «Το κινητό του κλέφτηκε.» now that κλάπηκε is the first form. The Tatoeba check (`claude-opus-5-5` in a fresh context) gave it `ok`. That is one deviation: the spec said both of κλέβω's Tatoeba cells keep their sentences. `ell-readings.tsv` 5,630 → 5,631 lines. The 'no' verdict on περιμένω's continuous να αυτοί with 2000000166 is stale now, as it was given on the old text, and it is never used: stale verdicts 2 → 3. The drill's data date (`libredict-drill-ell`'s version) becomes 2026-12-09. As built: 27,241 cell rows, the B1/B1 scope 31,769 cells (with a sentence 26,833, skipped 4,936, open 0), drill rows 9.33 MB installed, every gate passes, `--pairs` lists 0. Against `ell-e1bbbc5e07b3`, 22 cells change their sentence (21 texts and κλέβω's αυτός). The pack is `ell-9d7a57b084ef` (0237).

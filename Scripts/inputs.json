@@ -180,7 +180,7 @@
     "rows": 596211
   },
   "Scripts/data/wordlists/ky-ell-a1.csv": {
-    "sha256": "2030d53730f4cb3e2c335c17f867a91a6957c5aa0992a4c9d67e9ee9ac51f3d3",
+    "sha256": "0cfcc7a8d1d1cfb9068be90896c8b80a3303877fae6a3aef96530b52829cb63e",
     "about": "Kirill Yukhin's Greek list, CC BY-SA 4.0 (docs/specs/0130-word-lists.md, Decisions): his file of 2026-10-22 with the Latin lookalike letters in the Greek columns and the Greek ones in the English column fixed, είμαι moved to A1, and 7, 9 and 21 spelled as grammar topic 12 (επτά/εφτά and εννέα/εννιά one word each, merged into A1)"
   },
   "Scripts/data/wordlists/ky-ell-a2.csv": {

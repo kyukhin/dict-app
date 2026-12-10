@@ -192,6 +192,18 @@ final class InflectionTableTests: XCTestCase {
         attachScreenshot("πηγαίνω, the continuous future")
     }
 
+    /// #388 (0136, "The everyday form first"): ελπίζω's Imperfect and Aorist
+    /// list the everyday ήλπιζα and ήλπισα first, then έλπιζα and έλπισα.
+    func testEverydayFormFirst() throws {
+        let page = InflectionTablePage.open("ελπίζω", source: TestData.Sources.freedictEllEng,
+                                            from: tabBarPage.tapSearchTab(), app: app)
+        let imperfect = page.cell(IDs.verbCell(slot: "imperfect", person: "1sg"))
+        XCTAssertEqual(imperfect.label, "imperfect, εγώ, ήλπιζα / έλπιζα")
+        XCTAssertEqual(page.cell(IDs.verbCell(slot: "aorist", person: "1sg")).label, "aorist, εγώ, ήλπισα / έλπισα")
+        XCTAssertTrue(page.reveal(imperfect))
+        attachScreenshot("ελπίζω, the everyday form first")
+    }
+
     /// VoiceOver reads a cell as "column, row, form", and each data cell is
     /// one element.
     func testCellLabel() throws {

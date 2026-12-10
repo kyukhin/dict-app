@@ -66,9 +66,9 @@ final class ConjugationDrillFlowTests: XCTestCase {
             return ["-learningLanguages", "ell", "-drillLength", "2", "-drillPlan",
                     "παίρνω|imperativeSimple.active|2sg;παίρνω|present.active|2sg"]
         }
-        // #389: ακούω's continuous imperative εσύ, twice (a right and a wrong answer).
-        if name.contains("testRightOptionIsTheFormTheExampleShows") {
-            let cell = "ακούω|imperativeContinuous.active|2sg"
+        // #389, #388: κλέβω's aorist passive 3pl, twice (a right and a wrong answer).
+        if name.contains("testDrillAsksTheSecondFormWhenTheExampleShowsIt") {
+            let cell = "κλέβω|aorist.passive|3pl"
             return ["-learningLanguages", "ell", "-drillLength", "2", "-drillPlan", "\(cell);\(cell)"]
         }
         // #363: ήρθα has the passive and the irregular note, two lines, at the largest text size.
@@ -414,42 +414,41 @@ final class ConjugationDrillFlowTests: XCTestCase {
         XCTAssertFalse(drill.irregularNote.exists, "παίρνεις is regular")
     }
 
-    /// #389 (0132): the cell of ακούω's continuous imperative εσύ holds άκουγε
-    /// and άκου, and its Tatoeba sentence shows "Άκου". The drill asks άκου
-    /// (the right option's label), never offers άκουγε, and the answer panel
-    /// shows the sentence and both forms in the tense table.
-    func testRightOptionIsTheFormTheExampleShows() throws {
-        let drill = openDefinition("ακούω")
+    /// #389 (0132), #388: the cell of κλέβω's aorist passive 3pl holds κλάπηκαν
+    /// (first since #388) and κλέφτηκαν, and its Tatoeba sentence (11225511)
+    /// shows κλέφτηκαν. The drill asks κλέφτηκαν (the right option's label),
+    /// never offers κλάπηκαν, and the answer panel shows the sentence and the
+    /// form in the tense table.
+    func testDrillAsksTheSecondFormWhenTheExampleShowsIt() throws {
+        let drill = openDefinition("κλέβω")
         drill.practise()
         for right in [true, false] {
             XCTAssertTrue(drill.waitForQuestion(), "question")
             let labels = drill.run.options.map { $0.label.precomposedStringWithCanonicalMapping }
             XCTAssertEqual(labels.count, 4, "\(labels)")
             let answer = try XCTUnwrap(drill.run.rightOption, "an option marked as the answer")
-            XCTAssertEqual(answer.label.precomposedStringWithCanonicalMapping, "άκου", "\(labels)")
-            XCTAssertFalse(labels.contains("άκουγε"), "the cell's other form is never offered: \(labels)")
+            XCTAssertEqual(answer.label.precomposedStringWithCanonicalMapping, "κλέφτηκαν", "\(labels)")
+            XCTAssertFalse(labels.contains("κλάπηκαν"), "the cell's first form is not offered: \(labels)")
             XCTAssertEqual(drill.answer(right: right), right ? "right" : "wrong")
             XCTAssertTrue(drill.example.waitForExistence(timeout: TestData.Timeouts.medium), "the example")
-            // The sentence shows the whole word άκου (any case), never άκουγε.
             let exampleWords = drill.example.label.precomposedStringWithCanonicalMapping.lowercased()
                 .components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }
-            XCTAssertTrue(exampleWords.contains("άκου"), drill.example.label)
-            XCTAssertFalse(exampleWords.contains("άκουγε"), drill.example.label)
-            let row = drill.tenseRow("2sg")
+            XCTAssertTrue(exampleWords.contains("κλέφτηκαν"), drill.example.label)
+            XCTAssertFalse(exampleWords.contains("κλάπηκαν"), drill.example.label)
+            let row = drill.tenseRow("3pl")
             XCTAssertTrue(row.waitForExistence(timeout: TestData.Timeouts.medium), "the asked row")
             let rowLabel = row.label.precomposedStringWithCanonicalMapping
-            // The row reads "εσύ", then its forms joined by " / ": whole words, in order.
             let words = rowLabel.components(separatedBy: CharacterSet(charactersIn: " ,/\u{2068}\u{2069}\u{200F}"))
                 .filter { !$0.isEmpty }
-            XCTAssertEqual(words, ["εσύ", "άκουγε", "άκου"], "both forms: \(rowLabel)")
+            XCTAssertTrue(words.contains("κλέφτηκαν"), "the row holds the asked form: \(rowLabel)")
             if !right {
                 // The bar isolates the form (U+2068, U+2069) for right-to-left text.
                 let bar = drill.run.feedbackText.precomposedStringWithCanonicalMapping
                 let named = bar.range(of: "Right answer: \u{2068}[^\u{2069}]+\u{2069}", options: .regularExpression)
                     .map { String(bar[$0]) }
-                XCTAssertEqual(named, "Right answer: \u{2068}άκου\u{2069}", bar)
+                XCTAssertEqual(named, "Right answer: \u{2068}κλέφτηκαν\u{2069}", bar)
             }
-            attachScreenshot("ακούω asks άκου, \(right ? "right" : "wrong")")
+            attachScreenshot("κλέβω asks κλέφτηκαν, \(right ? "right" : "wrong")")
             drill.run.tapContinue()
         }
     }
