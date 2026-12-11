@@ -58,7 +58,7 @@ Verb ranking (QA only): `frequencywords/el_50k.txt`, sha256 `7ec8f6de52c38f36a04
 | Drill: every cell row's span holds its cell's form by the match rule | 0 problems | 0 | pass |
 | Drill: every cell key is a drill cell, one row each (`ord` 1); every Tatoeba id below 10^9 | 0 problems | 0 | pass |
 | Drill: the word examples do not change (the hash of the word rows) | equal | equal | pass |
-| Drill rows and the sentences only they use, installed | 9.33 MB | ≤ 11.0 MB | pass |
+| Drill rows and the sentences only they use, installed | 9.43 MB | ≤ 11.0 MB | pass |
 | Drill: every cell of the gate's scope (Verbs up to B1, tenses up to B1 (2.1)) has a sentence or is listed as skipped, and no skipped cell has one but its own corpus row (#365, #385) | 0 open, 0 skipped with a sentence | 0, 0 | pass |
 | Drill: the data files pass the form gate (0134, Checks 1; #365) and the corpus gate (#385, Checks 1 to 9) | 0 problems | 0 | pass |
 | Drill: every cell row's (cell, sentence) is its data row's own cell or `ok` in the readings file, each with the hash of the Greek, English and Russian the pair ships with (#371) | 0 unchecked, 3 stale verdicts | 0 unchecked | pass |
@@ -323,17 +323,17 @@ The 60 most frequent of the 304 tokens whose inferred keys are skipped, with the
 The cells: every cell the conjugation drill can ask (`drill_cells.py`, a port of 0132's rules: the three Greek lists' verbs, every tense up to B2, both voices). A cell's sentence holds the cell's whole form by 0134's match rule and is keyed `<word>|<facet>|<person>` in `example_word`. Every cell of the coverage gate's scope (Verbs up to B1, tenses up to B1 (2.1)) has one sentence or is skipped; the gate does not cover the cells outside it, such as the B2 tenses', which can have neither a sentence nor a skip entry. Sources, in this order: Tatoeba (#364), Wiktionary usage examples (#365), sentences from openly licensed corpora (#385) and generated sentences (#365), the last three from `Scripts/data/drill-examples/`. "Skipped": cells with no natural sentence, listed in `ell-skipped.tsv`, which the coverage gate counts as done. "Waiting for a reading verdict": open cells whose found sentences hold them only through a spelling of another reading (match rule 5), which takes a sentence only with an `ok` verdict of the second pass.
 
 - The pool: 595 verbs: A1 196, A2 66, B1 333; 102 with passive forms only, 4 impersonal
-- Cells: 56,728; with a sentence: 27,241 (48.0%); sentences: 27,034, of them already word examples: 1,793, new: 25,241
-- Homographs: aspect-only cells (one sentence serves both) 321; cells with a spelling of another reading 4,285, of them with a sentence through that spelling (an `ok` verdict, or a data row written for the cell) 2,165, through another of their forms 295, waiting for a reading verdict 239; reading verdicts in `ell-readings.tsv`: ok 4,223, no 1,408
+- Cells: 56,728; with a sentence: 27,478 (48.4%); sentences: 27,271, of them already word examples: 1,793, new: 25,478
+- Homographs: aspect-only cells (one sentence serves both) 321; cells with a spelling of another reading 4,285, of them with a sentence through that spelling (an `ok` verdict, or a data row written for the cell) 2,196, through another of their forms 296, waiting for a reading verdict 270; reading verdicts in `ell-readings.tsv`: ok 4,223, no 1,408
 - Spellings in the cells of two verbs (43): έχει φερθεί, έχεις φερθεί, έχετε φερθεί, έχουμε φερθεί, έχουν φερθεί, έχω φερθεί, είχα φερθεί, είχαμε φερθεί, είχαν φερθεί, είχατε φερθεί, είχε φερθεί, είχες φερθεί, θα έχει φερθεί, θα έχεις φερθεί, θα έχετε φερθεί, θα έχουμε φερθεί, θα έχουν φερθεί, θα έχω φερθεί, θα φερθεί, θα φερθείς, θα φερθείτε, θα φερθούμε, θα φερθούν, θα φερθούνε, θα φερθώ, να φερθεί, να φερθείς, να φερθείτε, να φερθούμε, να φερθούν, να φερθούνε, να φερθώ, πέστε, πιέστε, φέρθηκα, φέρθηκαν, φέρθηκε, φέρθηκες, φερθήκαμε, φερθήκαν, φερθήκανε, φερθήκατε, φερθείτε.
 
 ### Data files (#365)
 
-- `ell.tsv`: wiktionary 351 rows, 351 in the pack, generated 23,205 rows, 21,415 in the pack; stale (cells the drill no longer asks, skipped): 2
+- `ell.tsv`: wiktionary 351 rows, 351 in the pack, generated 23,442 rows, 21,652 in the pack; stale (cells the drill no longer asks, skipped): 2
 - `ell-readings.tsv`: 5,631 verdicts (ok 4,223, no 1,408); stale (no drill cell, or no candidate sentence): 176; stale (the sentence's text or a translation changed since the check, #371): 3; data rows whose own check was given on other texts: 0
-- `ell-skipped.tsv`: 5,042 cells, 4,979 in the gate's scope; of them with their own corpus row, which ships over the skip line (#385): 43; with a found sentence, left out: 11; stale: 63
-- The coverage gate's scope (Verbs up to B1, tenses up to B1 (2.1)): 31,769 cells; with a sentence 26,833, skipped 4,936, open 0
-- The data file's date (`libredict-drill-ell`'s version): 2026-12-09; Wiktionary: enwiktionary 2026-10-01
+- `ell-skipped.tsv`: 4,805 cells, 4,742 in the gate's scope; of them with their own corpus row, which ships over the skip line (#385): 43; with a found sentence, left out: 11; stale: 63
+- The coverage gate's scope (Verbs up to B1, tenses up to B1 (2.1)): 31,769 cells; with a sentence 27,070, skipped 4,699, open 0
+- The data file's date (`libredict-drill-ell`'s version): 2026-12-11; Wiktionary: enwiktionary 2026-10-01
 - `ell-corpus.tsv` (#385): 1,839 rows, 1,838 in the pack; `ell-corpus-documents.tsv`: 1,009 documents ("Corpus sentences" below)
 
 ### By verb list and tense level
@@ -341,20 +341,20 @@ The cells: every cell the conjugation drill can ask (`drill_cells.py`, a port of
 | Verbs, tenses | Cells | Tatoeba | Wiktionary | Corpus | Generated | Skipped | None | Waiting for a reading verdict |
 |---|---|---|---|---|---|---|---|---|
 | A1 verbs, A1 tenses | 4,296 | 1,640 (38.2%) | 84 (2.0%) | 401 (9.3%) | 2,119 (49.3%) | 52 | 0 (0.0%) | 0 |
-| A1 verbs, A2 tenses | 1,151 | 231 (20.1%) | 25 (2.2%) | 67 (5.8%) | 509 (44.2%) | 319 | 0 (0.0%) | 0 |
-| A1 verbs, B1 tenses | 5,106 | 434 (8.5%) | 37 (0.7%) | 300 (5.9%) | 3,370 (66.0%) | 965 | 0 (0.0%) | 0 |
-| A1 verbs, B2 tenses | 8,459 | 233 (2.8%) | 28 (0.3%) | 5 (0.1%) | 16 (0.2%) | 0 | 8,177 (96.7%) | 93 |
+| A1 verbs, A2 tenses | 1,151 | 231 (20.1%) | 25 (2.2%) | 67 (5.8%) | 538 (46.7%) | 290 | 0 (0.0%) | 0 |
+| A1 verbs, B1 tenses | 5,106 | 434 (8.5%) | 37 (0.7%) | 300 (5.9%) | 3,430 (67.2%) | 905 | 0 (0.0%) | 0 |
+| A1 verbs, B2 tenses | 8,459 | 233 (2.8%) | 28 (0.3%) | 5 (0.1%) | 16 (0.2%) | 0 | 8,177 (96.7%) | 105 |
 | A2 verbs, A1 tenses | 1,439 | 223 (15.5%) | 24 (1.7%) | 119 (8.3%) | 991 (68.9%) | 82 | 0 (0.0%) | 0 |
-| A2 verbs, A2 tenses | 392 | 50 (12.8%) | 7 (1.8%) | 35 (8.9%) | 210 (53.6%) | 90 | 0 (0.0%) | 0 |
-| A2 verbs, B1 tenses | 1,695 | 44 (2.6%) | 5 (0.3%) | 51 (3.0%) | 1,221 (72.0%) | 374 | 0 (0.0%) | 0 |
-| A2 verbs, B2 tenses | 2,776 | 31 (1.1%) | 6 (0.2%) | 1 (0.0%) | 2 (0.1%) | 0 | 2,736 (98.6%) | 26 |
+| A2 verbs, A2 tenses | 392 | 50 (12.8%) | 7 (1.8%) | 35 (8.9%) | 216 (55.1%) | 84 | 0 (0.0%) | 0 |
+| A2 verbs, B1 tenses | 1,695 | 44 (2.6%) | 5 (0.3%) | 51 (3.0%) | 1,235 (72.9%) | 360 | 0 (0.0%) | 0 |
+| A2 verbs, B2 tenses | 2,776 | 31 (1.1%) | 6 (0.2%) | 1 (0.0%) | 2 (0.1%) | 0 | 2,736 (98.6%) | 29 |
 | B1 verbs, A1 tenses | 6,331 | 333 (5.3%) | 81 (1.3%) | 446 (7.0%) | 5,244 (82.8%) | 227 | 0 (0.0%) | 0 |
-| B1 verbs, A2 tenses | 2,891 | 204 (7.1%) | 33 (1.1%) | 212 (7.3%) | 1,822 (63.0%) | 620 | 0 (0.0%) | 0 |
-| B1 verbs, B1 tenses | 8,468 | 80 (0.9%) | 23 (0.3%) | 200 (2.4%) | 5,958 (70.4%) | 2,207 | 0 (0.0%) | 0 |
-| B1 verbs, B2 tenses | 13,724 | 67 (0.5%) | 11 (0.1%) | 1 (0.0%) | 7 (0.1%) | 0 | 13,638 (99.4%) | 120 |
-| **A1 and A2 verbs, tenses up to A2 (2.0)** | 7,278 | 2,144 (29.5%) | 140 (1.9%) | 622 (8.5%) | 3,829 (52.6%) | 543 | 0 (0.0%) | 0 |
-| **Verbs up to B1, tenses up to B1 (2.1)** | 31,769 | 3,239 (10.2%) | 319 (1.0%) | 1,831 (5.8%) | 21,444 (67.5%) | 4,936 | 0 (0.0%) | 0 |
-| **All** | 56,728 | 3,570 (6.3%) | 364 (0.6%) | 1,838 (3.2%) | 21,469 (37.8%) | 4,936 | 24,551 (43.3%) | 239 |
+| B1 verbs, A2 tenses | 2,891 | 204 (7.1%) | 33 (1.1%) | 212 (7.3%) | 1,877 (64.9%) | 565 | 0 (0.0%) | 0 |
+| B1 verbs, B1 tenses | 8,468 | 80 (0.9%) | 23 (0.3%) | 200 (2.4%) | 6,031 (71.2%) | 2,134 | 0 (0.0%) | 0 |
+| B1 verbs, B2 tenses | 13,724 | 67 (0.5%) | 11 (0.1%) | 1 (0.0%) | 7 (0.1%) | 0 | 13,638 (99.4%) | 136 |
+| **A1 and A2 verbs, tenses up to A2 (2.0)** | 7,278 | 2,144 (29.5%) | 140 (1.9%) | 622 (8.5%) | 3,864 (53.1%) | 508 | 0 (0.0%) | 0 |
+| **Verbs up to B1, tenses up to B1 (2.1)** | 31,769 | 3,239 (10.2%) | 319 (1.0%) | 1,831 (5.8%) | 21,681 (68.2%) | 4,699 | 0 (0.0%) | 0 |
+| **All** | 56,728 | 3,570 (6.3%) | 364 (0.6%) | 1,838 (3.2%) | 21,706 (38.3%) | 4,699 | 24,551 (43.3%) | 270 |
 
 ### By tense and voice
 
@@ -362,29 +362,29 @@ All verbs and tense levels. Main voice: the active, or the passive of a verb wit
 
 | Tense | Voice | Cells | Tatoeba | Wiktionary | Corpus | Generated | Skipped | None | Waiting for a reading verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| present | main | 2,955 | 710 (24.0%) | 60 (2.0%) | 337 (11.4%) | 1,798 (60.8%) | 50 | 0 (0.0%) | 0 |
-| present | passive | 1,970 | 68 (3.5%) | 32 (1.6%) | 90 (4.6%) | 911 (46.2%) | 869 | 0 (0.0%) | 0 |
+| present | main | 2,955 | 710 (24.0%) | 60 (2.0%) | 337 (11.4%) | 1,800 (60.9%) | 48 | 0 (0.0%) | 0 |
+| present | passive | 1,970 | 68 (3.5%) | 32 (1.6%) | 90 (4.6%) | 986 (50.1%) | 794 | 0 (0.0%) | 0 |
 | imperfect | main | 3,532 | 227 (6.4%) | 32 (0.9%) | 193 (5.5%) | 3,004 (85.1%) | 76 | 0 (0.0%) | 0 |
-| imperfect | passive | 1,822 | 2 (0.1%) | 2 (0.1%) | 0 | 0 | 0 | 1,818 (99.8%) | 102 |
-| aorist | main | 3,488 | 715 (20.5%) | 60 (1.7%) | 243 (7.0%) | 2,355 (67.5%) | 115 | 0 (0.0%) | 0 |
+| imperfect | passive | 1,822 | 2 (0.1%) | 2 (0.1%) | 0 | 0 | 0 | 1,818 (99.8%) | 115 |
+| aorist | main | 3,488 | 715 (20.5%) | 60 (1.7%) | 243 (7.0%) | 2,360 (67.7%) | 110 | 0 (0.0%) | 0 |
 | aorist | passive | 1,949 | 58 (3.0%) | 16 (0.8%) | 0 | 7 (0.4%) | 0 | 1,868 (95.8%) | 6 |
-| future | main | 3,549 | 377 (10.6%) | 42 (1.2%) | 216 (6.1%) | 2,771 (78.1%) | 143 | 0 (0.0%) | 0 |
+| future | main | 3,549 | 377 (10.6%) | 42 (1.2%) | 216 (6.1%) | 2,774 (78.2%) | 140 | 0 (0.0%) | 0 |
 | future | passive | 1,977 | 10 (0.5%) | 2 (0.1%) | 1 (0.1%) | 2 (0.1%) | 0 | 1,962 (99.2%) | 6 |
 | imperativeContinuous | main | 875 | 8 (0.9%) | 0 | 14 (1.6%) | 425 (48.6%) | 428 | 0 (0.0%) | 0 |
-| imperativeContinuous | passive | 314 | 0 | 0 | 0 | 0 | 0 | 314 (100.0%) | 118 |
+| imperativeContinuous | passive | 314 | 0 | 0 | 0 | 0 | 0 | 314 (100.0%) | 136 |
 | imperativeSimple | main | 989 | 175 (17.7%) | 10 (1.0%) | 65 (6.6%) | 644 (65.1%) | 95 | 0 (0.0%) | 0 |
 | imperativeSimple | passive | 606 | 8 (1.3%) | 1 (0.2%) | 0 | 2 (0.3%) | 0 | 595 (98.2%) | 1 |
-| futureContinuous | main | 3,488 | 27 (0.8%) | 2 (0.1%) | 103 (3.0%) | 2,776 (79.6%) | 580 | 0 (0.0%) | 0 |
-| futureContinuous | passive | 1,943 | 2 (0.1%) | 0 | 4 (0.2%) | 714 (36.7%) | 1,223 | 0 (0.0%) | 0 |
+| futureContinuous | main | 3,488 | 27 (0.8%) | 2 (0.1%) | 103 (3.0%) | 2,778 (79.6%) | 578 | 0 (0.0%) | 0 |
+| futureContinuous | passive | 1,943 | 2 (0.1%) | 0 | 4 (0.2%) | 775 (39.9%) | 1,162 | 0 (0.0%) | 0 |
 | perfect | main | 3,488 | 180 (5.2%) | 14 (0.4%) | 3 (0.1%) | 5 (0.1%) | 0 | 3,286 (94.2%) | 0 |
 | perfect | passive | 1,950 | 12 (0.6%) | 4 (0.2%) | 0 | 0 | 0 | 1,934 (99.2%) | 0 |
 | pluperfect | main | 3,488 | 27 (0.8%) | 2 (0.1%) | 3 (0.1%) | 4 (0.1%) | 0 | 3,452 (99.0%) | 0 |
 | pluperfect | passive | 1,950 | 2 (0.1%) | 0 | 0 | 1 (0.1%) | 0 | 1,947 (99.8%) | 0 |
 | futurePerfect | main | 3,488 | 3 (0.1%) | 2 (0.1%) | 0 | 0 | 0 | 3,483 (99.9%) | 0 |
 | futurePerfect | passive | 1,950 | 0 | 0 | 0 | 0 | 0 | 1,950 (100.0%) | 0 |
-| subjunctiveContinuous | main | 3,488 | 285 (8.2%) | 30 (0.9%) | 205 (5.9%) | 2,771 (79.4%) | 197 | 0 (0.0%) | 0 |
-| subjunctiveContinuous | passive | 1,943 | 9 (0.5%) | 1 (0.1%) | 32 (1.6%) | 859 (44.2%) | 1,042 | 0 (0.0%) | 0 |
-| subjunctiveSimple | main | 3,549 | 636 (17.9%) | 50 (1.4%) | 329 (9.3%) | 2,416 (68.1%) | 118 | 0 (0.0%) | 0 |
+| subjunctiveContinuous | main | 3,488 | 285 (8.2%) | 30 (0.9%) | 205 (5.9%) | 2,773 (79.5%) | 195 | 0 (0.0%) | 0 |
+| subjunctiveContinuous | passive | 1,943 | 9 (0.5%) | 1 (0.1%) | 32 (1.6%) | 941 (48.4%) | 960 | 0 (0.0%) | 0 |
+| subjunctiveSimple | main | 3,549 | 636 (17.9%) | 50 (1.4%) | 329 (9.3%) | 2,421 (68.2%) | 113 | 0 (0.0%) | 0 |
 | subjunctiveSimple | passive | 1,977 | 29 (1.5%) | 2 (0.1%) | 0 | 4 (0.2%) | 0 | 1,942 (98.2%) | 6 |
 
 ### Samples
@@ -415,7 +415,7 @@ By the lists' frequency rank. Each: cells without a sentence of all its cells, t
 - έρχομαι (A1, rank 53): 14 of 62 open; up to A2: none
 - παίρνω (A1, rank 64): 71 of 126 open; up to A2: present.passive 1sg (skipped), present.passive 2sg (skipped), present.passive 1pl (skipped), present.passive 2pl (skipped)
 - βρίσκω (A1, rank 73): 15 of 63 open; up to A2: none
-- γίνομαι (A1, rank 82): 17 of 62 open; up to A2: none
+- γίνομαι (A1, rank 82): 16 of 62 open; up to A2: none
 - νομίζω (A1, rank 83): 77 of 119 open; up to A2: present.passive 1sg (skipped), present.passive 2sg (skipped), present.passive 3sg (skipped), present.passive 1pl (skipped), present.passive 2pl (skipped), present.passive 3pl (skipped)
 - υπάρχω (A1, rank 85): 36 of 59 open; up to A2: aorist.active 2sg (skipped), aorist.active 1pl (skipped), aorist.active 2pl (skipped), future.active 1sg (skipped), future.active 2sg (skipped), future.active 1pl (skipped), future.active 2pl (skipped), subjunctiveSimple.active 1sg (skipped), subjunctiveSimple.active 2sg (skipped), subjunctiveSimple.active 1pl (skipped), subjunctiveSimple.active 2pl (skipped)
 - φεύγω (A1, rank 88): 14 of 63 open; up to A2: none
@@ -1281,10 +1281,10 @@ The share of each generated row's words that are words of the Greek lists up to 
 
 | Share | Rows |
 |---|---|
-| 100% | 20,275 |
-| 90 to 99% | 580 |
-| 75 to 89% | 2,296 |
-| 50 to 74% | 52 |
+| 100% | 20,474 |
+| 90 to 99% | 588 |
+| 75 to 89% | 2,325 |
+| 50 to 74% | 53 |
 | below 50% | 0 |
 
 The 20 lowest, with the words outside the lists:
@@ -1310,7 +1310,7 @@ The 20 lowest, with the words outside the lists:
 - 2000015987 τελειώνω|subjunctiveContinuous.active|2sg (67%): Συνήθισε να τελειώνεις ό,τι αρχίζεις. — συνήθισε, ό
 - 2000023202 υπογραμμίζω|futureContinuous.passive|3sg (67%): Σε κάθε συνάντηση θα υπογραμμίζεται η σημασία της ασφάλειας. — συνάντηση, σημασία, ασφάλειας
 
-### Skipped cells (5,042)
+### Skipped cells (4,805)
 
 The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's reason, those in the coverage gate's scope (Verbs up to B1, tenses up to B1 (2.1)) first. A cell whose own corpus row ships says so; its line is the fallback should the row drop (#385).
 
@@ -1338,40 +1338,21 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | αγκαλιάζω\|futureContinuous.active\|1pl | yes | a 1pl continuous future of αγκαλιάζω needs the same κάθε / πάντα crutch as the other persons (B11) |
 | αγκαλιάζω\|subjunctiveContinuous.passive\|2sg | yes | 2sg αγκαλιάζεσαι in a να-frame is not said; Greeks say να σε αγκαλιάζουν |
 | αγκαλιάζω\|subjunctiveContinuous.passive\|3sg | yes | 3sg αγκαλιάζεται in a να-frame has no natural use; Greeks say να τον αγκαλιάζουν |
-| αγοράζω\|futureContinuous.passive\|1pl | yes | αγοράζομαι with a person as subject means "be bribed"; no neutral use |
-| αγοράζω\|futureContinuous.passive\|1sg | yes | αγοράζομαι with a person as subject means "be bribed"; no neutral use |
-| αγοράζω\|futureContinuous.passive\|2pl | yes | αγοράζομαι with a person as subject means "be bribed"; no neutral use |
-| αγοράζω\|futureContinuous.passive\|2sg | yes | αγοράζομαι with a person as subject means "be bribed"; no neutral use |
-| αγοράζω\|present.passive\|1pl | yes | 1pl passive "we are bought" has no everyday use (only the slogan "we can't be bought"); present/imperfect homograph too |
-| αγοράζω\|present.passive\|1sg | yes | "I am bought" has no everyday use; "δεν αγοράζομαι" (cannot be bribed) is figurative and off the list sense |
+| αγοράζω\|futureContinuous.passive\|1pl | yes | the passive 'be bought off' lives in the present (δεν αγοραζόμαστε); a future is said with the active 3pl (δεν θα μας αγοράζουν με υποσχέσεις) |
+| αγοράζω\|futureContinuous.passive\|1sg | yes | the passive 'be bought off' lives in the present (δεν αγοράζομαι); a future is said with the active 3pl (δεν θα με αγοράζουν με δώρα) |
+| αγοράζω\|futureContinuous.passive\|2pl | yes | the passive 'be bought off' lives in the present (δεν αγοράζεστε); a future is said with the active 3pl (θα σας αγοράζουν με δώρα) |
+| αγοράζω\|futureContinuous.passive\|2sg | yes | the passive 'be bought off' lives in the present (αγοράζεσαι εύκολα); a future is said with the active 3pl (θα σε αγοράζουν με δώρα) |
+| αγοράζω\|present.passive\|1pl | yes | The frame the skip ruled out, the slogan we can't be bought; Greek says δεν μας αγοράζεις με σοκολάτες. |
 | αγοράζω\|present.passive\|2pl | yes | αγοράζεστε "you are bought" has no everyday use for εσείς |
-| αγοράζω\|present.passive\|2sg | yes | a 2sg passive of αγοράζω exists only as "you can be bribed"; no everyday use for a learner |
-| αγοράζω\|subjunctiveContinuous.passive\|1pl | yes | αγοράζομαι with a person as subject means "be bribed"; no neutral use |
-| αγοράζω\|subjunctiveContinuous.passive\|1sg | yes | αγοράζομαι with a person as subject means "be bribed"; no neutral use |
-| αγοράζω\|subjunctiveContinuous.passive\|2pl | yes | αγοράζομαι with a person as subject means "be bribed"; no neutral use |
-| αγοράζω\|subjunctiveContinuous.passive\|2sg | yes | αγοράζομαι with a person as subject means "be bribed"; no neutral use |
+| αγοράζω\|present.passive\|2sg | yes | Greek uses the active with an indefinite subject here: εσένα σε αγοράζει κανείς με ένα καλό φαγητό. |
+| αγοράζω\|subjunctiveContinuous.passive\|1pl | yes | Greek says it with the active 3pl (δεν θέλουμε να μας αγοράζουν με δώρα); the passive 'be bought off' lives in the present (δεν αγοραζόμαστε) |
+| αγοράζω\|subjunctiveContinuous.passive\|1sg | yes | Greek says it with the active 3pl (δεν θέλω να με αγοράζουν με δώρα); the passive 'be bought off' lives in the present (δεν αγοράζομαι) |
+| αγοράζω\|subjunctiveContinuous.passive\|2pl | yes | Greek says it with the active 3pl (δεν πρέπει να σας αγοράζουν με δώρα); the passive 'be bought off' lives in the present (δεν αγοράζεστε) |
+| αγοράζω\|subjunctiveContinuous.passive\|2sg | yes | Greek says it with the active 3pl (μην τους αφήνεις να σε αγοράζουν με δώρα); the passive 'be bought off' lives in the present (αγοράζεσαι εύκολα) |
 | αγριεύω\|futureContinuous.active\|1sg | yes | rejected by the check: Pattern Y: the same 'δεν θα … πια' resolution crutch as row 12 and the shipped να rows; the mixed frame Όταν οδηγώ + θα reads stiff. |
 | αγριεύω\|futureContinuous.active\|2sg | yes | rejected by the check: Annoyance at online comments is θα νευριάζεις; αγριεύω with no person to snap at reads as 'turn wild', and the conditional crutch is the 2pl row's (Y). |
-| αγριεύω\|futureContinuous.passive\|1pl | yes | αγριεύομαι means "get frightened", not the list sense |
-| αγριεύω\|futureContinuous.passive\|1sg | yes | αγριεύομαι means "get frightened", not the list sense "become wild, make angry" |
-| αγριεύω\|futureContinuous.passive\|2pl | yes | αγριεύομαι means "get frightened", not the list sense |
-| αγριεύω\|futureContinuous.passive\|2sg | yes | αγριεύομαι means "get frightened", not the list sense |
-| αγριεύω\|futureContinuous.passive\|3pl | yes | αγριεύομαι means "get frightened", not the list sense |
-| αγριεύω\|futureContinuous.passive\|3sg | yes | αγριεύομαι means "get frightened", not the list sense |
 | αγριεύω\|imperativeContinuous.active\|2pl | yes | no natural order use; αγριεύετε reads as the present |
 | αγριεύω\|imperativeContinuous.active\|2sg | yes | no natural order to keep getting fierce or angry; αγρίευε as an order is not said |
-| αγριεύω\|present.passive\|1pl | yes | passive αγριεύομαι means "get frightened, startled", a sense outside the list's "become wild, make angry" (the active already says "become wild") |
-| αγριεύω\|present.passive\|1sg | yes | passive αγριεύομαι means "get frightened, startled", a sense outside the list's "become wild, make angry" |
-| αγριεύω\|present.passive\|2pl | yes | passive αγριεύομαι means "get frightened, startled", a sense outside the list's "become wild, make angry" |
-| αγριεύω\|present.passive\|2sg | yes | passive αγριεύομαι means "get frightened, startled", a sense outside the list's "become wild, make angry" |
-| αγριεύω\|present.passive\|3pl | yes | passive αγριεύομαι means "get frightened, startled", a sense outside the list's "become wild, make angry" |
-| αγριεύω\|present.passive\|3sg | yes | passive αγριεύομαι means "get frightened, startled", a sense outside the list's "become wild, make angry" |
-| αγριεύω\|subjunctiveContinuous.passive\|1pl | yes | αγριεύομαι means "get frightened", not the list sense |
-| αγριεύω\|subjunctiveContinuous.passive\|1sg | yes | αγριεύομαι means "get frightened", not the list sense |
-| αγριεύω\|subjunctiveContinuous.passive\|2pl | yes | αγριεύομαι means "get frightened", not the list sense |
-| αγριεύω\|subjunctiveContinuous.passive\|2sg | yes | αγριεύομαι means "get frightened", not the list sense |
-| αγριεύω\|subjunctiveContinuous.passive\|3pl | yes | αγριεύομαι means "get frightened", not the list sense |
-| αγριεύω\|subjunctiveContinuous.passive\|3sg | yes | αγριεύομαι means "get frightened", not the list sense |
 | αγχώνω\|futureContinuous.active\|1pl | yes | the frame the skip ruled out: a 1pl 'we will keep stressing someone' warning built for the cell, and hourly calls as the cause is odd |
 | αγχώνω\|imperativeContinuous.active\|2pl | yes | no natural positive order to keep making someone nervous; Greek uses only μην αγχώνετε |
 | αγχώνω\|imperativeContinuous.active\|2sg | yes | no natural positive order to keep making someone nervous; Greek uses only μην αγχώνεις |
@@ -1474,24 +1455,24 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | αλείφω\|subjunctiveContinuous.passive\|2pl | yes | same sun-cream crutch as the kept 1sg and 2sg |
 | αλείφω\|subjunctiveContinuous.passive\|3pl | yes | a thing as subject is not said (recipes use the active) |
 | αλλάζω\|futureContinuous.passive\|2sg | yes | Point 2: a contrived arrangement; hosts tell a guest where to sleep (θα κοιμάσαι στο δωμάτιο της γιαγιάς), not which room to get changed in. |
-| ανάβω\|futureContinuous.passive\|1pl | yes | ανάβομαι is slang for 'get aroused' (rule 7); no neutral passive use |
-| ανάβω\|futureContinuous.passive\|1sg | yes | ανάβομαι is slang for 'get aroused' (rule 7); no neutral passive use |
-| ανάβω\|futureContinuous.passive\|2pl | yes | ανάβομαι is slang for 'get aroused' (rule 7); no neutral passive use |
-| ανάβω\|futureContinuous.passive\|2sg | yes | ανάβομαι is slang for 'get aroused' (rule 7); no neutral passive use |
-| ανάβω\|futureContinuous.passive\|3pl | yes | ανάβομαι is slang for 'get aroused' (rule 7); no neutral passive use |
-| ανάβω\|futureContinuous.passive\|3sg | yes | ανάβομαι is slang for 'get aroused' (rule 7); no neutral passive use |
+| ανάβω\|futureContinuous.passive\|1pl | yes | ανάβομαι of a person is heard first as 'get aroused' (rule 7); 'get worked up' is the active (θα ανάβουμε) |
+| ανάβω\|futureContinuous.passive\|1sg | yes | ανάβομαι of a person is heard first as 'get aroused' (rule 7); 'get worked up' is the active (θα ανάβω) |
+| ανάβω\|futureContinuous.passive\|2pl | yes | ανάβομαι of a person is heard first as 'get aroused' (rule 7); 'get worked up' is the active (θα ανάβετε) |
+| ανάβω\|futureContinuous.passive\|2sg | yes | ανάβομαι of a person is heard first as 'get aroused' (rule 7); 'get worked up' is the active (θα ανάβεις) |
+| ανάβω\|futureContinuous.passive\|3pl | yes | things take the intransitive active (τα φώτα θα ανάβουν) or the active with a person (θα ανάβουμε τα φώτα); ανάβομαι is heard first as 'get aroused' (rule 7) |
+| ανάβω\|futureContinuous.passive\|3sg | yes | things take the intransitive active (το τζάκι θα ανάβει) or the active with a person (θα ανάβουμε το τζάκι); ανάβομαι is heard first as 'get aroused' (rule 7) |
 | ανάβω\|present.passive\|1pl | yes | αναβόμαστε has no everyday use (people are not "lit"); "get heated, worked up" is the active ανάβουμε, and the form is also an imperfect |
-| ανάβω\|present.passive\|1sg | yes | ανάβομαι lives only in the figurative "get worked up" or "get aroused"; no 1sg passive of "light" a Greek says, and the aroused reading is off-limits |
-| ανάβω\|present.passive\|2pl | yes | ανάβομαι is "get worked up / aroused"; no neutral 2pl passive a learner can use |
+| ανάβω\|present.passive\|1sg | yes | ανάβομαι of a person is heard first as 'get aroused' (rule 7); 'get worked up' is the active (ανάβω) |
+| ανάβω\|present.passive\|2pl | yes | ανάβομαι of a person is heard first as 'get aroused' (rule 7); 'get worked up' is the active (ανάβετε) |
 | ανάβω\|present.passive\|2sg | yes | ανάβεσαι has no neutral everyday use; "you get worked up" is the active ανάβεις, and the passive leans to the sexual sense "get aroused" |
 | ανάβω\|present.passive\|3pl | yes | Greek says «τα καλοριφέρ ανάβουν» or «ανάβουμε τα καλοριφέρ»; the thing-passive ανάβονται is not in use, and the middle «get worked up» is slangy. |
 | ανάβω\|present.passive\|3sg | yes | a Greek says «το τζάκι ανάβει εύκολα» (intransitive active) or «το ανάβεις»; ανάβομαι in real use is «get worked up / aroused», so no natural thing-passive. |
-| ανάβω\|subjunctiveContinuous.passive\|1pl | yes | ανάβομαι is slang for 'get aroused' (rule 7); no neutral passive use |
-| ανάβω\|subjunctiveContinuous.passive\|1sg | yes | ανάβομαι is slang for 'get aroused' (rule 7); no neutral passive use |
-| ανάβω\|subjunctiveContinuous.passive\|2pl | yes | ανάβομαι is slang for 'get aroused' (rule 7); no neutral passive use |
-| ανάβω\|subjunctiveContinuous.passive\|2sg | yes | ανάβομαι is slang for 'get aroused' (rule 7); no neutral passive use |
-| ανάβω\|subjunctiveContinuous.passive\|3pl | yes | ανάβομαι is slang for 'get aroused' (rule 7); no neutral passive use |
-| ανάβω\|subjunctiveContinuous.passive\|3sg | yes | ανάβομαι is slang for 'get aroused' (rule 7); no neutral passive use |
+| ανάβω\|subjunctiveContinuous.passive\|1pl | yes | ανάβομαι of a person is heard first as 'get aroused' (rule 7); 'get worked up' is the active (να μην ανάβουμε) |
+| ανάβω\|subjunctiveContinuous.passive\|1sg | yes | ανάβομαι of a person is heard first as 'get aroused' (rule 7); 'get worked up' is the active (να μην ανάβω) |
+| ανάβω\|subjunctiveContinuous.passive\|2pl | yes | ανάβομαι of a person is heard first as 'get aroused' (rule 7); 'get worked up' is the active (να μην ανάβετε) |
+| ανάβω\|subjunctiveContinuous.passive\|2sg | yes | ανάβομαι of a person is heard first as 'get aroused' (rule 7); 'get worked up' is the active (μην ανάβεις) |
+| ανάβω\|subjunctiveContinuous.passive\|3pl | yes | things take the intransitive active (τα φώτα πρέπει να ανάβουν) or the active with a person (πρέπει να ανάβουμε τα φώτα); ανάβομαι is heard first as 'get aroused' (rule 7) |
+| ανάβω\|subjunctiveContinuous.passive\|3sg | yes | things take the intransitive active (το τζάκι πρέπει να ανάβει) or the active with a person (πρέπει να ανάβουμε το τζάκι); ανάβομαι is heard first as 'get aroused' (rule 7) |
 | αναγκάζω\|imperativeContinuous.active\|2pl | yes | a positive standing order to force someone is not said; advice takes Μην αναγκάζετε, another cell |
 | αναγκάζω\|imperativeContinuous.active\|2sg | yes | no natural positive order to keep forcing someone; only the negative μην αναγκάζεις is said (another cell) |
 | αναγνωρίζω\|futureContinuous.active\|2sg | yes | recognising is a one-off act; the continuous future has no natural frame (B7) |
@@ -1677,7 +1658,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | ανταποκρίνομαι\|futureContinuous.passive\|1sg | yes | ανταποκρίνομαι for εγώ: no natural ongoing future; Greeks say θα απαντώ |
 | ανταποκρίνομαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: a bare «Ανταποκρίνεστε…» reads as the present; staff rules say «να ανταποκρίνεστε» |
 | ανταποκρίνομαι\|imperativeSimple.passive\|2sg | yes | ανταποκρίσου is hardly used: an εσύ order with this learned verb sounds stilted (Greeks say απάντησε) |
-| ανταποκρίνομαι\|subjunctiveContinuous.passive\|3pl | yes | να ανταποκρίνονται for αυτοί: the natural frame is "correspond to", another sense |
 | αντιγράφω\|futureContinuous.passive\|1pl | yes | αντιγράφομαι for a person has no real use |
 | αντιγράφω\|futureContinuous.passive\|1sg | yes | αντιγράφομαι for a person has no real use |
 | αντιγράφω\|futureContinuous.passive\|2pl | yes | αντιγράφομαι for a person has no real use |
@@ -1694,20 +1674,9 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | αντιγράφω\|subjunctiveContinuous.passive\|2sg | yes | αντιγράφομαι for a person has no real use |
 | αντιδρώ\|futureContinuous.active\|3pl | yes | "how will they react" is one reaction (simple θα αντιδράσουν) |
 | αντιδρώ\|imperativeContinuous.active\|2pl | yes | pattern Z: no natural standing plural order; a bare «αντιδράτε» reads as the present |
-| αντιμετωπίζω\|futureContinuous.passive\|1pl | yes | of people it means "be treated", not in the list sense |
-| αντιμετωπίζω\|futureContinuous.passive\|1sg | yes | αντιμετωπίζομαι of a person means "be treated, regarded", a sense outside the list's "face, cope with": Greek says «θα μου φέρονται» for that, and the list sense has no personal passive |
-| αντιμετωπίζω\|futureContinuous.passive\|2pl | yes | of people it means "be treated", not in the list sense |
-| αντιμετωπίζω\|futureContinuous.passive\|2sg | yes | of a person it means "be treated", not in the list sense |
 | αντιμετωπίζω\|futureContinuous.passive\|3pl | yes | problems "dealt with" in the continuous future is stilted; Greeks say θα αντιμετωπιστούν |
 | αντιμετωπίζω\|futureContinuous.passive\|3sg | yes | a problem "dealt with" in the continuous future is stilted; Greeks say θα αντιμετωπιστεί |
 | αντιμετωπίζω\|imperativeContinuous.active\|2pl | yes | pattern Z: advice takes Αντιμετωπίστε (simple); Αντιμετωπίζετε reads as the present |
-| αντιμετωπίζω\|present.passive\|1sg | yes | a person as subject gives αντιμετωπίζομαι "I am treated (as)", a sense outside the list's "confront, face, cope with" |
-| αντιμετωπίζω\|present.passive\|2pl | yes | a person as subject gives αντιμετωπίζεστε "you are treated (as)", a sense outside the list's "confront, face, cope with" |
-| αντιμετωπίζω\|present.passive\|2sg | yes | a person as subject gives αντιμετωπίζεσαι "you are treated (as)", a sense outside the list's "confront, face, cope with" |
-| αντιμετωπίζω\|subjunctiveContinuous.passive\|1pl | yes | of people it means "be treated", not in the list sense |
-| αντιμετωπίζω\|subjunctiveContinuous.passive\|1sg | yes | of a person it means "be treated" (θέλω να αντιμετωπίζομαι σαν ενήλικας), not in the list sense |
-| αντιμετωπίζω\|subjunctiveContinuous.passive\|2pl | yes | of people it means "be treated", not in the list sense |
-| αντιμετωπίζω\|subjunctiveContinuous.passive\|2sg | yes | of a person it means "be treated", not in the list sense |
 | αντιπροσωπεύω\|futureContinuous.passive\|1sg | yes | a person as subject of αντιπροσωπεύομαι in 1sg has no everyday use (Greeks say με εκπροσωπεί ο δικηγόρος μου) |
 | αντιπροσωπεύω\|futureContinuous.passive\|2pl | yes | not how Greeks say it: a proxy takes the active (θα σας εκπροσωπεί ο διαχειριστής), and one meeting takes the simple form |
 | αντιπροσωπεύω\|futureContinuous.passive\|2sg | yes | no everyday 2sg use of αντιπροσωπεύομαι |
@@ -1834,18 +1803,18 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | απαντάω\|futureContinuous.passive\|2pl | yes | no personal passive in 2pl; Greek says σας απαντούν |
 | απαντάω\|futureContinuous.passive\|2sg | yes | no personal passive "you are answered"; Greek says σου απαντούν |
 | απαντάω\|futureContinuous.passive\|3pl | yes | rejected by the check: Doubt confirmed (pattern K): phones are not a subject of απαντάω (one answers στο τηλέφωνο), and a notice says this with the active (θα απαντάμε στα τηλέφωνα); the colloquial -ιούνται passive has no natural use here, as the writer's own 3sg skip says. |
-| απαντάω\|futureContinuous.passive\|3sg | yes | απαντιέται/απαντάται reads first as learned "is found, occurs"; a question "being answered" is said with the active |
+| απαντάω\|futureContinuous.passive\|3sg | yes | answering is said with the active (θα απαντάμε σε κάθε ερώτηση); απαντάται / απαντώνται 'is found, occurs' is a learned word of written texts, with no everyday future use |
 | απαντάω\|imperativeContinuous.active\|2pl | yes | pattern Z: instructions say Απαντήστε (simple) or Να απαντήσετε; Απαντάτε reads as the present |
 | απαντάω\|present.passive\|1pl | yes | 1pl passive "we are answered" has no real use in Greek; present/imperfect homograph |
-| απαντάω\|present.passive\|1sg | yes | απαντιέμαι has no use in the sense "answer" |
-| απαντάω\|present.passive\|2pl | yes | απαντιέστε has no use in the sense "answer" |
+| απαντάω\|present.passive\|1sg | yes | Greek says it with the active (δεν μου απαντάει κανείς, μου απαντάνε); απαντιέμαι has no use in any sense |
+| απαντάω\|present.passive\|2pl | yes | Greek says it with the active (σας απαντάνε); απαντιέστε has no use in any sense |
 | απαντάω\|present.passive\|2sg | yes | απαντιέσαι 'you are answered' has no real use in 2sg (Greeks say σου απαντούν) |
 | απαντάω\|subjunctiveContinuous.passive\|1pl | yes | no personal passive in 1pl |
 | απαντάω\|subjunctiveContinuous.passive\|1sg | yes | no personal passive in 1sg |
 | απαντάω\|subjunctiveContinuous.passive\|2pl | yes | no personal passive in 2pl |
 | απαντάω\|subjunctiveContinuous.passive\|2sg | yes | no personal passive in 2sg |
-| απαντάω\|subjunctiveContinuous.passive\|3pl | yes | rejected by the check: Pattern K: Greek says «Στις ερωτήσεις των μαθητών πρέπει να απαντάμε με υπομονή»; the passive of απαντάω σε is rare, and απαντώνται is learned 'are found'. |
-| απαντάω\|subjunctiveContinuous.passive\|3sg | yes | απαντιέται reads as learned "occurs"; a rule about answering is said with the active |
+| απαντάω\|subjunctiveContinuous.passive\|3pl | yes | answering is said with the active (πρέπει να απαντάμε στις ερωτήσεις των μαθητών); απαντάται / απαντώνται 'is found, occurs' is a learned word of written texts, with no everyday να use |
+| απαντάω\|subjunctiveContinuous.passive\|3sg | yes | answering is said with the active (πρέπει να απαντάμε σε κάθε μήνυμα); απαντάται / απαντώνται 'is found, occurs' is a learned word of written texts, with no everyday να use |
 | απασχολούμαι\|imperativeContinuous.passive\|2pl | yes | no natural standing order with απασχολείστε; it reads as the present |
 | απασχολούμαι\|imperativeSimple.passive\|2pl | yes | the imperative of απασχολούμαι is not in everyday use; for "occupy yourselves" a Greek says ασχοληθείτε |
 | απασχολούμαι\|imperativeSimple.passive\|2sg | yes | the imperative of απασχολούμαι is not in everyday use; for "occupy yourself" a Greek says ασχολήσου |
@@ -1868,14 +1837,14 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | απελπίζομαι\|futureContinuous.passive\|1pl | yes | the frame the skip ruled out: despair, a change of state, made a traffic habit; Greeks say ταλαιπωρούμαστε στην κίνηση |
 | απελπίζομαι\|futureContinuous.passive\|2pl | yes | the frame the skip ruled out: despair made an every-visit habit; one bout with paperwork is θα απελπιστείτε |
 | απελπίζομαι\|futureContinuous.passive\|3pl | yes | the frame the skip ruled out: despair 'every Sunday', a change of state forced into a habit |
-| απλώνω\|present.passive\|2pl | yes | απλώνεστε 'you sprawl' is rare and far from 'spread'; the natural use is the imperative (μην απλώνεστε), the other reading |
+| απλώνω\|present.passive\|2pl | yes | Greek asks ξαπλώνετε στον καναπέ; a habitual απλώνεστε is rare, as the skip said. |
 | απογειώνομαι\|futureContinuous.passive\|1pl | yes | Greek says θα πετάμε or θα φεύγουμε από το νέο αεροδρόμιο for a regular departure; απογειωνόμαστε is for the moment itself. |
 | απογειώνομαι\|futureContinuous.passive\|1sg | yes | rejected by the check: Pattern Y: a pilot's 'Από + month' routine is row 224's frame and the shipped απογειώνω 1sg (Από τον Μάιο θα απογειώνω μόνος μου το αεροπλάνο); Rhodes repeats the shipped 3sg. |
 | απογειώνομαι\|futureContinuous.passive\|2pl | yes | rejected by the check: Passengers say «θα πετάτε από τον Βόλο»; «Με τη νέα εταιρεία θα απογειώνεστε» is the airline-route crutch again (Y). |
 | απογειώνομαι\|futureContinuous.passive\|2sg | yes | rejected by the check: Pattern Y: the pilot frame (Ως πιλότος…) repeats row 228 and the shipped απογειώνω pilot rows. |
 | απογειώνομαι\|imperativeContinuous.passive\|2pl | yes | no real use as an order: nobody is told to keep taking off (a one-off order would be απογειωθείτε) |
-| απογειώνομαι\|imperativeSimple.passive\|2pl | yes | no natural order to take off: control towers say είστε ελεύθεροι να απογειωθείτε, and the colloquial απογειωθείτε has no everyday use |
-| απογειώνομαι\|imperativeSimple.passive\|2sg | yes | no natural order to take off in this sense; απογειώσου has no everyday use with the meaning "take off" |
+| απογειώνομαι\|imperativeSimple.passive\|2pl | yes | an order to take off is given as clearance (είστε ελεύθεροι να απογειωθείτε); the figurative απογειωθείτε 'get carried away, get high' is advertising talk or drug slang |
+| απογειώνομαι\|imperativeSimple.passive\|2sg | yes | an order to take off is given as permission (μπορείς να απογειωθείς); the figurative απογειώσου 'get carried away, get high' is advertising talk or drug slang |
 | απογειώνομαι\|subjunctiveContinuous.passive\|1pl | yes | rejected by the check: Pattern Y: «Ως πιλότοι» repeats row 227; the liking frame is rows 230 and 231. |
 | απογειώνω\|futureContinuous.active\|1pl | yes | rejected by the check: Near copy of the shipped 2pl future (Με αυτό το λάδι θα απογειώνετε κάθε σαλάτα!). |
 | απογειώνω\|futureContinuous.active\|3sg | yes | rejected by the check: Pattern Y: music and voices are row 234 and shipped rows (Με τη φωνή σου απογείωσες το τραγούδι; απογειώνει κάθε ταινία που παίζει); the forecast frame is forced. |
@@ -2051,19 +2020,9 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | αρρωσταίνω\|futureContinuous.active\|3pl | yes | change of state: the continuous future needs συνέχεια or συχνά in every person (crutch, B11); kept 2sg and 3sg (shows its corpus row 3000000358) |
 | αρχίζω\|imperativeContinuous.active\|2pl | yes | a start order to a group is the simple Αρχίστε!; Αρχίζετε…! as a standing order is not natural (pattern Z) |
 | ασκώ\|futureContinuous.active\|2sg | yes | ασκώ takes abstract objects (πίεση, κριτική, επάγγελμα); an εσύ future of it is not said in everyday speech: Greek says «θα κάνεις κριτική», «θα πιέζεις» or «θα δουλεύεις ως…» |
-| ασκώ\|futureContinuous.passive\|1pl | yes | ασκούμαι means "practise, train", not a passive of the list sense "to use" |
-| ασκώ\|futureContinuous.passive\|1sg | yes | ασκούμαι means "practise, train", not a passive of the list sense "to use" |
-| ασκώ\|futureContinuous.passive\|2pl | yes | ασκούμαι means "practise, train", not a passive of the list sense "to use" |
-| ασκώ\|futureContinuous.passive\|2sg | yes | ασκούμαι means "practise, train", not a passive of the list sense "to use" |
 | ασκώ\|futureContinuous.passive\|3pl | yes | a future true passive of ασκώ is not said: Greek says «θα γίνονται έλεγχοι» or the active «θα ασκούν πίεση» |
 | ασκώ\|futureContinuous.passive\|3sg | yes | a future true passive of ασκώ is not said: Greek says «θα γίνεται έλεγχος» or the active «θα ασκεί πίεση» |
 | ασκώ\|imperativeContinuous.active\|2pl | yes | no natural standing order with ασκείτε; advice uses να ασκείτε (pattern Z) |
-| ασκώ\|present.passive\|1pl | yes | the middle ασκούμαι means "practise, train", outside the list sense "to use"; in that sense there is no passive with a person as subject |
-| ασκώ\|present.passive\|2pl | yes | the middle ασκούμαι means "practise, train", outside the list sense "to use"; in that sense there is no passive with a person as subject |
-| ασκώ\|present.passive\|2sg | yes | the middle ασκούμαι means "practise, train", outside the list sense "to use"; in that sense there is no passive with a person as subject |
-| ασκώ\|subjunctiveContinuous.passive\|1pl | yes | ασκούμαι means "practise, train", not a passive of the list sense "to use" |
-| ασκώ\|subjunctiveContinuous.passive\|1sg | yes | ασκούμαι means "practise, train", not a passive of the list sense "to use" |
-| ασκώ\|subjunctiveContinuous.passive\|2pl | yes | ασκούμαι means "practise, train", not a passive of the list sense "to use" |
 | ασκώ\|subjunctiveContinuous.passive\|2sg | yes | ασκούμαι means "practise, train", not a passive of the list sense "to use" (shows its corpus row 3000000372) |
 | ασκώ\|subjunctiveContinuous.passive\|3pl | yes | rejected by the check: Near copy of the shipped present passive (Αυτό το επάγγελμα ασκείται μόνο με άδεια); the other passive uses (pressure, criticism) are shipped too, pattern Y. |
 | αστράφτω\|aorist.active\|1pl | yes | αστράφτω "sparkle" is said of things, eyes and lightning; a "we" subject (αστράψαμε) has no natural use |
@@ -2078,21 +2037,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | αστράφτω\|subjunctiveContinuous.active\|1sg | yes | rejected by the check: Pattern Y: dazzling in a dress at parties repeats the shipped 2sg and rows 307 to 310. |
 | ασφαλίζω\|futureContinuous.active\|1pl | yes | a one-off job forced into a habit: drawers are childproofed once (θα ασφαλίσουμε), and a daily habit would be κλειδώνουμε |
 | ασφαλίζω\|futureContinuous.active\|3sg | yes | Point 4: ασφαλίζω with a building as object reads first as 'insure'; for locking up each evening Greek says θα κλειδώνει το γκαράζ. |
-| ασφαλίζω\|futureContinuous.passive\|1pl | yes | ασφαλίζομαι means 'get insured', not the list sense 'to secure' |
-| ασφαλίζω\|futureContinuous.passive\|1sg | yes | ασφαλίζομαι means 'get insured', not the list sense 'to secure' |
-| ασφαλίζω\|futureContinuous.passive\|2pl | yes | ασφαλίζομαι means 'get insured', not the list sense 'to secure' |
-| ασφαλίζω\|futureContinuous.passive\|2sg | yes | ασφαλίζομαι means 'get insured', not the list sense 'to secure' |
-| ασφαλίζω\|futureContinuous.passive\|3pl | yes | ασφαλίζομαι means 'get insured', not the list sense 'to secure' |
-| ασφαλίζω\|futureContinuous.passive\|3sg | yes | ασφαλίζομαι means 'get insured', not the list sense 'to secure' |
-| ασφαλίζω\|present.passive\|1sg | yes | the personal passive ασφαλίζομαι means "get insured", a sense outside the list's "to secure" |
-| ασφαλίζω\|present.passive\|2pl | yes | the personal passive ασφαλίζομαι means "get insured", a sense outside the list's "to secure" |
-| ασφαλίζω\|present.passive\|2sg | yes | the personal passive ασφαλίζομαι means "get insured", a sense outside the list's "to secure" |
-| ασφαλίζω\|subjunctiveContinuous.passive\|1pl | yes | ασφαλίζομαι means 'get insured', not the list sense 'to secure' |
-| ασφαλίζω\|subjunctiveContinuous.passive\|1sg | yes | ασφαλίζομαι means 'get insured', not the list sense 'to secure' |
-| ασφαλίζω\|subjunctiveContinuous.passive\|2pl | yes | ασφαλίζομαι means 'get insured', not the list sense 'to secure' |
-| ασφαλίζω\|subjunctiveContinuous.passive\|2sg | yes | ασφαλίζομαι means 'get insured', not the list sense 'to secure' |
-| ασφαλίζω\|subjunctiveContinuous.passive\|3pl | yes | ασφαλίζομαι means 'get insured', not the list sense 'to secure' |
-| ασφαλίζω\|subjunctiveContinuous.passive\|3sg | yes | ασφαλίζομαι means 'get insured', not the list sense 'to secure' |
 | ασχολούμαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: advice says the simple «Ασχοληθείτε»; a bare «ασχολείστε» reads as the present |
 | αυξάνω\|futureContinuous.passive\|1pl | yes | αυξάνομαι of people is said of a population seen from outside (ο πληθυσμός αυξάνεται); a group speaking of itself says θα γινόμαστε όλο και περισσότεροι |
 | αυξάνω\|futureContinuous.passive\|1sg | yes | passive εγώ of αυξάνω: αυξάνομαι is said of numbers and amounts, not of a person |
@@ -2112,20 +2056,9 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | αφήνω\|futureContinuous.passive\|2sg | yes | a future habit of letting go and relaxing is said θα χαλαρώνεις; αφήνομαι 'let oneself go' lives in the present, the imperative αφήσου and after πρέπει να (να rows kept) |
 | αφήνω\|futureContinuous.passive\|3pl | yes | a third-plural continuous future passive reads stilted; Greeks say the active 3pl (θα τα αφήνουν) |
 | αφήνω\|futureContinuous.passive\|3sg | yes | a third-singular continuous future passive reads stilted; Greeks say the active 3pl (θα το αφήνουν) |
-| αφήνω\|present.passive\|2pl | yes | 2pl passive αφήνεστε ('you let yourselves go') has no everyday use a learner of 'leave, let' can match |
-| αφαιρώ\|futureContinuous.passive\|1pl | yes | αφαιρούμαι for a person means "be absent-minded", not "subtract" |
-| αφαιρώ\|futureContinuous.passive\|1sg | yes | αφαιρούμαι for a person means "be absent-minded", not "subtract" |
-| αφαιρώ\|futureContinuous.passive\|2pl | yes | αφαιρούμαι for a person means "be absent-minded", not "subtract" |
-| αφαιρώ\|futureContinuous.passive\|2sg | yes | αφαιρούμαι for a person means "be absent-minded", not "subtract" |
+| αφαιρώ\|futureContinuous.passive\|1pl | yes | a group's lapses of attention ahead are said θα μας φεύγει η προσοχή; θα αφαιρούμαστε needs the same all-the-time crutch as the other persons, and 1sg, 2sg and 2pl keep the natural frames (pattern Y) |
 | αφαιρώ\|imperativeContinuous.active\|2pl | yes | εσείς continuous imperative: as an order it reads as "remove" (recipes say αφαιρέστε), not the list sense "subtract" (pattern Z) |
-| αφαιρώ\|present.passive\|1pl | yes | in the sense "subtract" αφαιρούμαστε has no personal use (αφαιρούμαι "be absent-minded" is another sense) |
-| αφαιρώ\|present.passive\|1sg | yes | in the sense "subtract" αφαιρούμαι has no personal use (its personal use is "be absent-minded", another sense) |
-| αφαιρώ\|present.passive\|2pl | yes | in the sense "subtract" αφαιρείστε has no personal use |
 | αφαιρώ\|present.passive\|2sg | yes | in the sense "subtract" αφαιρείσαι has no personal use (its personal use is "be absent-minded", another sense) (shows its corpus row 3000000401) |
-| αφαιρώ\|subjunctiveContinuous.passive\|1pl | yes | αφαιρούμαι for a person means "be absent-minded", not "subtract" |
-| αφαιρώ\|subjunctiveContinuous.passive\|1sg | yes | αφαιρούμαι for a person means "be absent-minded", not "subtract" |
-| αφαιρώ\|subjunctiveContinuous.passive\|2pl | yes | αφαιρούμαι for a person means "be absent-minded", not "subtract" |
-| αφαιρώ\|subjunctiveContinuous.passive\|2sg | yes | αφαιρούμαι for a person means "be absent-minded", not "subtract" |
 | βαριέμαι\|futureContinuous.passive\|2pl | yes | the same boredom-duration crutch in every person (B11); four persons kept |
 | βαριέμαι\|futureContinuous.passive\|3pl | yes | the same boredom-duration crutch in every person (B11); four persons kept |
 | βασίζομαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: advice takes Να βασίζεστε (another cell); a bare Βασίζεστε reads as the present |
@@ -2268,26 +2201,16 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | βροντάω\|imperativeSimple.active\|2pl | yes | no natural order to several people to bang or slam something |
 | βροντάω\|imperativeSimple.active\|2sg | yes | the list sense "to thunder" is impersonal; an order to εσύ exists only as "slam (the door)", another sense |
 | βροντάω\|subjunctiveSimple.active\|1pl | yes | βροντάω "bang, slam" in a we-να has no natural sentence beyond forced door-slamming |
-| γίνομαι\|futureContinuous.passive\|3sg | yes | the natural 3sg continuous future (θα γίνεται 'will take place') is another sense; one sense per verb |
 | γίνομαι\|imperativeContinuous.passive\|2pl | yes | the continuous imperative Γίνεστε…! is not in use; orders use γίνετε or να γίνεστε (pattern Z) |
 | γίνομαι\|subjunctiveContinuous.passive\|1pl | yes | no natural 1pl να frame in the 'become' sense; stilted (shows its corpus row 3000000505) |
-| γελάω\|futureContinuous.passive\|1pl | yes | passive of γελάω: γελιέμαι is "be fooled", not "laugh" |
+| γελάω\|futureContinuous.passive\|1pl | yes | a future of being fooled is said with the active (θα μας ξεγελάνε) or the simple future of γελιέμαι; θα γελιόμαστε is natural only in the generic 2sg row that ships (pattern Y) |
 | γελάω\|futureContinuous.passive\|1sg | yes | rejected by the check: γελιέμαι 'be fooled' is alive as 'be mistaken' (γελιέσαι, αν δεν γελιέμαι, γελάστηκα); a speaker's own continuous future 'I won't be fooled by salespeople' with από is forced (Greeks say δεν θα με γελάνε, pattern K). The 2sg rows keep the natural persons (pattern Y). |
-| γελάω\|futureContinuous.passive\|2pl | yes | passive of γελάω: γελιέμαι is "be fooled", not "laugh" |
-| γελάω\|futureContinuous.passive\|3pl | yes | passive of γελάω: γελιέμαι is "be fooled", not "laugh" |
-| γελάω\|futureContinuous.passive\|3sg | yes | passive of γελάω: γελιέμαι is "be fooled", not "laugh" |
+| γελάω\|futureContinuous.passive\|2pl | yes | a future of being fooled is said with the active (θα σας ξεγελάνε) or the simple future of γελιέμαι; θα γελιέστε is natural only in the generic 2sg row that ships (pattern Y) |
+| γελάω\|futureContinuous.passive\|3pl | yes | a future of being fooled is said with the active (θα τους ξεγελάνε) or the simple future of γελιέμαι; θα γελιούνται is natural only in the generic 2sg row that ships (pattern Y) |
+| γελάω\|futureContinuous.passive\|3sg | yes | a future of being fooled is said with the active (θα τον ξεγελάνε) or the simple future of γελιέμαι; θα γελιέται is natural only in the generic 2sg row that ships (pattern Y) |
 | γελάω\|imperativeContinuous.active\|2pl | yes | advice to a group to laugh more is said with να (Να γελάτε…); Γελάτε…! is not natural (pattern Z) |
 | γελάω\|imperativeSimple.active\|2sg | yes | the simple imperative γέλασε is not in everyday use (Greek says γέλα or χαμογέλασε) |
-| γελάω\|present.passive\|1pl | yes | γελιέμαι means "be mistaken, fool oneself", not "laugh"; the form lives only in that other sense |
 | γελάω\|present.passive\|1sg | yes | γελιέμαι means only 'be mistaken, be fooled' (αν δεν γελιέμαι), never 'laugh', the list sense (shows its corpus row 3000000512) |
-| γελάω\|present.passive\|2pl | yes | γελιέστε exists only as "you are mistaken/fooled", not in the list sense "laugh" |
-| γελάω\|present.passive\|3pl | yes | γελιούνται exists only as "they are fooled/mistaken", not in the list sense "laugh" |
-| γελάω\|present.passive\|3sg | yes | γελιέμαι means "be mistaken, be fooled", not "laugh"; the form lives only in that other sense |
-| γελάω\|subjunctiveContinuous.passive\|1pl | yes | passive of γελάω: γελιέμαι is "be fooled", not "laugh" |
-| γελάω\|subjunctiveContinuous.passive\|1sg | yes | passive of γελάω: γελιέμαι is "be fooled", not "laugh" |
-| γελάω\|subjunctiveContinuous.passive\|2pl | yes | passive of γελάω: γελιέμαι is "be fooled", not "laugh" |
-| γελάω\|subjunctiveContinuous.passive\|3pl | yes | passive of γελάω: γελιέμαι is "be fooled", not "laugh" |
-| γελάω\|subjunctiveContinuous.passive\|3sg | yes | passive of γελάω: γελιέμαι is "be fooled", not "laugh" |
 | γεννάω\|futureContinuous.active\|1pl | yes | a woman gives birth one child at a time (θα γεννήσουμε); a run of births is said θα κάνουμε κι άλλα παιδιά, and animals laying or giving birth are kept in 3sg and 3pl |
 | γεννάω\|futureContinuous.active\|1sg | yes | a woman gives birth one child at a time (θα γεννήσω); a run of births is said θα κάνω κι άλλα παιδιά, and animals laying or giving birth are kept in 3sg and 3pl |
 | γεννάω\|futureContinuous.active\|2pl | yes | a woman gives birth one child at a time (θα γεννήσετε); a run of births is said θα κάνετε κι άλλα παιδιά, and animals laying or giving birth are kept in 3sg and 3pl |
@@ -2336,10 +2259,10 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | γλυκαίνω\|futureContinuous.passive\|2sg | yes | passive γλυκαίνομαι of a person has no everyday use |
 | γλυκαίνω\|futureContinuous.passive\|3sg | yes | a single thing's future passive has no natural frame (Greeks say θα το γλυκαίνουμε) |
 | γλυκαίνω\|imperativeContinuous.active\|2pl | yes | pattern Z: advice takes Γλυκάνετε (simple) or να γλυκαίνετε; Γλυκαίνετε reads as the present |
-| γλυκαίνω\|present.passive\|1pl | yes | no real use: people are not "sweetened"; the passive is said of food or drink (3sg, 3pl); the idiom γλυκαίνομαι "get a taste for" lives in the aorist (γλυκάθηκε) |
-| γλυκαίνω\|present.passive\|1sg | yes | no real use: people are not "sweetened"; the passive is said of food or drink (3sg, 3pl); the idiom γλυκαίνομαι "get a taste for" lives in the aorist (γλυκάθηκε) |
-| γλυκαίνω\|present.passive\|2pl | yes | no real use: people are not "sweetened"; the passive is said of food or drink (3sg, 3pl); the idiom γλυκαίνομαι "get a taste for" lives in the aorist (γλυκάθηκε) |
-| γλυκαίνω\|present.passive\|2sg | yes | no real use: people are not "sweetened"; the passive is said of food or drink (3sg, 3pl); the idiom γλυκαίνομαι "get a taste for" lives in the aorist (γλυκάθηκε) |
+| γλυκαίνω\|present.passive\|1pl | yes | no real use in the present: people are not sweetened (Greek says the active, γλυκαίνω τον καφέ μου), and the idiom γλυκαίνομαι 'get a taste for' lives in the aorist (γλυκάθηκε, μη γλυκαθείς) |
+| γλυκαίνω\|present.passive\|1sg | yes | no real use in the present: people are not sweetened (Greek says the active, γλυκαίνω τον καφέ μου), and the idiom γλυκαίνομαι 'get a taste for' lives in the aorist (γλυκάθηκε, μη γλυκαθείς) |
+| γλυκαίνω\|present.passive\|2pl | yes | no real use in the present: people are not sweetened (Greek says the active, γλυκαίνω τον καφέ μου), and the idiom γλυκαίνομαι 'get a taste for' lives in the aorist (γλυκάθηκε, μη γλυκαθείς) |
+| γλυκαίνω\|present.passive\|2sg | yes | no real use in the present: people are not sweetened (Greek says the active, γλυκαίνω τον καφέ μου), and the idiom γλυκαίνομαι 'get a taste for' lives in the aorist (γλυκάθηκε, μη γλυκαθείς) |
 | γλυκαίνω\|subjunctiveContinuous.passive\|1pl | yes | passive γλυκαίνομαι of a person has no everyday use |
 | γλυκαίνω\|subjunctiveContinuous.passive\|1sg | yes | passive γλυκαίνομαι of a person has no everyday use |
 | γλυκαίνω\|subjunctiveContinuous.passive\|2pl | yes | passive γλυκαίνομαι of a person has no everyday use |
@@ -2370,24 +2293,18 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | γοητεύω\|subjunctiveContinuous.passive\|3pl | yes | να γοητεύονται: the active row 359 already carries the ongoing sense; no distinct natural frame |
 | γυμνάζω\|futureContinuous.passive\|2pl | yes | εσείς future would need the same frequency crutch as the others (B11) |
 | γυμνάζω\|subjunctiveContinuous.active\|1pl | yes | no natural να-continuous frame for εμείς training someone (shows its corpus row 3000000572) |
-| γυρίζω\|futureContinuous.passive\|1pl | yes | γυρίζομαι has no use in the list sense 'come back' (the active γυρίζω is intransitive there); γυρίζεται means 'is filmed' or 'is turned' |
-| γυρίζω\|futureContinuous.passive\|1sg | yes | γυρίζομαι has no use in the list sense 'come back' (the active γυρίζω is intransitive there); γυρίζεται means 'is filmed' or 'is turned' |
-| γυρίζω\|futureContinuous.passive\|2pl | yes | γυρίζομαι has no use in the list sense 'come back' (the active γυρίζω is intransitive there); γυρίζεται means 'is filmed' or 'is turned' |
-| γυρίζω\|futureContinuous.passive\|2sg | yes | γυρίζομαι has no use in the list sense 'come back' (the active γυρίζω is intransitive there); γυρίζεται means 'is filmed' or 'is turned' |
-| γυρίζω\|futureContinuous.passive\|3pl | yes | γυρίζομαι has no use in the list sense 'come back' (the active γυρίζω is intransitive there); γυρίζεται means 'is filmed' or 'is turned' |
-| γυρίζω\|futureContinuous.passive\|3sg | yes | γυρίζομαι has no use in the list sense 'come back' (the active γυρίζω is intransitive there); γυρίζεται means 'is filmed' or 'is turned' |
-| γυρίζω\|present.passive\|1pl | yes | 1pl passive of γυρίζω has no use in the "come back" sense (γυρίζεται is only "a film is shot", third person) |
-| γυρίζω\|present.passive\|1sg | yes | γυρίζομαι has no use for a person in the list sense 'come back' (only γυρίζεται, a film is shot) |
-| γυρίζω\|present.passive\|2pl | yes | γυρίζεστε has no use in the sense "come back" |
-| γυρίζω\|present.passive\|2sg | yes | γυρίζω "come back" has no passive; γυρίζομαι is not said of a person |
-| γυρίζω\|present.passive\|3pl | yes | γυρίζονται is used of films being shot, a sense far from "come back" |
-| γυρίζω\|present.passive\|3sg | yes | γυρίζεται exists only as "is filmed" (γυρίζω ταινία), not in the list sense "come back" |
-| γυρίζω\|subjunctiveContinuous.passive\|1pl | yes | γυρίζομαι has no use in the list sense 'come back' (the active γυρίζω is intransitive there); γυρίζεται means 'is filmed' or 'is turned' |
-| γυρίζω\|subjunctiveContinuous.passive\|1sg | yes | γυρίζομαι has no use in the list sense 'come back' (the active γυρίζω is intransitive there); γυρίζεται means 'is filmed' or 'is turned' |
-| γυρίζω\|subjunctiveContinuous.passive\|2pl | yes | γυρίζομαι has no use in the list sense 'come back' (the active γυρίζω is intransitive there); γυρίζεται means 'is filmed' or 'is turned' |
-| γυρίζω\|subjunctiveContinuous.passive\|2sg | yes | γυρίζομαι has no use in the list sense 'come back' (the active γυρίζω is intransitive there); γυρίζεται means 'is filmed' or 'is turned' |
-| γυρίζω\|subjunctiveContinuous.passive\|3pl | yes | γυρίζομαι has no use in the list sense 'come back' (the active γυρίζω is intransitive there); γυρίζεται means 'is filmed' or 'is turned' |
-| γυρίζω\|subjunctiveContinuous.passive\|3sg | yes | γυρίζομαι has no use in the list sense 'come back' (the active γυρίζω is intransitive there); γυρίζεται means 'is filmed' or 'is turned' |
+| γυρίζω\|futureContinuous.passive\|1pl | yes | no personal passive: 'come back' is the active (θα γυρίζουμε), and γυρίζεται 'is filmed' takes a film or a scene, never a person |
+| γυρίζω\|futureContinuous.passive\|1sg | yes | no personal passive: 'come back' is the active (θα γυρίζω), and γυρίζεται 'is filmed' takes a film or a scene, never a person |
+| γυρίζω\|futureContinuous.passive\|2pl | yes | no personal passive: 'come back' is the active (θα γυρίζετε), and γυρίζεται 'is filmed' takes a film or a scene, never a person |
+| γυρίζω\|futureContinuous.passive\|2sg | yes | no personal passive: 'come back' is the active (θα γυρίζεις), and γυρίζεται 'is filmed' takes a film or a scene, never a person |
+| γυρίζω\|present.passive\|1pl | yes | no personal passive: 'come back' is the active (γυρίζουμε), and γυρίζεται 'is filmed' takes a film or a scene, never a person |
+| γυρίζω\|present.passive\|1sg | yes | no personal passive: 'come back' is the active (γυρίζω), and γυρίζεται 'is filmed' takes a film or a scene, never a person |
+| γυρίζω\|present.passive\|2pl | yes | no personal passive: 'come back' is the active (γυρίζετε), and γυρίζεται 'is filmed' takes a film or a scene, never a person |
+| γυρίζω\|present.passive\|2sg | yes | no personal passive: 'come back' is the active (γυρίζεις), and γυρίζεται 'is filmed' takes a film or a scene, never a person |
+| γυρίζω\|subjunctiveContinuous.passive\|1pl | yes | no personal passive: 'come back' is the active (να γυρίζουμε), and γυρίζεται 'is filmed' takes a film or a scene, never a person |
+| γυρίζω\|subjunctiveContinuous.passive\|1sg | yes | no personal passive: 'come back' is the active (να γυρίζω), and γυρίζεται 'is filmed' takes a film or a scene, never a person |
+| γυρίζω\|subjunctiveContinuous.passive\|2pl | yes | no personal passive: 'come back' is the active (να γυρίζετε), and γυρίζεται 'is filmed' takes a film or a scene, never a person |
+| γυρίζω\|subjunctiveContinuous.passive\|2sg | yes | no personal passive: 'come back' is the active (να γυρίζεις), and γυρίζεται 'is filmed' takes a film or a scene, never a person |
 | δένομαι\|imperativeContinuous.passive\|2pl | yes | no natural positive continuous imperative (Greeks say φοράτε ζώνη, δεθείτε once), and δένεστε would read as the present |
 | δένω\|futureContinuous.active\|1sg | yes | 'I will be tying' needs a crutch; the 2sg row carries the future |
 | δέχομαι\|imperativeContinuous.passive\|2pl | yes | "accept!" as an εσείς continuous order: a Greek says δεχτείτε or να δέχεστε (pattern Z) |
@@ -2396,7 +2313,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | δίνω\|futureContinuous.passive\|2pl | yes | for a person Greek says θα αφοσιώνεστε or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl) |
 | δίνω\|futureContinuous.passive\|2sg | yes | for a person Greek says θα αφοσιώνεσαι or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl) |
 | δίνω\|present.passive\|1pl | yes | δινόμαστε 'we devote ourselves' is literary and rare; no everyday present use |
-| δίνω\|present.passive\|1sg | yes | δίνομαι "I am given" is not said of oneself; "devote myself" is a different sense from the list's "give" |
 | δίνω\|subjunctiveContinuous.passive\|1pl | yes | for a person Greek says να αφοσιωνόμαστε or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl) |
 | δίνω\|subjunctiveContinuous.passive\|1sg | yes | for a person Greek says να αφοσιώνομαι or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl) |
 | δίνω\|subjunctiveContinuous.passive\|2pl | yes | for a person Greek says να αφοσιώνεστε or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl) |
@@ -2508,18 +2424,10 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | διαλύω\|futureContinuous.active\|1pl | yes | a continuous future of "dissolve" would describe one task as an activity (pattern N) |
 | διαλύω\|futureContinuous.active\|2pl | yes | a continuous future of "dissolve" would describe one task as an activity (pattern N); recipes use the imperative |
 | διαλύω\|futureContinuous.active\|3sg | yes | The sun-clears-fog forecast the skip rejected (shipped three times already); forecasts say the passive «οι ομίχλες θα διαλύονται νωρίς». |
-| διαλύω\|futureContinuous.passive\|1pl | yes | for people διαλύομαι means 'be worn out' (colloquial) or 'break up', outside the list's 'dissolve' |
+| διαλύω\|futureContinuous.passive\|1pl | yes | no natural continuous future of the person sense: a band breaks up once (θα διαλυθούμε), and a lasting 'we will be worn out' is θα είμαστε διαλυμένοι |
 | διαλύω\|futureContinuous.passive\|1sg | yes | figurative "I'm falling apart" (διαλύομαι) is a present or aorist idiom; no continuous future |
-| διαλύω\|futureContinuous.passive\|2pl | yes | for people διαλύομαι means 'be worn out' (colloquial) or 'break up', outside the list's 'dissolve' |
+| διαλύω\|futureContinuous.passive\|2pl | yes | no natural continuous future of the person sense: a band breaks up once (θα διαλυθείτε), and a lasting 'you will be worn out' is θα είστε διαλυμένοι |
 | διαλύω\|futureContinuous.passive\|2sg | yes | figurative "you're falling apart" is a present or aorist idiom; no continuous future |
-| διαλύω\|present.passive\|1pl | yes | people do not dissolve; διαλύομαι of a person means "fall apart, be worn out" or "break up", senses outside the list's "dissolve" |
-| διαλύω\|present.passive\|1sg | yes | people do not dissolve; διαλύομαι of a person means "fall apart, be worn out", a sense outside the list's "dissolve" |
-| διαλύω\|present.passive\|2pl | yes | people do not dissolve; διαλύομαι of a person means "fall apart, be worn out", a sense outside the list's "dissolve" |
-| διαλύω\|present.passive\|2sg | yes | people do not dissolve; διαλύομαι of a person means "fall apart, be worn out", a sense outside the list's "dissolve" |
-| διαλύω\|subjunctiveContinuous.passive\|1pl | yes | for people διαλύομαι means 'be worn out' (colloquial) or 'break up', outside the list's 'dissolve' |
-| διαλύω\|subjunctiveContinuous.passive\|1sg | yes | for a person διαλύομαι means 'be worn out' (colloquial) or 'fall apart', outside the list's 'dissolve' |
-| διαλύω\|subjunctiveContinuous.passive\|2pl | yes | for people διαλύομαι means 'be worn out' (colloquial) or 'break up', outside the list's 'dissolve' |
-| διαλύω\|subjunctiveContinuous.passive\|2sg | yes | for a person διαλύομαι means 'be worn out' (colloquial) or 'fall apart', outside the list's 'dissolve' |
 | διαμορφώνω\|futureContinuous.passive\|1pl | yes | διαμορφώνομαι is a process passive; no real use with εμείς as subject (B4) |
 | διαμορφώνω\|futureContinuous.passive\|1sg | yes | διαμορφώνομαι is a process passive; no real use with εγώ as subject (B4) |
 | διαμορφώνω\|futureContinuous.passive\|2pl | yes | διαμορφώνομαι is a process passive; no real use with εσείς as subject (B4) |
@@ -2587,19 +2495,10 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | διασκεδάζω\|subjunctiveContinuous.passive\|2sg | yes | διασκεδάζω is itself intransitive 'have fun'; the passive διασκεδάζομαι is not in everyday use |
 | διασκεδάζω\|subjunctiveContinuous.passive\|3pl | yes | διασκεδάζω is itself intransitive 'have fun'; the passive διασκεδάζομαι is not in everyday use |
 | διασκεδάζω\|subjunctiveContinuous.passive\|3sg | yes | διασκεδάζω is itself intransitive 'have fun'; the passive διασκεδάζομαι is not in everyday use |
-| διατηρούμαι\|aorist.passive\|1pl | yes | process passive with a thing as subject (houses, food, customs); no real first-person use in the list sense "be preserved" |
-| διατηρούμαι\|aorist.passive\|1sg | yes | process passive with a thing as subject; no real first-person use in the list sense "be preserved" |
-| διατηρούμαι\|aorist.passive\|2pl | yes | process passive with a thing as subject; no real second-person use in the list sense "be preserved" |
-| διατηρούμαι\|aorist.passive\|2sg | yes | process passive with a thing as subject; no real second-person use in the list sense "be preserved" |
-| διατηρούμαι\|future.passive\|1pl | yes | process passive with a thing as subject; no real first-person use in the list sense "be preserved" |
-| διατηρούμαι\|future.passive\|1sg | yes | process passive with a thing as subject; no real first-person use in the list sense "be preserved" |
-| διατηρούμαι\|future.passive\|2pl | yes | process passive with a thing as subject; no real second-person use in the list sense "be preserved" |
-| διατηρούμαι\|future.passive\|2sg | yes | process passive with a thing as subject; no real second-person use in the list sense "be preserved" |
-| διατηρούμαι\|present.passive\|1pl | yes | process passive with a thing as subject; no real first-person use in the list sense "be preserved" |
-| διατηρούμαι\|subjunctiveSimple.passive\|1pl | yes | process passive with a thing as subject; no real first-person use in the list sense "be preserved" |
-| διατηρούμαι\|subjunctiveSimple.passive\|1sg | yes | process passive with a thing as subject; no real first-person use in the list sense "be preserved" |
-| διατηρούμαι\|subjunctiveSimple.passive\|2pl | yes | process passive with a thing as subject; no real second-person use in the list sense "be preserved" |
-| διατηρούμαι\|subjunctiveSimple.passive\|2sg | yes | process passive with a thing as subject; no real second-person use in the list sense "be preserved" |
+| διατηρούμαι\|future.passive\|1pl | yes | a person keeping well is a lasting state: Greek says the continuous θα διατηρούμαστε (shipped) or, for one result, θα μείνουμε σε φόρμα; θα διατηρηθούμε has no natural frame |
+| διατηρούμαι\|future.passive\|1sg | yes | a person keeping well is a lasting state: Greek says the continuous θα διατηρούμαι (shipped) or, for one result, θα μείνω σε φόρμα; θα διατηρηθώ has no natural frame |
+| διατηρούμαι\|future.passive\|2pl | yes | a person keeping well is a lasting state: Greek says the continuous θα διατηρείστε (shipped) or, for one result, θα μείνετε σε φόρμα; θα διατηρηθείτε has no natural frame |
+| διατηρούμαι\|future.passive\|2sg | yes | a person keeping well is a lasting state: Greek says the continuous θα διατηρείσαι (shipped) or, for one result, θα μείνεις σε φόρμα; θα διατηρηθείς has no natural frame |
 | διαφέρω\|aorist.active\|1pl | yes | διαφέρω "differ" is a state; its aorist (spelt like the imperfect) has no one-off use a learner would meet |
 | διαφέρω\|aorist.active\|1sg | yes | διαφέρω "differ" is a state; its aorist (spelt like the imperfect) has no one-off use a learner would meet |
 | διαφέρω\|aorist.active\|2pl | yes | state verb: the aorist is spelled like the imperfect, and "differ" has no one-time finished reading (B11), only the imperfect |
@@ -2621,14 +2520,12 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | διαφημίζω\|imperativeContinuous.active\|2pl | yes | εσείς continuous imperative: a Greek says διαφημίστε (pattern Z) |
 | διαφημίζω\|present.passive\|1sg | yes | διαφημίζομαι "I am advertised" is not said of a person in everyday Greek |
 | διαφημίζω\|present.passive\|2pl | yes | διαφημίζεστε 'you are advertised' has no everyday 2pl use |
-| διαφημίζω\|present.passive\|2sg | yes | διαφημίζεσαι 'you advertise yourself' is rare slang; no natural sentence for an A2 learner |
-| διαφημίζω\|subjunctiveContinuous.passive\|2sg | yes | διαφημίζομαι "promote oneself" for εσύ only in a scolding that reads as boasting; no clean frame |
 | διαφωνώ\|imperativeContinuous.active\|2pl | yes | no natural order to keep disagreeing; διαφωνείτε reads as the present (Διαφωνείτε;) |
 | διαφωνώ\|imperativeSimple.active\|2sg | yes | no natural order 'disagree!' |
-| διδάσκω\|futureContinuous.passive\|1pl | yes | pupils say κάνουμε / θα μαθαίνουμε (or θα μας διδάσκουν, active 3pl); διδάσκομαι with a person is the set phrase διδάσκομαι από 'learn from', kept in the να rows |
+| διδάσκω\|futureContinuous.passive\|1pl | yes | an ongoing 'learn (from)' in the future is θα μαθαίνουμε (από), and a pupil being taught is θα κάνουμε or θα μας διδάσκουν (active 3pl); θα διδασκόμαστε reads first as the pupil |
 | διδάσκω\|futureContinuous.passive\|1sg | yes | διδάσκομαι with a person subject is learned and stilted; Greeks say θα μου κάνουν μάθημα (K) |
-| διδάσκω\|futureContinuous.passive\|2pl | yes | pupils say θα κάνετε / θα μαθαίνετε (or θα σας διδάσκουν, active 3pl); διδάσκομαι with a person is the set phrase διδάσκομαι από 'learn from', kept in the να rows |
-| διδάσκω\|futureContinuous.passive\|2sg | yes | a pupil says θα κάνεις / θα μαθαίνεις (or θα σε διδάσκουν, active 3pl); διδάσκομαι with a person is the set phrase διδάσκομαι από 'learn from', kept in the να rows |
+| διδάσκω\|futureContinuous.passive\|2pl | yes | an ongoing 'learn (from)' in the future is θα μαθαίνετε (από), and a pupil being taught is θα κάνετε or θα σας διδάσκουν (active 3pl); θα διδάσκεστε reads first as the pupil |
+| διδάσκω\|futureContinuous.passive\|2sg | yes | an ongoing 'learn (from)' in the future is θα μαθαίνεις (από), and a pupil being taught is θα κάνεις or θα σε διδάσκουν (active 3pl); θα διδάσκεσαι reads first as the pupil |
 | διδάσκω\|imperativeSimple.active\|2sg | yes | δίδαξε as an order is bookish; everyday Greek says μάθε σε |
 | διηγούμαι\|imperativeContinuous.passive\|2pl | yes | no natural standing order with διηγείστε; a Greek says the simple διηγηθείτε or πείτε |
 | διοργανώνω\|futureContinuous.passive\|1pl | yes | passive εμείς of διοργανώνω has no real use |
@@ -2671,19 +2568,15 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | διώχνω\|subjunctiveContinuous.passive\|2sg | yes | passive 2sg: no everyday use; pattern K |
 | διώχνω\|subjunctiveContinuous.passive\|3pl | yes | passive 3pl: said with the active; pattern K |
 | διώχνω\|subjunctiveContinuous.passive\|3sg | yes | passive 3sg: said with the active; pattern K |
-| δοκιμάζω\|futureContinuous.passive\|1pl | yes | δοκιμάζομαι with a person subject (be tested, suffer) is literary; no everyday sentence |
-| δοκιμάζω\|futureContinuous.passive\|1sg | yes | δοκιμάζομαι with a person subject (be tested, suffer) is literary; no everyday sentence |
-| δοκιμάζω\|futureContinuous.passive\|2pl | yes | δοκιμάζομαι with a person subject (be tested, suffer) is literary; no everyday sentence |
-| δοκιμάζω\|futureContinuous.passive\|2sg | yes | δοκιμάζομαι with a person subject (be tested, suffer) is literary; no everyday sentence |
+| δοκιμάζω\|futureContinuous.passive\|1sg | yes | in the continuous future δοκιμάζομαι (try one's hand, be put to the test) has no everyday frame: Greek says the simple θα δοκιμαστώ σε κάτι καινούριο, or the active for a coming test (θα με δοκιμάζουν) |
+| δοκιμάζω\|futureContinuous.passive\|2pl | yes | in the continuous future δοκιμάζομαι (try one's hand, be put to the test) has no everyday frame: Greek says the simple θα δοκιμαστείτε σε κάτι καινούριο, or the active for a coming test (θα σας δοκιμάζουν) |
+| δοκιμάζω\|futureContinuous.passive\|2sg | yes | in the continuous future δοκιμάζομαι (try one's hand, be put to the test) has no everyday frame: Greek says the simple θα δοκιμαστείς σε κάτι καινούριο, or the active for a coming test (θα σε δοκιμάζουν) |
 | δοκιμάζω\|imperativeContinuous.active\|2pl | yes | εσείς continuous imperative: a Greek says δοκιμάστε (pattern Z) |
-| δοκιμάζω\|present.passive\|1pl | yes | 1pl passive δοκιμαζόμαστε "we are put to the test" is formal only, no everyday use; present/imperfect homograph |
-| δοκιμάζω\|present.passive\|1sg | yes | 1sg passive δοκιμάζομαι 'I am tested, put to the test' has no everyday use at this level |
-| δοκιμάζω\|present.passive\|2pl | yes | δοκιμάζεστε "you are tested" is bookish; "try on, taste" is the active δοκιμάζετε, and the form is also an imperative and an imperfect |
-| δοκιμάζω\|present.passive\|2sg | yes | 2sg passive δοκιμάζεσαι "you are put to the test" is formal only, no everyday use |
-| δοκιμάζω\|subjunctiveContinuous.passive\|1pl | yes | δοκιμάζομαι with a person subject (be tested, suffer) is literary; no everyday sentence |
-| δοκιμάζω\|subjunctiveContinuous.passive\|1sg | yes | δοκιμάζομαι with a person subject (be tested, suffer) is literary; no everyday sentence |
-| δοκιμάζω\|subjunctiveContinuous.passive\|2pl | yes | δοκιμάζομαι with a person subject (be tested, suffer) is literary; no everyday sentence |
-| δοκιμάζω\|subjunctiveContinuous.passive\|2sg | yes | δοκιμάζομαι with a person subject (be tested, suffer) is literary; no everyday sentence |
+| δοκιμάζω\|present.passive\|1pl | yes | δοκιμαζόμαστε σε "try one's hand at" is the language of interviews with artists and athletes; of a hobby Greek says the active (δοκιμάζω το τραγούδι, να δοκιμάζεις καινούρια πράγματα) |
+| δοκιμάζω\|present.passive\|2pl | yes | δοκιμάζεστε σε "try one's hand at" is the language of interviews with artists and athletes; of a hobby Greek says the active (δοκιμάζω το τραγούδι, να δοκιμάζεις καινούρια πράγματα) |
+| δοκιμάζω\|present.passive\|2sg | yes | δοκιμάζεσαι σε "try one's hand at" is the language of interviews with artists and athletes; of a hobby Greek says the active (δοκιμάζω το τραγούδι, να δοκιμάζεις καινούρια πράγματα) |
+| δοκιμάζω\|subjunctiveContinuous.passive\|2pl | yes | να δοκιμάζεστε σε "try one's hand at" is the language of interviews with artists and athletes; of a hobby Greek says the active (δοκιμάζω το τραγούδι, να δοκιμάζεις καινούρια πράγματα) |
+| δοκιμάζω\|subjunctiveContinuous.passive\|2sg | yes | να δοκιμάζεσαι σε "try one's hand at" is the language of interviews with artists and athletes; of a hobby Greek says the active (δοκιμάζω το τραγούδι, να δοκιμάζεις καινούρια πράγματα) |
 | δουλεύω\|futureContinuous.passive\|1pl | yes | δουλεύομαι has no everyday passive use |
 | δουλεύω\|futureContinuous.passive\|1sg | yes | δουλεύομαι has no everyday passive use; "be teased" is said with the active (με δουλεύουν) |
 | δουλεύω\|futureContinuous.passive\|2pl | yes | δουλεύομαι has no everyday passive use |
@@ -2691,11 +2584,10 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | δουλεύω\|futureContinuous.passive\|3pl | yes | The craft frame the skip rejected, with nothing to motivate a future; Greek says the craft present «το ξύλο δουλεύεται στο χέρι» or the active «θα τα δουλεύουν στο χέρι». |
 | δουλεύω\|futureContinuous.passive\|3sg | yes | Point 2: a negative future passive with no reason given; Greek says «φέτος το αμπέλι θα μείνει ακαλλιέργητο» or «δεν θα το δουλέψει κανείς». |
 | δουλεύω\|imperativeContinuous.active\|2pl | yes | εσείς continuous imperative: no natural standing order; the bare form reads as the present (pattern Z) |
-| δουλεύω\|present.passive\|1pl | yes | δουλεύομαι exists only as slang 'be made fun of, be fooled', not in the sense 'work' |
-| δουλεύω\|present.passive\|1sg | yes | δουλεύομαι only as slang "I'm being fooled" (με δουλεύεις); no use in the list sense "work" |
-| δουλεύω\|present.passive\|2pl | yes | 2pl passive δουλεύεστε exists only as slang "you are being had"; no use in the "work" sense |
+| δουλεύω\|present.passive\|1pl | yes | the only personal sense, 'be fooled, be teased', is said with the active (μας δουλεύουν, με δουλεύεις); the passive has no everyday use for a person |
+| δουλεύω\|present.passive\|1sg | yes | the only personal sense, 'be fooled, be teased', is said with the active (με δουλεύουν, με δουλεύεις); the passive has no everyday use for a person |
+| δουλεύω\|present.passive\|2pl | yes | the only personal sense, 'be fooled, be teased', is said with the active (σας δουλεύουν, με δουλεύεις); the passive has no everyday use for a person |
 | δουλεύω\|present.passive\|2sg | yes | δουλεύεσαι is rare; the idiom "be teased, fooled" is said in the active (σε δουλεύουν) |
-| δουλεύω\|present.passive\|3pl | yes | δουλεύονται has no everyday use in the sense "work" |
 | δουλεύω\|subjunctiveContinuous.passive\|1pl | yes | δουλεύομαι has no everyday passive use |
 | δουλεύω\|subjunctiveContinuous.passive\|1sg | yes | δουλεύομαι has no everyday passive use |
 | δουλεύω\|subjunctiveContinuous.passive\|2pl | yes | δουλεύομαι has no everyday passive use |
@@ -2765,10 +2657,10 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | εγκαταλείπω\|futureContinuous.active\|2pl | yes | leaving a building by rule is the notice να εγκαταλείπετε (row kept); in speech a standing instruction says θα βγαίνετε, and θα εγκαταλείπετε has no everyday frame |
 | εγκαταλείπω\|futureContinuous.active\|2sg | yes | Point 2: «πάντα» and formal εγκαταλείπω in a chatty reproach; Greek says «θα τα παρατάς πάντα όλα στη μέση;». |
 | εγκαταλείπω\|futureContinuous.active\|3sg | yes | one person giving up again and again is said θα τα παρατάει; εγκαταλείπω as a future habit is said of groups (row 3pl) or by the speaker (row 1sg) |
-| εγκαταλείπω\|futureContinuous.passive\|1pl | yes | a person left behind is said with the active 3pl (θα μας εγκαταλείπουν), and εγκαταλείπομαι of a person means 'let oneself go', outside the list's 'abandon, leave' |
-| εγκαταλείπω\|futureContinuous.passive\|1sg | yes | a person left behind is said with the active 3pl (θα με εγκαταλείπουν), and εγκαταλείπομαι of a person means 'let oneself go', outside the list's 'abandon, leave' |
-| εγκαταλείπω\|futureContinuous.passive\|2pl | yes | a person left behind is said with the active 3pl (θα σας εγκαταλείπουν), and εγκαταλείπομαι of a person means 'let oneself go', outside the list's 'abandon, leave' |
-| εγκαταλείπω\|futureContinuous.passive\|2sg | yes | a person left behind is said with the active 3pl (θα σε εγκαταλείπουν), and εγκαταλείπομαι of a person means 'let oneself go', outside the list's 'abandon, leave' |
+| εγκαταλείπω\|futureContinuous.passive\|1pl | yes | a person left behind is said with the active 3pl (θα μας εγκαταλείπουν); 'let oneself go' is αφήνομαι or παραμελώ τον εαυτό μου, not an everyday εγκαταλείπομαι |
+| εγκαταλείπω\|futureContinuous.passive\|1sg | yes | a person left behind is said with the active 3pl (θα με εγκαταλείπουν); 'let oneself go' is αφήνομαι or παραμελώ τον εαυτό μου, not an everyday εγκαταλείπομαι |
+| εγκαταλείπω\|futureContinuous.passive\|2pl | yes | a person left behind is said with the active 3pl (θα σας εγκαταλείπουν); 'let oneself go' is αφήνομαι or παραμελώ τον εαυτό μου, not an everyday εγκαταλείπομαι |
+| εγκαταλείπω\|futureContinuous.passive\|2sg | yes | a person left behind is said with the active 3pl (θα σε εγκαταλείπουν); 'let oneself go' is αφήνομαι or παραμελώ τον εαυτό μου, not an everyday εγκαταλείπομαι |
 | εγκαταλείπω\|futureContinuous.passive\|3sg | yes | a place left gradually is said in the plural (τα χωριά θα εγκαταλείπονται, row kept) or θα ερημώνει; one thing abandoned takes the simple θα εγκαταλειφθεί |
 | εγκαταλείπω\|imperativeContinuous.active\|2sg | yes | no natural standing εσύ order of learned εγκαταλείπω (B10 register of the person) |
 | εγκαταλείπω\|imperativeSimple.active\|2sg | yes | formal notice verb; an εσύ order sounds wrong (B10), Greeks say παράτα or φύγε |
@@ -2776,39 +2668,35 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | εγκαταλείπω\|present.passive\|1sg | yes | εγκαταλείπομαι "I am abandoned" has no natural everyday frame; Greeks say με εγκαταλείπουν |
 | εγκαταλείπω\|present.passive\|2pl | yes | εγκαταλείπεστε "you are abandoned" has no natural everyday frame; Greeks say σας εγκαταλείπουν |
 | εγκαταλείπω\|present.passive\|2sg | yes | εγκαταλείπεσαι "you are abandoned" has no natural everyday frame; Greeks say σε εγκαταλείπουν |
-| εγκαταλείπω\|subjunctiveContinuous.passive\|1pl | yes | a person left behind is said with the active 3pl (να μας εγκαταλείπουν), and εγκαταλείπομαι of a person means 'let oneself go', outside the list's 'abandon, leave' |
-| εγκαταλείπω\|subjunctiveContinuous.passive\|1sg | yes | a person left behind is said with the active 3pl (να με εγκαταλείπουν), and εγκαταλείπομαι of a person means 'let oneself go', outside the list's 'abandon, leave' |
-| εγκαταλείπω\|subjunctiveContinuous.passive\|2pl | yes | a person left behind is said with the active 3pl (να σας εγκαταλείπουν), and εγκαταλείπομαι of a person means 'let oneself go', outside the list's 'abandon, leave' |
-| εγκαταλείπω\|subjunctiveContinuous.passive\|2sg | yes | a person left behind is said with the active 3pl (να σε εγκαταλείπουν), and εγκαταλείπομαι of a person means 'let oneself go', outside the list's 'abandon, leave' |
+| εγκαταλείπω\|subjunctiveContinuous.passive\|1pl | yes | a person left behind is said with the active 3pl (να μας εγκαταλείπουν); 'let oneself go' is αφήνομαι or παραμελώ τον εαυτό μου, not an everyday εγκαταλείπομαι |
+| εγκαταλείπω\|subjunctiveContinuous.passive\|1sg | yes | a person left behind is said with the active 3pl (να με εγκαταλείπουν); 'let oneself go' is αφήνομαι or παραμελώ τον εαυτό μου, not an everyday εγκαταλείπομαι |
+| εγκαταλείπω\|subjunctiveContinuous.passive\|2pl | yes | a person left behind is said with the active 3pl (να σας εγκαταλείπουν); 'let oneself go' is αφήνομαι or παραμελώ τον εαυτό μου, not an everyday εγκαταλείπομαι |
+| εγκαταλείπω\|subjunctiveContinuous.passive\|2sg | yes | a person left behind is said with the active 3pl (να σε εγκαταλείπουν); 'let oneself go' is αφήνομαι or παραμελώ τον εαυτό μου, not an everyday εγκαταλείπομαι |
 | εγκαταλείπω\|subjunctiveContinuous.passive\|3sg | yes | the rule against abandoning is said of animals in the plural (row 3pl); for one thing Greek says να μένει εγκαταλειμμένο |
-| εκδίδω\|futureContinuous.passive\|1pl | yes | εκδίδομαι has no use for 'be published' with a person; for a person it has an offensive sense |
-| εκδίδω\|futureContinuous.passive\|1sg | yes | εκδίδομαι has no use for 'be published' with a person; for a person it has an offensive sense |
-| εκδίδω\|futureContinuous.passive\|2pl | yes | εκδίδομαι has no use for 'be published' with a person; for a person it has an offensive sense |
-| εκδίδω\|futureContinuous.passive\|2sg | yes | εκδίδομαι has no use for 'be published' with a person; for a person it has an offensive sense |
+| εκδίδω\|futureContinuous.passive\|1pl | yes | an author being published is said with the active (θα μας εκδίδουν, βγαίνει το βιβλίο μας); a personal εκδίδομαι is heard first as 'work as a prostitute' (rule 7) |
+| εκδίδω\|futureContinuous.passive\|1sg | yes | an author being published is said with the active (θα με εκδίδουν, βγαίνει το βιβλίο μου); a personal εκδίδομαι is heard first as 'work as a prostitute' (rule 7) |
+| εκδίδω\|futureContinuous.passive\|2pl | yes | an author being published is said with the active (θα σας εκδίδουν, βγαίνει το βιβλίο σας); a personal εκδίδομαι is heard first as 'work as a prostitute' (rule 7) |
+| εκδίδω\|futureContinuous.passive\|2sg | yes | an author being published is said with the active (θα σε εκδίδουν, βγαίνει το βιβλίο σου); a personal εκδίδομαι is heard first as 'work as a prostitute' (rule 7) |
 | εκδίδω\|imperativeContinuous.active\|2pl | yes | no natural order to keep publishing or issuing; εκδίδετε reads as the present |
 | εκδίδω\|imperativeContinuous.active\|2sg | yes | rare form with no natural order use; Greek says έκδωσε or να εκδίδεις |
 | εκδίδω\|imperativeSimple.active\|2sg | yes | an εσύ order of this learned verb (έκδωσε) is hardly said; colloquial speech uses βγάλε / κόψε (απόδειξη, εισιτήριο) |
-| εκδίδω\|present.passive\|1pl | yes | the personal passive εκδίδομαι means "work as a prostitute"; no neutral use |
-| εκδίδω\|present.passive\|1sg | yes | the personal passive εκδίδομαι means "work as a prostitute"; no neutral use |
-| εκδίδω\|present.passive\|2pl | yes | the personal passive εκδίδομαι means "work as a prostitute"; no neutral use |
-| εκδίδω\|present.passive\|2sg | yes | the personal passive εκδίδομαι means "work as a prostitute"; no neutral use |
-| εκδίδω\|subjunctiveContinuous.passive\|1pl | yes | εκδίδομαι has no use for 'be published' with a person; for a person it has an offensive sense |
-| εκδίδω\|subjunctiveContinuous.passive\|1sg | yes | εκδίδομαι has no use for 'be published' with a person; for a person it has an offensive sense |
-| εκδίδω\|subjunctiveContinuous.passive\|2pl | yes | εκδίδομαι has no use for 'be published' with a person; for a person it has an offensive sense |
-| εκδίδω\|subjunctiveContinuous.passive\|2sg | yes | εκδίδομαι has no use for 'be published' with a person; for a person it has an offensive sense |
+| εκδίδω\|present.passive\|1pl | yes | an author being published is said with the active (μας εκδίδουν, βγαίνει το βιβλίο μας); a personal εκδίδομαι is heard first as 'work as a prostitute' (rule 7) |
+| εκδίδω\|present.passive\|1sg | yes | an author being published is said with the active (με εκδίδουν, βγαίνει το βιβλίο μου); a personal εκδίδομαι is heard first as 'work as a prostitute' (rule 7) |
+| εκδίδω\|present.passive\|2pl | yes | an author being published is said with the active (σας εκδίδουν, βγαίνει το βιβλίο σας); a personal εκδίδομαι is heard first as 'work as a prostitute' (rule 7) |
+| εκδίδω\|present.passive\|2sg | yes | an author being published is said with the active (σε εκδίδουν, βγαίνει το βιβλίο σου); a personal εκδίδομαι is heard first as 'work as a prostitute' (rule 7) |
+| εκδίδω\|subjunctiveContinuous.passive\|1pl | yes | an author being published is said with the active (να μας εκδίδουν, βγαίνει το βιβλίο μας); a personal εκδίδομαι is heard first as 'work as a prostitute' (rule 7) |
+| εκδίδω\|subjunctiveContinuous.passive\|1sg | yes | an author being published is said with the active (να με εκδίδουν, βγαίνει το βιβλίο μου); a personal εκδίδομαι is heard first as 'work as a prostitute' (rule 7) |
+| εκδίδω\|subjunctiveContinuous.passive\|2pl | yes | an author being published is said with the active (να σας εκδίδουν, βγαίνει το βιβλίο σας); a personal εκδίδομαι is heard first as 'work as a prostitute' (rule 7) |
+| εκδίδω\|subjunctiveContinuous.passive\|2sg | yes | an author being published is said with the active (να σε εκδίδουν, βγαίνει το βιβλίο σου); a personal εκδίδομαι is heard first as 'work as a prostitute' (rule 7) |
 | εκδηλώνομαι\|aorist.passive\|1pl | yes | 1pl aorist of εκδηλώνομαι ("we declared our feelings") has no natural everyday frame |
 | εκδηλώνομαι\|aorist.passive\|2pl | yes | 2pl aorist of εκδηλώνομαι ("you declared your feelings") has no natural everyday frame |
 | εκδηλώνομαι\|future.passive\|1pl | yes | 1pl future of εκδηλώνομαι has no natural everyday frame |
-| εκδηλώνομαι\|future.passive\|1sg | yes | list sense "to be expressed" (be shown, break out) takes a thing as subject; «θα εκδηλωθώ στη Μαρία» is colloquial "declare my feelings", which a reader of the list sense would not recognise |
 | εκδηλώνομαι\|future.passive\|2pl | yes | 2pl future of εκδηλώνομαι has no natural everyday frame |
-| εκδηλώνομαι\|future.passive\|3pl | yes | in the 3pl future the verb is used of results or symptoms ("will appear"), not the list's "be expressed"; no natural frame |
 | εκδηλώνομαι\|futureContinuous.passive\|1pl | yes | showing one's feelings as a future plan is said θα δείχνουμε τα συναισθήματά μας; εκδηλώνομαι lives in the present and after δυσκολεύομαι / ντρέπομαι / φοβάμαι να (rows kept), and as a prediction about others (rows 3sg, 3pl) |
 | εκδηλώνομαι\|futureContinuous.passive\|1sg | yes | showing one's feelings as a future plan is said θα δείχνω τα συναισθήματά μου; εκδηλώνομαι lives in the present and after δυσκολεύομαι / ντρέπομαι να (rows kept), and as a prediction about others (rows 3sg, 3pl) |
 | εκδηλώνομαι\|futureContinuous.passive\|2pl | yes | showing one's feelings as a future plan is said θα δείχνετε τα συναισθήματά σας; εκδηλώνομαι lives in the present and after μη φοβάστε να (row kept), and as a prediction about others (rows 3sg, 3pl) |
 | εκδηλώνομαι\|futureContinuous.passive\|2sg | yes | showing one's feelings as a future plan is said θα δείχνεις τα συναισθήματά σου; εκδηλώνομαι lives in the present and after δεν είναι κακό να (row kept), and as a prediction about others (rows 3sg, 3pl) |
-| εκδηλώνομαι\|present.passive\|2pl | yes | same colloquial "show one's feelings to someone" sense as row 516 (one sense per verb); the list sense "to be expressed" has no εσείς use |
 | εκδηλώνομαι\|subjunctiveSimple.passive\|1pl | yes | εκδηλώνομαι "declare one's feelings" is said of one person to another; no natural να-sentence for εμείς |
-| εκδηλώνομαι\|subjunctiveSimple.passive\|2pl | yes | for "express yourselves" Greeks say εκφραστείτε; εκδηλωθείτε ("declare your feelings") has no natural 2pl frame |
 | εκπαιδεύομαι\|imperativeContinuous.passive\|2pl | yes | no natural standing order with εκπαιδεύεστε; it reads as the present |
 | εκπαιδεύομαι\|imperativeSimple.passive\|2sg | yes | the εσύ imperative εκπαιδεύσου is hardly used; no natural order |
 | εκφράζομαι\|imperativeContinuous.passive\|2pl | yes | εσείς continuous imperative: a Greek says εκφραστείτε or να εκφράζεστε (pattern Z) |
@@ -2878,23 +2766,23 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | ενδιαφέρω\|subjunctiveContinuous.active\|2sg | yes | aspect-only (B8): active ενδιαφέρω "interest someone" with εσύ as subject is rare (Greek keeps it to the 3rd person: με ενδιαφέρει) |
 | ενδιαφέρω\|subjunctiveSimple.active\|2sg | yes | ενδιαφέρω with a person subject ("you interest someone") is not everyday Greek; it is used with a thing as subject |
 | ενεργώ\|futureContinuous.active\|2sg | yes | ενεργώ is formal (statements, notices); a familiar εσύ future sounds wrong |
-| ενεργώ\|futureContinuous.passive\|1pl | yes | ενεργούμαι means "have a bowel movement"; not the list sense "act" |
-| ενεργώ\|futureContinuous.passive\|1sg | yes | ενεργούμαι means "have a bowel movement"; not the list sense "act" |
-| ενεργώ\|futureContinuous.passive\|2pl | yes | ενεργούμαι means "have a bowel movement"; not the list sense "act" |
-| ενεργώ\|futureContinuous.passive\|2sg | yes | ενεργούμαι means "have a bowel movement"; not the list sense "act" |
-| ενεργώ\|futureContinuous.passive\|3pl | yes | bureaucratic "are carried out" only; nothing a learner can match to "act" |
-| ενεργώ\|futureContinuous.passive\|3sg | yes | ενεργείται is bureaucratic "is carried out" (a payment) or the bodily sense; nothing a learner can match to "act" |
-| ενεργώ\|present.passive\|1pl | yes | no real use: personal ενεργούμαι means only "have a bowel movement" (rule 7); the passive "be carried out" is 3sg/3pl |
-| ενεργώ\|present.passive\|1sg | yes | no real use: personal ενεργούμαι means only "have a bowel movement" (rule 7); the passive "be carried out" is 3sg/3pl |
-| ενεργώ\|present.passive\|2pl | yes | no real use: personal ενεργούμαι means only "have a bowel movement" (rule 7); the passive "be carried out" is 3sg/3pl |
-| ενεργώ\|present.passive\|2sg | yes | no real use: personal ενεργούμαι means only "have a bowel movement" (rule 7); the passive "be carried out" is 3sg/3pl |
+| ενεργώ\|futureContinuous.passive\|1pl | yes | the personal ενεργούμαι means 'have a bowel movement', a bodily function (rule 6); a person who acts takes the active (θα ενεργούμε) |
+| ενεργώ\|futureContinuous.passive\|1sg | yes | the personal ενεργούμαι means 'have a bowel movement', a bodily function (rule 6); a person who acts takes the active (θα ενεργώ) |
+| ενεργώ\|futureContinuous.passive\|2pl | yes | the personal ενεργούμαι means 'have a bowel movement', a bodily function (rule 6); a person who acts takes the active (θα ενεργείτε) |
+| ενεργώ\|futureContinuous.passive\|2sg | yes | the personal ενεργούμαι means 'have a bowel movement', a bodily function (rule 6); a person who acts takes the active (θα ενεργείς) |
+| ενεργώ\|futureContinuous.passive\|3pl | yes | the passive "be carried out" is office language (ενεργείται έρευνα); everyday Greek says θα γίνονται, and the personal passive is the bodily sense |
+| ενεργώ\|futureContinuous.passive\|3sg | yes | the passive "be carried out" is office language (ενεργείται έρευνα); everyday Greek says θα γίνεται, and the personal passive is the bodily sense |
+| ενεργώ\|present.passive\|1pl | yes | the personal ενεργούμαι means 'have a bowel movement', a bodily function (rule 6); a person who acts takes the active (ενεργούμε) |
+| ενεργώ\|present.passive\|1sg | yes | the personal ενεργούμαι means 'have a bowel movement', a bodily function (rule 6); a person who acts takes the active (ενεργώ) |
+| ενεργώ\|present.passive\|2pl | yes | the personal ενεργούμαι means 'have a bowel movement', a bodily function (rule 6); a person who acts takes the active (ενεργείτε) |
+| ενεργώ\|present.passive\|2sg | yes | the personal ενεργούμαι means 'have a bowel movement', a bodily function (rule 6); a person who acts takes the active (ενεργείς) |
 | ενεργώ\|subjunctiveContinuous.active\|2sg | yes | formal; a familiar εσύ να sounds wrong |
-| ενεργώ\|subjunctiveContinuous.passive\|1pl | yes | ενεργούμαι means "have a bowel movement"; not the list sense "act" |
-| ενεργώ\|subjunctiveContinuous.passive\|1sg | yes | ενεργούμαι means "have a bowel movement"; not the list sense "act" |
-| ενεργώ\|subjunctiveContinuous.passive\|2pl | yes | ενεργούμαι means "have a bowel movement"; not the list sense "act" |
-| ενεργώ\|subjunctiveContinuous.passive\|2sg | yes | ενεργούμαι means "have a bowel movement"; not the list sense "act" |
-| ενεργώ\|subjunctiveContinuous.passive\|3pl | yes | bureaucratic "are carried out" only; nothing a learner can match to "act" |
-| ενεργώ\|subjunctiveContinuous.passive\|3sg | yes | bureaucratic "is carried out" only; nothing a learner can match to "act" |
+| ενεργώ\|subjunctiveContinuous.passive\|1pl | yes | the personal ενεργούμαι means 'have a bowel movement', a bodily function (rule 6); a person who acts takes the active (να ενεργούμε) |
+| ενεργώ\|subjunctiveContinuous.passive\|1sg | yes | the personal ενεργούμαι means 'have a bowel movement', a bodily function (rule 6); a person who acts takes the active (να ενεργώ) |
+| ενεργώ\|subjunctiveContinuous.passive\|2pl | yes | the personal ενεργούμαι means 'have a bowel movement', a bodily function (rule 6); a person who acts takes the active (να ενεργείτε) |
+| ενεργώ\|subjunctiveContinuous.passive\|2sg | yes | the personal ενεργούμαι means 'have a bowel movement', a bodily function (rule 6); a person who acts takes the active (να ενεργείς) |
+| ενεργώ\|subjunctiveContinuous.passive\|3pl | yes | the passive "be carried out" is office language (ενεργείται έρευνα); everyday Greek says να γίνονται, and the personal passive is the bodily sense |
+| ενεργώ\|subjunctiveContinuous.passive\|3sg | yes | the passive "be carried out" is office language (ενεργείται έρευνα); everyday Greek says να γίνεται, and the personal passive is the bodily sense |
 | ενημερώνομαι\|imperativeContinuous.passive\|2pl | yes | Greek notices say ενημερωθείτε or να ενημερώνεστε; the bare form reads as the present 'you are informed' |
 | εννοώ\|aorist.active\|1pl | yes | aorist of a state (B11): εννοήσαμε is bookish "we grasped", not "we meant" (Greek uses the imperfect εννοούσαμε) |
 | εννοώ\|aorist.active\|1sg | yes | εννόησα is bookish "I grasped", not "I meant" (Greeks say εννοούσα); aorist of a state (B11), as σήμανα |
@@ -2913,17 +2801,17 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | εννοώ\|futureContinuous.active\|3pl | yes | θα εννοούν reads as a guess about now ('they probably mean'), not a future; a future meaning has no everyday frame for αυτοί |
 | εννοώ\|futureContinuous.active\|3sg | yes | θα εννοεί reads as a guess about now ('he probably means'), not a future; a future meaning has no everyday frame for αυτός |
 | εννοώ\|futureContinuous.passive\|1pl | yes | εννοούμαστε has no personal use; the passive is only impersonal εννοείται |
-| εννοώ\|futureContinuous.passive\|1sg | yes | εννοούμαι has no personal use; the passive is only impersonal εννοείται "it goes without saying" |
+| εννοώ\|futureContinuous.passive\|1sg | yes | no personal passive in any sense: Greek says the active (θα εννοούν εμένα), and the passive lives only in the impersonal εννοείται (it goes without saying) |
 | εννοώ\|futureContinuous.passive\|2pl | yes | εννοείστε has no personal use; the passive is only impersonal εννοείται |
 | εννοώ\|futureContinuous.passive\|2sg | yes | εννοείσαι has no personal use; the passive is only impersonal εννοείται |
 | εννοώ\|futureContinuous.passive\|3pl | yes | θα εννοούνται is not said; the set phrase is present εννοείται |
 | εννοώ\|futureContinuous.passive\|3sg | yes | εννοείται "it goes without saying" is a present set phrase; θα εννοείται is not said |
-| εννοώ\|present.passive\|1pl | yes | no real use: a person is not "meant"; the passive lives only in εννοείται "it goes without saying" |
-| εννοώ\|present.passive\|1sg | yes | no real use: a person is not "meant"; the passive lives only in εννοείται "it goes without saying" |
-| εννοώ\|present.passive\|2pl | yes | no real use: a person is not "meant"; the passive lives only in εννοείται "it goes without saying" |
-| εννοώ\|present.passive\|2sg | yes | no real use: a person is not "meant"; the passive lives only in εννοείται "it goes without saying" |
+| εννοώ\|present.passive\|1pl | yes | no personal passive in any sense: Greek says the active (εμάς εννοεί), and the passive lives only in the impersonal εννοείται (it goes without saying) |
+| εννοώ\|present.passive\|1sg | yes | no personal passive in any sense: Greek says the active (εμένα εννοεί), and the passive lives only in the impersonal εννοείται (it goes without saying) |
+| εννοώ\|present.passive\|2pl | yes | no personal passive in any sense: Greek says the active (εσάς εννοεί), and the passive lives only in the impersonal εννοείται (it goes without saying) |
+| εννοώ\|present.passive\|2sg | yes | no personal passive in any sense: Greek says the active (εσένα εννοεί), and the passive lives only in the impersonal εννοείται (it goes without saying) |
 | εννοώ\|subjunctiveContinuous.passive\|1pl | yes | εννοούμαστε has no personal use; the passive is only impersonal εννοείται |
-| εννοώ\|subjunctiveContinuous.passive\|1sg | yes | εννοούμαι has no personal use; the passive is only impersonal εννοείται |
+| εννοώ\|subjunctiveContinuous.passive\|1sg | yes | no personal passive in any sense: Greek says the active (να εννοούν εμένα), and the passive lives only in the impersonal εννοείται (it goes without saying) |
 | εννοώ\|subjunctiveContinuous.passive\|2pl | yes | εννοείστε has no personal use; the passive is only impersonal εννοείται |
 | εννοώ\|subjunctiveContinuous.passive\|2sg | yes | εννοείσαι has no personal use; the passive is only impersonal εννοείται |
 | εννοώ\|subjunctiveSimple.active\|1pl | yes | the simple stem lives only in the bookish sense "grasp"; "mean" takes no simple subjunctive |
@@ -3108,24 +2996,20 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | επιμένω\|futureContinuous.active\|2sg | yes | for εσύ insisting is one occasion, θα επιμείνεις (simple), or a present habit (πάντα επιμένεις); a 2sg continuous future has no everyday situation |
 | επιμένω\|imperativeContinuous.active\|2pl | yes | εσείς continuous imperative: the bare form reads as the present "you insist"; advice says επιμείνετε (pattern Z) |
 | επιμένω\|subjunctiveContinuous.active\|3sg | yes | would repeat the grandma row; stilted |
-| επιστρέφω\|futureContinuous.passive\|1pl | yes | the passive exists only in the "give back, refund" sense, not the list's "come back"; no person subject |
-| επιστρέφω\|futureContinuous.passive\|1sg | yes | the passive exists only in the "give back, refund" sense, not the list's "come back"; no person subject |
-| επιστρέφω\|futureContinuous.passive\|2pl | yes | the passive exists only in the "give back, refund" sense, not the list's "come back"; no person subject |
-| επιστρέφω\|futureContinuous.passive\|2sg | yes | the passive exists only in the "give back, refund" sense, not the list's "come back"; no person subject |
-| επιστρέφω\|futureContinuous.passive\|3pl | yes | επιστρέφονται is only "are refunded, given back", not the list's "come back" |
-| επιστρέφω\|futureContinuous.passive\|3sg | yes | επιστρέφεται is only "is refunded, given back", not the list's "come back" |
+| επιστρέφω\|futureContinuous.passive\|1pl | yes | no person subject in either sense: for come back Greek says the active θα επιστρέφουμε, and for a refund the money is the subject (θα μας επιστρέφονται τα χρήματα) |
+| επιστρέφω\|futureContinuous.passive\|1sg | yes | no person subject in either sense: for come back Greek says the active θα επιστρέφω, and for a refund the money is the subject (θα μου επιστρέφονται τα χρήματα) |
+| επιστρέφω\|futureContinuous.passive\|2pl | yes | no person subject in either sense: for come back Greek says the active θα επιστρέφετε, and for a refund the money is the subject (θα σας επιστρέφονται τα χρήματα) |
+| επιστρέφω\|futureContinuous.passive\|2sg | yes | no person subject in either sense: for come back Greek says the active θα επιστρέφεις, and for a refund the money is the subject (θα σου επιστρέφονται τα χρήματα) |
 | επιστρέφω\|imperativeContinuous.active\|2pl | yes | εσείς continuous imperative: as an order it reads as "give back" (return items), not the list sense "come back" |
 | επιστρέφω\|imperativeContinuous.active\|2sg | yes | a standing order "come back" is said γύριζε or να γυρνάς; επίστρεφε in this sense sounds bookish |
 | επιστρέφω\|present.passive\|1pl | yes | επιστρεφόμαστε "we are returned" has no everyday use (one says επιστρέφουμε), and the form is also an imperfect |
-| επιστρέφω\|present.passive\|1sg | yes | 1sg passive επιστρέφομαι "I am returned" has no use |
-| επιστρέφω\|present.passive\|2pl | yes | επιστρέφω "come back" is intransitive here; "you are returned" has no natural use |
-| επιστρέφω\|present.passive\|2sg | yes | επιστρέφω "come back" is intransitive here; "you are returned" has no natural use |
-| επιστρέφω\|subjunctiveContinuous.passive\|1pl | yes | the passive exists only in the "give back, refund" sense, not the list's "come back"; no person subject |
-| επιστρέφω\|subjunctiveContinuous.passive\|1sg | yes | the passive exists only in the "give back, refund" sense, not the list's "come back"; no person subject |
-| επιστρέφω\|subjunctiveContinuous.passive\|2pl | yes | the passive exists only in the "give back, refund" sense, not the list's "come back"; no person subject |
-| επιστρέφω\|subjunctiveContinuous.passive\|2sg | yes | the passive exists only in the "give back, refund" sense, not the list's "come back"; no person subject |
-| επιστρέφω\|subjunctiveContinuous.passive\|3pl | yes | επιστρέφονται is only "are refunded, given back", not the list's "come back" |
-| επιστρέφω\|subjunctiveContinuous.passive\|3sg | yes | επιστρέφεται is only "is refunded, given back", not the list's "come back" |
+| επιστρέφω\|present.passive\|1sg | yes | no person subject in either sense: for come back Greek says the active επιστρέφω, and for a refund the money is the subject (μου επιστρέφονται τα χρήματα) |
+| επιστρέφω\|present.passive\|2pl | yes | no person subject in either sense: for come back Greek says the active επιστρέφετε, and for a refund the money is the subject (σας επιστρέφονται τα χρήματα) |
+| επιστρέφω\|present.passive\|2sg | yes | no person subject in either sense: for come back Greek says the active επιστρέφεις, and for a refund the money is the subject (σου επιστρέφονται τα χρήματα) |
+| επιστρέφω\|subjunctiveContinuous.passive\|1pl | yes | no person subject in either sense: for come back Greek says the active να επιστρέφουμε, and for a refund the money is the subject (να μας επιστρέφονται τα χρήματα) |
+| επιστρέφω\|subjunctiveContinuous.passive\|1sg | yes | no person subject in either sense: for come back Greek says the active να επιστρέφω, and for a refund the money is the subject (να μου επιστρέφονται τα χρήματα) |
+| επιστρέφω\|subjunctiveContinuous.passive\|2pl | yes | no person subject in either sense: for come back Greek says the active να επιστρέφετε, and for a refund the money is the subject (να σας επιστρέφονται τα χρήματα) |
+| επιστρέφω\|subjunctiveContinuous.passive\|2sg | yes | no person subject in either sense: for come back Greek says the active να επιστρέφεις, and for a refund the money is the subject (να σου επιστρέφονται τα χρήματα) |
 | επιτρέπω\|imperativeContinuous.active\|2pl | yes | pattern Z: notices use Μην επιτρέπετε (another cell) or Επιτρέψτε (simple); Επιτρέπετε reads as the present |
 | εργάζομαι\|imperativeContinuous.passive\|2pl | yes | an order 'work!' is εργαστείτε or να εργάζεστε; the bare form reads as the present 'you work' |
 | εργάζομαι\|imperativeSimple.passive\|2sg | yes | εργάσου is bookish; Greeks say δούλεψε (δουλεύω, "work", the everyday synonym) |
@@ -3135,10 +3019,10 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | ερευνάω\|futureContinuous.passive\|2sg | yes | passive εσύ of ερευνάω: no real use |
 | ερευνάω\|imperativeContinuous.active\|2pl | yes | no natural standing order to research; ερευνάτε reads as the present |
 | ερευνάω\|imperativeContinuous.active\|2sg | yes | a standing order to research is said with ψάχνε / ψάξε (Πριν αγοράσεις, ψάξε τις τιμές); ερεύνα is bookish, and its same-spelled simple imperative cannot be told apart |
-| ερευνάω\|present.passive\|1pl | yes | ερευνόμαστε "we are searched/researched" has no natural everyday frame for persons |
-| ερευνάω\|present.passive\|1sg | yes | ερευνώμαι "I am searched/researched" has no natural everyday frame for persons |
-| ερευνάω\|present.passive\|2pl | yes | ερευνάστε "you are searched/researched" has no natural everyday frame for persons, and it is also the continuous imperative |
-| ερευνάω\|present.passive\|2sg | yes | ερευνάσαι "you are searched/researched" has no natural everyday frame for persons |
+| ερευνάω\|present.passive\|1pl | yes | a person searched is said with the active (μας ψάχνουν, μας ελέγχουν στο αεροδρόμιο); ερευνόμαστε of a person is police or news language |
+| ερευνάω\|present.passive\|1sg | yes | a person searched is said with the active (με ψάχνουν, με ελέγχουν στο αεροδρόμιο); ερευνώμαι of a person is police or news language |
+| ερευνάω\|present.passive\|2pl | yes | a person searched is said with the active (σας ψάχνουν, σας ελέγχουν στο αεροδρόμιο); ερευνάστε of a person is police or news language, and the form reads as the continuous imperative too |
+| ερευνάω\|present.passive\|2sg | yes | a person searched is said with the active (σε ψάχνουν, σε ελέγχουν στο αεροδρόμιο); ερευνάσαι of a person is police or news language |
 | ερευνάω\|subjunctiveContinuous.passive\|1pl | yes | passive εμείς of ερευνάω after να: no real use |
 | ερευνάω\|subjunctiveContinuous.passive\|1sg | yes | passive εγώ of ερευνάω after να: no real use |
 | ερευνάω\|subjunctiveContinuous.passive\|2pl | yes | passive εσείς of ερευνάω after να: no real use |
@@ -3183,7 +3067,7 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | ζητάω\|futureContinuous.passive\|1sg | yes | ζητιέμαι of a person ("be in demand") is not said of oneself; Greeks say θα με ζητάνε |
 | ζητάω\|futureContinuous.passive\|2pl | yes | ζητιέστε of persons is not said; Greeks say θα σας ζητάνε |
 | ζητάω\|futureContinuous.passive\|2sg | yes | ζητιέσαι of a person is not said; Greeks say θα σε ζητάνε |
-| ζητάω\|present.passive\|1pl | yes | ζητιέμαι "be in demand" is said of professions in the 3pl; a 1pl ζητιόμαστε has no everyday use |
+| ζητάω\|present.passive\|1pl | yes | people in demand are said with the active (μας ζητάνε πολύ); ζητιέμαι in that sense is said of jobs and goods in the third person |
 | ζητάω\|present.passive\|1sg | yes | ζητιέμαι "I am in demand" is rare slang; one says "με ζητάνε" |
 | ζητάω\|present.passive\|2pl | yes | "you are wanted (on the phone)" is said σας ζητάνε; the passive ζητιέστε is old-fashioned and not everyday |
 | ζητάω\|present.passive\|2sg | yes | a Greek says 'Σε ζητάνε στο τηλέφωνο'; ζητιέμαι of a person is not everyday Greek and has no natural 2sg use. |
@@ -3253,19 +3137,19 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | θαυμάζω\|subjunctiveContinuous.passive\|2sg | yes | 1: the mocking frame the skip rejected; Greek teases with the active, Σου αρέσει να σε θαυμάζουν, ε; |
 | θερίζω\|futureContinuous.active\|2pl | yes | personal harvest futures all need the same seasonal crutch; kept 1sg (B11) |
 | θερίζω\|futureContinuous.active\|2sg | yes | personal harvest futures all need the same seasonal crutch; kept 1sg (B11) |
-| θερίζω\|futureContinuous.passive\|1sg | yes | θερίζομαι of a person is only slang ("I'm freezing") or violent; no learner use |
-| θερίζω\|futureContinuous.passive\|2pl | yes | θερίζομαι of a person is only slang or violent; no learner use |
-| θερίζω\|futureContinuous.passive\|2sg | yes | θερίζομαι of a person is only slang or violent; no learner use |
+| θερίζω\|futureContinuous.passive\|1sg | yes | Greek makes the cold the subject, not a passive person: θα με θερίζει το κρύο όλο τον χειμώνα, or θα κρυώνω. |
+| θερίζω\|futureContinuous.passive\|2pl | yes | Greek makes the cold the subject, not a passive person: θα σας θερίζει το κρύο τα βράδια, or θα κρυώνετε. |
+| θερίζω\|futureContinuous.passive\|2sg | yes | Greek makes the cold the subject, not a passive person: θα σε θερίζει το κρύο κάθε πρωί, or θα κρυώνεις. |
 | θερίζω\|futureContinuous.passive\|3pl | yes | a future passive of crops is said with the active (θα τα θερίζουν) |
 | θερίζω\|futureContinuous.passive\|3sg | yes | a future passive of a crop is said with the active (θα το θερίζουν) |
 | θερίζω\|imperativeContinuous.active\|2pl | yes | no natural standing order to keep reaping; Θερίζετε reads as the present |
 | θερίζω\|imperativeContinuous.active\|2sg | yes | no natural standing order to keep reaping; the decimate sense is not for learners (rule 7) |
-| θερίζω\|present.passive\|1sg | yes | no real use: a person is not "harvested"; the passive lives in the third person with crops or fields as subject (the "decimate" sense is illness or war, rule 7) |
+| θερίζω\|present.passive\|1sg | yes | Greek makes the cold the subject, not a passive person: με θερίζει το κρύο, or κρυώνω. |
 | θερίζω\|present.passive\|2pl | yes | no real use: people are not "harvested"; the passive lives in the third person with crops or fields as subject |
 | θερίζω\|present.passive\|2sg | yes | no real use: a person is not "harvested"; the passive lives in the third person with crops or fields as subject |
-| θερίζω\|subjunctiveContinuous.passive\|1sg | yes | θερίζομαι of a person is only slang or violent; no learner use |
-| θερίζω\|subjunctiveContinuous.passive\|2pl | yes | θερίζομαι of a person is only slang or violent; no learner use |
-| θερίζω\|subjunctiveContinuous.passive\|2sg | yes | θερίζομαι of a person is only slang or violent; no learner use |
+| θερίζω\|subjunctiveContinuous.passive\|1sg | yes | Greek says βαρέθηκα να ξεπαγιάζω στη στάση, or να με θερίζει το κρύο; a passive θερίζομαι is slang. |
+| θερίζω\|subjunctiveContinuous.passive\|2pl | yes | Greek says μην κάθεστε έξω να κρυώνετε, or να σας θερίζει το κρύο. |
+| θερίζω\|subjunctiveContinuous.passive\|2sg | yes | Greek says δεν θέλω να κρυώνεις στο γήπεδο, or να σε θερίζει το κρύο. |
 | θερίζω\|subjunctiveContinuous.passive\|3pl | yes | farmers say the active 3pl (τα θερίζουν τον Ιούνιο) or, for the past, the imperfect θερίζονταν; the passive rule is kept in 3sg να |
 | θεραπεύομαι\|futureContinuous.passive\|1pl | yes | Point 3: θεραπεύομαι is 'be cured', not 'get treatment' as the English has it; Greek says «θα βλέπουμε γιατρό / θα κάνουμε θεραπεία στο χωριό μας». |
 | θεραπεύομαι\|futureContinuous.passive\|1sg | yes | "be cured" in the continuous future needs illness details (rule 7) and Greeks say the simple form (θα θεραπευτώ); no natural sentence |
@@ -3466,21 +3350,17 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | κατασκευάζω\|subjunctiveContinuous.passive\|1sg | yes | κατασκευάζομαι has no use for a person |
 | κατασκευάζω\|subjunctiveContinuous.passive\|2pl | yes | κατασκευάζομαι has no use for a person |
 | κατασκευάζω\|subjunctiveContinuous.passive\|2sg | yes | κατασκευάζομαι has no use for a person |
-| καταστρέφομαι\|aorist.passive\|2pl | yes | a person as subject of καταστρέφομαι has no everyday use besides financial ruin or hyperbole, which a short sentence cannot frame |
-| καταστρέφομαι\|aorist.passive\|2sg | yes | a person as subject of καταστρέφομαι has no everyday use besides financial ruin or hyperbole, which a short sentence cannot frame |
+| καταστρέφομαι\|aorist.passive\|2pl | yes | for other people's loss Greek uses the active (σας κατέστρεψε το χαλάζι) or asks πάθατε ζημιά, and καταστράφηκα is said of oneself |
 | καταστρέφομαι\|future.passive\|1sg | yes | a person as subject of καταστρέφομαι has no everyday use besides financial ruin or hyperbole, which a short sentence cannot frame (shows its corpus row 3000001120) |
-| καταστρέφομαι\|future.passive\|2pl | yes | a person as subject of καταστρέφομαι has no everyday use besides financial ruin or hyperbole, which a short sentence cannot frame |
 | καταστρέφομαι\|futureContinuous.passive\|1pl | yes | no neutral 1pl use of καταστρέφομαι "be destroyed" |
-| καταστρέφομαι\|futureContinuous.passive\|1sg | yes | καταστρέφομαι for a person is "ruin oneself" (health, money), not the list's "be destroyed"; no neutral 1sg frame |
+| καταστρέφομαι\|futureContinuous.passive\|1sg | yes | a speaker does not say θα καταστρέφομαι of his own future; Greek says δεν θα σκοτώνομαι πια στη δουλειά or the active δεν θα χαλάω την υγεία μου |
 | καταστρέφομαι\|futureContinuous.passive\|2pl | yes | no neutral 2pl use of καταστρέφομαι "be destroyed" |
-| καταστρέφομαι\|futureContinuous.passive\|2sg | yes | 2sg καταστρέφεσαι means "wear yourself out", not the list sense |
 | καταστρέφομαι\|imperfect.passive\|2pl | yes | second person plural "you were being destroyed" has no everyday use (B4) |
 | καταστρέφομαι\|present.passive\|1pl | yes | a person as subject of καταστρέφομαι has no everyday use; the verb takes things as subjects |
 | καταστρέφομαι\|present.passive\|2pl | yes | a person as subject of καταστρέφομαι has no everyday use; the verb takes things as subjects |
 | καταστρέφομαι\|subjunctiveContinuous.passive\|1pl | yes | no neutral 1pl use of καταστρέφομαι "be destroyed" |
 | καταστρέφομαι\|subjunctiveContinuous.passive\|1sg | yes | no neutral 1sg use of καταστρέφομαι "be destroyed" |
 | καταστρέφομαι\|subjunctiveContinuous.passive\|2pl | yes | no neutral 2pl use of καταστρέφομαι "be destroyed" |
-| καταστρέφομαι\|subjunctiveContinuous.passive\|2sg | yes | 2sg να καταστρέφεσαι means "torment yourself", not the list sense |
 | καταστρέφομαι\|subjunctiveSimple.passive\|1pl | yes | a person as subject of καταστρέφομαι has no everyday use; the verb takes things as subjects |
 | καταστρέφομαι\|subjunctiveSimple.passive\|1sg | yes | a person as subject of καταστρέφομαι has no everyday use; the verb takes things as subjects |
 | καταστρέφομαι\|subjunctiveSimple.passive\|2pl | yes | a person as subject of καταστρέφομαι has no everyday use; the verb takes things as subjects |
@@ -3561,22 +3441,22 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | κερδίζω\|futureContinuous.active\|1sg | yes | θα κερδίζω leans on "every game" in every person; kept 2sg and 3sg |
 | κερδίζω\|futureContinuous.active\|2pl | yes | θα κερδίζω leans on "every game" in every person; kept 2sg and 3sg |
 | κερδίζω\|futureContinuous.active\|3pl | yes | θα κερδίζω leans on "every game" in every person; kept 2sg and 3sg |
-| κερδίζω\|futureContinuous.passive\|1pl | yes | κερδίζομαι for a person has no real use in the "win" sense |
-| κερδίζω\|futureContinuous.passive\|1sg | yes | κερδίζομαι for a person has no real use in the "win" sense |
-| κερδίζω\|futureContinuous.passive\|2pl | yes | κερδίζομαι for a person has no real use in the "win" sense |
-| κερδίζω\|futureContinuous.passive\|2sg | yes | κερδίζομαι for a person has no real use in the "win" sense |
+| κερδίζω\|futureContinuous.passive\|1pl | yes | κερδίζομαι has no person use: a person who wins takes the active (θα κερδίζουμε), and a person won over is the object of the active (θα μας κερδίζουν) |
+| κερδίζω\|futureContinuous.passive\|1sg | yes | κερδίζομαι has no person use: a person who wins takes the active (θα κερδίζω), and a person won over is the object of the active (θα με κερδίζουν) |
+| κερδίζω\|futureContinuous.passive\|2pl | yes | κερδίζομαι has no person use: a person who wins takes the active (θα κερδίζετε), and a person won over is the object of the active (θα σας κερδίζουν) |
+| κερδίζω\|futureContinuous.passive\|2sg | yes | κερδίζομαι has no person use: a person who wins takes the active (θα κερδίζεις), and a person won over is the object of the active (θα σε κερδίζουν) |
 | κερδίζω\|futureContinuous.passive\|3pl | yes | matches are not "won" in the passive in Greek; Greeks use the active |
 | κερδίζω\|futureContinuous.passive\|3sg | yes | κερδίζεται lives in the set phrase about respect or trust (B1 words, above the verb's A2 limit); Greeks use the active for matches |
 | κερδίζω\|imperativeContinuous.active\|2pl | yes | a standing order to keep winning is not said; ads and wishes use κερδίστε or the present (pattern Z) |
 | κερδίζω\|imperativeContinuous.active\|2sg | yes | no natural positive continuous order to win (Greeks say να κερδίζεις, or the simple κέρδισε) |
 | κερδίζω\|present.passive\|1pl | yes | 1pl passive κερδιζόμαστε "we are won" has no everyday use; present/imperfect homograph |
 | κερδίζω\|present.passive\|1sg | yes | "I am won over" is με κερδίζει in Greek; κερδίζομαι has no everyday use |
-| κερδίζω\|present.passive\|2pl | yes | κερδίζεστε "you are won (over)" has no everyday use, and the form is also an imperative and an imperfect |
-| κερδίζω\|present.passive\|2sg | yes | κερδίζεσαι 'you are won over' is rare; no natural everyday sentence |
-| κερδίζω\|subjunctiveContinuous.passive\|1pl | yes | κερδίζομαι for a person has no real use in the "win" sense |
-| κερδίζω\|subjunctiveContinuous.passive\|1sg | yes | κερδίζομαι for a person has no real use in the "win" sense |
-| κερδίζω\|subjunctiveContinuous.passive\|2pl | yes | κερδίζομαι for a person has no real use in the "win" sense |
-| κερδίζω\|subjunctiveContinuous.passive\|2sg | yes | κερδίζομαι for a person has no real use in the "win" sense |
+| κερδίζω\|present.passive\|2pl | yes | κερδίζομαι has no person use: a person won over is the object of the active (σας κερδίζει), and a person who wins takes the active (κερδίζετε) |
+| κερδίζω\|present.passive\|2sg | yes | κερδίζομαι has no person use: a person won over is the object of the active (σε κερδίζει), and a person who wins takes the active (κερδίζεις) |
+| κερδίζω\|subjunctiveContinuous.passive\|1pl | yes | κερδίζομαι has no person use: a person who wins takes the active (να κερδίζουμε), and a person won over is the object of the active (να μας κερδίζουν) |
+| κερδίζω\|subjunctiveContinuous.passive\|1sg | yes | κερδίζομαι has no person use: a person who wins takes the active (να κερδίζω), and a person won over is the object of the active (να με κερδίζουν) |
+| κερδίζω\|subjunctiveContinuous.passive\|2pl | yes | κερδίζομαι has no person use: a person who wins takes the active (να κερδίζετε), and a person won over is the object of the active (να σας κερδίζουν) |
+| κερδίζω\|subjunctiveContinuous.passive\|2sg | yes | κερδίζομαι has no person use: a person who wins takes the active (να κερδίζεις), and a person won over is the object of the active (να σε κερδίζουν) |
 | κερδίζω\|subjunctiveContinuous.passive\|3pl | yes | matches are not "won" in the passive in Greek; Greeks use the active |
 | κερδίζω\|subjunctiveContinuous.passive\|3sg | yes | κερδίζεται lives in the set phrase about respect or trust (B1 words, above the verb's A2 limit) |
 | κερνάω\|futureContinuous.passive\|1pl | yes | passive κερνιέμαι is rare; Greeks say μας κερνάνε (active, same meaning) |
@@ -3626,10 +3506,10 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | κλέβω\|subjunctiveContinuous.passive\|2sg | yes | passive κλέβεσαι with να: crime (rule 7) |
 | κλέβω\|subjunctiveContinuous.passive\|3pl | yes | passive κλέβονται with να: crime (rule 7) |
 | κλέβω\|subjunctiveContinuous.passive\|3sg | yes | passive κλέβεται with να: crime (rule 7) |
-| κλίνω\|futureContinuous.passive\|1pl | yes | κλίνομαι of a person has no use in the grammar sense |
-| κλίνω\|futureContinuous.passive\|1sg | yes | κλίνομαι of a person has no use in the grammar sense |
-| κλίνω\|futureContinuous.passive\|2pl | yes | κλίνομαι of a person has no use in the grammar sense |
-| κλίνω\|futureContinuous.passive\|2sg | yes | κλίνομαι of a person has no use in the grammar sense |
+| κλίνω\|futureContinuous.passive\|1pl | yes | κλίνομαι has no person use in any sense: in grammar a word is the subject (η λέξη κλίνεται), and a person who leans toward a view takes the active (κλίνω προς) |
+| κλίνω\|futureContinuous.passive\|1sg | yes | κλίνομαι has no person use in any sense: in grammar a word is the subject (η λέξη κλίνεται), and a person who leans toward a view takes the active (κλίνω προς) |
+| κλίνω\|futureContinuous.passive\|2pl | yes | κλίνομαι has no person use in any sense: in grammar a word is the subject (η λέξη κλίνεται), and a person who leans toward a view takes the active (κλίνω προς) |
+| κλίνω\|futureContinuous.passive\|2sg | yes | κλίνομαι has no person use in any sense: in grammar a word is the subject (η λέξη κλίνεται), and a person who leans toward a view takes the active (κλίνω προς) |
 | κλίνω\|futureContinuous.passive\|3pl | yes | how words are declined is a fact with no future; θα κλίνονται is not said |
 | κλίνω\|futureContinuous.passive\|3sg | yes | how a word is declined is a fact with no future; θα κλίνεται is not said |
 | κλίνω\|imperativeContinuous.active\|2pl | yes | exercise instructions are one task (the simple form, also spelt κλίνετε); no natural standing order to conjugate |
@@ -3637,10 +3517,10 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | κλίνω\|present.passive\|1sg | yes | κλίνομαι "be conjugated, be declined" takes only words as subject; no first or second person use |
 | κλίνω\|present.passive\|2pl | yes | κλίνομαι "be conjugated, be declined" takes only words as subject; no first or second person use |
 | κλίνω\|present.passive\|2sg | yes | κλίνομαι "be conjugated, be declined" takes only words as subject; no first or second person use |
-| κλίνω\|subjunctiveContinuous.passive\|1pl | yes | κλίνομαι of a person has no use in the grammar sense |
-| κλίνω\|subjunctiveContinuous.passive\|1sg | yes | κλίνομαι of a person has no use in the grammar sense |
-| κλίνω\|subjunctiveContinuous.passive\|2pl | yes | κλίνομαι of a person has no use in the grammar sense |
-| κλίνω\|subjunctiveContinuous.passive\|2sg | yes | κλίνομαι of a person has no use in the grammar sense |
+| κλίνω\|subjunctiveContinuous.passive\|1pl | yes | κλίνομαι has no person use in any sense: in grammar a word is the subject (η λέξη κλίνεται), and a person who leans toward a view takes the active (κλίνω προς) |
+| κλίνω\|subjunctiveContinuous.passive\|1sg | yes | κλίνομαι has no person use in any sense: in grammar a word is the subject (η λέξη κλίνεται), and a person who leans toward a view takes the active (κλίνω προς) |
+| κλίνω\|subjunctiveContinuous.passive\|2pl | yes | κλίνομαι has no person use in any sense: in grammar a word is the subject (η λέξη κλίνεται), and a person who leans toward a view takes the active (κλίνω προς) |
+| κλίνω\|subjunctiveContinuous.passive\|2sg | yes | κλίνομαι has no person use in any sense: in grammar a word is the subject (η λέξη κλίνεται), and a person who leans toward a view takes the active (κλίνω προς) |
 | κλίνω\|subjunctiveContinuous.passive\|3pl | yes | grammar books state declension in the present (κλίνονται όπως…); a να frame reads as an odd obligation |
 | κλαίω\|futureContinuous.passive\|1sg | yes | the middle κλαίγομαι ("moan") has no natural 1sg continuous future |
 | κλαίω\|imperativeContinuous.active\|2pl | yes | the bare form reads as the present 'you cry'; a plural order would be κλάψτε, and a standing 'cry!' to a group is not said |
@@ -3655,22 +3535,20 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | κλειδώνω\|subjunctiveContinuous.passive\|1sg | yes | reflexive 1sg needs the same exam-time frame as the θα row; no other natural frame |
 | κλειδώνω\|subjunctiveContinuous.passive\|2pl | yes | a rule for εσείς says να κλειδώνετε την πόρτα (active, kept); the reflexive "lock yourselves in" is the parents' instruction in the filled 2pl future |
 | κολλάω\|futureContinuous.active\|3pl | yes | Greeks say the simple form for a result (αλλιώς θα κολλήσουν); a continuous future would be stilted |
-| κολλάω\|futureContinuous.passive\|1pl | yes | things that stick take the intransitive active (τα μακαρόνια κολλάνε); κολλιέμαι is colloquial "catch an illness" or "get hooked", another sense |
-| κολλάω\|futureContinuous.passive\|1sg | yes | things that stick take the intransitive active (κολλάω στην κίνηση); κολλιέμαι is colloquial "catch an illness" or "get hooked", another sense |
-| κολλάω\|futureContinuous.passive\|2pl | yes | things that stick take the intransitive active; κολλιέμαι is colloquial "catch an illness" or "get hooked", another sense |
-| κολλάω\|futureContinuous.passive\|2sg | yes | things that stick take the intransitive active; κολλιέμαι is colloquial "catch an illness" or "get hooked", another sense |
-| κολλάω\|futureContinuous.passive\|3pl | yes | things that stick take the intransitive active (θα κολλάνε); κολλιούνται is colloquial "are catching (an illness)", another sense |
-| κολλάω\|futureContinuous.passive\|3sg | yes | things that stick take the intransitive active (θα κολλάει); κολλιέται is colloquial "is catching (an illness)", another sense |
+| κολλάω\|futureContinuous.passive\|1pl | yes | a person who catches a bug or gets stuck takes the active (θα κολλάμε μια ίωση, θα κολλάμε στην κίνηση); κολλιέμαι of a person is slang for 'get hooked, get a crush' |
+| κολλάω\|futureContinuous.passive\|1sg | yes | a person who catches a bug or gets stuck takes the active (θα κολλάω μια ίωση, θα κολλάω στην κίνηση); κολλιέμαι of a person is slang for 'get hooked, get a crush' |
+| κολλάω\|futureContinuous.passive\|2pl | yes | a person who catches a bug or gets stuck takes the active (θα κολλάτε μια ίωση, θα κολλάτε στην κίνηση); κολλιέμαι of a person is slang for 'get hooked, get a crush' |
+| κολλάω\|futureContinuous.passive\|2sg | yes | a person who catches a bug or gets stuck takes the active (θα κολλάς μια ίωση, θα κολλάς στην κίνηση); κολλιέμαι of a person is slang for 'get hooked, get a crush' |
+| κολλάω\|futureContinuous.passive\|3pl | yes | in the future both senses take the active: things that stick (θα κολλάνε) and illnesses that keep spreading (οι ιώσεις θα κολλάνε, θα κολλάμε όλοι) |
+| κολλάω\|futureContinuous.passive\|3sg | yes | in the future both senses take the active: a thing that sticks (θα κολλάει) and an illness that stays catching (θα κολλάει, θα είναι κολλητική) |
 | κολλάω\|present.passive\|1pl | yes | 1pl passive κολλιόμαστε has no everyday use; present/imperfect homograph |
 | κολλάω\|present.passive\|1sg | yes | κολλιέμαι has no standard use; "I get stuck" is the intransitive active κολλάω (κόλλησα) |
 | κολλάω\|present.passive\|2pl | yes | κολλιέστε has no standard use; "you get stuck" is the intransitive active κολλάτε |
 | κολλάω\|present.passive\|2sg | yes | κολλιέσαι 'you get hooked' is slang; 'you get stuck' is the active κολλάς |
-| κολλάω\|subjunctiveContinuous.passive\|1pl | yes | things that stick take the intransitive active (να μην κολλάνε); κολλιέμαι is colloquial "catch an illness" or "get hooked", another sense |
-| κολλάω\|subjunctiveContinuous.passive\|1sg | yes | things that stick take the intransitive active; κολλιέμαι is colloquial "catch an illness" or "get hooked", another sense |
-| κολλάω\|subjunctiveContinuous.passive\|2pl | yes | things that stick take the intransitive active; κολλιέμαι is colloquial "catch an illness" or "get hooked", another sense |
-| κολλάω\|subjunctiveContinuous.passive\|2sg | yes | things that stick take the intransitive active; κολλιέμαι is colloquial "catch an illness" or "get hooked", another sense |
-| κολλάω\|subjunctiveContinuous.passive\|3pl | yes | things that stick take the intransitive active (για να μην κολλάνε, kept); κολλιούνται is "catch an illness", another sense |
-| κολλάω\|subjunctiveContinuous.passive\|3sg | yes | things that stick take the intransitive active (το τηγάνι κολλάει, kept); κολλιέται is "is catching (an illness)", another sense |
+| κολλάω\|subjunctiveContinuous.passive\|1pl | yes | a person who catches a bug or gets stuck takes the active (να κολλάμε μια ίωση, να κολλάμε στην κίνηση); κολλιέμαι of a person is slang for 'get hooked, get a crush' |
+| κολλάω\|subjunctiveContinuous.passive\|1sg | yes | a person who catches a bug or gets stuck takes the active (να κολλάω μια ίωση, να κολλάω στην κίνηση); κολλιέμαι of a person is slang for 'get hooked, get a crush' |
+| κολλάω\|subjunctiveContinuous.passive\|2pl | yes | a person who catches a bug or gets stuck takes the active (να κολλάτε μια ίωση, να κολλάτε στην κίνηση); κολλιέμαι of a person is slang for 'get hooked, get a crush' |
+| κολλάω\|subjunctiveContinuous.passive\|2sg | yes | a person who catches a bug or gets stuck takes the active (να κολλάς μια ίωση, να κολλάς στην κίνηση); κολλιέμαι of a person is slang for 'get hooked, get a crush' |
 | κολυμπάω\|futureContinuous.passive\|1pl | yes | κολυμπιέμαι is not in use |
 | κολυμπάω\|futureContinuous.passive\|1sg | yes | κολυμπιέμαι is not in use |
 | κολυμπάω\|futureContinuous.passive\|2pl | yes | κολυμπιέμαι is not in use |
@@ -3783,10 +3661,10 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | κυκλώνω\|futureContinuous.passive\|1sg | yes | passive of κυκλώνω: no person-subject use (no reflexive, reciprocal or idiom); "I will be circled" is not Greek |
 | κυκλώνω\|futureContinuous.passive\|2pl | yes | passive of κυκλώνω: no person-subject use; not Greek |
 | κυκλώνω\|futureContinuous.passive\|2sg | yes | passive of κυκλώνω: no person-subject use; not Greek |
-| κυκλώνω\|present.passive\|1pl | yes | 1pl passive κυκλωνόμαστε "we are surrounded" is formal only and not the list sense "circle"; present/imperfect homograph |
-| κυκλώνω\|present.passive\|1sg | yes | κυκλώνομαι "I am surrounded" is not in the list sense "circle" and has no everyday use |
-| κυκλώνω\|present.passive\|2pl | yes | κυκλώνεστε "you are surrounded" is not in the list sense "circle" and has no everyday use |
-| κυκλώνω\|present.passive\|2sg | yes | 2sg passive κυκλώνεσαι "you are surrounded" is not the list sense "circle" and has no everyday use |
+| κυκλώνω\|present.passive\|1pl | yes | a person who is surrounded is said with the active, the participle or έχω γύρω μου (μας κυκλώνουν, είμαστε περικυκλωμένοι, έχουμε γύρω μας); κυκλωνόμαστε is only news or military style |
+| κυκλώνω\|present.passive\|1sg | yes | a person who is surrounded is said with the active, the participle or έχω γύρω μου (με κυκλώνουν, είμαι περικυκλωμένος, έχω γύρω μου); κυκλώνομαι is only news or military style |
+| κυκλώνω\|present.passive\|2pl | yes | a person who is surrounded is said with the active, the participle or έχω γύρω μου (σας κυκλώνουν, είστε περικυκλωμένοι, έχετε γύρω σας); κυκλώνεστε is only news or military style |
+| κυκλώνω\|present.passive\|2sg | yes | a person who is surrounded is said with the active, the participle or έχω γύρω μου (σε κυκλώνουν, είσαι περικυκλωμένος, έχεις γύρω σου); κυκλώνεσαι is only news or military style |
 | κυκλώνω\|subjunctiveContinuous.passive\|1pl | yes | passive of κυκλώνω: no person-subject use; not Greek |
 | κυκλώνω\|subjunctiveContinuous.passive\|1sg | yes | passive of κυκλώνω: no person-subject use; not Greek |
 | κυκλώνω\|subjunctiveContinuous.passive\|2pl | yes | passive of κυκλώνω: no person-subject use; not Greek |
@@ -3942,12 +3820,12 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | λαλώ\|subjunctiveSimple.active\|2pl | yes | "crow" fits only a rooster; addressing several roosters is forced |
 | λαλώ\|subjunctiveSimple.active\|2sg | yes | "crow" fits only a rooster; a 2sg να addressed to a rooster is forced |
 | λατρεύω\|futureContinuous.active\|1pl | yes | a lasting state; the 1pl only fits the 1sg promise frame again (B11) |
-| λατρεύω\|futureContinuous.passive\|1pl | yes | passive λατρεύομαι means "be worshipped" (religion); "be adored" is said with the active |
-| λατρεύω\|futureContinuous.passive\|1sg | yes | passive λατρεύομαι means "be worshipped" (religion); "be adored" is said with the active (με λατρεύουν) |
-| λατρεύω\|futureContinuous.passive\|2pl | yes | passive λατρεύομαι means "be worshipped" (religion); "be adored" is said with the active |
-| λατρεύω\|futureContinuous.passive\|2sg | yes | passive λατρεύομαι means "be worshipped" (religion); "be adored" is said with the active |
-| λατρεύω\|futureContinuous.passive\|3pl | yes | passive λατρεύομαι means "be worshipped" (religion); "be adored" is said with the active |
-| λατρεύω\|futureContinuous.passive\|3sg | yes | passive λατρεύομαι means "be worshipped" (religion); "be adored" is said with the active |
+| λατρεύω\|futureContinuous.passive\|1pl | yes | λατρεύομαι in its own sense 'be worshipped' is religion (content rule 7); being adored is said with the active (θα μας λατρεύουν) |
+| λατρεύω\|futureContinuous.passive\|1sg | yes | λατρεύομαι in its own sense 'be worshipped' is religion (content rule 7); being adored is said with the active (θα με λατρεύουν) |
+| λατρεύω\|futureContinuous.passive\|2pl | yes | λατρεύομαι in its own sense 'be worshipped' is religion (content rule 7); being adored is said with the active (θα σας λατρεύουν) |
+| λατρεύω\|futureContinuous.passive\|2sg | yes | λατρεύομαι in its own sense 'be worshipped' is religion (content rule 7); being adored is said with the active (θα σε λατρεύουν) |
+| λατρεύω\|futureContinuous.passive\|3pl | yes | λατρεύομαι in its own sense 'be worshipped' is religion (content rule 7); being adored is said with the active (θα τους λατρεύουν) |
+| λατρεύω\|futureContinuous.passive\|3sg | yes | λατρεύομαι in its own sense 'be worshipped' is religion (content rule 7); being adored is said with the active (θα το λατρεύουν) |
 | λατρεύω\|imperativeContinuous.active\|2pl | yes | adoring is not ordered; no natural positive imperative (the worship sense is religious, rule 7) |
 | λατρεύω\|imperativeContinuous.active\|2sg | yes | no natural positive order to keep adoring someone |
 | λατρεύω\|imperativeSimple.active\|2pl | yes | no natural order to adore: Greeks do not command λατρεύω (λατρέψτε) outside worship |
@@ -3957,12 +3835,12 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | λατρεύω\|present.passive\|2pl | yes | no real use: "you are adored" is said with the active (σας λατρεύουν) |
 | λατρεύω\|present.passive\|2sg | yes | no real use: "you are adored" is said with the active (σε λατρεύουν) |
 | λατρεύω\|present.passive\|3pl | yes | Greeks say the active (οι τουρίστες τις λατρεύουν); the agent passive is natural only in the ad phrase of the kept 3sg row (λατρεύεται από μικρούς και μεγάλους). |
-| λατρεύω\|subjunctiveContinuous.passive\|1pl | yes | passive λατρεύομαι means "be worshipped" (religion); "be adored" is said with the active |
-| λατρεύω\|subjunctiveContinuous.passive\|1sg | yes | passive λατρεύομαι means "be worshipped" (religion); "be adored" is said with the active |
-| λατρεύω\|subjunctiveContinuous.passive\|2pl | yes | passive λατρεύομαι means "be worshipped" (religion); "be adored" is said with the active |
-| λατρεύω\|subjunctiveContinuous.passive\|2sg | yes | passive λατρεύομαι means "be worshipped" (religion); "be adored" is said with the active |
-| λατρεύω\|subjunctiveContinuous.passive\|3pl | yes | passive λατρεύομαι means "be worshipped" (religion); "be adored" is said with the active |
-| λατρεύω\|subjunctiveContinuous.passive\|3sg | yes | passive λατρεύομαι means "be worshipped" (religion); "be adored" is said with the active |
+| λατρεύω\|subjunctiveContinuous.passive\|1pl | yes | λατρεύομαι in its own sense 'be worshipped' is religion (content rule 7); being adored is said with the active (να μας λατρεύουν) |
+| λατρεύω\|subjunctiveContinuous.passive\|1sg | yes | λατρεύομαι in its own sense 'be worshipped' is religion (content rule 7); being adored is said with the active (να με λατρεύουν) |
+| λατρεύω\|subjunctiveContinuous.passive\|2pl | yes | λατρεύομαι in its own sense 'be worshipped' is religion (content rule 7); being adored is said with the active (να σας λατρεύουν) |
+| λατρεύω\|subjunctiveContinuous.passive\|2sg | yes | λατρεύομαι in its own sense 'be worshipped' is religion (content rule 7); being adored is said with the active (να σε λατρεύουν) |
+| λατρεύω\|subjunctiveContinuous.passive\|3pl | yes | λατρεύομαι in its own sense 'be worshipped' is religion (content rule 7); being adored is said with the active (να τους λατρεύουν) |
+| λατρεύω\|subjunctiveContinuous.passive\|3sg | yes | λατρεύομαι in its own sense 'be worshipped' is religion (content rule 7); being adored is said with the active (να το λατρεύουν) |
 | λησμονώ\|futureContinuous.active\|1pl | yes | λησμονώ is literary "forget"; its continuous future is not said outside set frames (kept 1sg) |
 | λησμονώ\|futureContinuous.active\|2pl | yes | λησμονώ is literary "forget"; its continuous future is not said outside set frames (kept 1sg) |
 | λησμονώ\|futureContinuous.active\|2sg | yes | λησμονώ is literary "forget"; its continuous future is not said outside set frames (kept 1sg) |
@@ -3987,21 +3865,15 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | λησμονώ\|subjunctiveContinuous.passive\|2sg | yes | for a person Greek says the active 3pl (να σε ξεχνάνε); λησμονούμαι of a person is literary, the passive lives with things (δεν λησμονείται) |
 | λιώνω\|futureContinuous.active\|2pl | yes | pattern Y: an εσείς continuous future of melting needs the same heat crutch as 2sg and 1pl |
 | λογαριάζω\|futureContinuous.active\|3pl | yes | λογαριάζω of αυτοί in the continuous future: no natural frame; a Greek says θα υπολογίζουν / θα μετράνε |
-| λογαριάζω\|futureContinuous.passive\|1pl | yes | passive εμείς of λογαριάζω: no use in the calculate sense |
-| λογαριάζω\|futureContinuous.passive\|1sg | yes | passive εγώ of λογαριάζω: only the other sense (count as, be taken into account), not calculate |
-| λογαριάζω\|futureContinuous.passive\|2pl | yes | passive εσείς of λογαριάζω: no use in the calculate sense |
-| λογαριάζω\|futureContinuous.passive\|2sg | yes | passive εσύ of λογαριάζω: only the other sense (count as), not calculate |
+| λογαριάζω\|futureContinuous.passive\|1pl | yes | a person who will count or be taken into account is said with the active 3pl or θεωρούμαι (θα μας λογαριάζουν, θα θεωρούμαστε) |
+| λογαριάζω\|futureContinuous.passive\|1sg | yes | a person who will count or be taken into account is said with the active 3pl or θεωρούμαι (θα με λογαριάζουν, θα θεωρούμαι) |
+| λογαριάζω\|futureContinuous.passive\|2pl | yes | a person who will count or be taken into account is said with the active 3pl or θεωρούμαι (θα σας λογαριάζουν, θα θεωρείστε) |
+| λογαριάζω\|futureContinuous.passive\|2sg | yes | a person who will count or be taken into account is said with the active 3pl or θεωρούμαι (θα σε λογαριάζουν, θα θεωρείσαι) |
 | λογαριάζω\|imperativeContinuous.active\|2pl | yes | pattern Z: a Greek says Λογαριάστε or Υπολογίστε (simple) for such advice; Λογαριάζετε reads as the present |
-| λογαριάζω\|present.passive\|1pl | yes | λογαριάζομαι in a person means "be taken into account, count for something" (Δεν λογαριάζομαι εδώ), not the list's "calculate"; one sense per verb (kept the third person "be counted") |
-| λογαριάζω\|present.passive\|1sg | yes | λογαριάζομαι in a person means "be taken into account, count for something", not the list's "calculate"; one sense per verb (kept the third person "be counted") |
-| λογαριάζω\|present.passive\|2pl | yes | λογαριάζομαι in a person means "be taken into account, count for something", not the list's "calculate"; one sense per verb (kept the third person "be counted") |
-| λογαριάζω\|present.passive\|2sg | yes | λογαριάζομαι in a person means "be taken into account, count for something", not the list's "calculate"; one sense per verb (kept the third person "be counted") |
-| λογαριάζω\|subjunctiveContinuous.passive\|1pl | yes | passive εμείς of λογαριάζω after να: no use |
-| λογαριάζω\|subjunctiveContinuous.passive\|1sg | yes | passive εγώ of λογαριάζω after να: no use in the calculate sense |
-| λογαριάζω\|subjunctiveContinuous.passive\|2pl | yes | passive εσείς of λογαριάζω after να: no use |
-| λογαριάζω\|subjunctiveContinuous.passive\|2sg | yes | passive εσύ of λογαριάζω after να: no use in the calculate sense |
-| λογαριάζω\|subjunctiveContinuous.passive\|3pl | yes | passive αυτοί of λογαριάζω after να: only the "count, be valid" sense, not calculate |
-| λογαριάζω\|subjunctiveContinuous.passive\|3sg | yes | passive αυτός of λογαριάζω after να: only the "count, be valid" sense (να λογαριάζεται το γκολ), not calculate |
+| λογαριάζω\|subjunctiveContinuous.passive\|1pl | yes | a person who is to count or be taken into account is said with the active 3pl (να μας λογαριάζουν) |
+| λογαριάζω\|subjunctiveContinuous.passive\|1sg | yes | a person who is to count or be taken into account is said with the active 3pl (να με λογαριάζουν) |
+| λογαριάζω\|subjunctiveContinuous.passive\|2pl | yes | a person who is to count or be taken into account is said with the active 3pl (να σας λογαριάζουν) |
+| λογαριάζω\|subjunctiveContinuous.passive\|2sg | yes | a person who is to count or be taken into account is said with the active 3pl (να σε λογαριάζουν) |
 | λούζω\|futureContinuous.active\|2sg | yes | active λούζω (wash someone's hair) needs a carer frame; none natural for εσύ |
 | λούζω\|futureContinuous.passive\|1pl | yes | a 1pl future habit of washing one's hair needs the same crutch (B11) |
 | λούζω\|futureContinuous.passive\|2pl | yes | a εσείς future habit of washing one's hair needs the same crutch (B11) |
@@ -4013,18 +3885,18 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | λυπάμαι\|futureContinuous.passive\|3sg | yes | λυπάμαι is "be sorry, pity"; of a dog Greeks say στενοχωριέται |
 | λυπάμαι\|imperativeContinuous.passive\|2pl | yes | no natural standing order with λυπάστε; only the negative (μη λυπάστε) is said, which is another cell (pattern Z) |
 | λυπάμαι\|subjunctiveContinuous.passive\|1sg | yes | no natural 1sg να + continuous frame of λυπάμαι (B10) |
-| λύνω\|futureContinuous.passive\|1pl | yes | passive λυνόμαστε has no use for a person in the sense "solve" |
-| λύνω\|futureContinuous.passive\|1sg | yes | passive λύνομαι has no use for a person (εγώ) in the sense "solve" |
-| λύνω\|futureContinuous.passive\|2pl | yes | passive λύνεστε has no use for a person in the sense "solve" |
-| λύνω\|futureContinuous.passive\|2sg | yes | passive λύνεσαι has no use for a person (εσύ) in the sense "solve" |
-| λύνω\|present.passive\|1pl | yes | 1pl passive λυνόμαστε lives only in the idiom λυνόμαστε στα γέλια "we crack up laughing", a sense a learner cannot match to "solve"; present/imperfect homograph |
-| λύνω\|present.passive\|1sg | yes | λύνομαι lives only in idioms outside the list sense "solve" (λύνομαι στα γέλια "crack up laughing") |
-| λύνω\|present.passive\|2pl | yes | λύνομαι means "come untied" or "burst out (laughing)", not "be solved" for people; no natural 2pl use |
-| λύνω\|present.passive\|2sg | yes | λύνομαι in the list sense "solve" has no person passive; only the idiom λύθηκα στα γέλια (aorist) is common |
-| λύνω\|subjunctiveContinuous.passive\|1pl | yes | passive λυνόμαστε with να has no use for a person |
-| λύνω\|subjunctiveContinuous.passive\|1sg | yes | passive λύνομαι with να has no use for a person |
-| λύνω\|subjunctiveContinuous.passive\|2pl | yes | passive λύνεστε with να has no use for a person |
-| λύνω\|subjunctiveContinuous.passive\|2sg | yes | passive λύνεσαι with να has no use for a person |
+| λύνω\|futureContinuous.passive\|1pl | yes | the person idiom λύνομαι στα γέλια 'crack up' is a sudden burst, said in the aorist or a habitual present; a future of laughing takes γελάω (θα γελάμε) |
+| λύνω\|futureContinuous.passive\|1sg | yes | the person idiom λύνομαι στα γέλια 'crack up' is a sudden burst, said in the aorist or a habitual present; a future of laughing takes γελάω (θα γελάω) |
+| λύνω\|futureContinuous.passive\|2pl | yes | the person idiom λύνομαι στα γέλια 'crack up' is a sudden burst, said in the aorist or a habitual present; a future of laughing takes γελάω (θα γελάτε) |
+| λύνω\|futureContinuous.passive\|2sg | yes | the person idiom λύνομαι στα γέλια 'crack up' is a sudden burst, said in the aorist or a habitual present; a future of laughing takes γελάω (θα γελάς) |
+| λύνω\|present.passive\|1pl | yes | Rule 5: a shipped row (the session is adjourned) already gives the passive an outside sense, so 'crack up laughing' is a third sense for one verb; γέλια is also above the A1 list. |
+| λύνω\|present.passive\|1sg | yes | Rule 5: a shipped row (the session is adjourned) already gives the passive an outside sense, so 'crack up laughing' is a third sense for one verb; γέλια is also above the A1 list. |
+| λύνω\|present.passive\|2pl | yes | Rule 5: a shipped row (the session is adjourned) already gives the passive an outside sense, so 'crack up laughing' is a third sense for one verb; γέλια is also above the A1 list. |
+| λύνω\|present.passive\|2sg | yes | Rule 5: a shipped row (the session is adjourned) already gives the passive an outside sense, so 'crack up laughing' is a third sense for one verb; γέλια is also above the A1 list. |
+| λύνω\|subjunctiveContinuous.passive\|1pl | yes | the person idiom λύνομαι στα γέλια 'crack up' is a sudden burst, said in the aorist or a habitual present; a να clause of laughing takes γελάω (να γελάμε) |
+| λύνω\|subjunctiveContinuous.passive\|1sg | yes | the person idiom λύνομαι στα γέλια 'crack up' is a sudden burst, said in the aorist or a habitual present; a να clause of laughing takes γελάω (να γελάω) |
+| λύνω\|subjunctiveContinuous.passive\|2pl | yes | the person idiom λύνομαι στα γέλια 'crack up' is a sudden burst, said in the aorist or a habitual present; a να clause of laughing takes γελάω (να γελάτε) |
+| λύνω\|subjunctiveContinuous.passive\|2sg | yes | the person idiom λύνομαι στα γέλια 'crack up' is a sudden burst, said in the aorist or a habitual present; a να clause of laughing takes γελάω (να γελάς) |
 | μαγειρεύω\|futureContinuous.passive\|1pl | yes | μαγειρεύομαι is said only of food (το φαγητό μαγειρεύεται) or of a plot (κάτι μαγειρεύεται); for εμείς Greek says the active (θα μαγειρεύουμε) |
 | μαγειρεύω\|futureContinuous.passive\|1sg | yes | μαγειρεύομαι is said only of food (το φαγητό μαγειρεύεται) or of a plot (κάτι μαγειρεύεται); for εγώ Greek says the active (θα μαγειρεύω) |
 | μαγειρεύω\|futureContinuous.passive\|2pl | yes | μαγειρεύομαι is said only of food (το φαγητό μαγειρεύεται) or of a plot (κάτι μαγειρεύεται); for εσείς Greek says the active (θα μαγειρεύετε) |
@@ -4144,19 +4016,17 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | μεταφράζω\|subjunctiveContinuous.passive\|1sg | yes | no personal passive of μεταφράζω |
 | μεταφράζω\|subjunctiveContinuous.passive\|2pl | yes | no personal passive of μεταφράζω |
 | μεταφράζω\|subjunctiveContinuous.passive\|2sg | yes | no personal passive of μεταφράζω |
-| μετράω\|futureContinuous.passive\|1pl | yes | μετριόμαστε means "compete with each other", another sense |
-| μετράω\|futureContinuous.passive\|1sg | yes | μετριέμαι of a person means "measure oneself against, compete", another sense; no "count" use |
-| μετράω\|futureContinuous.passive\|2pl | yes | μετριέστε means "compete", another sense |
-| μετράω\|futureContinuous.passive\|2sg | yes | μετριέσαι of a person means "compete", another sense |
+| μετράω\|futureContinuous.passive\|1sg | yes | μετριέμαι of a person is the learned 'measure oneself against', said mostly in the aorist (θα μετρηθώ μαζί του); for an ongoing contest Greek says θα αγωνίζομαι, for comparing θα συγκρίνομαι |
+| μετράω\|futureContinuous.passive\|2pl | yes | μετριέμαι of a person is the learned 'measure oneself against', said mostly in the aorist (θα μετρηθείτε μαζί τους); for an ongoing contest Greek says θα αγωνίζεστε, for comparing θα συγκρίνεστε |
+| μετράω\|futureContinuous.passive\|2sg | yes | μετριέμαι of a person is the learned 'measure oneself against', said mostly in the aorist (θα μετρηθείς μαζί του); for an ongoing contest Greek says θα αγωνίζεσαι, for comparing θα συγκρίνεσαι |
 | μετράω\|futureContinuous.passive\|3sg | yes | no natural singular frame in the continuous future; Greeks say θα το μετράνε |
-| μετράω\|present.passive\|1pl | yes | μετριόμαστε "we are counted" has no use; "measure ourselves against" is another sense |
-| μετράω\|present.passive\|1sg | yes | μετριέμαι 'I measure myself (against someone)' is rare and learned; no natural A1 sentence |
-| μετράω\|present.passive\|2pl | yes | μετριέμαι "measure up, compete" is bookish; no everyday 2pl present passive |
+| μετράω\|present.passive\|1sg | yes | μετριέμαι of a person is the learned 'measure oneself against', said mostly in the aorist (μετρήθηκα μαζί του); for an ongoing contest Greek says αγωνίζομαι, for comparing συγκρίνομαι |
+| μετράω\|present.passive\|2pl | yes | μετριέμαι of a person is the learned 'measure oneself against', said mostly in the aorist (μετρηθήκατε μαζί τους); for an ongoing contest Greek says αγωνίζεστε, for comparing συγκρίνεστε |
 | μετράω\|present.passive\|2sg | yes | μετριέμαι has no use for a person (only the 3pl idiom μετριούνται στα δάχτυλα) |
-| μετράω\|subjunctiveContinuous.passive\|1pl | yes | μετριόμαστε means "compete", another sense |
-| μετράω\|subjunctiveContinuous.passive\|1sg | yes | μετριέμαι means "compete", another sense |
-| μετράω\|subjunctiveContinuous.passive\|2pl | yes | μετριέστε means "compete", another sense |
-| μετράω\|subjunctiveContinuous.passive\|2sg | yes | μετριέσαι means "compete", another sense |
+| μετράω\|subjunctiveContinuous.passive\|1pl | yes | μετριέμαι of a person is the learned 'measure oneself against', said mostly in the aorist (να μετρηθούμε μαζί τους); for an ongoing contest Greek says να αγωνιζόμαστε, for comparing να συγκρινόμαστε |
+| μετράω\|subjunctiveContinuous.passive\|1sg | yes | μετριέμαι of a person is the learned 'measure oneself against', said mostly in the aorist (να μετρηθώ μαζί του); for an ongoing contest Greek says να αγωνίζομαι, for comparing να συγκρίνομαι |
+| μετράω\|subjunctiveContinuous.passive\|2pl | yes | μετριέμαι of a person is the learned 'measure oneself against', said mostly in the aorist (να μετρηθείτε μαζί τους); for an ongoing contest Greek says να αγωνίζεστε, for comparing να συγκρίνεστε |
+| μετράω\|subjunctiveContinuous.passive\|2sg | yes | μετριέμαι of a person is the learned 'measure oneself against', said mostly in the aorist (να μετρηθείς μαζί του); for an ongoing contest Greek says να αγωνίζεσαι, for comparing να συγκρίνεσαι |
 | μετράω\|subjunctiveContinuous.passive\|3pl | yes | only counting votes (politics) or a stilted rule; Greeks say να τα μετράνε |
 | μετράω\|subjunctiveContinuous.passive\|3sg | yes | no natural singular use; Greeks say να το μετράνε (shows its corpus row 3000001442) |
 | μιλάω\|futureContinuous.passive\|2sg | yes | μιλιέμαι "be on speaking terms" is reciprocal; a 2sg future is not said |
@@ -4197,18 +4067,11 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | μυγιάζομαι\|imperativeSimple.passive\|2pl | yes | a positive order to take offence is not said; only the negative (μη μυγιάζεστε) is natural, which is another cell |
 | μυγιάζομαι\|imperativeSimple.passive\|2sg | yes | a positive order to take offence is not said; only the negative (μη μυγιάζεσαι) is natural, which is another cell |
 | μυρίζω\|futureContinuous.active\|1pl | yes | no natural 1pl continuous future; stilted (shows its corpus row 3000001496) |
-| μυρίζω\|futureContinuous.passive\|1pl | yes | μυρίζομαι is "get wind of, suspect" (μυρίστηκα κάτι), said in the aorist, outside the list's "smell"; perceiving a smell is μυρίζω (θα μυρίζουμε) |
-| μυρίζω\|futureContinuous.passive\|1sg | yes | μυρίζομαι is "get wind of, suspect" (μυρίστηκα κάτι), said in the aorist, outside the list's "smell"; perceiving a smell is μυρίζω |
-| μυρίζω\|futureContinuous.passive\|2pl | yes | μυρίζομαι is "get wind of, suspect" (μυρίστηκα κάτι), said in the aorist, outside the list's "smell"; perceiving a smell is μυρίζω |
-| μυρίζω\|futureContinuous.passive\|2sg | yes | μυρίζομαι is "get wind of, suspect" (μυρίστηκα κάτι), said in the aorist, outside the list's "smell"; perceiving a smell is μυρίζω |
+| μυρίζω\|futureContinuous.passive\|1pl | yes | μυρίζομαι 'sense, get wind of' is one moment of noticing: Greek says θα το μυριστούμε (simple); a lasting suspicion takes the present (κάτι μυριζόμαστε) |
+| μυρίζω\|futureContinuous.passive\|1sg | yes | μυρίζομαι 'sense, get wind of' is one moment of noticing: Greek says θα το μυριστώ (simple); a lasting suspicion takes the present (κάτι μυρίζομαι) |
+| μυρίζω\|futureContinuous.passive\|2pl | yes | μυρίζομαι 'sense, get wind of' is one moment of noticing: Greek says θα το μυριστείτε (simple); a lasting suspicion takes the present (κάτι μυρίζεστε) |
 | μυρίζω\|futureContinuous.passive\|3pl | yes | a passive "be smelled" of things is not said: Greek says the active intransitive (θα μυρίζουν ωραία) or μυρίζω with a person subject |
 | μυρίζω\|futureContinuous.passive\|3sg | yes | a passive "be smelled" of things is not said: Greek says the active intransitive (θα μυρίζει ωραία) |
-| μυρίζω\|present.passive\|1pl | yes | μυρίζομαι "sense, suspect" is used in the aorist (μυρίστηκα); a 1pl present passive has no everyday use |
-| μυρίζω\|present.passive\|2pl | yes | passive μυρίζεστε ('you sense, suspect') has no everyday use a learner of 'smell' can match |
-| μυρίζω\|subjunctiveContinuous.passive\|1pl | yes | μυρίζομαι is "get wind of, suspect" (μυρίστηκα κάτι), outside the list's "smell"; perceiving a smell is μυρίζω (να μυρίζουμε) |
-| μυρίζω\|subjunctiveContinuous.passive\|1sg | yes | μυρίζομαι is "get wind of, suspect" (μυρίστηκα κάτι), outside the list's "smell"; perceiving a smell is μυρίζω (να μυρίζω) |
-| μυρίζω\|subjunctiveContinuous.passive\|2pl | yes | μυρίζομαι is "get wind of, suspect" (μυρίστηκα κάτι), outside the list's "smell"; perceiving a smell is μυρίζω (να μυρίζετε) |
-| μυρίζω\|subjunctiveContinuous.passive\|2sg | yes | μυρίζομαι is "get wind of, suspect" (μυρίστηκα κάτι), outside the list's "smell"; perceiving a smell is μυρίζω (να μυρίζεις) |
 | μυρίζω\|subjunctiveContinuous.passive\|3pl | yes | a passive "be smelled" of things is not said: Greek says the active intransitive (να μυρίζουν ωραία) |
 | μυρίζω\|subjunctiveContinuous.passive\|3sg | yes | a passive "be smelled" of things is not said: Greek says the active intransitive (να μυρίζει ωραία) |
 | νικάω\|futureContinuous.active\|2pl | yes | pattern Y: an εσείς winning habit needs a crutch; kept 1sg, 2sg, 3sg, 1pl |
@@ -4386,19 +4249,13 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | οδηγώ\|subjunctiveContinuous.passive\|2sg | yes | οδηγούμαι is learned 'be led (to)'; no everyday να use in this person |
 | οδηγώ\|subjunctiveContinuous.passive\|3pl | yes | οδηγούμαι is learned 'be led (to)'; no everyday να use in this person |
 | οδηγώ\|subjunctiveContinuous.passive\|3sg | yes | οδηγούμαι is learned 'be led (to)'; no everyday να use in this person |
-| ολοκληρώνω\|futureContinuous.passive\|1pl | yes | no personal passive use in the list sense |
-| ολοκληρώνω\|futureContinuous.passive\|1sg | yes | ολοκληρώνομαι "fulfil oneself" is another sense; no personal passive in the list sense |
-| ολοκληρώνω\|futureContinuous.passive\|2pl | yes | no personal passive use in the list sense |
-| ολοκληρώνω\|futureContinuous.passive\|2sg | yes | no personal passive use in the list sense |
+| ολοκληρώνω\|futureContinuous.passive\|1pl | yes | ολοκληρώνομαι 'feel fulfilled' is a present state; for the future Greek says θα νιώθουμε ολοκληρωμένοι or the active (η δουλειά θα μας γεμίζει) |
+| ολοκληρώνω\|futureContinuous.passive\|1sg | yes | ολοκληρώνομαι 'feel fulfilled' is a present state; for the future Greek says θα νιώθω ολοκληρωμένος or the active (η δουλειά θα με γεμίζει) |
+| ολοκληρώνω\|futureContinuous.passive\|2pl | yes | ολοκληρώνομαι 'feel fulfilled' is a present state; for the future Greek says θα νιώθετε ολοκληρωμένοι or the active (η δουλειά θα σας γεμίζει) |
+| ολοκληρώνω\|futureContinuous.passive\|2sg | yes | ολοκληρώνομαι 'feel fulfilled' is a present state; for the future Greek says θα νιώθεις ολοκληρωμένος or the active (η δουλειά θα σε γεμίζει) |
 | ολοκληρώνω\|imperativeContinuous.active\|2pl | yes | εσείς continuous imperative: a Greek says ολοκληρώστε or να ολοκληρώνετε (pattern Z) |
-| ολοκληρώνω\|present.passive\|1pl | yes | a person as subject of ολοκληρωνόμαστε exists only as psychology jargon "feel fulfilled", not the list sense "complete, finish" |
-| ολοκληρώνω\|present.passive\|1sg | yes | a person as subject of ολοκληρώνομαι exists only as psychology jargon "feel fulfilled", not the list sense "complete, finish" |
-| ολοκληρώνω\|present.passive\|2pl | yes | a person as subject of ολοκληρώνεστε exists only as psychology jargon "feel fulfilled", not the list sense "complete, finish" |
-| ολοκληρώνω\|present.passive\|2sg | yes | a person as subject of ολοκληρώνεσαι exists only as psychology jargon "feel fulfilled", not the list sense "complete, finish" |
-| ολοκληρώνω\|subjunctiveContinuous.passive\|1pl | yes | no personal passive use in the list sense |
-| ολοκληρώνω\|subjunctiveContinuous.passive\|1sg | yes | ολοκληρώνομαι "fulfil oneself" is another sense; no personal passive in the list sense |
-| ολοκληρώνω\|subjunctiveContinuous.passive\|2pl | yes | no personal passive use in the list sense |
-| ολοκληρώνω\|subjunctiveContinuous.passive\|2sg | yes | no personal passive use in the list sense |
+| ολοκληρώνω\|subjunctiveContinuous.passive\|1pl | yes | for εμείς a να frame of ολοκληρώνομαι 'feel fulfilled' would be built to fill the cell; Greek says να νιώθουμε ολοκληρωμένοι or the active (να μας γεμίζει) |
+| ολοκληρώνω\|subjunctiveContinuous.passive\|2pl | yes | for εσείς a να frame of ολοκληρώνομαι 'feel fulfilled' would be built to fill the cell; Greek says να νιώθετε ολοκληρωμένοι or the active (να σας γεμίζει) |
 | ονειρεύομαι\|futureContinuous.passive\|1pl | yes | would lean on the same 'for days, all winter' crutch as the 1sg and 2sg rows |
 | ονειρεύομαι\|futureContinuous.passive\|2pl | yes | would lean on the same 'for days, all winter' crutch as the 1sg and 2sg rows |
 | ονειρεύομαι\|futureContinuous.passive\|3pl | yes | would lean on the same 'for days, all winter' crutch as the 1sg and 2sg rows |
@@ -4422,7 +4279,7 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | πίνω\|present.passive\|1pl | yes | 1pl passive πινόμαστε "we are drunk (as a drink)" has no use |
 | πίνω\|present.passive\|1sg | yes | πίνομαι "I am drunk (consumed)" has no use for εγώ |
 | πίνω\|present.passive\|2pl | yes | πίνεται is said only of drinks (το κρασί πίνεται); "you (pl) are drunk" has no use |
-| πίνω\|present.passive\|2sg | yes | 2sg passive πίνεσαι lives only in slang δεν πίνεσαι "you are unbearable", not the "drink" sense |
+| πίνω\|present.passive\|2sg | yes | δεν πίνεσαι "you are unbearable" is slang; Greek says δεν αντέχεσαι |
 | πίνω\|subjunctiveContinuous.passive\|1pl | yes | πίνομαι with a person as subject has no use |
 | πίνω\|subjunctiveContinuous.passive\|1sg | yes | πίνομαι with a person as subject has no use |
 | πίνω\|subjunctiveContinuous.passive\|2pl | yes | πίνομαι with a person as subject has no use |
@@ -4439,18 +4296,18 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | παίζω\|subjunctiveContinuous.passive\|1sg | yes | παίζομαι has no use with a person as subject (only a game, match or song is played) |
 | παίζω\|subjunctiveContinuous.passive\|2pl | yes | παίζομαι has no use with a person as subject (only a game, match or song is played) |
 | παίζω\|subjunctiveContinuous.passive\|2sg | yes | παίζομαι has no use with a person as subject (only a game, match or song is played) |
-| παίρνω\|futureContinuous.passive\|1pl | yes | passive εμείς of παίρνω: no use in the take sense |
-| παίρνω\|futureContinuous.passive\|1sg | yes | passive εγώ of παίρνω: only the idiom παίρνομαι από κάτω "get down", another sense |
-| παίρνω\|futureContinuous.passive\|2pl | yes | passive εσείς of παίρνω: no use in the take sense |
-| παίρνω\|futureContinuous.passive\|2sg | yes | passive εσύ of παίρνω: only the idiom παίρνομαι από κάτω, another sense |
+| παίρνω\|futureContinuous.passive\|1pl | yes | the idiom is the active με παίρνει από κάτω (μη σε παίρνει από κάτω); the personal passive θα παιρνόμαστε από κάτω is not said |
+| παίρνω\|futureContinuous.passive\|1sg | yes | the idiom is the active με παίρνει από κάτω (μη σε παίρνει από κάτω); the personal passive θα παίρνομαι από κάτω is not said |
+| παίρνω\|futureContinuous.passive\|2pl | yes | the idiom is the active με παίρνει από κάτω (μη σε παίρνει από κάτω); the personal passive θα παίρνεστε από κάτω is not said |
+| παίρνω\|futureContinuous.passive\|2sg | yes | the idiom is the active με παίρνει από κάτω (μη σε παίρνει από κάτω); the personal passive θα παίρνεσαι από κάτω is not said |
 | παίρνω\|present.passive\|1pl | yes | "we are taken" has no natural everyday use |
 | παίρνω\|present.passive\|1sg | yes | "I am taken" has no natural everyday use |
-| παίρνω\|present.passive\|2pl | yes | παίρνεστε lives only in slang ("you two are getting hitched"); no use a learner can match to "take" |
-| παίρνω\|present.passive\|2sg | yes | 2sg passive παίρνεσαι has no use in the "take" sense |
-| παίρνω\|subjunctiveContinuous.passive\|1pl | yes | passive εμείς of παίρνω after να: no use in the take sense |
-| παίρνω\|subjunctiveContinuous.passive\|1sg | yes | passive εγώ of παίρνω after να: only the idiom παίρνομαι από κάτω, another sense |
-| παίρνω\|subjunctiveContinuous.passive\|2pl | yes | passive εσείς of παίρνω after να: no use in the take sense |
-| παίρνω\|subjunctiveContinuous.passive\|2sg | yes | passive εσύ of παίρνω after να: only the idiom παίρνομαι από κάτω, another sense |
+| παίρνω\|present.passive\|2pl | yes | the idiom is the active με παίρνει από κάτω (μη σε παίρνει από κάτω); the personal passive παίρνεστε από κάτω is not said |
+| παίρνω\|present.passive\|2sg | yes | the idiom is the active με παίρνει από κάτω (μη σε παίρνει από κάτω); the personal passive παίρνεσαι από κάτω is not said |
+| παίρνω\|subjunctiveContinuous.passive\|1pl | yes | the idiom is the active με παίρνει από κάτω (μη σε παίρνει από κάτω); the personal passive να παιρνόμαστε από κάτω is not said |
+| παίρνω\|subjunctiveContinuous.passive\|1sg | yes | the idiom is the active με παίρνει από κάτω (μη σε παίρνει από κάτω); the personal passive να παίρνομαι από κάτω is not said |
+| παίρνω\|subjunctiveContinuous.passive\|2pl | yes | the idiom is the active με παίρνει από κάτω (μη σε παίρνει από κάτω); the personal passive να παίρνεστε από κάτω is not said |
+| παίρνω\|subjunctiveContinuous.passive\|2sg | yes | the idiom is the active με παίρνει από κάτω (μη σε παίρνει από κάτω); the personal passive να παίρνεσαι από κάτω is not said |
 | παγώνω\|imperativeContinuous.active\|2pl | yes | pattern Z: food labels use the simple form or the negative; a bare «παγώνετε» reads as the present |
 | παθαίνω\|futureContinuous.active\|1pl | yes | pattern Y: a future of "something happens to us" needs a crutch (αν… κάθε φορά); Greek warns with the simple form (θα πάθουμε κάτι) or uses the 2sg idiom «θα τα παθαίνεις» |
 | παθαίνω\|futureContinuous.active\|1sg | yes | pattern Y: a future of "something happens to me" needs a crutch (αν… κάθε φορά); Greek says it with the simple form (θα πάθω κάτι) or the 2sg idiom «θα τα παθαίνεις» |
@@ -4550,17 +4407,10 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | παραδέχομαι\|futureContinuous.passive\|3pl | yes | pattern Y: a habit of admitting for αυτοί in the future needs a crutch; Greek says it in the present (Ακόμα και οι αντίπαλοι παραδέχονται…) or once with θα παραδεχτούν |
 | παραδέχομαι\|futureContinuous.passive\|3sg | yes | continuous future of "admit": Greeks say ποτέ δεν θα παραδεχτεί (simple); pattern Y |
 | παραδέχομαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: no natural standing plural order; a bare «παραδέχεστε» reads as the present |
-| παραδίδω\|futureContinuous.passive\|1pl | yes | παραδιδόμαστε of people means "surrender", another sense; no "deliver" use |
-| παραδίδω\|futureContinuous.passive\|1sg | yes | a person as subject: παραδίδομαι means "surrender, give oneself up", another sense (and military); no "deliver" use |
-| παραδίδω\|futureContinuous.passive\|2pl | yes | παραδίδεστε of people means "surrender", another sense; no "deliver" use |
-| παραδίδω\|futureContinuous.passive\|2sg | yes | παραδίδεσαι of a person means "surrender", another sense; no "deliver" use |
-| παραδίδω\|present.passive\|1pl | yes | παραδίδομαι means "surrender, give oneself up", a sense a learner cannot match to "deliver" (and war-like); no everyday 1pl use in the deliver sense |
-| παραδίδω\|present.passive\|2pl | yes | παραδίδομαι means "surrender, give oneself up", not matchable to "deliver"; no everyday 2pl use in the deliver sense |
-| παραδίδω\|present.passive\|2sg | yes | παραδίδομαι means "surrender, give oneself up", not matchable to "deliver"; no everyday 2sg use in the deliver sense |
-| παραδίδω\|subjunctiveContinuous.passive\|1pl | yes | παραδιδόμαστε of people means "surrender", another sense; no "deliver" use |
-| παραδίδω\|subjunctiveContinuous.passive\|1sg | yes | παραδίδομαι of a person means "surrender", another sense; no "deliver" use |
-| παραδίδω\|subjunctiveContinuous.passive\|2pl | yes | παραδίδεστε of people means "surrender", another sense; no "deliver" use |
-| παραδίδω\|subjunctiveContinuous.passive\|2sg | yes | παραδίδεσαι of a person means "surrender", another sense; no "deliver" use |
+| παραδίδω\|futureContinuous.passive\|1pl | yes | παραδίδομαι 'give in, give up' is one act: Greek says θα παραδοθούμε (simple); a lasting attitude takes the present or να (δεν παραδιδόμαστε εύκολα) |
+| παραδίδω\|futureContinuous.passive\|1sg | yes | παραδίδομαι 'give in, give up' is one act: Greek says θα παραδοθώ (simple); a lasting attitude takes the present or να (δεν παραδίδομαι εύκολα) |
+| παραδίδω\|futureContinuous.passive\|2pl | yes | παραδίδομαι 'give in, give up' is one act: Greek says θα παραδοθείτε (simple); a lasting attitude takes the present or να (δεν παραδίδεστε εύκολα) |
+| παραδίδω\|futureContinuous.passive\|2sg | yes | παραδίδομαι 'give in, give up' is one act: Greek says θα παραδοθείς (simple); a lasting attitude takes the present or να (δεν παραδίδεσαι εύκολα) |
 | παρακαλώ\|futureContinuous.passive\|1pl | yes | the idiom παρακαλιέμαι "need coaxing" is said of someone else, not of oneself; for εμείς Greek says δεν θα χρειαστεί να μας παρακαλάτε |
 | παρακαλώ\|futureContinuous.passive\|1sg | yes | παρακαλιέμαι "need coaxing" said of oneself in the future is not natural |
 | παρακαλώ\|futureContinuous.passive\|2pl | yes | pattern Y: the idiom in the continuous future needs the same «Πάλι θα… για να» frame as the kept 2sg row; for εσείς Greek asks Θα πρέπει να σας παρακαλάμε; |
@@ -4666,10 +4516,10 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | πασπαλίζω\|subjunctiveContinuous.passive\|2sg | yes | πασπαλίζομαι has no use for a person |
 | πατάω\|futureContinuous.active\|1pl | yes | stepping is one act; an ongoing future of πατάω for εμείς has no frame except treading grapes, which the 3pl row carries; a walking habit is said with περπατάω (θα περπατάμε ξυπόλυτοι) |
 | πατάω\|futureContinuous.active\|1sg | yes | stepping is one act; an ongoing future of πατάω for εγώ has no natural frame; a walking habit is said with περπατάω (θα περπατάω ξυπόλυτος) |
-| πατάω\|futureContinuous.passive\|1pl | yes | πατιέμαι is said of things (το πάτωμα δεν πατιέται, τα σταφύλια πατιούνται); of persons it means "be trampled" (rule 7), and Greek says it with the active (θα μας πατάνε) |
-| πατάω\|futureContinuous.passive\|1sg | yes | passive πατιέμαι means "be run over / trampled" (rule 7) or is said with the active |
-| πατάω\|futureContinuous.passive\|2pl | yes | πατιέμαι is said of things (το πάτωμα δεν πατιέται, τα σταφύλια πατιούνται); of persons it means "be trampled" (rule 7), and Greek says it with the active (θα σας πατάνε) |
-| πατάω\|futureContinuous.passive\|2sg | yes | passive πατιέσαι: "be run over / trampled" (rule 7) or said with the active |
+| πατάω\|futureContinuous.passive\|1pl | yes | πατιέμαι is said of things (το πάτωμα δεν πατιέται, τα σταφύλια πατιούνται); of persons it means 'be trampled' (rule 7), and Greek says it with the active (θα μας πατάνε) |
+| πατάω\|futureContinuous.passive\|1sg | yes | with a person as subject πατιέμαι means 'be run over, be trampled' (rule 7); Greek says it with the active (θα με πατάνε), and keeps the passive for things (το πάτωμα δεν πατιέται) |
+| πατάω\|futureContinuous.passive\|2pl | yes | πατιέμαι is said of things (το πάτωμα δεν πατιέται, τα σταφύλια πατιούνται); of persons it means 'be trampled' (rule 7), and Greek says it with the active (θα σας πατάνε) |
+| πατάω\|futureContinuous.passive\|2sg | yes | with a person as subject πατιέμαι means 'be run over, be trampled' (rule 7); Greek says it with the active (θα σε πατάνε), and keeps the passive for things (το πάτωμα δεν πατιέται) |
 | πατάω\|futureContinuous.passive\|3pl | yes | passive πατιούνται: Greeks say θα τα πατάνε (pattern K) |
 | πατάω\|futureContinuous.passive\|3sg | yes | passive πατιέται: Greeks say θα το πατάνε (pattern K) |
 | πατάω\|present.passive\|1pl | yes | no real use in this person: being stepped on is said with the active (με πάτησε κάποιος); the passive is said of grapes or a floor (3sg, 3pl) |
@@ -4677,39 +4527,39 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | πατάω\|present.passive\|2pl | yes | no real use in this person: being stepped on is said with the active (με πάτησε κάποιος); the passive is said of grapes or a floor (3sg, 3pl) |
 | πατάω\|present.passive\|2sg | yes | no real use in this person: being stepped on is said with the active (με πάτησε κάποιος); the passive is said of grapes or a floor (3sg, 3pl) |
 | πατάω\|subjunctiveContinuous.active\|3pl | yes | 3pl would repeat the 2pl notice frame; no distinct natural frame |
-| πατάω\|subjunctiveContinuous.passive\|1pl | yes | πατιέμαι is said of things; of persons it means "be trampled" (rule 7), and Greek says it with the active (να μας πατάνε) |
-| πατάω\|subjunctiveContinuous.passive\|1sg | yes | πατιέμαι is said of things; of a person it means "be trampled" (rule 7), and Greek says it with the active (να με πατάνε) |
-| πατάω\|subjunctiveContinuous.passive\|2pl | yes | πατιέμαι is said of things; of persons it means "be trampled" (rule 7), and Greek says it with the active (να σας πατάνε) |
-| πατάω\|subjunctiveContinuous.passive\|2sg | yes | πατιέμαι is said of things; of a person it means "be trampled" (rule 7), and Greek says it with the active (να σε πατάνε) |
+| πατάω\|subjunctiveContinuous.passive\|1pl | yes | πατιέμαι is said of things; of persons it means 'be trampled' (rule 7), and Greek says it with the active (να μας πατάνε) |
+| πατάω\|subjunctiveContinuous.passive\|1sg | yes | πατιέμαι is said of things; of a person it means 'be trampled' (rule 7), and Greek says it with the active (να με πατάνε) |
+| πατάω\|subjunctiveContinuous.passive\|2pl | yes | πατιέμαι is said of things; of persons it means 'be trampled' (rule 7), and Greek says it with the active (να σας πατάνε) |
+| πατάω\|subjunctiveContinuous.passive\|2sg | yes | πατιέμαι is said of things; of a person it means 'be trampled' (rule 7), and Greek says it with the active (να σε πατάνε) |
 | πατάω\|subjunctiveContinuous.passive\|3pl | yes | passive πατιούνται with να: Greeks say να τα πατάνε (pattern K) |
 | πατάω\|subjunctiveContinuous.passive\|3sg | yes | passive πατιέται with να: Greeks say να το πατάνε (pattern K) |
 | παύω\|futureContinuous.active\|1pl | yes | pattern Y: a person's continuous future of παύω lives only in «δεν θα παύω να…» (kept 1sg); for εμείς Greek says δεν θα σταματήσουμε να… |
 | παύω\|futureContinuous.active\|1sg | yes | 1: never stopping thanks is the simple δεν θα πάψω ποτέ να σας ευχαριστώ, the frame the skip named; a repeated stop is σταματάω or σχολάω. |
 | παύω\|futureContinuous.active\|2pl | yes | pattern Y: a person's continuous future of παύω lives only in «δεν θα παύω να…» (kept 1sg); for εσείς Greek says δεν θα σταματήσετε να… |
 | παύω\|futureContinuous.active\|2sg | yes | pattern Y: a person's continuous future of παύω lives only in «δεν θα παύω να…» (kept 1sg); for εσύ Greek says δεν θα σταματήσεις να… |
-| παύω\|futureContinuous.passive\|1pl | yes | παύομαι means "be dismissed from a post", not "stop" |
-| παύω\|futureContinuous.passive\|1sg | yes | παύομαι means "be dismissed from a post", not the list sense "stop" |
-| παύω\|futureContinuous.passive\|2pl | yes | παύομαι means "be dismissed from a post", not "stop" |
-| παύω\|futureContinuous.passive\|2sg | yes | παύομαι means "be dismissed from a post", not "stop" |
-| παύω\|futureContinuous.passive\|3pl | yes | παύομαι means "be dismissed from a post", not "stop" |
-| παύω\|futureContinuous.passive\|3sg | yes | παύομαι means "be dismissed from a post", not "stop" |
+| παύω\|futureContinuous.passive\|1pl | yes | παύομαι has only the official sense 'be dismissed from a post' (decrees, news), with no everyday use; a speaker says απολύομαι 'get fired', and for the list's 'stop' σταματάω or παύω να + verb |
+| παύω\|futureContinuous.passive\|1sg | yes | παύομαι has only the official sense 'be dismissed from a post' (decrees, news), with no everyday use; a speaker says απολύομαι 'get fired', and for the list's 'stop' σταματάω or παύω να + verb |
+| παύω\|futureContinuous.passive\|2pl | yes | παύομαι has only the official sense 'be dismissed from a post' (decrees, news), with no everyday use; a speaker says απολύομαι 'get fired', and for the list's 'stop' σταματάω or παύω να + verb |
+| παύω\|futureContinuous.passive\|2sg | yes | παύομαι has only the official sense 'be dismissed from a post' (decrees, news), with no everyday use; a speaker says απολύομαι 'get fired', and for the list's 'stop' σταματάω or παύω να + verb |
+| παύω\|futureContinuous.passive\|3pl | yes | παύομαι has only the official sense 'be dismissed from a post' (decrees, news), with no everyday use; a speaker says απολύομαι 'get fired', and for the list's 'stop' σταματάω or παύω να + verb |
+| παύω\|futureContinuous.passive\|3sg | yes | παύομαι has only the official sense 'be dismissed from a post' (decrees, news), with no everyday use; a speaker says απολύομαι 'get fired', and for the list's 'stop' σταματάω or παύω να + verb |
 | παύω\|imperativeContinuous.active\|2pl | yes | learned παύω has no natural positive continuous order; παύετε reads as the present |
 | παύω\|imperativeContinuous.active\|2sg | yes | Greek orders with the simple πάψε!; Παύε…! as a standing order is not natural |
-| παύω\|present.passive\|1pl | yes | παυόμαστε means "we are dismissed from office", a learned sense outside the list's "stop", with no everyday use |
-| παύω\|present.passive\|1sg | yes | παύομαι means "I am dismissed from office", a learned sense outside the list's "stop", with no everyday use |
-| παύω\|present.passive\|2pl | yes | παύεστε means "you are dismissed from office", a learned sense outside the list's "stop", with no everyday use |
-| παύω\|present.passive\|2sg | yes | παύεσαι means "you are dismissed from office", a learned sense outside the list's "stop", with no everyday use |
-| παύω\|present.passive\|3pl | yes | no everyday passive of παύω "stop": Greeks say σταματούν or παύουν να + verb |
-| παύω\|present.passive\|3sg | yes | no everyday passive of παύω "stop": Greeks say σταματάει or παύει να + verb |
+| παύω\|present.passive\|1pl | yes | παύομαι has only the official sense 'be dismissed from a post' (decrees, news), with no everyday use; a speaker says απολύομαι 'get fired', and for the list's 'stop' σταματάω or παύω να + verb |
+| παύω\|present.passive\|1sg | yes | παύομαι has only the official sense 'be dismissed from a post' (decrees, news), with no everyday use; a speaker says απολύομαι 'get fired', and for the list's 'stop' σταματάω or παύω να + verb |
+| παύω\|present.passive\|2pl | yes | παύομαι has only the official sense 'be dismissed from a post' (decrees, news), with no everyday use; a speaker says απολύομαι 'get fired', and for the list's 'stop' σταματάω or παύω να + verb |
+| παύω\|present.passive\|2sg | yes | παύομαι has only the official sense 'be dismissed from a post' (decrees, news), with no everyday use; a speaker says απολύομαι 'get fired', and for the list's 'stop' σταματάω or παύω να + verb |
+| παύω\|present.passive\|3pl | yes | no everyday passive of παύω 'stop': Greeks say σταματούν or παύουν να + verb; its own passive 'be dismissed from a post' is official only, and everyday Greek says απολύονται |
+| παύω\|present.passive\|3sg | yes | no everyday passive of παύω 'stop': Greeks say σταματάει or παύει να + verb; its own passive 'be dismissed from a post' is official only, and everyday Greek says απολύεται |
 | παύω\|subjunctiveContinuous.active\|1sg | yes | learned "cease"; να παύω is not said (Greeks use σταματάω or μην πάψω) |
 | παύω\|subjunctiveContinuous.active\|2pl | yes | an order or rule for εσείς to cease is said with the simple form or σταματάω (Παύστε! / να σταματάτε τη δουλειά στις πέντε); learned παύω has no 2pl continuous να frame |
 | παύω\|subjunctiveContinuous.active\|2sg | yes | learned "cease"; the natural frame is the simple μην πάψεις ποτέ να… |
-| παύω\|subjunctiveContinuous.passive\|1pl | yes | παύομαι means "be dismissed from a post", not "stop" |
-| παύω\|subjunctiveContinuous.passive\|1sg | yes | παύομαι means "be dismissed from a post", not "stop" |
-| παύω\|subjunctiveContinuous.passive\|2pl | yes | παύομαι means "be dismissed from a post", not "stop" |
-| παύω\|subjunctiveContinuous.passive\|2sg | yes | παύομαι means "be dismissed from a post", not "stop" |
-| παύω\|subjunctiveContinuous.passive\|3pl | yes | παύομαι means "be dismissed from a post", not "stop" |
-| παύω\|subjunctiveContinuous.passive\|3sg | yes | παύομαι means "be dismissed from a post", not "stop" |
+| παύω\|subjunctiveContinuous.passive\|1pl | yes | παύομαι has only the official sense 'be dismissed from a post' (decrees, news), with no everyday use; a speaker says απολύομαι 'get fired', and for the list's 'stop' σταματάω or παύω να + verb |
+| παύω\|subjunctiveContinuous.passive\|1sg | yes | παύομαι has only the official sense 'be dismissed from a post' (decrees, news), with no everyday use; a speaker says απολύομαι 'get fired', and for the list's 'stop' σταματάω or παύω να + verb |
+| παύω\|subjunctiveContinuous.passive\|2pl | yes | παύομαι has only the official sense 'be dismissed from a post' (decrees, news), with no everyday use; a speaker says απολύομαι 'get fired', and for the list's 'stop' σταματάω or παύω να + verb |
+| παύω\|subjunctiveContinuous.passive\|2sg | yes | παύομαι has only the official sense 'be dismissed from a post' (decrees, news), with no everyday use; a speaker says απολύομαι 'get fired', and for the list's 'stop' σταματάω or παύω να + verb |
+| παύω\|subjunctiveContinuous.passive\|3pl | yes | παύομαι has only the official sense 'be dismissed from a post' (decrees, news), with no everyday use; a speaker says απολύομαι 'get fired', and for the list's 'stop' σταματάω or παύω να + verb |
+| παύω\|subjunctiveContinuous.passive\|3sg | yes | παύομαι has only the official sense 'be dismissed from a post' (decrees, news), with no everyday use; a speaker says απολύομαι 'get fired', and for the list's 'stop' σταματάω or παύω να + verb |
 | πείθω\|futureContinuous.active\|1pl | yes | θα πείθω leans on a crutch in every person; kept 2sg |
 | πείθω\|futureContinuous.active\|1sg | yes | θα πείθω leans on a crutch in every person; kept 2sg |
 | πείθω\|futureContinuous.active\|2pl | yes | θα πείθω leans on a crutch in every person; kept 2sg |
@@ -4776,12 +4626,12 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | περνάω\|futureContinuous.passive\|3pl | yes | pattern Y: περνιέμαι "be taken for" is kept in 1sg and 2sg; for αυτοί Greek says the active 3pl (θα τους περνάνε για αδέρφια) |
 | περνάω\|futureContinuous.passive\|3sg | yes | pattern Y: περνιέμαι "be taken for" is kept in 1sg and 2sg; for αυτός Greek says the active 3pl (θα τον περνάνε για καθηγητή) |
 | περνάω\|subjunctiveContinuous.active\|2pl | yes | the natural 2pl frames (a ban or a complaint) repeat other rows of the batch; stilted (shows its corpus row 3000001771) |
-| περνάω\|subjunctiveContinuous.passive\|1pl | yes | passive περνιέμαι with a person means "be taken for, fancy oneself" (περνιέται για έξυπνος), outside the list's "pass"; Greek says με περνάνε για…, or the active περνάμε |
-| περνάω\|subjunctiveContinuous.passive\|1sg | yes | passive περνιέμαι with a person means "be taken for, fancy oneself", outside the list's "pass"; Greek says με περνάνε για… (active 3pl) |
-| περνάω\|subjunctiveContinuous.passive\|2pl | yes | passive περνιέμαι with a person means "be taken for", outside the list's "pass"; Greek says σας περνάνε για… (active 3pl) |
-| περνάω\|subjunctiveContinuous.passive\|2sg | yes | passive περνιέμαι with a person means "be taken for", outside the list's "pass"; Greek says σε περνάνε για… (active 3pl) |
-| περνάω\|subjunctiveContinuous.passive\|3pl | yes | περνιούνται of things ("can be crossed": τα ποτάμια δεν περνιούνται) lives in the bare present; with να Greek says να περνάνε (active) |
-| περνάω\|subjunctiveContinuous.passive\|3sg | yes | περνιέται of a thing ("can be crossed", η ώρα δεν περνιέται) lives in the bare present; with να Greek says να περνάει (active, as the kept να περνάει row) |
+| περνάω\|subjunctiveContinuous.passive\|1pl | yes | Greek says μάς αρέσει να μας περνάνε για Έλληνες (active 3pl), as the old skip said, since περνιέμαι για means fancy oneself as. |
+| περνάω\|subjunctiveContinuous.passive\|1sg | yes | Greek says δεν θέλω να με περνάνε για τουρίστα (active 3pl), as the old skip said, since περνιέμαι για means fancy oneself as. |
+| περνάω\|subjunctiveContinuous.passive\|2pl | yes | Greek says να σας περνάνε συνέχεια για ζευγάρι (active 3pl), as the old skip said, since περνιέστε για means you fancy yourselves as. |
+| περνάω\|subjunctiveContinuous.passive\|2sg | yes | Greek says θα σε περνάνε συχνά για Ισπανό (active 3pl), as the old skip said, since περνιέσαι για means you fancy yourself as. |
+| περνάω\|subjunctiveContinuous.passive\|3pl | yes | Greek says οι έφηβοι δεν θέλουν να τους περνάνε για παιδιά (active 3pl), since περνιούνται για reads as fancy themselves as. |
+| περνάω\|subjunctiveContinuous.passive\|3sg | yes | Greek says στη γιαγιά μου αρέσει να την περνάνε για μητέρα μου (active 3pl), since περνιέται για reads as fancies herself as. |
 | περπατάω\|futureContinuous.passive\|1pl | yes | περπατιέμαι has no personal use |
 | περπατάω\|futureContinuous.passive\|1sg | yes | περπατιέμαι has no personal use |
 | περπατάω\|futureContinuous.passive\|2pl | yes | περπατιέμαι has no personal use |
@@ -4798,7 +4648,7 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | περπατάω\|subjunctiveContinuous.passive\|2sg | yes | περπατιέμαι has no personal use |
 | περπατάω\|subjunctiveContinuous.passive\|3pl | yes | a road or path "being walked" is not said in Greek (K) |
 | περπατάω\|subjunctiveContinuous.passive\|3sg | yes | a road or path "being walked" is not said in Greek (K) |
-| πετιέμαι\|futureContinuous.passive\|3pl | yes | 3pl πετιούνται in the continuous future reads as "jump up (from sleep)", not the list's "pop out" |
+| πετιέμαι\|futureContinuous.passive\|3pl | yes | without πάνω or στον ύπνο τους, θα πετιούνται reads as "are thrown away"; Greek says θα πετάγονται στον ύπνο τους |
 | πετιέμαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: an invitation to pop over takes Πεταχτείτε (simple) or να περνάτε; Πετιέστε reads as the present |
 | πετυχαίνω\|futureContinuous.active\|1sg | yes | the frame the skip ruled out: getting the pronunciation right is one result, said θα πετύχω κι εγώ τη σωστή προφορά |
 | πετυχαίνω\|imperativeContinuous.active\|2pl | yes | "succeed!" has no use as a continuous imperative |
@@ -4807,8 +4657,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | πιάνω\|futureContinuous.passive\|1pl | yes | not how Greeks say it: before a boat ride one says θα πιαστούμε γερά, or θα κρατιόμαστε γερά for the whole ride |
 | πιάνω\|futureContinuous.passive\|3pl | yes | Point 2: a group of small children cannot all hold on to one teacher; Greek says τα παιδάκια θα πιάνονται χέρι χέρι. |
 | πιάνω\|imperativeContinuous.active\|2pl | yes | no natural standing order to touch in the plural; museum notices say μην αγγίζετε |
-| πιάνω\|present.passive\|1sg | yes | πιάνομαι lives only in 'hold on to' and 'get stiff', far from the list's 'touch' |
-| πιάνω\|present.passive\|2sg | yes | πιάνεσαι lives only in 'hold on to', 'get stiff' and the idiom πιάνομαι κορόιδο, far from the list's 'touch' |
 | πιέζω\|futureContinuous.active\|2pl | yes | one cooking-class step described as an activity (pattern N), in the press sense rather than the list's pressure sense; a recipe says πιέστε τη ζύμη |
 | πιέζω\|futureContinuous.passive\|1sg | yes | πιέζομαι 'be under pressure' in a continuous future needs a crutch; the 2sg row carries it |
 | πιέζω\|futureContinuous.passive\|3pl | yes | a true passive 'they will be pressed' is said with the active (θα τους πιέζουν); stilted |
@@ -4873,24 +4721,24 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | πλακώνω\|futureContinuous.active\|2sg | yes | no ongoing εσύ future of "squash, press down"; Greek says the simple θα πλακώσεις (Πρόσεχε, θα το πλακώσεις!) |
 | πλακώνω\|futureContinuous.active\|3pl | yes | no ongoing αυτοί future of "squash, press down"; Greek says the present (τα πλακώνουν) or the simple θα πλακώσουν |
 | πλακώνω\|futureContinuous.active\|3sg | yes | no ongoing αυτός future of "squash, press down"; for a weight that keeps pressing Greek says βαραίνει, or the simple θα πλακώσει |
-| πλακώνω\|futureContinuous.passive\|1pl | yes | πλακωνόμαστε means "get crushed" (rule 7) or slang "come to blows, pile into food" (πλακωθήκαμε στο φαΐ), outside the list's sense; things squashed take the active |
-| πλακώνω\|futureContinuous.passive\|1sg | yes | πλακώνομαι means "get crushed" (rule 7) or slang "come to blows, dig into food", outside the list's sense; Greek says με πλάκωσε (active) |
-| πλακώνω\|futureContinuous.passive\|2pl | yes | πλακώνεστε means "get crushed" (rule 7) or slang "come to blows", outside the list's sense |
-| πλακώνω\|futureContinuous.passive\|2sg | yes | πλακώνεσαι means "get crushed" (rule 7) or slang "dig into food", outside the list's sense |
+| πλακώνω\|futureContinuous.passive\|1pl | yes | with a person as subject πλακώνομαι reads first as slang 'come to blows' (violence) or 'pile into food'; 'get crushed' is violent (rule 7) and said with the active (με πλάκωσε); the passive stays for things (τα ροδάκινα πλακώνονται) |
+| πλακώνω\|futureContinuous.passive\|1sg | yes | with a person as subject πλακώνομαι reads first as slang 'come to blows' (violence) or 'pile into food'; 'get crushed' is violent (rule 7) and said with the active (με πλάκωσε); the passive stays for things (τα ροδάκινα πλακώνονται) |
+| πλακώνω\|futureContinuous.passive\|2pl | yes | with a person as subject πλακώνομαι reads first as slang 'come to blows' (violence) or 'pile into food'; 'get crushed' is violent (rule 7) and said with the active (με πλάκωσε); the passive stays for things (τα ροδάκινα πλακώνονται) |
+| πλακώνω\|futureContinuous.passive\|2sg | yes | with a person as subject πλακώνομαι reads first as slang 'come to blows' (violence) or 'pile into food'; 'get crushed' is violent (rule 7) and said with the active (με πλάκωσε); the passive stays for things (τα ροδάκινα πλακώνονται) |
 | πλακώνω\|futureContinuous.passive\|3pl | yes | πλακώνονται of things is not said; Greek says the active τα πλακώνουν (τα αβγά τα πλακώνουν τα μπουκάλια) |
 | πλακώνω\|futureContinuous.passive\|3sg | yes | πλακώνεται of a thing is not said; Greek says the active το πλακώνει |
 | πλακώνω\|imperativeContinuous.active\|2pl | yes | εσείς continuous imperative: no natural use (pattern Z) |
-| πλακώνω\|present.passive\|1pl | yes | no real use: with a person as subject πλακώνομαι is slang for "get into a fistfight" (violence); "get crushed" is said with the active |
-| πλακώνω\|present.passive\|1sg | yes | no real use: with a person as subject πλακώνομαι is slang for "get into a fistfight" (violence); "get crushed" is said with the active |
-| πλακώνω\|present.passive\|2pl | yes | no real use: with a person as subject πλακώνομαι is slang for "get into a fistfight" (violence); "get crushed" is said with the active |
-| πλακώνω\|present.passive\|2sg | yes | no real use: with a person as subject πλακώνομαι is slang for "get into a fistfight" (violence); "get crushed" is said with the active |
+| πλακώνω\|present.passive\|1pl | yes | with a person as subject πλακώνομαι reads first as slang 'come to blows' (violence) or 'pile into food'; 'get crushed' is violent (rule 7) and said with the active (με πλάκωσε); the passive stays for things (τα ροδάκινα πλακώνονται) |
+| πλακώνω\|present.passive\|1sg | yes | with a person as subject πλακώνομαι reads first as slang 'come to blows' (violence) or 'pile into food'; 'get crushed' is violent (rule 7) and said with the active (με πλάκωσε); the passive stays for things (τα ροδάκινα πλακώνονται) |
+| πλακώνω\|present.passive\|2pl | yes | with a person as subject πλακώνομαι reads first as slang 'come to blows' (violence) or 'pile into food'; 'get crushed' is violent (rule 7) and said with the active (με πλάκωσε); the passive stays for things (τα ροδάκινα πλακώνονται) |
+| πλακώνω\|present.passive\|2sg | yes | with a person as subject πλακώνομαι reads first as slang 'come to blows' (violence) or 'pile into food'; 'get crushed' is violent (rule 7) and said with the active (με πλάκωσε); the passive stays for things (τα ροδάκινα πλακώνονται) |
 | πλακώνω\|subjunctiveContinuous.active\|1pl | yes | no habit or rule frame for εμείς squashing something; Greek says προσέχουμε να μην τα πλακώσουμε (simple) |
 | πλακώνω\|subjunctiveContinuous.active\|1sg | yes | no habit or rule frame for εγώ squashing something; Greek says προσέχω να μην το πλακώσω (simple) |
 | πλακώνω\|subjunctiveContinuous.active\|2sg | yes | εσύ squashing something as a habit is not said: Greek warns with the simple πρόσεχε να μην το πλακώσεις, or the present κάθεσαι πάνω του |
-| πλακώνω\|subjunctiveContinuous.passive\|1pl | yes | πλακωνόμαστε means "get crushed" (rule 7) or slang "come to blows", outside the list's sense |
-| πλακώνω\|subjunctiveContinuous.passive\|1sg | yes | πλακώνομαι means "get crushed" (rule 7) or slang "dig into food", outside the list's sense |
-| πλακώνω\|subjunctiveContinuous.passive\|2pl | yes | πλακώνεστε means "get crushed" (rule 7) or slang "come to blows", outside the list's sense |
-| πλακώνω\|subjunctiveContinuous.passive\|2sg | yes | πλακώνεσαι means "get crushed" (rule 7) or slang "come to blows", outside the list's sense |
+| πλακώνω\|subjunctiveContinuous.passive\|1pl | yes | with a person as subject πλακώνομαι reads first as slang 'come to blows' (violence) or 'pile into food'; 'get crushed' is violent (rule 7) and said with the active (με πλάκωσε); the passive stays for things (τα ροδάκινα πλακώνονται) |
+| πλακώνω\|subjunctiveContinuous.passive\|1sg | yes | with a person as subject πλακώνομαι reads first as slang 'come to blows' (violence) or 'pile into food'; 'get crushed' is violent (rule 7) and said with the active (με πλάκωσε); the passive stays for things (τα ροδάκινα πλακώνονται) |
+| πλακώνω\|subjunctiveContinuous.passive\|2pl | yes | with a person as subject πλακώνομαι reads first as slang 'come to blows' (violence) or 'pile into food'; 'get crushed' is violent (rule 7) and said with the active (με πλάκωσε); the passive stays for things (τα ροδάκινα πλακώνονται) |
+| πλακώνω\|subjunctiveContinuous.passive\|2sg | yes | with a person as subject πλακώνομαι reads first as slang 'come to blows' (violence) or 'pile into food'; 'get crushed' is violent (rule 7) and said with the active (με πλάκωσε); the passive stays for things (τα ροδάκινα πλακώνονται) |
 | πλακώνω\|subjunctiveContinuous.passive\|3pl | yes | πλακώνονται of things is not said; Greek says the active να μην τα πλακώνουν (as the kept active 3pl row) |
 | πλακώνω\|subjunctiveContinuous.passive\|3sg | yes | πλακώνεται of a thing is not said; Greek says the active να μην το πλακώνει |
 | πληκτρολογώ\|futureContinuous.passive\|1pl | yes | a person as subject of πληκτρολογούμαι has no use |
@@ -4917,24 +4765,24 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | πληροφορώ\|subjunctiveContinuous.passive\|1pl | yes | first-person plural passive has no natural use; Greeks say να μας ενημερώνουν |
 | πληροφορώ\|subjunctiveContinuous.passive\|1sg | yes | να πληροφορούμαι for oneself is stiff; Greeks say θέλω να ενημερώνομαι |
 | πληροφορώ\|subjunctiveContinuous.passive\|2sg | yes | πληροφορούμαι is a notice verb used with εσείς (kept 2pl); to εσύ Greek says να ενημερώνεσαι / να μαθαίνεις |
-| πλησιάζω\|futureContinuous.passive\|1pl | yes | πλησιάζομαι is only the present idiom "be approachable"; no future use |
-| πλησιάζω\|futureContinuous.passive\|1sg | yes | πλησιάζομαι is only the present idiom "be approachable" (δεν πλησιάζεται); no future use |
-| πλησιάζω\|futureContinuous.passive\|2pl | yes | πλησιάζομαι is only the present idiom "be approachable"; no future use |
-| πλησιάζω\|futureContinuous.passive\|2sg | yes | πλησιάζομαι is only the present idiom "be approachable"; no future use |
-| πλησιάζω\|futureContinuous.passive\|3pl | yes | πλησιάζονται is only the present idiom "be approachable"; no future use |
-| πλησιάζω\|futureContinuous.passive\|3sg | yes | πλησιάζεται is only the present idiom "be approachable"; no future use |
+| πλησιάζω\|futureContinuous.passive\|1pl | yes | πλησιάζομαι lives only in the present idiom δεν πλησιάζεται 'is unapproachable'; for the future Greek says θα είναι απλησίαστος (of a person or a price), and 'be approached' takes the active (θα τον πλησιάζουν) |
+| πλησιάζω\|futureContinuous.passive\|1sg | yes | πλησιάζομαι lives only in the present idiom δεν πλησιάζεται 'is unapproachable'; for the future Greek says θα είναι απλησίαστος (of a person or a price), and 'be approached' takes the active (θα τον πλησιάζουν) |
+| πλησιάζω\|futureContinuous.passive\|2pl | yes | πλησιάζομαι lives only in the present idiom δεν πλησιάζεται 'is unapproachable'; for the future Greek says θα είναι απλησίαστος (of a person or a price), and 'be approached' takes the active (θα τον πλησιάζουν) |
+| πλησιάζω\|futureContinuous.passive\|2sg | yes | πλησιάζομαι lives only in the present idiom δεν πλησιάζεται 'is unapproachable'; for the future Greek says θα είναι απλησίαστος (of a person or a price), and 'be approached' takes the active (θα τον πλησιάζουν) |
+| πλησιάζω\|futureContinuous.passive\|3pl | yes | πλησιάζομαι lives only in the present idiom δεν πλησιάζεται 'is unapproachable'; for the future Greek says θα είναι απλησίαστος (of a person or a price), and 'be approached' takes the active (θα τον πλησιάζουν) |
+| πλησιάζω\|futureContinuous.passive\|3sg | yes | πλησιάζομαι lives only in the present idiom δεν πλησιάζεται 'is unapproachable'; for the future Greek says θα είναι απλησίαστος (of a person or a price), and 'be approached' takes the active (θα τον πλησιάζουν) |
 | πλησιάζω\|imperativeContinuous.active\|2pl | yes | no natural standing order in the plural; πλησιάζετε reads as the present, and an order to come near says the simple πλησιάστε |
 | πλησιάζω\|present.passive\|1pl | yes | πλησιάζω has no passive in use for a person; πλησιαζόμαστε is not said |
 | πλησιάζω\|present.passive\|1sg | yes | πλησιάζομαι 'I am approached' has no everyday use |
 | πλησιάζω\|present.passive\|2pl | yes | πλησιάζω has no passive for people; πλησιάζεστε is not said |
 | πλησιάζω\|present.passive\|2sg | yes | πλησιάζω has no passive for people; πλησιάζεσαι is not said |
 | πλησιάζω\|present.passive\|3pl | yes | πλησιάζονται 'they are approached' is rare; Greeks use the active (τους πλησιάζουν) |
-| πλησιάζω\|subjunctiveContinuous.passive\|1pl | yes | πλησιάζομαι is only the present idiom "be approachable"; no να use |
-| πλησιάζω\|subjunctiveContinuous.passive\|1sg | yes | πλησιάζομαι is only the present idiom "be approachable"; no να use |
-| πλησιάζω\|subjunctiveContinuous.passive\|2pl | yes | πλησιάζομαι is only the present idiom "be approachable"; no να use |
-| πλησιάζω\|subjunctiveContinuous.passive\|2sg | yes | πλησιάζομαι is only the present idiom "be approachable"; no να use |
-| πλησιάζω\|subjunctiveContinuous.passive\|3pl | yes | πλησιάζονται is only the present idiom "be approachable"; no να use |
-| πλησιάζω\|subjunctiveContinuous.passive\|3sg | yes | πλησιάζεται is only the present idiom "be approachable"; no να use |
+| πλησιάζω\|subjunctiveContinuous.passive\|1pl | yes | πλησιάζομαι lives only in the present idiom δεν πλησιάζεται 'is unapproachable'; with να Greek says να είναι απλησίαστος (of a person or a price), and 'be approached' takes the active (να τον πλησιάζουν) |
+| πλησιάζω\|subjunctiveContinuous.passive\|1sg | yes | πλησιάζομαι lives only in the present idiom δεν πλησιάζεται 'is unapproachable'; with να Greek says να είναι απλησίαστος (of a person or a price), and 'be approached' takes the active (να τον πλησιάζουν) |
+| πλησιάζω\|subjunctiveContinuous.passive\|2pl | yes | πλησιάζομαι lives only in the present idiom δεν πλησιάζεται 'is unapproachable'; with να Greek says να είναι απλησίαστος (of a person or a price), and 'be approached' takes the active (να τον πλησιάζουν) |
+| πλησιάζω\|subjunctiveContinuous.passive\|2sg | yes | πλησιάζομαι lives only in the present idiom δεν πλησιάζεται 'is unapproachable'; with να Greek says να είναι απλησίαστος (of a person or a price), and 'be approached' takes the active (να τον πλησιάζουν) |
+| πλησιάζω\|subjunctiveContinuous.passive\|3pl | yes | πλησιάζομαι lives only in the present idiom δεν πλησιάζεται 'is unapproachable'; with να Greek says να είναι απλησίαστος (of a person or a price), and 'be approached' takes the active (να τον πλησιάζουν) |
+| πλησιάζω\|subjunctiveContinuous.passive\|3sg | yes | πλησιάζομαι lives only in the present idiom δεν πλησιάζεται 'is unapproachable'; with να Greek says να είναι απλησίαστος (of a person or a price), and 'be approached' takes the active (να τον πλησιάζουν) |
 | πνέω\|aorist.active\|1pl | yes | a person does not blow: πνέω is used of winds (forecasts, news); with a person it lives only in idioms (πνέω τα λοίσθια "breathe one's last", πνέω μένεα "fume"), outside the list sense or rule 7 |
 | πνέω\|aorist.active\|1sg | yes | a person does not blow: πνέω is used of winds (forecasts, news); with a person it lives only in idioms (πνέω τα λοίσθια "breathe one's last", πνέω μένεα "fume"), outside the list sense or rule 7 |
 | πνέω\|aorist.active\|2pl | yes | a person does not blow: πνέω is used of winds (forecasts, news); with a person it lives only in idioms (πνέω τα λοίσθια "breathe one's last", πνέω μένεα "fume"), outside the list sense or rule 7 |
@@ -4977,19 +4825,18 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | ποτίζω\|subjunctiveContinuous.passive\|1sg | yes | a person is not watered; no 1sg passive use |
 | ποτίζω\|subjunctiveContinuous.passive\|2pl | yes | a person is not watered; no 2pl passive use |
 | ποτίζω\|subjunctiveContinuous.passive\|2sg | yes | a person is not watered; no 2sg passive use |
-| πουλάω\|futureContinuous.passive\|1pl | yes | πουλιέμαι for a person means "sell out (oneself)"; no neutral use |
-| πουλάω\|futureContinuous.passive\|1sg | yes | πουλιέμαι for a person means "sell out (oneself)"; no neutral use |
-| πουλάω\|futureContinuous.passive\|2pl | yes | πουλιέμαι for a person means "sell out (oneself)"; no neutral use |
-| πουλάω\|futureContinuous.passive\|2sg | yes | πουλιέμαι for a person means "sell out (oneself)"; no neutral use |
+| πουλάω\|futureContinuous.passive\|1pl | yes | with a person as subject πουλιέμαι means 'sell oneself (out), be bought', a sense of bribery or betrayal that an adult may also hear as sexual (rules 7 and 9); Greek says it with the active (με πούλησαν 'they betrayed me') and keeps the passive for things (το σπίτι πουλιέται) |
+| πουλάω\|futureContinuous.passive\|1sg | yes | with a person as subject πουλιέμαι means 'sell oneself (out), be bought', a sense of bribery or betrayal that an adult may also hear as sexual (rules 7 and 9); Greek says it with the active (με πούλησαν 'they betrayed me') and keeps the passive for things (το σπίτι πουλιέται) |
+| πουλάω\|futureContinuous.passive\|2pl | yes | with a person as subject πουλιέμαι means 'sell oneself (out), be bought', a sense of bribery or betrayal that an adult may also hear as sexual (rules 7 and 9); Greek says it with the active (με πούλησαν 'they betrayed me') and keeps the passive for things (το σπίτι πουλιέται) |
+| πουλάω\|futureContinuous.passive\|2sg | yes | with a person as subject πουλιέμαι means 'sell oneself (out), be bought', a sense of bribery or betrayal that an adult may also hear as sexual (rules 7 and 9); Greek says it with the active (με πούλησαν 'they betrayed me') and keeps the passive for things (το σπίτι πουλιέται) |
 | πουλάω\|imperativeContinuous.active\|2pl | yes | no natural standing order to keep selling; Πουλάτε…! is not said (pattern Z) |
-| πουλάω\|present.passive\|1pl | yes | 1pl passive πουλιόμαστε lives only in the figurative "we sell ourselves (out)"; present/imperfect homograph |
-| πουλάω\|present.passive\|1sg | yes | πουλιέμαι "I am sold / sell out" has no neutral everyday use |
-| πουλάω\|present.passive\|2pl | yes | πουλιέστε is only slang 'you sell out' (betray); no neutral sentence |
-| πουλάω\|present.passive\|2sg | yes | πουλιέμαι means "sell out, betray oneself", far from the list sense; no everyday 2sg use |
-| πουλάω\|subjunctiveContinuous.passive\|1pl | yes | πουλιέμαι for a person means "sell out (oneself)"; no neutral use |
-| πουλάω\|subjunctiveContinuous.passive\|1sg | yes | πουλιέμαι for a person means "sell out (oneself)"; no neutral use |
-| πουλάω\|subjunctiveContinuous.passive\|2pl | yes | πουλιέμαι for a person means "sell out (oneself)"; no neutral use |
-| πουλάω\|subjunctiveContinuous.passive\|2sg | yes | πουλιέμαι for a person means "sell out (oneself)"; no neutral use |
+| πουλάω\|present.passive\|1pl | yes | with a person as subject πουλιέμαι means 'sell oneself (out), be bought', a sense of bribery or betrayal that an adult may also hear as sexual (rules 7 and 9); Greek says it with the active (με πούλησαν 'they betrayed me') and keeps the passive for things (το σπίτι πουλιέται) |
+| πουλάω\|present.passive\|2pl | yes | with a person as subject πουλιέμαι means 'sell oneself (out), be bought', a sense of bribery or betrayal that an adult may also hear as sexual (rules 7 and 9); Greek says it with the active (με πούλησαν 'they betrayed me') and keeps the passive for things (το σπίτι πουλιέται) |
+| πουλάω\|present.passive\|2sg | yes | with a person as subject πουλιέμαι means 'sell oneself (out), be bought', a sense of bribery or betrayal that an adult may also hear as sexual (rules 7 and 9); Greek says it with the active (με πούλησαν 'they betrayed me') and keeps the passive for things (το σπίτι πουλιέται) |
+| πουλάω\|subjunctiveContinuous.passive\|1pl | yes | with a person as subject πουλιέμαι means 'sell oneself (out), be bought', a sense of bribery or betrayal that an adult may also hear as sexual (rules 7 and 9); Greek says it with the active (με πούλησαν 'they betrayed me') and keeps the passive for things (το σπίτι πουλιέται) |
+| πουλάω\|subjunctiveContinuous.passive\|1sg | yes | with a person as subject πουλιέμαι means 'sell oneself (out), be bought', a sense of bribery or betrayal that an adult may also hear as sexual (rules 7 and 9); Greek says it with the active (με πούλησαν 'they betrayed me') and keeps the passive for things (το σπίτι πουλιέται) |
+| πουλάω\|subjunctiveContinuous.passive\|2pl | yes | with a person as subject πουλιέμαι means 'sell oneself (out), be bought', a sense of bribery or betrayal that an adult may also hear as sexual (rules 7 and 9); Greek says it with the active (με πούλησαν 'they betrayed me') and keeps the passive for things (το σπίτι πουλιέται) |
+| πουλάω\|subjunctiveContinuous.passive\|2sg | yes | with a person as subject πουλιέμαι means 'sell oneself (out), be bought', a sense of bribery or betrayal that an adult may also hear as sexual (rules 7 and 9); Greek says it with the active (με πούλησαν 'they betrayed me') and keeps the passive for things (το σπίτι πουλιέται) |
 | πραγματοποιώ\|futureContinuous.active\|2sg | yes | learned notice/news verb; an εσύ sentence in that register sounds wrong (B10) |
 | πραγματοποιώ\|futureContinuous.passive\|1pl | yes | process passive; no first-person use (B4) |
 | πραγματοποιώ\|futureContinuous.passive\|1sg | yes | process passive ("take place, come true"); no first-person use (B4) |
@@ -5031,17 +4878,13 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | προβάλλω\|futureContinuous.passive\|1sg | yes | a person shown or promoted in the future is said with the active in Greek: θα βγαίνω στην τηλεόραση / θα με δείχνουν; προβάλλομαι for εγώ lives in να frames (δεν μου αρέσει να προβάλλομαι) |
 | προβάλλω\|futureContinuous.passive\|2sg | yes | εσύ promoted or shown in the future is said with the active in Greek: θα βγαίνεις στην τηλεόραση / θα σε δείχνουν |
 | προβάλλω\|imperativeContinuous.active\|2pl | yes | no natural standing order 'project/show!'; the bare form reads as the present 'you show' |
-| προβάλλω\|present.passive\|1pl | yes | the personal passive (προβάλλομαι "be shown on screen / be promoted") has no everyday use in the list's "show, play" sense; Greeks say βγαίνω στην τηλεόραση |
-| προβάλλω\|present.passive\|1sg | yes | the personal passive (προβάλλομαι "be shown on screen / be promoted") has no everyday use in the list's "show, play" sense; Greeks say βγαίνω στην τηλεόραση |
-| προβάλλω\|present.passive\|2pl | yes | the personal passive (προβάλλομαι "be shown on screen / be promoted") has no everyday use in the list's "show, play" sense; Greeks say βγαίνω στην τηλεόραση |
-| προβάλλω\|present.passive\|2sg | yes | the personal passive (προβάλλομαι "be shown on screen / be promoted") has no everyday use in the list's "show, play" sense; Greeks say βγαίνω στην τηλεόραση |
+| προβάλλω\|present.passive\|1pl | yes | Greek says από φέτος διαφημιζόμαστε και στο ραδιόφωνο, since προβάλλομαι is for screens and the spotlight, not for radio ads. |
+| προβάλλω\|present.passive\|2pl | yes | Greek says εσείς πώς διαφημίζεστε, με αφίσες ή στο ίντερνετ, so προβάλλεστε stands in the place of διαφημίζεστε. |
 | προβλέπω\|futureContinuous.active\|1sg | yes | rejected by the check: «Με τον καιρό» reads first as 'with the weather' next to προβλέπω, and a baby's needs are not 'foreseen' (Greek says θα καταλαβαίνω); the 1sg leans on the 'with time/experience you will foresee' frame of rows 96, 98, 99 (pattern Y). |
 | προβλέπω\|futureContinuous.passive\|1pl | yes | a person as subject of προβλέπομαι has no use |
 | προβλέπω\|futureContinuous.passive\|1sg | yes | a person as subject of προβλέπομαι has no use |
 | προβλέπω\|futureContinuous.passive\|2pl | yes | a person as subject of προβλέπομαι has no use |
 | προβλέπω\|futureContinuous.passive\|2sg | yes | a person as subject of προβλέπομαι has no use |
-| προβλέπω\|futureContinuous.passive\|3pl | yes | the passive is the impersonal present; θα προβλέπονται is not said in the foresee sense |
-| προβλέπω\|futureContinuous.passive\|3sg | yes | the passive is the impersonal present (προβλέπεται βροχή); θα προβλέπεται is not said |
 | προβλέπω\|imperativeContinuous.active\|2pl | yes | no natural order to keep foreseeing; προβλέπετε reads as the present |
 | προβλέπω\|imperativeContinuous.active\|2sg | yes | no natural positive continuous order to foresee |
 | προβλέπω\|present.passive\|1pl | yes | the personal passive of προβλέπω ("I am foreseen") has no use |
@@ -5052,8 +4895,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | προβλέπω\|subjunctiveContinuous.passive\|1sg | yes | a person as subject of προβλέπομαι has no use |
 | προβλέπω\|subjunctiveContinuous.passive\|2pl | yes | a person as subject of προβλέπομαι has no use |
 | προβλέπω\|subjunctiveContinuous.passive\|2sg | yes | a person as subject of προβλέπομαι has no use |
-| προβλέπω\|subjunctiveContinuous.passive\|3pl | yes | να προβλέπονται reads as "be provided for", another sense |
-| προβλέπω\|subjunctiveContinuous.passive\|3sg | yes | να προβλέπεται reads as "be provided for (by rules)", another sense |
 | προετοιμάζομαι\|futureContinuous.passive\|2pl | yes | an εσείς ongoing preparation needs the same crutch as the other persons (B11) |
 | προετοιμάζομαι\|futureContinuous.passive\|3pl | yes | a 3pl ongoing preparation needs the same crutch as the other persons (B11) |
 | προετοιμάζομαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: Greek says Προετοιμαστείτε or να προετοιμάζεστε; προετοιμάζεστε reads as the present |
@@ -5085,18 +4926,12 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | προοδεύω\|imperativeContinuous.active\|2sg | yes | progress is not something one orders; no natural positive imperative (wishes take να προοδεύεις) |
 | προοδεύω\|imperativeSimple.active\|2pl | yes | an order to make progress (Προοδεύστε!) is not said; Greeks wish or encourage it instead |
 | προοδεύω\|imperativeSimple.active\|2sg | yes | an order to make progress (Προόδευσε!) is not said; Greeks wish or encourage it instead |
-| προσέχω\|futureContinuous.passive\|1pl | yes | προσέχομαι has no everyday passive in the sense 'pay attention to' |
-| προσέχω\|futureContinuous.passive\|1sg | yes | προσέχομαι has no everyday passive in the sense 'pay attention to'; Greeks say προσέχω τον εαυτό μου |
-| προσέχω\|futureContinuous.passive\|2pl | yes | προσέχομαι has no everyday passive in the sense 'pay attention to' |
-| προσέχω\|futureContinuous.passive\|2sg | yes | προσέχομαι has no everyday passive in the sense 'pay attention to'; Greeks say προσέχεις τον εαυτό σου |
+| προσέχω\|futureContinuous.passive\|1pl | yes | "be careful" on a trip or alone at home is the active (θα προσέχουμε); προσέχομαι is "look after one's health" |
+| προσέχω\|futureContinuous.passive\|2pl | yes | "be careful" on a trip or alone at home is the active (θα προσέχετε); προσέχομαι is "look after one's health" |
 | προσέχω\|futureContinuous.passive\|3pl | yes | no true passive in use; Greeks say the active (τα προσέχουν) |
 | προσέχω\|futureContinuous.passive\|3sg | yes | no true passive in use; Greeks say the active (το προσέχουν) |
 | προσέχω\|present.passive\|2sg | yes | προσέχεσαι has no use; "look after yourself" is the active πρόσεχε τον εαυτό σου |
-| προσέχω\|present.passive\|3pl | yes | προσέχονται 'they are looked after' is rare; Greeks use the active (τα προσέχουν) |
 | προσέχω\|present.passive\|3sg | yes | προσέχεται has no natural everyday use |
-| προσέχω\|subjunctiveContinuous.passive\|1pl | yes | προσέχομαι has no everyday passive in the sense 'pay attention to' |
-| προσέχω\|subjunctiveContinuous.passive\|1sg | yes | προσέχομαι has no everyday passive in the sense 'pay attention to' |
-| προσέχω\|subjunctiveContinuous.passive\|2pl | yes | προσέχομαι has no everyday passive in the sense 'pay attention to' |
 | προσέχω\|subjunctiveContinuous.passive\|3pl | yes | no true passive in use; Greeks say the active (να τα προσέχουν) |
 | προσέχω\|subjunctiveContinuous.passive\|3sg | yes | no true passive in use; Greeks say the active (να το προσέχουν) |
 | προσαρμόζομαι\|imperativeContinuous.passive\|2pl | yes | Greeks say προσαρμοστείτε or να προσαρμόζεστε (pattern Z); the bare form reads as the present |
@@ -5165,19 +5000,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | ράβω\|futureContinuous.passive\|2pl | yes | the frame the skip ruled out: polite εσείς ράβομαι in the future, a question no tailor asks (for a customer ράβομαι lives in the present, Σε ποιον ράφτη ράβεστε;) |
 | ράβω\|imperativeContinuous.active\|2pl | yes | pattern Z: sewing instructions use the simple form or 1pl; a bare «ράβετε» reads as the present |
 | ράβω\|present.passive\|1pl | yes | the middle ράβομαι "have one's clothes made" is used in the singular; ραβόμαστε has no everyday use |
-| ρίχνω\|futureContinuous.passive\|1pl | yes | ρίχνομαι 'throw oneself into / make a pass at' is another sense; no neutral continuous use |
-| ρίχνω\|futureContinuous.passive\|1sg | yes | ρίχνομαι 'throw oneself into / make a pass at' is another sense; no neutral continuous use |
-| ρίχνω\|futureContinuous.passive\|2pl | yes | ρίχνομαι 'throw oneself into / make a pass at' is another sense; no neutral continuous use |
-| ρίχνω\|futureContinuous.passive\|2sg | yes | ρίχνομαι 'throw oneself into / make a pass at' is another sense; no neutral continuous use |
-| ρίχνω\|futureContinuous.passive\|3pl | yes | a true passive 'be thrown' is said with the active 3pl; ρίχνομαι otherwise means 'make a pass at' |
-| ρίχνω\|futureContinuous.passive\|3sg | yes | a true passive 'be thrown' is said with the active 3pl; ρίχνομαι otherwise means 'make a pass at' |
-| ρίχνω\|present.passive\|2pl | yes | ρίχνεστε lives only in slang ('hit on someone', 'throw yourselves into'), not the list's 'throw' |
-| ρίχνω\|subjunctiveContinuous.passive\|1pl | yes | ρίχνομαι 'throw oneself into / make a pass at' is another sense; no neutral continuous use |
-| ρίχνω\|subjunctiveContinuous.passive\|1sg | yes | ρίχνομαι 'throw oneself into / make a pass at' is another sense; no neutral continuous use |
-| ρίχνω\|subjunctiveContinuous.passive\|2pl | yes | ρίχνομαι 'throw oneself into / make a pass at' is another sense; no neutral continuous use |
-| ρίχνω\|subjunctiveContinuous.passive\|2sg | yes | ρίχνομαι 'throw oneself into / make a pass at' is another sense; no neutral continuous use |
-| ρίχνω\|subjunctiveContinuous.passive\|3pl | yes | a true passive 'be thrown' is said with the active 3pl; ρίχνομαι otherwise means 'make a pass at' |
-| ρίχνω\|subjunctiveContinuous.passive\|3sg | yes | a true passive 'be thrown' is said with the active 3pl; ρίχνομαι otherwise means 'make a pass at' |
 | ρυθμίζω\|futureContinuous.passive\|1pl | yes | ρυθμίζομαι for a person has no everyday use |
 | ρυθμίζω\|futureContinuous.passive\|1sg | yes | ρυθμίζομαι for a person has no everyday use |
 | ρυθμίζω\|futureContinuous.passive\|2pl | yes | ρυθμίζομαι for a person has no everyday use |
@@ -5242,26 +5064,26 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | σημαίνω\|future.active\|3sg | yes | the simple future θα σημάνει exists only as "will signal, will mark", not in the list sense "mean" (like σήμανα) |
 | σημαίνω\|futureContinuous.active\|1pl | yes | rejected by the check: «Ως παππούδες, θα σημαίνουμε πολλά» is a forced prediction; Greek says θα είμαστε σημαντικοί. The 'mean a lot to' future is natural only for the kept εσύ/εγώ persons (pattern Y). |
 | σημαίνω\|futureContinuous.active\|2pl | yes | rejected by the check: Same forced prediction as 1pl («θα σημαίνετε πολλά, να το ξέρετε»); Greek says θα είστε πολύ σημαντικός για…; pattern Y. |
-| σημαίνω\|futureContinuous.passive\|1pl | yes | no passive of σημαίνω in the sense "mean" |
-| σημαίνω\|futureContinuous.passive\|1sg | yes | no passive of σημαίνω in the sense "mean" |
-| σημαίνω\|futureContinuous.passive\|2pl | yes | no passive of σημαίνω in the sense "mean" |
-| σημαίνω\|futureContinuous.passive\|2sg | yes | no passive of σημαίνω in the sense "mean" |
-| σημαίνω\|futureContinuous.passive\|3pl | yes | no passive of σημαίνω in the sense "mean" |
-| σημαίνω\|futureContinuous.passive\|3sg | yes | no passive of σημαίνω in the sense "mean" |
-| σημαίνω\|present.passive\|1pl | yes | σημαινόμαστε has no use in the sense "mean" |
-| σημαίνω\|present.passive\|1sg | yes | σημαίνομαι has no use in the sense "mean" |
-| σημαίνω\|present.passive\|2pl | yes | σημαίνω "mean" has no passive; σημαίνεστε is not said |
-| σημαίνω\|present.passive\|2sg | yes | σημαίνω "mean" has no passive; σημαίνεσαι is not said |
-| σημαίνω\|present.passive\|3pl | yes | σημαίνονται has no use in the sense 'mean' |
-| σημαίνω\|present.passive\|3sg | yes | σημαίνεται is not in use in the sense 'mean' |
+| σημαίνω\|futureContinuous.passive\|1pl | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
+| σημαίνω\|futureContinuous.passive\|1sg | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
+| σημαίνω\|futureContinuous.passive\|2pl | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
+| σημαίνω\|futureContinuous.passive\|2sg | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
+| σημαίνω\|futureContinuous.passive\|3pl | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
+| σημαίνω\|futureContinuous.passive\|3sg | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
+| σημαίνω\|present.passive\|1pl | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
+| σημαίνω\|present.passive\|1sg | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
+| σημαίνω\|present.passive\|2pl | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
+| σημαίνω\|present.passive\|2sg | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
+| σημαίνω\|present.passive\|3pl | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
+| σημαίνω\|present.passive\|3sg | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
 | σημαίνω\|subjunctiveContinuous.active\|1pl | yes | rejected by the check: A group that wants to 'mean something to the neighbourhood' copies English 'mean something to the community'; Greek says θέλουμε να είμαστε κοντά στη γειτονιά. The personal 'mean something to you' is row 175. |
 | σημαίνω\|subjunctiveContinuous.active\|2pl | yes | rejected by the check: Absolute «να σημαίνετε κάτι» 'to matter' is an English calque (pattern O); Greek says για να είστε σημαντικοί / για να αξίζετε. |
-| σημαίνω\|subjunctiveContinuous.passive\|1pl | yes | no passive of σημαίνω in the sense "mean" |
-| σημαίνω\|subjunctiveContinuous.passive\|1sg | yes | no passive of σημαίνω in the sense "mean" |
-| σημαίνω\|subjunctiveContinuous.passive\|2pl | yes | no passive of σημαίνω in the sense "mean" |
-| σημαίνω\|subjunctiveContinuous.passive\|2sg | yes | no passive of σημαίνω in the sense "mean" |
-| σημαίνω\|subjunctiveContinuous.passive\|3pl | yes | no passive of σημαίνω in the sense "mean" |
-| σημαίνω\|subjunctiveContinuous.passive\|3sg | yes | no passive of σημαίνω in the sense "mean" |
+| σημαίνω\|subjunctiveContinuous.passive\|1pl | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
+| σημαίνω\|subjunctiveContinuous.passive\|1sg | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
+| σημαίνω\|subjunctiveContinuous.passive\|2pl | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
+| σημαίνω\|subjunctiveContinuous.passive\|2sg | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
+| σημαίνω\|subjunctiveContinuous.passive\|3pl | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
+| σημαίνω\|subjunctiveContinuous.passive\|3sg | yes | σημαίνω has no passive in any everyday sense, neither 'mean' nor 'ring, signal'; Greek uses only the active (Τι σημαίνει αυτό;) |
 | σημαίνω\|subjunctiveSimple.active\|1pl | yes | να σημάνουμε exists only as "sound, signal" (bells), never as σημαίνω "mean" |
 | σημαίνω\|subjunctiveSimple.active\|1sg | yes | να σημάνω exists only as 'sound, signal' (bells), never as 'mean' |
 | σημαίνω\|subjunctiveSimple.active\|2pl | yes | the simple forms of σημαίνω exist only as "sound, signal" (bells), not "mean"; "that you (pl.) mean" has no use |
@@ -5287,21 +5109,9 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | σκίζω\|futureContinuous.active\|2sg | yes | the frame the skip ruled out, a forced warning like the σπάζω one: Greek warns θα σκίσεις τα παντελόνια σου, and 'you will keep tearing all your trousers' is not said |
 | σκίζω\|futureContinuous.active\|3pl | yes | the frame the skip ruled out, a forced warning: Greek says αλλιώς τα μωρά θα τα σκίσουν (one result), not a repeated tearing |
 | σκίζω\|futureContinuous.active\|3sg | yes | the frame the skip ruled out, a forced warning: Greek says η γάτα θα σου σκίσει τις κουρτίνες (one result), not a repeated tearing |
-| σκίζω\|futureContinuous.passive\|1pl | yes | with a person σκίζομαι is slang "go all out" (σκιζόμαστε στη δουλειά), outside the list's "tear"; for clothes Greek says the active σκίζουμε τα ρούχα μας |
-| σκίζω\|futureContinuous.passive\|1sg | yes | with a person σκίζομαι is slang "go all out, do anything" (σκίζομαι για σένα), outside the list's "tear"; Greek says σκίζω το παντελόνι μου |
-| σκίζω\|futureContinuous.passive\|2pl | yes | with a person σκίζομαι is slang "go all out", outside the list's "tear"; Greek says the active σκίζετε τα ρούχα σας |
-| σκίζω\|futureContinuous.passive\|2sg | yes | with a person σκίζομαι is slang "go all out", outside the list's "tear"; Greek says the active σκίζεις το παντελόνι σου |
 | σκίζω\|futureContinuous.passive\|3pl | yes | the frame the skip ruled out, a forced warning: Greek says οι σακούλες θα σκιστούν, or the generic present σκίζονται, not a repeated future tearing |
 | σκίζω\|futureContinuous.passive\|3sg | yes | not how Greeks say it: a pocket sewn with weak thread comes unstitched (ξηλώνεται), it does not tear (σκίζεται) |
 | σκίζω\|imperativeContinuous.active\|2pl | yes | a positive order to keep tearing has no everyday use; notices say μη σκίζετε, another cell |
-| σκίζω\|present.passive\|1pl | yes | σκίζομαι with a person means "do one's utmost" (colloquial), a sense outside the list's "tear"; only things get torn (3sg, 3pl) |
-| σκίζω\|present.passive\|1sg | yes | σκίζομαι with a person means "do one's utmost" (colloquial), a sense outside the list's "tear"; only things get torn (3sg, 3pl) |
-| σκίζω\|present.passive\|2pl | yes | σκίζομαι with a person means "do one's utmost" (colloquial), a sense outside the list's "tear"; only things get torn (3sg, 3pl) |
-| σκίζω\|present.passive\|2sg | yes | σκίζομαι with a person means "do one's utmost" (colloquial), a sense outside the list's "tear"; only things get torn (3sg, 3pl) |
-| σκίζω\|subjunctiveContinuous.passive\|1pl | yes | with a person σκίζομαι is slang "go all out" (σκιζόμαστε για την ομάδα), outside the list's "tear" |
-| σκίζω\|subjunctiveContinuous.passive\|1sg | yes | with a person σκίζομαι is slang "go all out" (σκίζομαι για σένα), outside the list's "tear" |
-| σκίζω\|subjunctiveContinuous.passive\|2pl | yes | with a person σκίζομαι is slang "go all out", outside the list's "tear" |
-| σκίζω\|subjunctiveContinuous.passive\|2sg | yes | with a person σκίζομαι is slang "go all out", outside the list's "tear" |
 | σκεπάζω\|futureContinuous.passive\|3pl | yes | future 3pl passive: Greeks say θα τα σκεπάζουν (pattern K) |
 | σκεπάζω\|subjunctiveContinuous.active\|3pl | yes | να σκεπάζουν for αυτοί: no natural frame that differs from the others (shows its corpus row 3000002061) |
 | σκοπεύω\|futureContinuous.active\|1pl | yes | state of intention; θα σκοπεύουμε is not said |
@@ -5357,21 +5167,21 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | σκύβω\|futureContinuous.active\|3sg | yes | Point 2: a future with nothing that motivates it; Greek says this habit in the present (ο ψηλός δάσκαλος σκύβει για να μιλάει στα παιδιά). |
 | σκύβω\|subjunctiveContinuous.active\|3pl | yes | no natural αυτοί frame; stilted |
 | σπάζω\|futureContinuous.active\|2sg | yes | the forced warning its skip reason named, and the wording is awkward |
-| σπάζω\|futureContinuous.passive\|1pl | yes | σπάζομαι for a person is slang "get annoyed", not the list sense |
-| σπάζω\|futureContinuous.passive\|1sg | yes | σπάζομαι for a person is slang "get annoyed", not the list sense |
-| σπάζω\|futureContinuous.passive\|2pl | yes | σπάζομαι for a person is slang "get annoyed", not the list sense |
-| σπάζω\|futureContinuous.passive\|2sg | yes | σπάζομαι for a person is slang "get annoyed", not the list sense |
+| σπάζω\|futureContinuous.passive\|1pl | yes | with a person σπάζομαι is slang 'get annoyed' (σπάστηκα); Greek says εκνευρίζομαι or θυμώνω, and for breaking the active σπάω |
+| σπάζω\|futureContinuous.passive\|1sg | yes | with a person σπάζομαι is slang 'get annoyed' (σπάστηκα); Greek says εκνευρίζομαι or θυμώνω, and for breaking the active σπάω |
+| σπάζω\|futureContinuous.passive\|2pl | yes | with a person σπάζομαι is slang 'get annoyed' (σπάστηκα); Greek says εκνευρίζομαι or θυμώνω, and for breaking the active σπάω |
+| σπάζω\|futureContinuous.passive\|2sg | yes | with a person σπάζομαι is slang 'get annoyed' (σπάστηκα); Greek says εκνευρίζομαι or θυμώνω, and for breaking the active σπάω |
 | σπάζω\|futureContinuous.passive\|3pl | yes | for things Greeks use the intransitive active (σπάνε, σπάζουν), not σπάζονται |
 | σπάζω\|futureContinuous.passive\|3sg | yes | for things Greeks use the intransitive active (σπάει, σπάζει), not σπάζεται |
-| σπάζω\|present.passive\|1pl | yes | σπαζόμαστε lives only as slang "get annoyed", not the list's "smash, break" |
-| σπάζω\|present.passive\|1sg | yes | σπάζομαι is slang for "get annoyed", not the list sense "smash, break"; no use for εγώ in that sense |
-| σπάζω\|present.passive\|2pl | yes | 2pl passive σπάζεστε exists only as slang "you get annoyed"; no use in the "break" sense |
-| σπάζω\|present.passive\|2sg | yes | 2sg passive σπάζεσαι exists only as slang "you get annoyed"; no use in the "break" sense |
-| σπάζω\|present.passive\|3sg | yes | σπάζω is also intransitive: things that break take the active σπάει; σπάζεται is only slang "gets annoyed" |
-| σπάζω\|subjunctiveContinuous.passive\|1pl | yes | σπάζομαι for a person is slang "get annoyed", not the list sense |
-| σπάζω\|subjunctiveContinuous.passive\|1sg | yes | σπάζομαι for a person is slang "get annoyed", not the list sense |
-| σπάζω\|subjunctiveContinuous.passive\|2pl | yes | σπάζομαι for a person is slang "get annoyed", not the list sense |
-| σπάζω\|subjunctiveContinuous.passive\|2sg | yes | σπάζομαι for a person is slang "get annoyed", not the list sense |
+| σπάζω\|present.passive\|1pl | yes | with a person σπάζομαι is slang 'get annoyed' (σπάστηκα); Greek says εκνευρίζομαι or θυμώνω, and for breaking the active σπάω |
+| σπάζω\|present.passive\|1sg | yes | with a person σπάζομαι is slang 'get annoyed' (σπάστηκα); Greek says εκνευρίζομαι or θυμώνω, and for breaking the active σπάω |
+| σπάζω\|present.passive\|2pl | yes | with a person σπάζομαι is slang 'get annoyed' (σπάστηκα); Greek says εκνευρίζομαι or θυμώνω, and for breaking the active σπάω |
+| σπάζω\|present.passive\|2sg | yes | with a person σπάζομαι is slang 'get annoyed' (σπάστηκα); Greek says εκνευρίζομαι or θυμώνω, and for breaking the active σπάω |
+| σπάζω\|present.passive\|3sg | yes | Greek recipes say σπάμε τη σοκολάτα σε κομμάτια (active), as the old skip said, and σπάζεται is heard as the slang gets annoyed. |
+| σπάζω\|subjunctiveContinuous.passive\|1pl | yes | with a person σπάζομαι is slang 'get annoyed' (σπάστηκα); Greek says εκνευρίζομαι or θυμώνω, and for breaking the active σπάω |
+| σπάζω\|subjunctiveContinuous.passive\|1sg | yes | with a person σπάζομαι is slang 'get annoyed' (σπάστηκα); Greek says εκνευρίζομαι or θυμώνω, and for breaking the active σπάω |
+| σπάζω\|subjunctiveContinuous.passive\|2pl | yes | with a person σπάζομαι is slang 'get annoyed' (σπάστηκα); Greek says εκνευρίζομαι or θυμώνω, and for breaking the active σπάω |
+| σπάζω\|subjunctiveContinuous.passive\|2sg | yes | with a person σπάζομαι is slang 'get annoyed' (σπάστηκα); Greek says εκνευρίζομαι or θυμώνω, and for breaking the active σπάω |
 | σπάζω\|subjunctiveContinuous.passive\|3pl | yes | for things Greeks use the intransitive active (να σπάνε), not να σπάζονται |
 | σπάζω\|subjunctiveContinuous.passive\|3sg | yes | for things Greeks use the intransitive active (να σπάει), not να σπάζεται |
 | σπουδάζω\|imperativeContinuous.active\|2pl | yes | pattern Z: advice takes Σπουδάστε (simple) or να σπουδάζετε; Σπουδάζετε reads as the present |
@@ -5384,7 +5194,7 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | στέλνω\|futureContinuous.passive\|3pl | yes | στέλνομαι: a sent thing takes the active third plural in everyday Greek (K); no use with a person subject |
 | στέλνω\|futureContinuous.passive\|3sg | yes | στέλνομαι: a sent thing takes the active third plural in everyday Greek (K); no use with a person subject |
 | στέλνω\|present.passive\|1pl | yes | 1pl passive στελνόμαστε "we are sent" is not everyday Greek (μας στέλνουν); present/imperfect homograph |
-| στέλνω\|present.passive\|1sg | yes | rejected by the second pass: στέλνομαι 'I am sent' has no everyday use for a person (Greeks say με στέλνουν); the only live 1sg sense is slang 'I'm blown away', far from 'send'. |
+| στέλνω\|present.passive\|1sg | yes | a person who is sent is said with the active (Με στέλνουν στην Αθήνα); the only live 1sg στέλνομαι is slang 'I'm blown away' |
 | στέλνω\|present.passive\|2pl | yes | στέλνεστε "you are sent" is not everyday Greek (Greeks use σας στέλνουν) |
 | στέλνω\|present.passive\|2sg | yes | στέλνεσαι "you are sent" is not everyday Greek |
 | στέλνω\|subjunctiveContinuous.passive\|1pl | yes | στέλνομαι: a sent thing takes the active third plural in everyday Greek (K); no use with a person subject |
@@ -5401,22 +5211,13 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | στηρίζω\|futureContinuous.passive\|2sg | yes | στηρίζομαι 'rely on' in a continuous future needs a crutch; the 1sg row carries it |
 | στηρίζω\|subjunctiveContinuous.passive\|3sg | yes | would repeat the 2sg row; stilted (shows its corpus row 3000002120) |
 | στολίζω\|imperativeContinuous.active\|2pl | yes | no standing order to decorate; a Greek says the simple στολίστε |
-| στολίζω\|present.passive\|1pl | yes | στολίζομαι "dress up" is dated or ironic; no natural present 1pl use |
-| στολίζω\|present.passive\|1sg | yes | στολίζομαι "adorn myself" is rare and mocking; no natural everyday sentence for εγώ |
-| στολίζω\|present.passive\|2pl | yes | στολίζεστε 'you dress yourselves up' is rare in 2pl; no natural sentence that excludes the imperative |
+| στολίζω\|present.passive\|1pl | yes | The frame the old skip ruled out: στολίζομαι for getting ready oneself sounds dated or ironic, and Greek says Η Μαρία κι εγώ ετοιμαζόμαστε (or ντυνόμαστε) για τον γάμο. |
+| στολίζω\|present.passive\|1sg | yes | The frame the old skip ruled out: a plain first-person στολίζομαι sounds dated or mocking, and Greek says Δεν ντύνομαι εντυπωσιακά (or δεν φτιάχνομαι πολύ), μου αρέσουν τα απλά ρούχα. |
 | στοχεύω\|futureContinuous.active\|1sg | yes | Point 2: an unmotivated resolution about closing one eye; Greek uses στοχεύω for goals (θα στοχεύω σε…) and says σημαδεύω for taking aim. |
 | στοχεύω\|imperativeContinuous.active\|2pl | yes | pattern Z: a Greek says Στοχεύστε (simple) or να στοχεύετε; Στοχεύετε reads as the present |
-| στρώνω\|futureContinuous.passive\|1pl | yes | with a person στρώνομαι is the idiom "settle down to (work), make oneself at home" (στρωθήκαμε στο διάβασμα), mostly aorist and outside the list's "lay, set"; Greek says θα καθόμαστε να διαβάζουμε |
-| στρώνω\|futureContinuous.passive\|1sg | yes | with a person στρώνομαι is the idiom "settle down to (work)" (στρώθηκα στο διάβασμα), mostly aorist and outside the list's "lay, set"; Greek says θα κάθομαι να διαβάζω |
-| στρώνω\|futureContinuous.passive\|2pl | yes | with a person στρώνομαι is the idiom "settle down to, make oneself at home", outside the list's "lay, set"; Greek says θα κάθεστε να δουλεύετε |
-| στρώνω\|futureContinuous.passive\|2sg | yes | with a person στρώνομαι is the idiom "settle down to (work)", outside the list's "lay, set"; Greek says θα κάθεσαι να διαβάζεις |
-| στρώνω\|present.passive\|1pl | yes | στρωνόμαστε lives only as "settle down (to work, to eat)", not the list's "lay, set, make" |
-| στρώνω\|present.passive\|1sg | yes | στρώνομαι lives only as "settle down (to work, to eat)", not the list's "lay, set, make" |
-| στρώνω\|present.passive\|2pl | yes | στρώνομαι (στο διάβασμα) "buckle down" is idiomatic and far from "lay, set"; a 2pl present reads as an imperative |
-| στρώνω\|subjunctiveContinuous.passive\|1pl | yes | with a person στρώνομαι is the idiom "settle down to (work)", outside the list's "lay, set"; Greek says να καθόμαστε να δουλεύουμε |
-| στρώνω\|subjunctiveContinuous.passive\|1sg | yes | with a person στρώνομαι is the idiom "settle down to (work)", outside the list's "lay, set"; Greek says να κάθομαι να διαβάζω |
-| στρώνω\|subjunctiveContinuous.passive\|2pl | yes | with a person στρώνομαι is the idiom "settle down to, make oneself at home", outside the list's "lay, set"; Greek says να κάθεστε να δουλεύετε |
-| στρώνω\|subjunctiveContinuous.passive\|2sg | yes | with a person στρώνομαι is the idiom "settle down to (work)", outside the list's "lay, set"; Greek says να κάθεσαι να διαβάζεις |
+| στρώνω\|futureContinuous.passive\|1pl | yes | στρώνομαι 'settle down to (work)' lives in the aorist and the simple forms (στρωθήκαμε στο διάβασμα); for a future habit Greek says θα καθόμαστε να διαβάζουμε |
+| στρώνω\|futureContinuous.passive\|1sg | yes | στρώνομαι 'settle down to (work)' lives in the aorist and the simple forms (στρώθηκα στο διάβασμα); for a future habit Greek says θα κάθομαι να διαβάζω |
+| στρώνω\|futureContinuous.passive\|2pl | yes | for a future habit Greek says θα κάθεστε (να δουλεύετε, στην αυλή); στρώνομαι 'settle down to work' is for one start (Στρωθείτε στη δουλειά!), and 'sprawl' takes a future only in the εσύ row's reproach |
 | στύβω\|futureContinuous.active\|3pl | yes | no natural ongoing future for αυτοί squeezing; would repeat the crutch (B11) |
 | στύβω\|futureContinuous.passive\|1pl | yes | with a person στύβομαι is only figurative "be bled dry" (μας στύβουν με τους φόρους), said with the active 3pl, outside the list's "squeeze" |
 | στύβω\|futureContinuous.passive\|1sg | yes | with a person στύβομαι is only figurative "be bled dry", said with the active 3pl (με στύβουν), outside the list's "squeeze" |
@@ -5530,7 +5331,7 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | συμπληρώνω\|imperativeContinuous.active\|2pl | yes | pattern Z: form instructions say Συμπληρώστε (simple); Συμπληρώνετε reads as the present |
 | συμπληρώνω\|present.passive\|1sg | yes | συμπληρώνομαι "I am completed/filled in" has no use for εγώ |
 | συμπληρώνω\|present.passive\|2pl | yes | συμπληρώνεστε "you (pl.) are completed" has no everyday use, and the form is also an imperative and an imperfect |
-| συμπληρώνω\|present.passive\|2sg | yes | συμπληρώνομαι is used only reciprocally in the plural (συμπληρωνόμαστε "we complement each other"); no use for εσύ alone |
+| συμπληρώνω\|present.passive\|2sg | yes | for εσύ with a partner Greek uses the plural reciprocal with με (με τον Νίκο συμπληρώνεστε τέλεια) or the active (συμπληρώνεις τον Νίκο); a singular συμπληρώνεσαι would only fill the cell |
 | συμπληρώνω\|subjunctiveContinuous.passive\|1sg | yes | συμπληρώνομαι with a person as subject has no real use |
 | συμπληρώνω\|subjunctiveContinuous.passive\|2pl | yes | συμπληρώνομαι with a person as subject has no real use |
 | συμπληρώνω\|subjunctiveContinuous.passive\|2sg | yes | συμπληρώνομαι with a person as subject has no real use |
@@ -5602,24 +5403,24 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | συνηθίζω\|futureContinuous.active\|2sg | yes | "get used to" is a change of state: Greek says the simple θα το συνηθίσεις, also for a gradual change; a continuous future of it is not said |
 | συνηθίζω\|futureContinuous.active\|3pl | yes | "get used to" is a change of state: Greek says the simple θα συνηθίσουν, also for a gradual change; a continuous future of it is not said |
 | συνηθίζω\|futureContinuous.active\|3sg | yes | "get used to" is a change of state: Greek says the simple θα συνηθίσει, also for a gradual change; a continuous future of it is not said |
-| συνηθίζω\|futureContinuous.passive\|1pl | yes | no personal passive; only impersonal συνηθίζεται "it is customary" |
-| συνηθίζω\|futureContinuous.passive\|1sg | yes | συνηθίζομαι has no personal use; the passive is only impersonal συνηθίζεται "it is customary" |
-| συνηθίζω\|futureContinuous.passive\|2pl | yes | no personal passive; only impersonal συνηθίζεται "it is customary" |
-| συνηθίζω\|futureContinuous.passive\|2sg | yes | no personal passive; only impersonal συνηθίζεται "it is customary" |
-| συνηθίζω\|futureContinuous.passive\|3pl | yes | συνηθίζονται means "are customary", not the list sense "get used to" |
-| συνηθίζω\|futureContinuous.passive\|3sg | yes | συνηθίζεται means "it is customary", not the list sense "get used to" |
+| συνηθίζω\|futureContinuous.passive\|1pl | yes | no personal passive in either sense: Greek says the active (θα συνηθίσουμε); the passive lives only in the impersonal συνηθίζεται "it is customary" and όλα συνηθίζονται "one gets used to everything" |
+| συνηθίζω\|futureContinuous.passive\|1sg | yes | no personal passive in either sense: Greek says the active (θα συνηθίσω); the passive lives only in the impersonal συνηθίζεται "it is customary" and όλα συνηθίζονται "one gets used to everything" |
+| συνηθίζω\|futureContinuous.passive\|2pl | yes | no personal passive in either sense: Greek says the active (θα συνηθίσετε); the passive lives only in the impersonal συνηθίζεται "it is customary" and όλα συνηθίζονται "one gets used to everything" |
+| συνηθίζω\|futureContinuous.passive\|2sg | yes | no personal passive in either sense: Greek says the active (θα συνηθίσεις); the passive lives only in the impersonal συνηθίζεται "it is customary" and όλα συνηθίζονται "one gets used to everything" |
+| συνηθίζω\|futureContinuous.passive\|3pl | yes | the passive lives in the present of custom and habit (δεν συνηθίζονται εδώ "are not customary here", όλα συνηθίζονται "one gets used to everything"); a continuous future of it is not said: Greek says θα γίνουν συνήθεια or θα τα συνηθίσουμε |
+| συνηθίζω\|futureContinuous.passive\|3sg | yes | the impersonal συνηθίζεται "it is customary, one gets used to it" is a present of custom; a continuous future of it is not said: Greek says θα γίνει συνήθεια or θα το συνηθίσεις |
 | συνηθίζω\|imperativeContinuous.active\|2pl | yes | as the 2sg; the bare form also reads as the present 'you get used to' |
 | συνηθίζω\|imperativeContinuous.active\|2sg | yes | no natural standing order 'keep getting used to'; Greeks say συνήθισέ το (simple) or να συνηθίζεις, and the transitive 'accustom' is another sense |
-| συνηθίζω\|present.passive\|1pl | yes | no real use: "we are got used to" is not said; the passive lives only in the impersonal όλα συνηθίζονται / συνηθίζεται |
-| συνηθίζω\|present.passive\|1sg | yes | no real use: "I am got used to" is not said; the passive lives only in the impersonal όλα συνηθίζονται / συνηθίζεται |
-| συνηθίζω\|present.passive\|2pl | yes | no real use: "you are got used to" is not said; the passive lives only in the impersonal όλα συνηθίζονται / συνηθίζεται |
-| συνηθίζω\|present.passive\|2sg | yes | no real use: "you are got used to" is not said; the passive lives only in the impersonal όλα συνηθίζονται / συνηθίζεται |
-| συνηθίζω\|subjunctiveContinuous.passive\|1pl | yes | no personal passive; only impersonal συνηθίζεται "it is customary" |
-| συνηθίζω\|subjunctiveContinuous.passive\|1sg | yes | no personal passive; only impersonal συνηθίζεται "it is customary" |
-| συνηθίζω\|subjunctiveContinuous.passive\|2pl | yes | no personal passive; only impersonal συνηθίζεται "it is customary" |
-| συνηθίζω\|subjunctiveContinuous.passive\|2sg | yes | no personal passive; only impersonal συνηθίζεται "it is customary" |
-| συνηθίζω\|subjunctiveContinuous.passive\|3pl | yes | συνηθίζονται means "are customary", not the list sense "get used to" |
-| συνηθίζω\|subjunctiveContinuous.passive\|3sg | yes | συνηθίζεται means "it is customary", not the list sense "get used to" |
+| συνηθίζω\|present.passive\|1pl | yes | no personal passive in either sense: Greek says the active (συνηθίζουμε); the passive lives only in the impersonal συνηθίζεται "it is customary" and όλα συνηθίζονται "one gets used to everything" |
+| συνηθίζω\|present.passive\|1sg | yes | no personal passive in either sense: Greek says the active (συνηθίζω); the passive lives only in the impersonal συνηθίζεται "it is customary" and όλα συνηθίζονται "one gets used to everything" |
+| συνηθίζω\|present.passive\|2pl | yes | no personal passive in either sense: Greek says the active (συνηθίζετε); the passive lives only in the impersonal συνηθίζεται "it is customary" and όλα συνηθίζονται "one gets used to everything" |
+| συνηθίζω\|present.passive\|2sg | yes | no personal passive in either sense: Greek says the active (συνηθίζεις); the passive lives only in the impersonal συνηθίζεται "it is customary" and όλα συνηθίζονται "one gets used to everything" |
+| συνηθίζω\|subjunctiveContinuous.passive\|1pl | yes | no personal passive in either sense: Greek says the active (να συνηθίζουμε); the passive lives only in the impersonal συνηθίζεται "it is customary" and όλα συνηθίζονται "one gets used to everything" |
+| συνηθίζω\|subjunctiveContinuous.passive\|1sg | yes | no personal passive in either sense: Greek says the active (να συνηθίζω); the passive lives only in the impersonal συνηθίζεται "it is customary" and όλα συνηθίζονται "one gets used to everything" |
+| συνηθίζω\|subjunctiveContinuous.passive\|2pl | yes | no personal passive in either sense: Greek says the active (να συνηθίζετε); the passive lives only in the impersonal συνηθίζεται "it is customary" and όλα συνηθίζονται "one gets used to everything" |
+| συνηθίζω\|subjunctiveContinuous.passive\|2sg | yes | no personal passive in either sense: Greek says the active (να συνηθίζεις); the passive lives only in the impersonal συνηθίζεται "it is customary" and όλα συνηθίζονται "one gets used to everything" |
+| συνηθίζω\|subjunctiveContinuous.passive\|3pl | yes | the passive lives in the present of custom and habit (δεν συνηθίζονται εδώ "are not customary here", όλα συνηθίζονται "one gets used to everything"); a continuous να of it is not said: Greek says να γίνονται συνήθεια or να τα συνηθίζουμε |
+| συνηθίζω\|subjunctiveContinuous.passive\|3sg | yes | the impersonal συνηθίζεται "it is customary, one gets used to it" is a present of custom; a continuous να of it is not said: Greek says να γίνεται συνήθεια |
 | συνθέτω\|imperativeContinuous.active\|2pl | yes | εσείς continuous imperative: no natural use (pattern Z) |
 | συνθέτω\|imperativeContinuous.active\|2sg | yes | σύνθετε is hardly used; a Greek says να συνθέτεις or γράφε μουσική |
 | σχεδιάζω\|futureContinuous.passive\|1pl | yes | no personal passive use |
@@ -5705,10 +5506,10 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | τηγανίζω\|futureContinuous.active\|3sg | yes | needs a crutch; the 1sg and 1pl rows carry the future |
 | τηγανίζω\|futureContinuous.passive\|1sg | yes | τηγανίζομαι 'fry in the sun' in a continuous future needs a crutch; the 1sg να row carries it |
 | τηγανίζω\|futureContinuous.passive\|2pl | yes | rejected by the check: Pattern Y: the 'fry in the sun' idiom carries every first and second person passive of τηγανίζω (65, 67, 73-75 kept); said to people on the balcony now, θα τηγανίζεστε reads as a guess ('you must be frying'), and a warning takes θα τηγανιστείτε. |
-| τηγανίζω\|present.passive\|1pl | yes | τηγανιζόμαστε "we are frying (in the heat)" is a joke at best; Greeks say ψηνόμαστε |
-| τηγανίζω\|present.passive\|1sg | yes | 1sg passive τηγανίζομαι "I am fried" has no use outside a joke about the sun |
-| τηγανίζω\|present.passive\|2pl | yes | τηγανίζομαι "be fried" has no natural use for a person (the heat idiom is ψήνομαι) |
-| τηγανίζω\|present.passive\|2sg | yes | "you fry (in the sun)" is only a joke metaphor; no everyday 2sg passive of τηγανίζω |
+| τηγανίζω\|present.passive\|1pl | yes | Greek says ψηνόμαστε εδώ στον ήλιο, and τηγανιζόμαστε is the joke metaphor that the old skip ruled out. |
+| τηγανίζω\|present.passive\|1sg | yes | Greek says δεν ψήνομαι πια στον ήλιο όλη μέρα, and τηγανίζομαι is the joke metaphor that the old skip ruled out. |
+| τηγανίζω\|present.passive\|2pl | yes | Greek says δεν ψήνεστε στον ήλιο χωρίς καπέλο, and τηγανίζεστε is the joke metaphor that the old skip ruled out. |
+| τηγανίζω\|present.passive\|2sg | yes | Greek says γιατί ψήνεσαι στο μπαλκόνι από το πρωί, and τηγανίζεσαι is the joke metaphor that the old skip ruled out. |
 | τηλεφωνώ\|futureContinuous.passive\|1sg | yes | built to fill the cell: a guide arranging a schedule with a driver says θα είμαι σε επικοινωνία με τον οδηγό, as τηλεφωνιέμαι is for keeping in touch with people one knows |
 | τηλεφωνώ\|futureContinuous.passive\|3sg | yes | Point 2: an unmotivated future propped up by «κάθε βράδυ»; Greek states this habit in the present (τηλεφωνιέται) or gives the reason (όσο λείπει). |
 | τηλεφωνώ\|present.passive\|3sg | yes | τηλεφωνιέται has no use |
@@ -5756,8 +5557,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | τονίζω\|futureContinuous.passive\|1sg | yes | a person is not accented; no passive use in this person |
 | τονίζω\|futureContinuous.passive\|2pl | yes | a person is not accented; no passive use in this person |
 | τονίζω\|futureContinuous.passive\|2sg | yes | a person is not accented; no passive use in this person |
-| τονίζω\|futureContinuous.passive\|3pl | yes | the spelling rule "is written with an accent" is a timeless present (οι λέξεις τονίζονται, πρέπει να τονίζονται); a future passive of accenting has no everyday use, and θα τονίζονται reads as the other sense "will be emphasised" |
-| τονίζω\|futureContinuous.passive\|3sg | yes | the spelling rule "is written with an accent" is a timeless present (η λέξη τονίζεται); a future passive of accenting has no everyday use, and θα τονίζεται reads as the other sense "will be emphasised" |
 | τονίζω\|present.passive\|1pl | yes | τονιζόμαστε has no use |
 | τονίζω\|present.passive\|1sg | yes | τονίζομαι "I am accented/stressed" has no use for a person |
 | τονίζω\|present.passive\|2pl | yes | "you (pl) are stressed/accented" has no use, and it reads as an imperative |
@@ -5769,7 +5568,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | τοποθετώ\|futureContinuous.passive\|1pl | yes | Greek uses the active here (θα μας βάζουν κατά ύψος) |
 | τοποθετώ\|futureContinuous.passive\|2pl | yes | rejected by the check: Pattern Y: the job-posting frame carries all eight τοποθετώ cells; this one first posting of new staff is one event (θα τοποθετηθείτε πρώτα), so it does not show the continuous. |
 | τοποθετώ\|futureContinuous.passive\|2sg | yes | not how Greeks say it: a trainee is told θα σε βάζουμε (or θα περνάς) κάθε μήνα σε άλλο τμήμα, as the personal passive τοποθετούμαι is an official one-off posting |
-| τοποθετώ\|present.passive\|2sg | yes | no real use in the list sense: τοποθετείσαι is "you take a stand (on an issue)"; "you are placed" is not said |
 | τρέμω\|imperativeContinuous.active\|2pl | yes | no natural order to keep shivering: an involuntary state has no positive continuous imperative |
 | τρέφω\|futureContinuous.active\|2pl | yes | not how Greeks say it: feeding a horse is ταΐζω (με τι θα το ταΐζετε;), as τρέφω is nourish, provide for |
 | τρέφω\|imperativeContinuous.active\|2pl | yes | a positive τρέφετε order is not said (notices use the negative Μην τρέφετε, another cell); feeding is ταΐζετε |
@@ -5810,36 +5608,27 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | τρομοκρατώ\|imperativeContinuous.active\|2pl | yes | no natural positive order to keep terrifying someone (only the negative μην τρομοκρατείτε is said, another cell) |
 | τρομοκρατώ\|imperativeSimple.active\|2pl | yes | no natural positive order to terrify someone; only the negative is said |
 | τρομοκρατώ\|imperativeSimple.active\|2sg | yes | no natural positive order to terrify someone; only the negative is said |
-| τρώω\|futureContinuous.passive\|1pl | yes | passive τρωγόμαστε means "bicker", another sense; no eat-sense use for εμείς |
-| τρώω\|futureContinuous.passive\|1sg | yes | a person "being eaten" Greek says with the active (θα με τρώνε τα κουνούπια); τρώγομαι of a person means "squabble" (τρώγομαι με τον αδερφό μου), outside the list's "eat" |
-| τρώω\|futureContinuous.passive\|2pl | yes | passive τρώγεστε means "bicker", another sense; no eat-sense use for εσείς |
-| τρώω\|futureContinuous.passive\|2sg | yes | a person "being eaten" Greek says with the active (θα σε τρώνε τα κουνούπια); τρώγομαι of a person means "squabble", outside the list's "eat" |
-| τρώω\|futureContinuous.passive\|3pl | yes | no natural future of τρώγονται in the eat sense; Greeks say θα τα τρώνε |
-| τρώω\|futureContinuous.passive\|3sg | yes | no natural future of τρώγεται "is edible"; Greeks say θα το τρώνε |
-| τρώω\|subjunctiveContinuous.passive\|1pl | yes | passive τρωγόμαστε means "bicker", another sense; no eat-sense use for εμείς |
-| τρώω\|subjunctiveContinuous.passive\|1sg | yes | passive τρώγομαι in the eat sense has no use for εγώ |
 | τρώω\|subjunctiveContinuous.passive\|2pl | yes | passive τρώγεστε means "bicker", another sense; no eat-sense use for εσείς (shows its corpus row 3000002362) |
-| τρώω\|subjunctiveContinuous.passive\|2sg | yes | passive τρώγομαι in the eat sense has no use for εσύ |
 | τσιμπάω\|futureContinuous.active\|1pl | yes | pinching by εμείς has no lasting future use: teasing each other is the reciprocal θα τσιμπιόμαστε, and a group snack is the other sense (θα τσιμπήσουμε κάτι) |
 | τσιμπάω\|futureContinuous.active\|2pl | yes | pinching by εσείς has no lasting future use: children teasing each other is the reciprocal θα τσιμπιέστε, and a snack is the other sense (θα τσιμπήσετε κάτι) |
-| τσιμπάω\|futureContinuous.passive\|1pl | yes | τσιμπιέμαι is slang; no passive of "pinch" in use |
-| τσιμπάω\|futureContinuous.passive\|1sg | yes | τσιμπιέμαι is slang ("get a crush"); no passive of "pinch" in use |
-| τσιμπάω\|futureContinuous.passive\|2pl | yes | τσιμπιέμαι is slang; no passive of "pinch" in use |
-| τσιμπάω\|futureContinuous.passive\|2sg | yes | τσιμπιέμαι is slang; no passive of "pinch" in use |
-| τσιμπάω\|futureContinuous.passive\|3pl | yes | no passive of "pinch" in use (K) |
-| τσιμπάω\|futureContinuous.passive\|3sg | yes | no passive of "pinch" in use (K) |
+| τσιμπάω\|futureContinuous.passive\|1pl | yes | Greek says δεν θα τσιμπάμε πια ο ένας τον άλλον στο τραπέζι; the pinch sense in the passive is the frame the old skip ruled out, and τσιμπιέμαι is heard as the slang get smitten. |
+| τσιμπάω\|futureContinuous.passive\|1sg | yes | being pinched is said with the active (θα με τσιμπάνε), the reciprocal "pinch each other" needs a plural (θα τσιμπιούνται), and τσιμπιέμαι is slang "get a crush" |
+| τσιμπάω\|futureContinuous.passive\|2pl | yes | Greek says θα τσιμπάτε ο ένας τον άλλον; the pinch sense in the passive is the frame the old skip ruled out, and τσιμπιέμαι is heard as the slang get smitten. |
+| τσιμπάω\|futureContinuous.passive\|2sg | yes | being pinched is said with the active (θα σε τσιμπάνε), the reciprocal "pinch each other" needs a plural (θα τσιμπιούνται), and τσιμπιέμαι is slang "get a crush" |
+| τσιμπάω\|futureContinuous.passive\|3pl | yes | Greek says θα τσιμπάει το ένα το άλλο όλη την ώρα; the pinch sense in the passive is the frame the old skip ruled out, and τσιμπιέμαι is heard as the slang get smitten. |
+| τσιμπάω\|futureContinuous.passive\|3sg | yes | being pinched is said with the active (θα τον τσιμπάνε), the reciprocal "pinch each other" needs a plural (θα τσιμπιούνται), and τσιμπιέται is slang "gets a crush" |
 | τσιμπάω\|imperativeContinuous.active\|2pl | yes | no natural positive order to keep pinching; only Μην τσιμπάτε (another cell) |
-| τσιμπάω\|present.passive\|1pl | yes | no real use: being pinched is said with the active (μας τσιμπάνε); τσιμπιόμαστε is slang for "get a crush", another sense |
+| τσιμπάω\|present.passive\|1pl | yes | Greek says δεν τσιμπάμε ο ένας τον άλλον, μαμά; the pinch sense in the passive is the frame the old skip ruled out, and τσιμπιέμαι is heard as the slang get smitten. |
 | τσιμπάω\|present.passive\|1sg | yes | no real use: being pinched is said with the active (με τσιμπάνε); τσιμπιέμαι is slang for "get a crush", another sense |
 | τσιμπάω\|present.passive\|2sg | yes | no real use: being pinched is said with the active (σε τσιμπάνε); the middle is slang for "get a crush", another sense |
 | τσιμπάω\|present.passive\|3sg | yes | no real use: being pinched or bitten is said with the active 3pl (τον τσιμπάνε), not τσιμπιέται |
 | τσιμπάω\|subjunctiveContinuous.active\|1pl | yes | no natural 1pl continuous να of "pinch" (B7) |
-| τσιμπάω\|subjunctiveContinuous.passive\|1pl | yes | τσιμπιέμαι is slang; no passive of "pinch" in use |
-| τσιμπάω\|subjunctiveContinuous.passive\|1sg | yes | τσιμπιέμαι is slang; no passive of "pinch" in use |
-| τσιμπάω\|subjunctiveContinuous.passive\|2pl | yes | τσιμπιέμαι is slang; no passive of "pinch" in use |
-| τσιμπάω\|subjunctiveContinuous.passive\|2sg | yes | τσιμπιέμαι is slang; no passive of "pinch" in use |
-| τσιμπάω\|subjunctiveContinuous.passive\|3pl | yes | no passive of "pinch" in use (K) |
-| τσιμπάω\|subjunctiveContinuous.passive\|3sg | yes | no passive of "pinch" in use (K) |
+| τσιμπάω\|subjunctiveContinuous.passive\|1pl | yes | Greek says να μην τσιμπάμε ο ένας τον άλλον στο μάθημα; the pinch sense in the passive is the frame the old skip ruled out, and τσιμπιέμαι is heard as the slang get smitten. |
+| τσιμπάω\|subjunctiveContinuous.passive\|1sg | yes | being pinched is said with the active (να με τσιμπάνε), the reciprocal "pinch each other" needs a plural (να τσιμπιούνται), and τσιμπιέμαι is slang "get a crush" |
+| τσιμπάω\|subjunctiveContinuous.passive\|2pl | yes | Greek says να μην τσιμπάτε ο ένας τον άλλον στο αυτοκίνητο; the pinch sense in the passive is the frame the old skip ruled out, and τσιμπιέμαι is heard as the slang get smitten. |
+| τσιμπάω\|subjunctiveContinuous.passive\|2sg | yes | being pinched is said with the active (να σε τσιμπάνε), the reciprocal "pinch each other" needs a plural (να τσιμπιούνται), and τσιμπιέμαι is slang "get a crush" |
+| τσιμπάω\|subjunctiveContinuous.passive\|3pl | yes | Greek says να μην τσιμπάει ο ένας τον άλλον στην τάξη; the pinch sense in the passive is the frame the old skip ruled out, and τσιμπιέμαι is heard as the slang get smitten. |
+| τσιμπάω\|subjunctiveContinuous.passive\|3sg | yes | being pinched is said with the active (να τον τσιμπάνε), the reciprocal "pinch each other" needs a plural (να τσιμπιούνται), and τσιμπιέται is slang "gets a crush" |
 | τυλίγω\|futureContinuous.active\|2sg | yes | only the gift-wrapping job frame of the 1sg; no other natural ongoing εσύ frame |
 | τυλίγω\|subjunctiveContinuous.active\|2pl | yes | no natural εσείς frame; stilted (shows its corpus row 3000002368) |
 | υιοθετώ\|futureContinuous.passive\|1pl | yes | a person is adopted once: Greek says the simple υιοθετηθήκαμε / θα υιοθετηθούμε; υιοθετούμαι has no ongoing or repeated use for a person |
@@ -5927,10 +5716,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | υποστηρίζω\|subjunctiveContinuous.passive\|2pl | yes | personal passive not said; Greeks say να σας υποστηρίζουν |
 | υποστηρίζω\|subjunctiveContinuous.passive\|2sg | yes | personal passive not said; Greeks say να σε υποστηρίζουν |
 | υπόσχομαι\|imperativeContinuous.passive\|2pl | yes | no natural order to keep promising; a Greek says the simple υποσχεθείτε |
-| φέρνω\|present.passive\|1pl | yes | φερνόμαστε means "we behave" (another verb sense), not the list sense "bring" |
-| φέρνω\|present.passive\|1sg | yes | φέρνομαι means "I behave" (another verb sense), not the list sense "bring" |
-| φέρνω\|present.passive\|2pl | yes | φέρνεστε lives only as colloquial "behave", not the list's "bring" |
-| φέρνω\|present.passive\|2sg | yes | φέρνεσαι means only 'you behave' (colloquial for φέρεσαι), not the list sense 'bring' |
 | φέρνω\|present.passive\|3sg | yes | φέρνεται "is brought" is not said; Greeks use the active (το φέρνουν) |
 | φέρομαι\|imperativeContinuous.passive\|2pl | yes | εσείς continuous imperative of a moral precept: Greeks say να φέρεστε / φερθείτε (B11) |
 | φαίνομαι\|imperativeContinuous.passive\|2pl | yes | "appear!" has no use as an imperative |
@@ -5963,12 +5748,12 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | φιλάω\|futureContinuous.passive\|1pl | yes | built to fill the cell: nobody asks ahead whether new friends will kiss on meeting; the reciprocal lives in the present (φιλιόμαστε όταν βλεπόμαστε) |
 | φιλοξενώ\|imperativeContinuous.active\|2pl | yes | no natural standing order; the bare form reads as the present 'you host' |
 | φοράω\|futureContinuous.passive\|1pl | yes | φοριέμαι has no personal use |
-| φοράω\|futureContinuous.passive\|1sg | yes | φοριέμαι ("be in fashion") has no personal use |
+| φοράω\|futureContinuous.passive\|1sg | yes | φοριέμαι has no personal use: "is worn, is in fashion" is said only of clothes (φοριέται, φοριούνται); of a person in fashion Greek says θα είμαι μέσα στη μόδα |
 | φοράω\|futureContinuous.passive\|2pl | yes | φοριέμαι has no personal use |
 | φοράω\|futureContinuous.passive\|2sg | yes | φοριέμαι has no personal use |
-| φοράω\|present.passive\|1pl | yes | φοριέται is said only of clothes ("is in fashion"); "we are worn" has no use |
-| φοράω\|present.passive\|1sg | yes | φοριέται is said only of clothes ("is in fashion"); "I am worn" has no use |
-| φοράω\|present.passive\|2pl | yes | φοριέται is said only of clothes; "you (pl) are worn" has no use, and it reads as an imperative |
+| φοράω\|present.passive\|1pl | yes | φοριέμαι has no personal use: "is worn, is in fashion" is said only of clothes (φοριέται, φοριούνται); of people in fashion Greek says είμαστε μέσα στη μόδα |
+| φοράω\|present.passive\|1sg | yes | φοριέμαι has no personal use: "is worn, is in fashion" is said only of clothes (φοριέται, φοριούνται); of a person in fashion Greek says είμαι μέσα στη μόδα |
+| φοράω\|present.passive\|2pl | yes | φοριέμαι has no personal use: "is worn, is in fashion" is said only of clothes (φοριέται, φοριούνται); of people in fashion Greek says είστε μέσα στη μόδα, and φοριέστε reads as an imperative |
 | φοράω\|present.passive\|2sg | yes | φοριέσαι "you are worn" has no use for a person (only clothes: φοριέται) |
 | φοράω\|subjunctiveContinuous.passive\|1pl | yes | φοριέμαι has no personal use |
 | φοράω\|subjunctiveContinuous.passive\|1sg | yes | φοριέμαι has no personal use |
@@ -5981,11 +5766,11 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | φτάνω\|futureContinuous.passive\|2sg | yes | φτάνω has no passive in use (φτάνομαι is not said) |
 | φτάνω\|futureContinuous.passive\|3pl | yes | φτάνω has no passive in use (φτάνομαι is not said) |
 | φτάνω\|futureContinuous.passive\|3sg | yes | φτάνω has no passive in use (φτάνομαι is not said) |
-| φτάνω\|present.passive\|1pl | yes | φτανόμαστε has no use (φτάνω "arrive" has no passive), and the form is also an imperfect |
-| φτάνω\|present.passive\|1sg | yes | φτάνομαι has no use; 'arrive' is only active |
-| φτάνω\|present.passive\|2pl | yes | φτάνω "arrive" has no passive; φτάνεστε is not said |
-| φτάνω\|present.passive\|2sg | yes | δεν φτάνεσαι "you're unrivalled" is slang a learner cannot match to "arrive"; no everyday 2sg passive |
-| φτάνω\|present.passive\|3pl | yes | φτάνονται has no use in the sense "arrive" |
+| φτάνω\|present.passive\|1pl | yes | φτάνω 'arrive' has no passive; its only passive use, δεν φτάνεσαι / δεν φτάνεται 'can't be matched', is said to or of a person one praises, not of εμείς; Greek says the active (φτάνουμε 'we arrive', δεν μας φτάνει κανείς 'nobody matches us'), and the form is also an imperfect |
+| φτάνω\|present.passive\|1sg | yes | φτάνω 'arrive' has no passive; its only passive use, δεν φτάνεσαι / δεν φτάνεται 'can't be matched', is said to or of a person one praises, not of oneself; Greek says the active (φτάνω 'I arrive', δεν με φτάνει κανείς) |
+| φτάνω\|present.passive\|2pl | yes | Greek says στην κουζίνα δεν σας φτάνει κανείς (active, indefinite subject), since φτάνεστε is not said. |
+| φτάνω\|present.passive\|2sg | yes | Greek says στα γλυκά δεν σε φτάνει κανείς, γιαγιά (active), and δεν φτάνεσαι is the frame the old skip ruled out. |
+| φτάνω\|present.passive\|3pl | yes | Greek says στον χορό δεν τις φτάνει κανείς (active, indefinite subject), since φτάνονται is not said. |
 | φτάνω\|present.passive\|3sg | yes | "is reached" is said with a generic 2sg (φτάνεις εκεί με τα πόδια); φτάνεται is not everyday Greek |
 | φτάνω\|subjunctiveContinuous.passive\|1pl | yes | φτάνω has no passive in use (φτάνομαι is not said) |
 | φτάνω\|subjunctiveContinuous.passive\|1sg | yes | φτάνω has no passive in use (φτάνομαι is not said) |
@@ -6000,12 +5785,12 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | φταίω\|subjunctiveContinuous.active\|1pl | yes | leans on πάντα like the other persons; kept 1sg and 3sg |
 | φταίω\|subjunctiveContinuous.active\|2pl | yes | leans on πάντα like the other persons; kept 1sg and 3sg |
 | φταίω\|subjunctiveContinuous.active\|3pl | yes | leans on πάντα like the other persons; kept 1sg and 3sg |
-| φτιάχνω\|futureContinuous.passive\|1pl | yes | φτιάχνομαι with a person is slang or "get dolled up"; no neutral continuous future for εμείς |
-| φτιάχνω\|futureContinuous.passive\|1sg | yes | φτιάχνομαι with a person is slang ("get high") or "get dolled up"; no neutral continuous future for εγώ |
-| φτιάχνω\|futureContinuous.passive\|2pl | yes | φτιάχνομαι with a person is slang or "get dolled up"; no neutral continuous future for εσείς |
-| φτιάχνω\|futureContinuous.passive\|2sg | yes | φτιάχνομαι with a person is slang or "get dolled up"; no neutral continuous future for εσύ |
-| φτιάχνω\|present.passive\|1pl | yes | φτιάχνομαι lives only in 'get dolled up', 'cheer up' and slang 'get high', not in the list's 'make' |
-| φτιάχνω\|present.passive\|2pl | yes | φτιάχνεστε is only slang "doll yourselves up / get high", not the list's "make" |
+| φτιάχνω\|futureContinuous.passive\|1pl | yes | θα φτιαχνόμαστε "do oneself up" is heard beside the slang "get high, get turned on"; Greek says θα ετοιμαζόμαστε or θα βαφόμαστε |
+| φτιάχνω\|futureContinuous.passive\|1sg | yes | θα φτιάχνομαι "do oneself up" is heard beside the slang "get high, get turned on"; Greek says θα ετοιμάζομαι or θα βάφομαι |
+| φτιάχνω\|futureContinuous.passive\|2pl | yes | θα φτιάχνεστε "do oneself up" is heard beside the slang "get high, get turned on"; Greek says θα ετοιμάζεστε or θα βάφεστε |
+| φτιάχνω\|futureContinuous.passive\|2sg | yes | θα φτιάχνεσαι "do oneself up" is heard beside the slang "get high, get turned on"; Greek says θα ετοιμάζεσαι or θα βάφεσαι |
+| φτιάχνω\|present.passive\|1pl | yes | φτιαχνόμαστε "do oneself up" is heard beside the slang "get high, get turned on"; Greek says ετοιμαζόμαστε or βαφόμαστε |
+| φτιάχνω\|present.passive\|2pl | yes | φτιάχνεστε "do oneself up" is heard beside the slang "get high, get turned on"; Greek says ετοιμάζεστε or βάφεστε |
 | φτιάχνω\|subjunctiveContinuous.passive\|1pl | yes | φτιάχνομαι with εμείς as subject has no neutral use |
 | φτιάχνω\|subjunctiveContinuous.passive\|2pl | yes | φτιάχνομαι with εσείς as subject has no neutral use |
 | φυσάω\|futureContinuous.active\|2pl | yes | the frame the skip ruled out: a forced you-will-keep-blowing prediction propped up by συνέχεια; for hot soup Greeks just say φυσάτε την πρώτα |
@@ -6018,8 +5803,8 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | φυσάω\|futureContinuous.passive\|3sg | yes | θα φυσιέται is not said; the wind and people take the active |
 | φυσάω\|present.passive\|1pl | yes | φυσιόμαστε "we are blown" has no everyday use |
 | φυσάω\|present.passive\|1sg | yes | φυσιέμαι has no use for a person |
-| φυσάω\|present.passive\|2pl | yes | φυσιέστε has no use in the sense "blow" |
-| φυσάω\|present.passive\|2sg | yes | φυσιέσαι has no everyday use (only rare slang); no natural 2sg passive of φυσάω |
+| φυσάω\|present.passive\|2pl | yes | φυσιέστε has no everyday use in any sense; Greek says the active φυσάτε 'you blow' or the impersonal φυσάει 'it is windy' |
+| φυσάω\|present.passive\|2sg | yes | φυσιέσαι has no everyday use, only rare slang; Greek says the active φυσάς 'you blow' |
 | φυσάω\|present.passive\|3pl | yes | passive φυσιούνται ('are blown', of glass) is too rare to show a learner |
 | φυσάω\|present.passive\|3sg | yes | φυσιέται is not said; the wind blows (φυσάει) in the active |
 | φυσάω\|subjunctiveContinuous.passive\|1pl | yes | φυσιέμαι has no everyday use |
@@ -6032,28 +5817,28 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | φυτεύω\|futureContinuous.passive\|1sg | yes | passive εγώ of φυτεύω: a person is not planted |
 | φυτεύω\|futureContinuous.passive\|2pl | yes | passive εσείς of φυτεύω: no real use |
 | φυτεύω\|futureContinuous.passive\|2sg | yes | passive εσύ of φυτεύω: no real use |
-| φυτεύω\|present.passive\|1pl | yes | φυτεύομαι lives only in slang 'plant oneself, stay put', not 'be planted' |
-| φυτεύω\|present.passive\|1sg | yes | 1sg passive φυτεύομαι lives only in slang "plant myself (in front of the TV)", not the "plant" sense |
+| φυτεύω\|present.passive\|1pl | yes | φυτευόμαστε "plant oneself" is slang; Greek says αράζουμε or στρωνόμαστε (στον καναπέ) |
+| φυτεύω\|present.passive\|1sg | yes | φυτεύομαι "plant oneself" is slang; Greek says αράζω or στρώνομαι (στον καναπέ) |
 | φυτεύω\|present.passive\|2pl | yes | φυτεύεστε "you are planted" has no use |
-| φυτεύω\|present.passive\|2sg | yes | φυτεύεσαι is only slang 'you plant yourself (and stay)'; no neutral sentence in the list sense |
+| φυτεύω\|present.passive\|2sg | yes | φυτεύεσαι "plant oneself" is slang; Greek says αράζεις or στρώνεσαι (στον καναπέ) |
 | φυτεύω\|subjunctiveContinuous.passive\|1pl | yes | passive εμείς of φυτεύω after να: no real use |
 | φυτεύω\|subjunctiveContinuous.passive\|1sg | yes | passive εγώ of φυτεύω after να: no real use |
 | φυτεύω\|subjunctiveContinuous.passive\|2pl | yes | passive εσείς of φυτεύω after να: no real use |
 | φυτεύω\|subjunctiveContinuous.passive\|2sg | yes | passive εσύ of φυτεύω after να: no real use |
 | φωνάζω\|imperativeContinuous.active\|2pl | yes | no natural standing order to shout in the plural; φωνάζετε reads as the present |
-| φωτίζω\|futureContinuous.passive\|1pl | yes | φωτίζομαι with a person means "be enlightened"; no neutral use for εμείς |
-| φωτίζω\|futureContinuous.passive\|1sg | yes | φωτίζομαι with a person means "be enlightened" (religious sense); a person lit on stage is said with the active |
-| φωτίζω\|futureContinuous.passive\|2pl | yes | φωτίζομαι with a person means "be enlightened"; no neutral use for εσείς |
-| φωτίζω\|futureContinuous.passive\|2sg | yes | φωτίζομαι with a person means "be enlightened"; a person lit on stage is said with the active (σε φωτίζει ο προβολέας) |
+| φωτίζω\|futureContinuous.passive\|1pl | yes | φωτίζομαι with a person means 'be enlightened' (religious or learned), not an everyday sense; light on people is said with the active (θα μας φωτίζουν οι προβολείς) |
+| φωτίζω\|futureContinuous.passive\|1sg | yes | φωτίζομαι with a person means 'be enlightened' (religious sense); a person lit on stage is said with the active |
+| φωτίζω\|futureContinuous.passive\|2pl | yes | φωτίζομαι with a person means 'be enlightened' (religious or learned), not an everyday sense; light on people is said with the active (θα σας φωτίζουν οι προβολείς) |
+| φωτίζω\|futureContinuous.passive\|2sg | yes | φωτίζομαι with a person means 'be enlightened'; a person lit on stage is said with the active (σε φωτίζει ο προβολέας) |
 | φωτίζω\|imperativeContinuous.active\|2pl | yes | no natural positive continuous order to light something up; φωτίζετε reads as the present |
-| φωτίζω\|present.passive\|1pl | yes | φωτίζομαι "be enlightened" is bookish; no everyday 1pl passive, and the spelling is also the imperfect |
-| φωτίζω\|present.passive\|1sg | yes | φωτίζομαι 'I am enlightened' is figurative or religious; no everyday use for 1sg |
+| φωτίζω\|present.passive\|1pl | yes | φωτίζομαι with a person means 'be enlightened' (religious or learned), not an everyday sense, and the spelling is also the imperfect; light on people is said with the active (μας φωτίζει ο ήλιος) |
+| φωτίζω\|present.passive\|1sg | yes | φωτίζομαι with a person means 'be enlightened' (religious or learned), not an everyday sense; light on a person is said with the active (με φωτίζει ο ήλιος), a sudden idea with the aorist φωτίστηκα |
 | φωτίζω\|present.passive\|2pl | yes | φωτίζεστε 'you are lit up' has no everyday 2pl use |
-| φωτίζω\|present.passive\|2sg | yes | φωτίζεσαι "you are lit" has no everyday use; the figurative "be enlightened" is religious/learned |
-| φωτίζω\|subjunctiveContinuous.passive\|1pl | yes | φωτίζομαι with a person means "be enlightened"; no neutral use for εμείς |
-| φωτίζω\|subjunctiveContinuous.passive\|1sg | yes | φωτίζομαι with a person means "be enlightened"; no neutral use for εγώ |
-| φωτίζω\|subjunctiveContinuous.passive\|2pl | yes | φωτίζομαι with a person means "be enlightened"; no neutral use for εσείς |
-| φωτίζω\|subjunctiveContinuous.passive\|2sg | yes | φωτίζομαι with a person means "be enlightened"; no neutral use for εσύ |
+| φωτίζω\|present.passive\|2sg | yes | φωτίζομαι with a person means 'be enlightened' (religious or learned), not an everyday sense; Greek says the active σε φωτίζει (the light falls on you) or λάμπεις 'you glow' |
+| φωτίζω\|subjunctiveContinuous.passive\|1pl | yes | φωτίζομαι with a person means 'be enlightened' (religious or learned), not an everyday sense; light on people is said with the active (να μας φωτίζει ο ήλιος) |
+| φωτίζω\|subjunctiveContinuous.passive\|1sg | yes | φωτίζομαι with a person means 'be enlightened' (religious or learned), not an everyday sense; light on a person is said with the active (να με φωτίζει ο ήλιος) |
+| φωτίζω\|subjunctiveContinuous.passive\|2pl | yes | φωτίζομαι with a person means 'be enlightened' (religious or learned), not an everyday sense; light on people is said with the active (να σας φωτίζει ο ήλιος) |
+| φωτίζω\|subjunctiveContinuous.passive\|2sg | yes | φωτίζομαι with a person means 'be enlightened' (religious or learned), not an everyday sense; light on a person is said with the active (να σε φωτίζει ο ήλιος) |
 | φωτογραφίζω\|imperativeContinuous.active\|2pl | yes | εσείς continuous imperative: notices use another frame (pattern Z) |
 | χάνω\|futureContinuous.passive\|1pl | yes | "lose touch" is said with the simple form (θα χαθούμε); a continuous future would be stilted |
 | χάνω\|imperativeContinuous.active\|2pl | yes | no natural standing order to keep losing; only the negative (μη χάνετε) is said (pattern Z) |
@@ -6091,19 +5876,8 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | χαλάω\|imperativeContinuous.active\|2sg | yes | no natural standing order to keep breaking things; χάλα is also the simple imperative, so the sentence would not show the continuous |
 | χαλάω\|imperativeSimple.active\|2pl | yes | no natural positive request to break something; changing a note takes the present or να (μου χαλάτε, να μου χαλάσετε) |
 | χαλάω\|imperativeSimple.active\|2sg | yes | 'break it!' is not natural; the money-changing use needs χάλασέ μου, another spelling |
-| χαλάω\|present.passive\|3sg | yes | things that break or go bad take the active (χαλάει); χαλιέμαι means "get upset", another sense |
 | χαλάω\|subjunctiveContinuous.active\|1pl | yes | a one-off ruin (friendship, evening) takes the simple να χαλάσουμε; no natural repeated frame (shows its corpus row 3000002533) |
-| χαρίζω\|futureContinuous.passive\|1pl | yes | χαρίζομαι with a person means "go easy on someone", another sense; no use in the list sense |
-| χαρίζω\|futureContinuous.passive\|1sg | yes | χαρίζομαι with a person means "go easy on someone" (δεν σου χαρίζομαι), another sense; no use in the list sense |
-| χαρίζω\|futureContinuous.passive\|2pl | yes | χαρίζομαι with a person means "go easy on someone", another sense; no use in the list sense |
-| χαρίζω\|futureContinuous.passive\|2sg | yes | χαρίζομαι with a person means "go easy on someone", another sense; no use in the list sense |
 | χαρίζω\|imperativeContinuous.active\|2pl | yes | εσείς continuous imperative: a Greek says χαρίστε (pattern Z) |
-| χαρίζω\|present.passive\|1pl | yes | χαρίζομαι σε means "go easy on someone", far from "donate, gift" |
-| χαρίζω\|present.passive\|2sg | yes | χαρίζεσαι (σε κάποιον) means only 'go easy on, let off', not the list sense 'donate, gift' |
-| χαρίζω\|subjunctiveContinuous.passive\|1pl | yes | χαρίζομαι with a person means "go easy on someone", another sense; no use in the list sense |
-| χαρίζω\|subjunctiveContinuous.passive\|1sg | yes | χαρίζομαι with a person means "go easy on someone", another sense; no use in the list sense |
-| χαρίζω\|subjunctiveContinuous.passive\|2pl | yes | χαρίζομαι with a person means "go easy on someone", another sense; no use in the list sense |
-| χαρίζω\|subjunctiveContinuous.passive\|2sg | yes | χαρίζομαι with a person means "go easy on someone", another sense; no use in the list sense |
 | χαρακτηρίζω\|futureContinuous.active\|1pl | yes | a learned verb; no everyday continuous future |
 | χαρακτηρίζω\|futureContinuous.active\|1sg | yes | a learned verb; 'I will be characterising' has no everyday continuous future |
 | χαρακτηρίζω\|futureContinuous.active\|2pl | yes | a learned verb; no everyday continuous future |
@@ -6154,10 +5928,10 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | χρησιμοποιώ\|futureContinuous.passive\|1sg | yes | of a person Greek says the active 3pl (θα με χρησιμοποιούν "they'll use me"); χρησιμοποιούμαι takes a thing (η αίθουσα, το μαχαίρι, τα λεωφορεία) |
 | χρησιμοποιώ\|futureContinuous.passive\|2pl | yes | of a person Greek says the active 3pl (θα σας χρησιμοποιούν); χρησιμοποιούμαι takes a thing (η αίθουσα, το μαχαίρι, τα λεωφορεία) |
 | χρησιμοποιώ\|futureContinuous.passive\|2sg | yes | of a person Greek says the active 3pl (θα σε χρησιμοποιούν); χρησιμοποιούμαι takes a thing (η αίθουσα, το μαχαίρι, τα λεωφορεία) |
-| χρησιμοποιώ\|present.passive\|1pl | yes | 1pl passive χρησιμοποιούμαστε lives only in the figurative "we are being used (exploited)" |
-| χρησιμοποιώ\|present.passive\|1sg | yes | χρησιμοποιούμαι is only "I am being used (exploited)", not a neutral sentence |
-| χρησιμοποιώ\|present.passive\|2pl | yes | χρησιμοποιείστε "you are being used (exploited)" has no neutral use |
-| χρησιμοποιώ\|present.passive\|2sg | yes | χρησιμοποιείσαι is only "you are being used (exploited)", not a neutral sentence |
+| χρησιμοποιώ\|present.passive\|1pl | yes | χρησιμοποιούμαι 'be used, exploited' is said with the active 3pl: μας χρησιμοποιούν, μας εκμεταλλεύονται |
+| χρησιμοποιώ\|present.passive\|1sg | yes | χρησιμοποιούμαι 'be used, exploited' is said with the active 3pl: με χρησιμοποιούν, με εκμεταλλεύονται |
+| χρησιμοποιώ\|present.passive\|2pl | yes | χρησιμοποιούμαι 'be used, exploited' is said with the active 3pl: σας χρησιμοποιούν; the form is also an imperative |
+| χρησιμοποιώ\|present.passive\|2sg | yes | χρησιμοποιούμαι 'be used, exploited' is said with the active 3pl: σε χρησιμοποιούν, σε εκμεταλλεύονται |
 | χρησιμοποιώ\|subjunctiveContinuous.passive\|1pl | yes | of a person Greek says the active 3pl (δεν θέλουμε να μας χρησιμοποιούν); χρησιμοποιούμαι takes a thing (το μαχαίρι πρέπει να χρησιμοποιείται για το ψωμί) |
 | χρησιμοποιώ\|subjunctiveContinuous.passive\|1sg | yes | of a person Greek says the active 3pl (δεν θέλω να με χρησιμοποιούν); χρησιμοποιούμαι takes a thing (το μαχαίρι πρέπει να χρησιμοποιείται για το ψωμί) |
 | χρησιμοποιώ\|subjunctiveContinuous.passive\|2pl | yes | of a person Greek says the active 3pl (να σας χρησιμοποιούν); χρησιμοποιούμαι takes a thing (το μαχαίρι πρέπει να χρησιμοποιείται για το ψωμί) |
@@ -6177,17 +5951,17 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | χτίζω\|subjunctiveContinuous.passive\|2sg | yes | only buildings are built: να χτίζεται / να χτίζονται take a house or a hotel; people take the active (να χτίζεις) |
 | χτενίζω\|futureContinuous.active\|3pl | yes | Point 2: an unmotivated future propped up by «κάθε πρωί» for an odd chore; Greek keeps χτενίζω for hair and says βουρτσίζω or περιποιούμαι for horses. |
 | χτυπάω\|futureContinuous.passive\|1pl | yes | χτυπιόμαστε means "we fight each other" (rule 7) |
-| χτυπάω\|futureContinuous.passive\|1sg | yes | χτυπιέμαι means "thrash about, beat one's breast"; a true passive of hitting a person is violent (rule 7) |
-| χτυπάω\|futureContinuous.passive\|2pl | yes | χτυπιέστε means "you fight each other" or "thrash about" (rule 7) |
-| χτυπάω\|futureContinuous.passive\|2sg | yes | χτυπιέμαι means "thrash about"; a true passive of hitting a person is violent (rule 7) |
+| χτυπάω\|futureContinuous.passive\|1sg | yes | Greek says θα χτυπάω συνέχεια (intransitive active) for getting hurt, since θα χτυπιέμαι is heard as thrashing about. |
+| χτυπάω\|futureContinuous.passive\|2pl | yes | plural χτυπιέστε is heard first as 'you hit each other' (rule 7) or 'thrash about'; for getting hurt Greek says the active θα χτυπήσετε |
+| χτυπάω\|futureContinuous.passive\|2sg | yes | Not how Greeks say it: getting hurt is the intransitive active, θα πέφτεις και θα χτυπάς, while πέφτει και χτυπιέται is heard as throwing oneself down and thrashing about. |
 | χτυπάω\|futureContinuous.passive\|3pl | yes | χτυπιούνται means "fight each other"; things hit are said with the active (rule 7) |
 | χτυπάω\|futureContinuous.passive\|3sg | yes | things hit (eggs, doors) are said with the active; the passive of a person is violent (rule 7) |
-| χτυπάω\|present.passive\|1sg | yes | χτυπιέμαι means "thrash about, beat myself up"; no neutral everyday use |
-| χτυπάω\|present.passive\|2pl | yes | χτυπιέστε ("you get hurt" / slang "you fret") has no clear everyday frame, and the form is also an imperative and an imperfect |
+| χτυπάω\|present.passive\|1sg | yes | Not how Greeks say it: Greek says δεν χτυπάω ποτέ or δεν τραυματίζομαι ποτέ, since δεν χτυπιέμαι reads as I never thrash about or make a fuss. |
+| χτυπάω\|present.passive\|2pl | yes | plural χτυπιέστε is heard first as 'you hit each other' (rule 7), and the form is also an imperative; for getting hurt Greek says the active χτυπάτε |
 | χτυπάω\|subjunctiveContinuous.passive\|1pl | yes | χτυπιόμαστε means "we fight each other" (rule 7) |
-| χτυπάω\|subjunctiveContinuous.passive\|1sg | yes | χτυπιέμαι means "thrash about, beat one's breast"; no neutral use |
+| χτυπάω\|subjunctiveContinuous.passive\|1sg | yes | χτυπιέμαι beyond 'get hurt' means 'thrash about, fret', not an everyday sense; for not getting hurt Greek says the simple να μη χτυπήσω |
 | χτυπάω\|subjunctiveContinuous.passive\|2pl | yes | χτυπιέστε means "you fight each other" (rule 7) |
-| χτυπάω\|subjunctiveContinuous.passive\|2sg | yes | χτυπιέμαι means "thrash about"; no neutral use |
+| χτυπάω\|subjunctiveContinuous.passive\|2sg | yes | χτυπιέμαι beyond 'get hurt' means 'thrash about, fret', not an everyday sense; for not getting hurt Greek says the simple να μη χτυπήσεις (Πρόσεχε να μη χτυπήσεις) |
 | χτυπάω\|subjunctiveContinuous.passive\|3pl | yes | χτυπιούνται means "fight each other" (rule 7) |
 | χτυπάω\|subjunctiveContinuous.passive\|3sg | yes | things hit are said with the active; the passive of a person is violent (rule 7) |
 | χωρίζω\|futureContinuous.active\|1pl | yes | not how Greeks say it: a bill is shared, θα μοιράζουμε τον λογαριασμό (or πληρώνουμε μισά μισά), not χωρίζω |
@@ -6197,19 +5971,8 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | χωρίζω\|present.passive\|1sg | yes | 1sg passive χωρίζομαι has no natural everyday use (the reflexive works only in the plural, χωριζόμαστε σε ομάδες) |
 | χωρίζω\|present.passive\|2sg | yes | χωρίζεσαι "you are separated" is not said; "you split up" is the active χωρίζεις |
 | χωρίζω\|subjunctiveContinuous.active\|3pl | yes | no natural habitual 3pl frame; couples splitting up is one event (simple form) (shows its corpus row 3000002614) |
-| ψάχνω\|futureContinuous.passive\|1pl | yes | ψάχνομαι means "search one's pockets" or "still be finding oneself", not a passive of "look for" |
-| ψάχνω\|futureContinuous.passive\|1sg | yes | ψάχνομαι means "search one's pockets" or "still be finding oneself", not a passive of "look for" |
-| ψάχνω\|futureContinuous.passive\|2pl | yes | ψάχνομαι means "search one's pockets" or "still be finding oneself", not a passive of "look for" |
-| ψάχνω\|futureContinuous.passive\|2sg | yes | ψάχνομαι means "search one's pockets" or "still be finding oneself", not a passive of "look for" |
 | ψάχνω\|futureContinuous.passive\|3pl | yes | a true passive ψάχνονται has no everyday use; Greeks say τους ψάχνουν |
 | ψάχνω\|futureContinuous.passive\|3sg | yes | a true passive ψάχνεται (be searched for) fits only police searches (rule 7); Greeks say τον ψάχνουν |
-| ψάχνω\|present.passive\|1pl | yes | ψαχνόμαστε is only colloquial "we're thinking about it / searching our pockets" |
-| ψάχνω\|present.passive\|1sg | yes | ψάχνομαι is only colloquial "I'm thinking about it / searching my pockets" |
-| ψάχνω\|present.passive\|2pl | yes | 2pl passive ψάχνεστε exists only as slang ("you search your pockets", "figure yourselves out"); imperative and imperfect homograph |
-| ψάχνω\|present.passive\|2sg | yes | ψάχνομαι "fumble in one's pockets" or "search for oneself" is colloquial or figurative; no clear everyday 2sg use |
-| ψάχνω\|subjunctiveContinuous.passive\|1pl | yes | ψάχνομαι means "search one's pockets" or "still be finding oneself", not a passive of "look for" |
-| ψάχνω\|subjunctiveContinuous.passive\|1sg | yes | ψάχνομαι means "search one's pockets" or "still be finding oneself", not a passive of "look for" |
-| ψάχνω\|subjunctiveContinuous.passive\|2pl | yes | ψάχνομαι means "search one's pockets" or "still be finding oneself", not a passive of "look for" |
 | ψάχνω\|subjunctiveContinuous.passive\|3pl | yes | a true passive ψάχνονται has no everyday use; Greeks say τους ψάχνουν |
 | ψάχνω\|subjunctiveContinuous.passive\|3sg | yes | a true passive ψάχνεται has no everyday use; Greeks say τον ψάχνουν |
 | ψήνω\|futureContinuous.passive\|3pl | yes | a third-plural continuous future passive reads stilted; Greeks say the active 3pl (θα τα ψήνουν) (shows its corpus row 3000002629) |
@@ -6221,7 +5984,7 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | ψαρεύω\|present.passive\|1pl | yes | "we are fished" is not Greek; ψαρεύω has no 1pl passive in use |
 | ψαρεύω\|present.passive\|1sg | yes | passive ψαρεύομαι 'I am fished' has no use |
 | ψαρεύω\|present.passive\|2pl | yes | 2pl passive ψαρεύεστε has no use; imperative and imperfect homograph |
-| ψαρεύω\|present.passive\|2sg | yes | ψαρεύεσαι is only slang 'you are lured'; no use in the sense 'fish' |
+| ψαρεύω\|present.passive\|2sg | yes | ψαρεύεσαι is only slang 'you are lured'; Greek says τσιμπάς 'you take the bait' |
 | ψαρεύω\|subjunctiveContinuous.passive\|1pl | yes | ψαρεύομαι with a person as subject has no use |
 | ψαρεύω\|subjunctiveContinuous.passive\|1sg | yes | ψαρεύομαι with a person as subject has no use |
 | ψαρεύω\|subjunctiveContinuous.passive\|2pl | yes | ψαρεύομαι with a person as subject has no use |
@@ -6260,22 +6023,22 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | ψυχραίνω\|subjunctiveContinuous.passive\|3pl | yes | ψυχραίνομαι "fall out with": only the general εμείς frame is natural in the continuous |
 | ψυχραίνω\|subjunctiveContinuous.passive\|3sg | yes | ψυχραίνομαι "fall out with": only the general εμείς frame is natural in the continuous |
 | ψυχραίνω\|subjunctiveSimple.active\|2pl | yes | active ψυχραίνω "freeze out" with εσείς has no natural να-sentence (Greeks say ψυχραθήκατε, the passive) |
-| ψωνίζω\|futureContinuous.passive\|1pl | yes | ψωνίζομαι is slang 'be full of oneself'; no passive in the list sense |
-| ψωνίζω\|futureContinuous.passive\|1sg | yes | ψωνίζομαι is slang 'be full of oneself'; no passive in the list sense |
-| ψωνίζω\|futureContinuous.passive\|2pl | yes | ψωνίζομαι is slang 'be full of oneself'; no passive in the list sense |
-| ψωνίζω\|futureContinuous.passive\|2sg | yes | ψωνίζομαι is slang 'be full of oneself'; no passive in the list sense |
+| ψωνίζω\|futureContinuous.passive\|1pl | yes | ψωνίζομαι is slang 'be full of oneself' (a Greek adult hears that first); shopping is said with the active (θα ψωνίζουμε) |
+| ψωνίζω\|futureContinuous.passive\|1sg | yes | ψωνίζομαι is slang 'be full of oneself' (a Greek adult hears that first); shopping is said with the active (θα ψωνίζω) |
+| ψωνίζω\|futureContinuous.passive\|2pl | yes | ψωνίζομαι is slang 'be full of oneself' (a Greek adult hears that first); shopping is said with the active (θα ψωνίζετε) |
+| ψωνίζω\|futureContinuous.passive\|2sg | yes | ψωνίζομαι is slang 'be full of oneself' (a Greek adult hears that first); shopping is said with the active (θα ψωνίζεις) |
 | ψωνίζω\|futureContinuous.passive\|3pl | yes | ψωνίζομαι is slang; 'be bought' is said with the active 3pl or αγοράζονται |
 | ψωνίζω\|futureContinuous.passive\|3sg | yes | ψωνίζομαι is slang; 'be bought' is said with the active 3pl or αγοράζεται |
-| ψωνίζω\|present.passive\|1pl | yes | ψωνίζομαι lives only in slang ('be nuts'), not in 'shop' |
-| ψωνίζω\|present.passive\|1sg | yes | ψωνίζομαι has no neutral use; in slang it means "get picked up" (sexual) |
-| ψωνίζω\|present.passive\|2pl | yes | 2pl passive ψωνίζεστε exists only as slang ("you are full of yourselves"); imperative and imperfect homograph |
-| ψωνίζω\|present.passive\|2sg | yes | ψωνίζομαι is slang (show off, pick someone up), not the list sense "shop" |
-| ψωνίζω\|present.passive\|3pl | yes | passive ψωνίζονται has no everyday use in the sense 'shop' |
-| ψωνίζω\|present.passive\|3sg | yes | 3sg passive ψωνίζεται exists only as slang ("he is full of himself"), not the "shop" sense |
-| ψωνίζω\|subjunctiveContinuous.passive\|1pl | yes | ψωνίζομαι is slang 'be full of oneself'; no passive in the list sense |
-| ψωνίζω\|subjunctiveContinuous.passive\|1sg | yes | ψωνίζομαι is slang 'be full of oneself'; no passive in the list sense |
-| ψωνίζω\|subjunctiveContinuous.passive\|2pl | yes | ψωνίζομαι is slang 'be full of oneself'; no passive in the list sense |
-| ψωνίζω\|subjunctiveContinuous.passive\|2sg | yes | ψωνίζομαι is slang 'be full of oneself'; no passive in the list sense |
+| ψωνίζω\|present.passive\|1pl | yes | ψωνίζομαι is slang 'be full of oneself' (a Greek adult hears that first); shopping is said with the active (ψωνίζουμε) |
+| ψωνίζω\|present.passive\|1sg | yes | ψωνίζομαι has no neutral use; in slang it means 'get picked up' (sexual) or 'be full of oneself'; shopping is said with the active (ψωνίζω) |
+| ψωνίζω\|present.passive\|2pl | yes | ψωνίζομαι is slang 'be full of oneself' (a Greek adult hears that first), and the form is also an imperative; shopping is said with the active (ψωνίζετε) |
+| ψωνίζω\|present.passive\|2sg | yes | ψωνίζομαι is slang (show off, pick someone up); shopping is said with the active (ψωνίζεις) |
+| ψωνίζω\|present.passive\|3pl | yes | things bought are said with αγοράζονται or the active 3pl (τα ψωνίζουν); ψωνίζομαι with a person is slang |
+| ψωνίζω\|present.passive\|3sg | yes | ψωνίζεται exists only as slang ('he is full of himself'); a thing bought is αγοράζεται |
+| ψωνίζω\|subjunctiveContinuous.passive\|1pl | yes | ψωνίζομαι is slang 'be full of oneself' (a Greek adult hears that first); shopping is said with the active (να ψωνίζουμε) |
+| ψωνίζω\|subjunctiveContinuous.passive\|1sg | yes | ψωνίζομαι is slang 'be full of oneself' (a Greek adult hears that first); shopping is said with the active (να ψωνίζω) |
+| ψωνίζω\|subjunctiveContinuous.passive\|2pl | yes | ψωνίζομαι is slang 'be full of oneself' (a Greek adult hears that first); shopping is said with the active (να ψωνίζετε) |
+| ψωνίζω\|subjunctiveContinuous.passive\|2sg | yes | ψωνίζομαι is slang 'be full of oneself' (a Greek adult hears that first); shopping is said with the active (να ψωνίζεις) |
 | ψωνίζω\|subjunctiveContinuous.passive\|3pl | yes | ψωνίζομαι is slang; 'be bought' is said with the active 3pl or αγοράζονται |
 | ψωνίζω\|subjunctiveContinuous.passive\|3sg | yes | ψωνίζομαι is slang; 'be bought' is said with the active 3pl or αγοράζεται |
 | ωριμάζω\|futureContinuous.active\|1pl | yes | a person maturing in the future is the simple θα ωριμάσουμε (με τον καιρό); the continuous fits only an unnoticed process over years, kept for εσύ (pattern Y), and the general truth takes the present (όσο μεγαλώνουμε, ωριμάζουμε) |
@@ -6371,9 +6134,9 @@ Sentences and translations each tag kept out.
 
 | Table | Rows | sha256 of the rows in key order |
 |---|---|---|
-| `example_sentence` | 65,532 | `1d2286b5cdce4e7647ab452d926f6b24a2de45433a8dc18872671815d3a1c78a` |
-| `example_translation` | 119,019 | `1f396450d9a6de2168456264084c0fb0bac6238fce9a7f406572f4dc15edcd60` |
-| `example_word` | 78,158 | `8485b9bf5fc772cfdc1d443592fb745f6732a8b62ac8baca350e74e5fba6f21d` |
+| `example_sentence` | 65,769 | `4428865d0985df0ae5bc2ecbeff54a9a651d83427c6467660dd4dc7ce5c5e766` |
+| `example_translation` | 119,493 | `06e7e57d4bdfd69300857ce6c28a01404a6dfaa15469d872ad48445242af03e7` |
+| `example_word` | 78,395 | `1c8280999685629e2e998074f67a3a86106ac417e3111151d43013951f3a8fe0` |
 
 The word examples alone (the rows of word keys, their sentences and translations), which the drill rows leave unchanged (#364):
 
@@ -6387,16 +6150,16 @@ The drill rows (the cell rows, and the sentences and translations only they use,
 
 | Table | Rows | sha256 of the rows in key order |
 |---|---|---|
-| `example_sentence` | 25,241 | `310277f80806b2c0680efa12f8fe2caac6247a5f8bdeb82d760a54c45b0ac221` |
-| `example_translation` | 49,083 | `d59d5af04970487876333b62fadd2031112f45aea1f0eea2b8a6d3bf5acdf351` |
-| `example_word` | 27,241 | `75e104c2a2d6c4ca4c128f5aec8b96dfbc989d28947bc05c555c9a99f121dbf7` |
+| `example_sentence` | 25,478 | `70b37c5b33ab9e876a451f6aa27879b6d3d37550c4a7ba3f5e9d83b1744352cd` |
+| `example_translation` | 49,557 | `64f38d9644cd8a6ce0286379dff53cf96e26104546dcab708174ee999cf6a6d0` |
+| `example_word` | 27,478 | `1b4e80415fb7df4e94562c1f528e9a56fa3afa4299d5bef0f9bb976d8fb70de5` |
 
 | Rows | `example_sentence` | `example_translation` | `example_word` | Installed | Download (xz) |
 |---|---|---|---|---|---|
-| all | 5,648,384 | 9,969,664 | 3,063,808 | 18,681,856 | 4,715,120 |
-| Greek (ell pack) | 3,985,408 | 5,529,600 | 2,195,456 | 11,710,464 | 2,444,080 |
+| all | 5,677,056 | 10,018,816 | 3,076,096 | 18,771,968 | 4,727,236 |
+| Greek (ell pack) | 4,014,080 | 5,578,752 | 2,207,744 | 11,800,576 | 2,460,096 |
 | English (eng-lists pack) | 1,662,976 | 4,435,968 | 876,544 | 6,975,488 | 2,335,908 |
 | Word examples (all files) | 2,629,632 | 5,271,552 | 1,454,080 | 9,355,264 | 2,960,560 |
-| Drill rows and the sentences only they use | 3,022,848 | 4,694,016 | 1,613,824 | 9,330,688 | 1,763,824 |
+| Drill rows and the sentences only they use | 3,051,520 | 4,743,168 | 1,634,304 | 9,428,992 | 1,784,088 |
 
 Bytes from `dbstat` on a VACUUMed file of the rows alone; the xz size is of that file (preset 6), an estimate of each pack's growth.

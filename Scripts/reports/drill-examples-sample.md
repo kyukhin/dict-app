@@ -4,97 +4,136 @@ Written by `Scripts/drill_examples.py --sample` ([0134-example-sentences.md](../
 
 kyukhin reads the Greek, the English and the Russian. A wrong form or a wrong meaning: its cause is fixed, the rows it touched are generated again and a new sample is drawn. A Wiktionary row's Greek and English are Wiktionary's; its Russian is generated.
 
-## The round's verdicts against `4009d43`
-
-The review round's counts against its base, beside the first sample's prediction (0134, "How the data was made", 5). A count far outside the prediction means the round is looked at again before the sample is read.
-
-- Corpus rows gone back: 819 of 2,659 (30.8%); prediction 10% to 18%. Fixed (translations): 38 of 2,659 (1.4%)
-- Re-read rows changed or skipped: 469 of 1,537 (30.5%); prediction 20% to 30%. Rewritten (the Greek): 329; only the translations: 55; skipped: 85
-- The first sample's point fixes among them ("Claude's read in a separate session" in `model` or `checked_by`): corpus rows fixed 4; re-read rows rewritten 6, with their translations fixed 1, skipped 1. Its corpus rows gone back are among the corpus rows gone back
-
-## Corpus rows (#385)
-
-20 of the 1,840 rows of `Scripts/data/drill-examples/ell-corpus.tsv`, drawn by risk (0134, "How the data was made", 5): each group by one `random.Random(int(sha256, 16))` with the file's sha256 `34c419cc784f7e0945b88fe973e6c69b7e155c0594c580f331b4ed253d2137ef`, from the rows the groups before it did not take; in id order. "Original" is the document's text where LibreDict changed punctuation, capitals, a look-alike letter or a speaker tag (the byline then says "adapted").
-
-- Transcripts: the two CLARIN:EL conversation corpora (Babiniotis archive, Corpus of written transcripts of everyday conversations of the Department of Linguistics)
-- Old literature: the public-domain works (Πηνελόπη Δέλτα, «Για την πατρίδα»; Πηνελόπη Δέλτα, «Η ζωή του Χριστού»; Πηνελόπη Δέλτα, «Η καρδιά της βασιλοπούλας»; Πηνελόπη Δέλτα, «Παραμύθι χωρίς όνομα»; Πηνελόπη Δέλτα, «Τρελαντώνης»)
-- Five words or fewer: any source
-
-### Transcripts (8)
-
-| # | id | Cell | Greek | Original | English | Russian | Byline |
-|---|---|---|---|---|---|---|---|
-| 1 | 3000000007 | αγαπάω · Subjunctive: simple form (να) · αυτοί | Και καλό είναι να προσπαθήσουν **να αγαπήσουν** το διάβασμα. | Και καλό είναι να προσπαθήσουν να αγαπήσουν το διάβασμα | And it is good for them to try to love reading. | И хорошо бы им постараться полюбить чтение. | Babiniotis archive · CLARIN:EL · CC BY-NC 4.0 · adapted · translation: LibreDict, generated |
-| 2 | 3000000172 | αναφέρομαι · Present · passive · εσείς | Αυτή είναι η δήλωση, σε αυτήν **αναφέρεστε**; | αυτή είναι η δήλωση σε αυτήν αναφέρεστε; | This is the statement: is it the one you are referring to? | Вот это заявление — вы о нём говорите? | Babiniotis archive · CLARIN:EL · CC BY-NC 4.0 · adapted · translation: LibreDict, generated |
-| 3 | 3000000429 | βασίζομαι · Subjunctive: simple form (να) · passive · εσύ | Ναι, αλλά αυτός είναι φίλος σου. Μπορείς **να βασιστείς** πάνω του. | Ναι αλλά αυτός είναι φίλος σου Μπορείς να βασιστείς πάνω του | Yes, but he's your friend. You can rely on him. | Да, но он же твой друг. Ты можешь на него положиться. | Babiniotis archive · CLARIN:EL · CC BY-NC 4.0 · adapted · translation: LibreDict, generated |
-| 4 | 3000000870 | επισκέπτομαι · Aorist (simple past) · passive · εσύ | Εσύ πήγες στο σπίτι του και τον **επισκέφτηκες**; | (the same) | Did you go to his house and visit him? | Ты сходил к нему домой и навестил его? | Babiniotis archive · CLARIN:EL · CC BY-NC 4.0 · translation: LibreDict, generated |
-| 5 | 3000001209 | κλειδώνω · Present · εσείς | Λοιπόν, στη Ρόδο **κλειδώνετε** την πόρτα; | Λοιπόν στη Ρόδο κλειδώνετε την πόρτα; | So, do you lock the door in Rhodes? | Ну а на Родосе вы запираете дверь? | Babiniotis archive · CLARIN:EL · CC BY-NC 4.0 · adapted · translation: LibreDict, generated |
-| 6 | 3000001921 | προσέχω · Aorist (simple past) · εσείς | Τα συνθήματα στους τοίχους τα **προσέξατε**; | (the same) | Did you notice the slogans on the walls? | Вы заметили лозунги на стенах? | Babiniotis archive · CLARIN:EL · CC BY-NC 4.0 · translation: LibreDict, generated |
-| 7 | 3000002461 | φοράω · Aorist (simple past) · εσύ | Μετά **φόρεσες** τη μάσκα; | μετά φόρεσες τη μάσκα; | Did you put on the mask after that? | А потом ты надел маску? | Babiniotis archive · CLARIN:EL · CC BY-NC 4.0 · adapted · translation: LibreDict, generated |
-| 8 | 3000002536 | χαλαρώνω · Present · εσύ | Το βράδυ, πριν σε πάρει ο ύπνος, **χαλαρώνεις** όταν διαβάζεις ένα βιβλίο. | Το βράδυ πριν σε πάρει ο ύπνος χαλαρώνεις όταν διαβάζεις ένα βιβλίο | In the evening, before you fall asleep, you relax when you read a book. | Вечером, перед тем как заснуть, ты расслабляешься, когда читаешь книгу. | Babiniotis archive · CLARIN:EL · CC BY-NC 4.0 · adapted · translation: LibreDict, generated |
-
-### Old literature (6)
-
-| # | id | Cell | Greek | Original | English | Russian | Byline |
-|---|---|---|---|---|---|---|---|
-| 1 | 3000000810 | εξακολουθώ · Aorist (simple past) · αυτός | Με το παιδί στην αγκαλιά **εξακολούθησε** το δρόμο της. | (the same) | With the child in her arms, she continued on her way. | С ребёнком на руках она продолжила свой путь. | Πηνελόπη Δέλτα, «Η καρδιά της βασιλοπούλας» · openbook.gr · public domain · translation: LibreDict, generated |
-| 2 | 3000000828 | εξηγώ · Imperfect · αυτοί | Όλα μαζί τ' αδέλφια γελούσαν, ρωτούσαν, **εξηγούσαν**, τόσο που δεν άκουσαν τα βήματα στη σκάλα. | (the same) | All the brothers and sisters were laughing, asking and explaining together, so much that they did not hear the steps on the stairs. | Все братья и сёстры вместе смеялись, спрашивали, объясняли, да так, что не услышали шагов на лестнице. | Πηνελόπη Δέλτα, «Τρελαντώνης» · openbook.gr · public domain · translation: LibreDict, generated |
-| 3 | 3000000843 | επαναλαμβάνω · Subjunctive: simple form (να) · εσύ | Μην ξεχάσεις **να του επαναλάβεις** τα λόγια που σου είπα. | (the same) | Don't forget to repeat to him the words I told you. | Не забудь повторить ему слова, которые я тебе сказал. | Πηνελόπη Δέλτα, «Παραμύθι χωρίς όνομα» · openbook.gr · public domain · translation: LibreDict, generated |
-| 4 | 3000000945 | ζεσταίνω · Subjunctive: simple form (να) · εσύ | Σήκω **να ζεστάνεις** λίγο γάλα και να φέρεις μερικά παξιμάδια. | (the same) | Get up and warm some milk and bring a few rusks. | Вставай, подогрей немного молока и принеси несколько сухарей. | Πηνελόπη Δέλτα, «Παραμύθι χωρίς όνομα» · openbook.gr · public domain · translation: LibreDict, generated |
-| 5 | 3000000971 | θέλω · Aorist (simple past) · εσύ | Γιατί **θέλησες** να φύγεις; | (the same) | Why did you want to leave? | Почему ты захотел уйти? | Πηνελόπη Δέλτα, «Παραμύθι χωρίς όνομα» · openbook.gr · public domain · translation: LibreDict, generated |
-| 6 | 3000001715 | παρουσιάζομαι · Subjunctive: simple form (να) · passive · εσύ | Είναι ανάγκη **να παρουσιαστείς** αυτή τη στιγμή. | (the same) | You need to present yourself right now. | Тебе нужно явиться прямо сейчас. | Πηνελόπη Δέλτα, «Παραμύθι χωρίς όνομα» · openbook.gr · public domain · translation: LibreDict, generated |
-
-### Five words or fewer (6)
-
-| # | id | Cell | Greek | Original | English | Russian | Byline |
-|---|---|---|---|---|---|---|---|
-| 1 | 3000000184 | ανεβαίνω · Aorist (simple past) · εμείς | Όχι, στο τραπέζι δεν **ανεβήκαμε**. | Όχι στο τραπέζι δεν ανεβήκαμε | No, we didn't climb onto the table. | Нет, на стол мы не залезли. | Babiniotis archive · CLARIN:EL · CC BY-NC 4.0 · adapted · translation: LibreDict, generated |
-| 2 | 3000000863 | επιλέγω · Imperative: simple form · εσείς | **Επιλέξτε** το σωστό. | (the same) | Choose the correct one. | Выберите правильный вариант. | CGL Modern Greek Texts Corpora: corpus of Educational Textbooks · CLARIN:EL · CC BY-NC-SA 4.0 · translation: LibreDict, generated |
-| 3 | 3000001091 | καπνίζω · Present · αυτοί | Γιατί οι μαθητές **καπνίζουν**; | (the same) | Why do students smoke? | Почему школьники курят? | CGL Modern Greek Texts Corpora: corpus of Educational Textbooks · CLARIN:EL · CC BY-NC-SA 4.0 · translation: LibreDict, generated |
-| 4 | 3000001421 | μετακομίζω · Subjunctive: simple form (να) · εγώ | Εντάξει, τώρα **να μετακομίσω**; | Εντάξει τώρα να μετακομίσω; | OK, should I move now? | Ладно, мне теперь переехать? | Babiniotis archive · CLARIN:EL · CC BY-NC 4.0 · adapted · translation: LibreDict, generated |
-| 5 | 3000001661 | παγώνω · Subjunctive: continuous form (να) · αυτοί | Τα νερά άρχισαν **να παγώνουν**. | (the same) | The waters began to freeze. | Воды начали замерзать. | Πηνελόπη Δέλτα, «Στα μυστικά του βάλτου» · openbook.gr · CC BY-SA 4.0 · translation: LibreDict, generated |
-| 6 | 3000001778 | περπατάω · Present · εσύ | Πρόσεχε τουλάχιστον πώς **περπατάς**! | (the same) | At least watch how you walk! | Хотя бы смотри, как ты ходишь! | Pedagogical Greek L2 textbooks corpus · CLARIN:EL · CC BY-NC-SA 4.0 · translation: LibreDict, generated |
-
-## Rows of `ell.tsv`
-
-30 of the 1,452 rows of `Scripts/data/drill-examples/ell.tsv` that `9473f5e`'s file does not hold, the rows the ticket adds (wiktionary 0, generated 1,452), drawn by risk against `4009d43` (0134, "How the data was made", 5): rows whose texts did not change are left ok, rows whose texts changed, other than the first sample's reviewer's (`model`), are rewritten; each group by one `random.Random(int(sha256, 16))` with the file's sha256 `f50fd3092fa1b9184665d92abf0fe40c19df992330643c4a85c553472a45370c`, so nobody picks them; in id order within a group.
-
-### Left ok (20)
+20 of the 269 rows of `Scripts/data/drill-examples/ell.tsv` that `3e25ae1`'s file does not hold, the rows the ticket adds (wiktionary 0, generated 269), drawn by `random.Random(int(sha256, 16)).sample(rows, 20)` with the file's sha256 `aaa1c373d0f2fc03ead7f446ce78f0e52b9c505cadd42bae517ddeacf2a108f3`, so nobody picks them; in id order.
 
 | # | id | Source | Cell | Greek | English | Russian | Skip it replaces |
 |---|---|---|---|---|---|---|---|
-| 1 | 2000021827 | generated | αδυνατίζω · Subjunctive: continuous form (να) · αυτοί | Είναι φυσικό οι γάτες **να αδυνατίζουν** το καλοκαίρι. | It's normal for cats to get thinner in summer. | Это нормально, что летом кошки худеют. | change of state; no natural continuous να (B10) |
-| 2 | 2000021880 | generated | ανακυκλώνω · Future: continuous form · εσύ | Στη νέα σου γειτονιά **θα ανακυκλώνεις** πιο εύκολα. | In your new neighbourhood you'll recycle more easily. | В новом районе тебе будет проще сдавать мусор на переработку. | no natural εσύ frame; the same "from now on" crutch as the other persons (B11) |
-| 3 | 2000021885 | generated | ανανεώνω · Subjunctive: continuous form (να) · passive · εσύ | Πρέπει **να ανανεώνεσαι** κάθε τόσο, αλλιώς θα κουραστείς. | You need to recharge every so often, or you'll wear yourself out. | Тебе нужно время от времени набираться сил, иначе ты устанешь. | ανανεώνομαι of a person has no natural να + present use |
-| 4 | 2000022012 | generated | αποκτώ · Subjunctive: continuous form (να) · εμείς | Δεν χρειάζεται **να αποκτούμε** όλο και περισσότερα πράγματα. | We don't need to keep acquiring more and more things. | Нам не нужно приобретать всё больше и больше вещей. | no natural εμείς frame; stilted |
-| 5 | 2000022034 | generated | απορώ · Subjunctive: continuous form (να) · αυτοί | Βλέπω τους τουρίστες **να απορούν** με τα ωράρια των μαγαζιών. | I see the tourists puzzled by the shops' opening hours. | Я вижу, как туристы удивляются часам работы магазинов. | a third-plural continuous να of απορώ reads stilted; no natural frame |
-| 6 | 2000022246 | generated | διηγούμαι · Subjunctive: continuous form (να) · passive · εσείς | Σας αρέσει **να διηγείστε** ιστορίες στα παιδιά σας; | Do you like telling stories to your children? | Вам нравится рассказывать истории своим детям? | no natural 2pl continuous να; stilted |
-| 7 | 2000022254 | generated | δροσίζω · Future: continuous form · εγώ | Στη ζέστη **θα δροσίζω** τον παππού με μια βρεγμένη πετσέτα. | In the heat I'll be cooling Grandpa with a wet towel. | В жару я буду освежать дедушку мокрым полотенцем. | no natural ongoing future for εγώ cooling something |
-| 8 | 2000022278 | generated | εκφράζομαι · Future: continuous form · passive · εγώ | Από τώρα **θα εκφράζομαι** πιο προσεκτικά μπροστά στα παιδιά. | From now on I'll express myself more carefully in front of the children. | Теперь я буду выражаться осторожнее при детях. | the same "in time I will express myself" frame as the kept 2sg and the understanding rows; stilted for 1sg here |
-| 9 | 2000022303 | generated | ελευθερώνω · Subjunctive: continuous form (να) · εσείς | Παρακαλούμε **να ελευθερώνετε** τις θέσεις μόλις τελειώσετε το φαγητό. | Please free up the seats as soon as you finish eating. | Просим освобождать места, как только вы закончите есть. | no natural frame in this person beyond the rows kept; stilted |
-| 10 | 2000022441 | generated | καίω · Subjunctive: continuous form (να) · passive · εσύ | Τρώγε τη σούπα πιο αργά για **να μην καίγεσαι**. | Eat your soup more slowly so you don't burn yourself. | Ешь суп помедленнее, чтобы не обжигаться. | καίγομαι 'get burnt' is one event; no natural να use here |
-| 11 | 2000022613 | generated | νομίζω · Subjunctive: continuous form (να) · εμείς | Δεν είναι σωστό **να νομίζουμε** ότι τα ξέρουμε όλα. | It isn't right for us to think we know everything. | Неправильно думать, что мы всё знаем. | no natural frame in this person beyond those used; stilted |
-| 12 | 2000022633 | generated | ξεφλουδίζω · Subjunctive: continuous form (να) · passive · αυτός | Το αγγούρι δεν χρειάζεται **να ξεφλουδίζεται** για τη σαλάτα. | The cucumber doesn't need to be peeled for the salad. | Огурец не нужно чистить для салата. | only the recipe present (ξεφλουδίζεται) is natural; a να passive is stilted, skip generously |
-| 13 | 2000022643 | generated | ξημερώνω · Future: continuous form · passive · εσείς | Στις διακοπές **θα ξημερώνεστε** πάλι έξω; | On holiday will you be staying out till dawn again? | В отпуске вы опять будете гулять до рассвета? | ξημερώνομαι 'stay up till dawn' has no natural continuous future; stilted |
-| 14 | 2000022701 | generated | παρακολουθώ · Future: continuous form · passive · εσείς | **Θα παρακολουθείστε** από τον γιατρό σας κάθε τρεις μήνες. | You will be monitored by your doctor every three months. | Вас будет наблюдать ваш врач каждые три месяца. | παρακολουθούμαι for a person means 'be under surveillance'; no natural everyday continuous future |
-| 15 | 2000022709 | generated | παρουσιάζομαι · Future: continuous form · passive · εγώ | Από τη Δευτέρα **θα παρουσιάζομαι** στη δουλειά στις οχτώ. | From Monday I'll be reporting for work at eight. | С понедельника я буду являться на работу в восемь. | no natural 1sg continuous future of παρουσιάζομαι (B7) |
-| 16 | 2000022746 | generated | περιγράφω · Subjunctive: continuous form (να) · αυτοί | Μου αρέσει να ακούω τους παππούδες **να περιγράφουν** τα παλιά. | I like listening to the grandparents describe the old days. | Мне нравится слушать, как дедушки и бабушки описывают былые времена. | no natural continuous να with αυτοί beyond the rows kept; would be stilted |
-| 17 | 2000022976 | generated | σπάζω · Future: continuous form · εσύ | Με την μπάλα στο σαλόνι, **θα σπάζεις** συνέχεια κάτι. | With the ball in the living room, you will keep breaking something. | С мячом в гостиной ты постоянно будешь что-нибудь разбивать. | a 2sg continuous future of σπάζω only fits a forced warning ("you'll keep breaking plates"); the 3sg and 3pl carry the frame |
-| 18 | 2000022991 | generated | σπρώχνω · Subjunctive: continuous form (να) · passive · αυτός | Ο Κώστας δεν σταματάει **να σπρώχνεται** με τον διπλανό του. | Kostas doesn't stop pushing and shoving with the boy next to him. | Костас не перестаёт толкаться с соседом. | σπρώχνομαι 'jostle' needs a crowd as subject; no natural 3sg use |
-| 19 | 2000023155 | generated | τρίβω · Future: continuous form · εσείς | **Θα τρίβετε** τα πόδια με αυτή την κρέμα κάθε βράδυ. | You will rub your legs with this cream every evening. | Вы будете натирать ноги этим кремом каждый вечер. | no natural continuous future of "rub" with εσείς; would be stilted |
-| 20 | 2000023158 | generated | τρίβω · Future: continuous form · αυτός | Από αύριο ο Νίκος **θα τρίβει** τις κατσαρόλες στην ταβέρνα. | From tomorrow Nikos will be scrubbing the pots at the taverna. | С завтрашнего дня Никос будет драить кастрюли в таверне. | no natural continuous future of "rub" with a third-person singular subject; would be stilted |
+| 1 | 2000023408 | generated | αγριεύω · Present · passive · εσείς | Εσείς **αγριεύεστε** όταν ακούτε βροντές; | Do you get frightened when you hear thunder? | Вы пугаетесь, когда слышите гром? | passive αγριεύομαι means "get frightened, startled", a sense outside the list's "become wild, make angry" |
+| 2 | 2000023443 | generated | ασφαλίζω · Future: continuous form · passive · εσύ | Στη νέα σου δουλειά **θα ασφαλίζεσαι** από την εταιρεία; | At your new job, will you be insured by the company? | На новой работе ты будешь страховаться через компанию? | ασφαλίζομαι means 'get insured', not the list sense 'to secure' |
+| 3 | 2000023446 | generated | ασφαλίζω · Present · passive · εγώ | Εδώ και χρόνια **ασφαλίζομαι** σε ιδιωτική εταιρεία. | I have been insured with a private company for years. | Уже много лет я страхуюсь в частной компании. | the personal passive ασφαλίζομαι means "get insured", a sense outside the list's "to secure" |
+| 4 | 2000023456 | generated | αφαιρώ · Future: continuous form · passive · εγώ | Αν δεν κοιμηθώ απόψε, αύριο **θα αφαιρούμαι** συνέχεια. | If I don't sleep tonight, tomorrow I'll keep getting distracted. | Если я не посплю этой ночью, завтра я буду постоянно отвлекаться. | αφαιρούμαι for a person means "be absent-minded", not "subtract" |
+| 5 | 2000023462 | generated | αφαιρώ · Subjunctive: continuous form (να) · passive · εμείς | Είναι φυσικό **να αφαιρούμαστε** όταν το μάθημα είναι βαρετό. | It's natural for us to get distracted when the lesson is boring. | Для нас естественно отвлекаться, когда урок скучный. | αφαιρούμαι for a person means "be absent-minded", not "subtract" |
+| 6 | 2000023481 | generated | γυρίζω · Subjunctive: continuous form (να) · passive · αυτός | Η ταινία άρχισε **να γυρίζεται** στην Κρήτη τον Μάιο. | The film started being shot in Crete in May. | Фильм начал сниматься на Крите в мае. | γυρίζομαι has no use in the list sense 'come back' (the active γυρίζω is intransitive there); γυρίζεται means 'is filmed' or 'is turned' |
+| 7 | 2000023503 | generated | δοκιμάζω · Present · passive · εμείς | Με τους φίλους μου **δοκιμαζόμαστε** τώρα και στο τραγούδι. | My friends and I are now trying our hand at singing too. | Мы с друзьями теперь пробуем себя и в пении. | 1pl passive δοκιμαζόμαστε "we are put to the test" is formal only, no everyday use; present/imperfect homograph |
+| 8 | 2000023505 | generated | δοκιμάζω · Present · passive · εσείς | Κυρία Ελένη, σε τι άλλο **δοκιμάζεστε** εκτός από τη μουσική; | Mrs Eleni, what else do you try your hand at besides music? | Госпожа Элени, в чём ещё вы пробуете себя, кроме музыки? | δοκιμάζεστε "you are tested" is bookish; "try on, taste" is the active δοκιμάζετε, and the form is also an imperative and an imperfect |
+| 9 | 2000023507 | generated | δοκιμάζω · Subjunctive: continuous form (να) · passive · εμείς | Με την αδερφή μου προσπαθούμε **να δοκιμαζόμαστε** σε μεγάλους αγώνες. | My sister and I try to test ourselves in big competitions. | Мы с сестрой стараемся испытывать себя на больших соревнованиях. | δοκιμάζομαι with a person subject (be tested, suffer) is literary; no everyday sentence |
+| 10 | 2000023508 | generated | δοκιμάζω · Subjunctive: continuous form (να) · passive · εγώ | Μου αρέσει **να δοκιμάζομαι** σε κάτι διαφορετικό κάθε χρόνο. | I like to try my hand at something different every year. | Мне нравится каждый год пробовать себя в чём-то другом. | δοκιμάζομαι with a person subject (be tested, suffer) is literary; no everyday sentence |
+| 11 | 2000023523 | generated | επιστρέφω · Subjunctive: continuous form (να) · passive · αυτός | Κάθε ποδήλατο πρέπει **να επιστρέφεται** ως τις οχτώ το βράδυ. | Every bike must be returned by eight in the evening. | Каждый велосипед нужно возвращать до восьми вечера. | επιστρέφεται is only "is refunded, given back", not the list's "come back" |
+| 12 | 2000023534 | generated | λογαριάζω · Subjunctive: continuous form (να) · passive · αυτοί | Ο καθηγητής είπε **να μη λογαριάζονται** τα πρώτα διαγωνίσματα. | The teacher said that the first tests should not count. | Учитель сказал, чтобы первые контрольные не засчитывались. | passive αυτοί of λογαριάζω after να: only the "count, be valid" sense, not calculate |
+| 13 | 2000023544 | generated | μυρίζω · Subjunctive: continuous form (να) · passive · εσύ | Στη δουλειά μας πρέπει **να μυρίζεσαι** τα προβλήματα πριν έρθουν. | In our job you have to sense problems before they come. | В нашей работе ты должен чуять проблемы до того, как они придут. | μυρίζομαι is "get wind of, suspect" (μυρίστηκα κάτι), outside the list's "smell"; perceiving a smell is μυρίζω (να μυρίζεις) |
+| 14 | 2000023546 | generated | ολοκληρώνω · Present · passive · εγώ | Με τη μουσική **ολοκληρώνομαι** ως άνθρωπος. | Through music I find fulfilment as a person. | В музыке я реализуюсь как человек. | a person as subject of ολοκληρώνομαι exists only as psychology jargon "feel fulfilled", not the list sense "complete, finish" |
+| 15 | 2000023551 | generated | πίνω · Present · passive · εσύ | Όταν πεινάς, δεν **πίνεσαι** με τίποτα! | When you're hungry, you're completely unbearable! | Когда ты голодный, ты просто невыносим! | 2sg passive πίνεσαι lives only in slang δεν πίνεσαι "you are unbearable", not the "drink" sense |
+| 16 | 2000023608 | generated | σκίζω · Subjunctive: continuous form (να) · passive · εμείς | Πρέπει **να σκιζόμαστε** για να κρατήσουμε το μαγαζί ανοιχτό. | We have to work flat out to keep the shop open. | Нам нужно вкалывать, чтобы магазин оставался открытым. | with a person σκίζομαι is slang "go all out" (σκιζόμαστε για την ομάδα), outside the list's "tear" |
+| 17 | 2000023631 | generated | τρώω · Subjunctive: continuous form (να) · passive · εγώ | Δεν μου αρέσει **να τρώγομαι** με τους γείτονες. | I don't like squabbling with the neighbours. | Я не люблю ругаться с соседями. | passive τρώγομαι in the eat sense has no use for εγώ |
+| 18 | 2000023632 | generated | τρώω · Subjunctive: continuous form (να) · passive · εσύ | Γιατί πρέπει **να τρώγεσαι** συνέχεια με τη μαμά σου; | Why do you have to keep squabbling with your mum? | Зачем тебе всё время ссориться с мамой? | passive τρώγομαι in the eat sense has no use for εσύ |
+| 19 | 2000023636 | generated | φέρνω · Present · passive · εσύ | Μου **φέρνεσαι** σαν να είμαι μικρό παιδί! | You treat me as if I were a little child! | Ты обращаешься со мной как с маленьким ребёнком! | φέρνεσαι means only 'you behave' (colloquial for φέρεσαι), not the list sense 'bring' |
+| 20 | 2000023655 | generated | χαρίζω · Subjunctive: continuous form (να) · passive · εσείς | Δεν πρέπει **να χαρίζεστε** στον Νίκο επειδή είναι μικρός. | You shouldn't go easy on Nikos because he's little. | Вам не стоит делать Никосу поблажки из-за того, что он маленький. | χαρίζομαι with a person means "go easy on someone", another sense; no use in the list sense |
 
-### Rewritten (10)
+## The sample as the reviewer read it (#388)
 
-| # | id | Source | Cell | Greek | English | Russian | Skip it replaces |
-|---|---|---|---|---|---|---|---|
-| 21 | 2000022021 | generated | απομονώνω · Future: continuous form · εσείς | Στο εργαστήριο **θα απομονώνετε** κάθε δείγμα σε ξεχωριστό κουτί. | In the lab you'll be isolating each sample in a separate box. | В лаборатории вы будете изолировать каждый образец в отдельной коробке. | continuous future of this learned verb only in a stilted frame (B7) |
-| 22 | 2000022292 | generated | ελευθερώνω · Future: continuous form · εμείς | Μετά από κάθε μάθημα **θα ελευθερώνουμε** αμέσως την αίθουσα. | After every lesson we'll be vacating the classroom straight away. | После каждого урока мы будем сразу освобождать класс. | continuous future of setting free in this person only in a stilted frame (B7) |
-| 23 | 2000022309 | generated | ελευθερώνω · Subjunctive: continuous form (να) · passive · αυτός | Το δωμάτιο πρέπει **να ελευθερώνεται** ως τις έντεκα. | The room must be vacated by eleven. | Номер нужно освобождать до одиннадцати. | ελευθερώνομαι in the continuous only in a stilted frame; a freed seat or animal reads better with the simple or the active |
-| 24 | 2000022642 | generated | ξημερώνω · Future: continuous form · passive · εγώ | Τον Δεκέμβριο, με τις γιορτές, **θα ξημερώνομαι** στη δουλειά. | In December, with the holidays, I'll be at work till dawn. | В декабре из-за праздников я буду засиживаться на работе до рассвета. | ξημερώνομαι 'stay up till dawn' has no natural continuous future; stilted |
-| 25 | 2000022934 | generated | σκίζω · Future: continuous form · εσείς | Στο θέατρο **θα σκίζετε** τα εισιτήρια στην είσοδο. | At the theatre you'll be tearing the tickets at the entrance. | В театре вы будете надрывать билеты на входе. | tearing again and again in the future has no natural frame; stilted (B7) |
-| 26 | 2000022951 | generated | σκεπάζω · Subjunctive: continuous form (να) · εσείς | Κάθε βράδυ στην κατασκήνωση **να σκεπάζετε** τη φωτιά με χώμα. | Every evening at camp, cover the fire with earth. | Каждый вечер в лагере засыпайте костёр землёй. | να σκεπάζετε for εσείς: no natural frame that differs from 2sg |
-| 27 | 2000022960 | generated | σκουπίζω · Future: continuous form · εσείς | Στο καινούργιο σπίτι **θα σκουπίζετε** εσείς τη σκάλα κάθε Σάββατο. | In the new house you'll be the ones sweeping the stairs every Saturday. | В новом доме лестницу каждую субботу будете подметать вы. | would repeat the chore-rota frame of the 1sg, 2sg and 3pl rows |
-| 28 | 2000023144 | generated | τοποθετώ · Future: continuous form · passive · εμείς | Στη χορωδία **θα τοποθετούμαστε** κατά ύψος. | In the choir we'll be placed by height. | В хоре нас будут расставлять по росту. | passive εμείς of τοποθετώ in the continuous future: no natural frame |
-| 29 | 2000023154 | generated | τρίβω · Future: continuous form · εμείς | Όλο το Σάββατο **θα τρίβουμε** τις πόρτες πριν τις βάψουμε. | We'll be sanding the doors all Saturday before we paint them. | Всю субботу мы будем шкурить двери, прежде чем их покрасить. | no natural continuous future of "rub" with εμείς; would be stilted |
-| 30 | 2000023326 | generated | ψυχραίνω · Future: continuous form · passive · εσείς | Αν δεν μιλάτε, **θα ψυχραίνεστε** όλο και περισσότερο. | If you don't talk, you'll keep growing further apart. | Если не будете разговаривать, вы будете всё больше отдаляться друг от друга. | ψυχραίνομαι "fall out with" lives in the aorist (ψυχράθηκα); no natural continuous future |
+The reviewer gave the verdict on this sample on 2026-12-11 (0134, History).
+
+`sample.py` drew this sample from `Scripts/data/drill-examples/ell.tsv` against `3e25ae1`. The repository's tool (`drill_examples.py --sample 20 --base`) draws the same 20 rows, but it shows no gloss and no sense. The data cells are code spans, and `**` marks the form of the cell.
+
+**The round.** 894 selected lines: 269 new rows, 419 kept skips, 4 rows that failed a check, 38 rows the second pass skipped, 164 `not-sense` lines. The second pass read 307 rows and skipped 12.4%, against the expected 10% to 30%.
+
+**The bar** (0134, The sample): at least 18 of the 20 rows fine and none wrong. A slang or wrong sense, here or in the verb list, sends all new rows of its verb back to skips. The 10 kept skips do not count against the bar.
+
+**The seed**: `int(sha256, 16)` of `ell.tsv`, sha256 `aaa1c373d0f2fc03ead7f446ce78f0e52b9c505cadd42bae517ddeacf2a108f3`.
+
+### New rows (20 of 269)
+
+| # | id | Cell | Greek | English | Russian | Gloss | Sense | Skip it replaces |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2000023408 | `αγριεύω · Present · passive · εσείς` | `Εσείς **αγριεύεστε** όταν ακούτε βροντές;` | `Do you get frightened when you hear thunder?` | `Вы пугаетесь, когда слышите гром?` | `to roughen, to become wild, to make angry` | `to get frightened` | `passive αγριεύομαι means "get frightened, startled", a sense outside the list's "become wild, make angry"` |
+| 2 | 2000023443 | `ασφαλίζω · Future: continuous form · passive · εσύ` | `Στη νέα σου δουλειά **θα ασφαλίζεσαι** από την εταιρεία;` | `At your new job, will you be insured by the company?` | `На новой работе ты будешь страховаться через компанию?` | `to secure` | `to get insured` | `ασφαλίζομαι means 'get insured', not the list sense 'to secure'` |
+| 3 | 2000023446 | `ασφαλίζω · Present · passive · εγώ` | `Εδώ και χρόνια **ασφαλίζομαι** σε ιδιωτική εταιρεία.` | `I have been insured with a private company for years.` | `Уже много лет я страхуюсь в частной компании.` | `to secure` | `to get insured` | `the personal passive ασφαλίζομαι means "get insured", a sense outside the list's "to secure"` |
+| 4 | 2000023456 | `αφαιρώ · Future: continuous form · passive · εγώ` | `Αν δεν κοιμηθώ απόψε, αύριο **θα αφαιρούμαι** συνέχεια.` | `If I don't sleep tonight, tomorrow I'll keep getting distracted.` | `Если я не посплю этой ночью, завтра я буду постоянно отвлекаться.` | `to subtract` | `to get distracted` | `αφαιρούμαι for a person means "be absent-minded", not "subtract"` |
+| 5 | 2000023462 | `αφαιρώ · Subjunctive: continuous form (να) · passive · εμείς` | `Είναι φυσικό **να αφαιρούμαστε** όταν το μάθημα είναι βαρετό.` | `It's natural for us to get distracted when the lesson is boring.` | `Для нас естественно отвлекаться, когда урок скучный.` | `to subtract` | `to get distracted` | `αφαιρούμαι for a person means "be absent-minded", not "subtract"` |
+| 6 | 2000023481 | `γυρίζω · Subjunctive: continuous form (να) · passive · αυτός` | `Η ταινία άρχισε **να γυρίζεται** στην Κρήτη τον Μάιο.` | `The film started being shot in Crete in May.` | `Фильм начал сниматься на Крите в мае.` | `to come back` | `to be filmed` | `γυρίζομαι has no use in the list sense 'come back' (the active γυρίζω is intransitive there); γυρίζεται means 'is filmed' or 'is turned'` |
+| 7 | 2000023503 | `δοκιμάζω · Present · passive · εμείς` | `Με τους φίλους μου **δοκιμαζόμαστε** τώρα και στο τραγούδι.` | `My friends and I are now trying our hand at singing too.` | `Мы с друзьями теперь пробуем себя и в пении.` | `to try (in general); to taste (food)` | `to try one's hand at, to test oneself` | `1pl passive δοκιμαζόμαστε "we are put to the test" is formal only, no everyday use; present/imperfect homograph` |
+| 8 | 2000023505 | `δοκιμάζω · Present · passive · εσείς` | `Κυρία Ελένη, σε τι άλλο **δοκιμάζεστε** εκτός από τη μουσική;` | `Mrs Eleni, what else do you try your hand at besides music?` | `Госпожа Элени, в чём ещё вы пробуете себя, кроме музыки?` | `to try (in general); to taste (food)` | `to try one's hand at, to test oneself` | `δοκιμάζεστε "you are tested" is bookish; "try on, taste" is the active δοκιμάζετε, and the form is also an imperative and an imperfect` |
+| 9 | 2000023507 | `δοκιμάζω · Subjunctive: continuous form (να) · passive · εμείς` | `Με την αδερφή μου προσπαθούμε **να δοκιμαζόμαστε** σε μεγάλους αγώνες.` | `My sister and I try to test ourselves in big competitions.` | `Мы с сестрой стараемся испытывать себя на больших соревнованиях.` | `to try (in general); to taste (food)` | `to try one's hand at, to test oneself` | `δοκιμάζομαι with a person subject (be tested, suffer) is literary; no everyday sentence` |
+| 10 | 2000023508 | `δοκιμάζω · Subjunctive: continuous form (να) · passive · εγώ` | `Μου αρέσει **να δοκιμάζομαι** σε κάτι διαφορετικό κάθε χρόνο.` | `I like to try my hand at something different every year.` | `Мне нравится каждый год пробовать себя в чём-то другом.` | `to try (in general); to taste (food)` | `to try one's hand at, to test oneself` | `δοκιμάζομαι with a person subject (be tested, suffer) is literary; no everyday sentence` |
+| 11 | 2000023523 | `επιστρέφω · Subjunctive: continuous form (να) · passive · αυτός` | `Κάθε ποδήλατο πρέπει **να επιστρέφεται** ως τις οχτώ το βράδυ.` | `Every bike must be returned by eight in the evening.` | `Каждый велосипед нужно возвращать до восьми вечера.` | `to come back` | `to be returned (given back)` | `επιστρέφεται is only "is refunded, given back", not the list's "come back"` |
+| 12 | 2000023534 | `λογαριάζω · Subjunctive: continuous form (να) · passive · αυτοί` | `Ο καθηγητής είπε **να μη λογαριάζονται** τα πρώτα διαγωνίσματα.` | `The teacher said that the first tests should not count.` | `Учитель сказал, чтобы первые контрольные не засчитывались.` | `to calculate` | `to count, to be taken into account` | `passive αυτοί of λογαριάζω after να: only the "count, be valid" sense, not calculate` |
+| 13 | 2000023544 | `μυρίζω · Subjunctive: continuous form (να) · passive · εσύ` | `Στη δουλειά μας πρέπει **να μυρίζεσαι** τα προβλήματα πριν έρθουν.` | `In our job you have to sense problems before they come.` | `В нашей работе ты должен чуять проблемы до того, как они придут.` | `to smell` | `to sense, get wind of` | `μυρίζομαι is "get wind of, suspect" (μυρίστηκα κάτι), outside the list's "smell"; perceiving a smell is μυρίζω (να μυρίζεις)` |
+| 14 | 2000023546 | `ολοκληρώνω · Present · passive · εγώ` | `Με τη μουσική **ολοκληρώνομαι** ως άνθρωπος.` | `Through music I find fulfilment as a person.` | `В музыке я реализуюсь как человек.` | `to complete, to finish` | `to feel fulfilled, fulfil oneself` | `a person as subject of ολοκληρώνομαι exists only as psychology jargon "feel fulfilled", not the list sense "complete, finish"` |
+| 15 | 2000023551 | `πίνω · Present · passive · εσύ` | `Όταν πεινάς, δεν **πίνεσαι** με τίποτα!` | `When you're hungry, you're completely unbearable!` | `Когда ты голодный, ты просто невыносим!` | `to drink` | `to be unbearable (in the negative, colloquial)` | `2sg passive πίνεσαι lives only in slang δεν πίνεσαι "you are unbearable", not the "drink" sense` |
+| 16 | 2000023608 | `σκίζω · Subjunctive: continuous form (να) · passive · εμείς` | `Πρέπει **να σκιζόμαστε** για να κρατήσουμε το μαγαζί ανοιχτό.` | `We have to work flat out to keep the shop open.` | `Нам нужно вкалывать, чтобы магазин оставался открытым.` | `to tear` | `to go all out, to work flat out` | `with a person σκίζομαι is slang "go all out" (σκιζόμαστε για την ομάδα), outside the list's "tear"` |
+| 17 | 2000023631 | `τρώω · Subjunctive: continuous form (να) · passive · εγώ` | `Δεν μου αρέσει **να τρώγομαι** με τους γείτονες.` | `I don't like squabbling with the neighbours.` | `Я не люблю ругаться с соседями.` | `to eat` | `to bicker, to squabble` | `passive τρώγομαι in the eat sense has no use for εγώ` |
+| 18 | 2000023632 | `τρώω · Subjunctive: continuous form (να) · passive · εσύ` | `Γιατί πρέπει **να τρώγεσαι** συνέχεια με τη μαμά σου;` | `Why do you have to keep squabbling with your mum?` | `Зачем тебе всё время ссориться с мамой?` | `to eat` | `to bicker, to squabble` | `passive τρώγομαι in the eat sense has no use for εσύ` |
+| 19 | 2000023636 | `φέρνω · Present · passive · εσύ` | `Μου **φέρνεσαι** σαν να είμαι μικρό παιδί!` | `You treat me as if I were a little child!` | `Ты обращаешься со мной как с маленьким ребёнком!` | `to bring` | `to behave, to treat (someone)` | `φέρνεσαι means only 'you behave' (colloquial for φέρεσαι), not the list sense 'bring'` |
+| 20 | 2000023655 | `χαρίζω · Subjunctive: continuous form (να) · passive · εσείς` | `Δεν πρέπει **να χαρίζεστε** στον Νίκο επειδή είναι μικρός.` | `You shouldn't go easy on Nikos because he's little.` | `Вам не стоит делать Никосу поблажки из-за того, что он маленький.` | `to donate, to gift` | `to go easy on someone` | `χαρίζομαι with a person means "go easy on someone", another sense; no use in the list sense` |
+
+### Kept skips (10 of 419)
+
+`random.Random(int(sha256, 16)).sample(cells, 10)` drew them from the kept skips' cells in order, with the sha256 above. They are in cell order.
+
+| # | Cell | Gloss | Old reason | New reason |
+|---|---|---|---|---|
+| 1 | `γυρίζω · Future: continuous form · passive · εσύ` | `to come back` | `γυρίζομαι has no use in the list sense 'come back' (the active γυρίζω is intransitive there); γυρίζεται means 'is filmed' or 'is turned'` | `no personal passive: 'come back' is the active (θα γυρίζεις), and γυρίζεται 'is filmed' takes a film or a scene, never a person` |
+| 2 | `γυρίζω · Present · passive · εσείς` | `to come back` | `γυρίζεστε has no use in the sense "come back"` | `no personal passive: 'come back' is the active (γυρίζετε), and γυρίζεται 'is filmed' takes a film or a scene, never a person` |
+| 3 | `εννοώ · Present · passive · εσύ` | `to mean` | `no real use: a person is not "meant"; the passive lives only in εννοείται "it goes without saying"` | `no personal passive in any sense: Greek says the active (εσένα εννοεί), and the passive lives only in the impersonal εννοείται (it goes without saying)` |
+| 4 | `επιστρέφω · Future: continuous form · passive · εμείς` | `to come back` | `the passive exists only in the "give back, refund" sense, not the list's "come back"; no person subject` | `no person subject in either sense: for come back Greek says the active θα επιστρέφουμε, and for a refund the money is the subject (θα μας επιστρέφονται τα χρήματα)` |
+| 5 | `επιστρέφω · Future: continuous form · passive · εγώ` | `to come back` | `the passive exists only in the "give back, refund" sense, not the list's "come back"; no person subject` | `no person subject in either sense: for come back Greek says the active θα επιστρέφω, and for a refund the money is the subject (θα μου επιστρέφονται τα χρήματα)` |
+| 6 | `παραδίδω · Future: continuous form · passive · εσείς` | `to deliver` | `παραδίδεστε of people means "surrender", another sense; no "deliver" use` | `παραδίδομαι 'give in, give up' is one act: Greek says θα παραδοθείτε (simple); a lasting attitude takes the present or να (δεν παραδίδεστε εύκολα)` |
+| 7 | `συνηθίζω · Future: continuous form · passive · εμείς` | `to get used to, to get accustomed to` | `no personal passive; only impersonal συνηθίζεται "it is customary"` | `no personal passive in either sense: Greek says the active (θα συνηθίσουμε); the passive lives only in the impersonal συνηθίζεται "it is customary" and όλα συνηθίζονται "one gets used to everything"` |
+| 8 | `τσιμπάω · Subjunctive: continuous form (να) · passive · εγώ` | `to pinch` | `τσιμπιέμαι is slang; no passive of "pinch" in use` | `being pinched is said with the active (να με τσιμπάνε), the reciprocal "pinch each other" needs a plural (να τσιμπιούνται), and τσιμπιέμαι is slang "get a crush"` |
+| 9 | `φοράω · Future: continuous form · passive · εγώ` | `to wear` | `φοριέμαι ("be in fashion") has no personal use` | `φοριέμαι has no personal use: "is worn, is in fashion" is said only of clothes (φοριέται, φοριούνται); of a person in fashion Greek says θα είμαι μέσα στη μόδα` |
+| 10 | `φωτίζω · Subjunctive: continuous form (να) · passive · εσείς` | `to light, to illuminate, to light up` | `φωτίζομαι with a person means "be enlightened"; no neutral use for εσείς` | `φωτίζομαι with a person means 'be enlightened' (religious or learned), not an everyday sense; light on people is said with the active (να σας φωτίζει ο ήλιος)` |
+
+### Verbs of the new rows (48)
+
+The reviewer reads every line. A verb with two senses lists both.
+
+| Lemma | Gloss | Chosen sense | New rows |
+|---|---|---|---|
+| `αγοράζω` | `to buy` | `to be bought off, won over` | 1 |
+| `αγριεύω` | `to roughen, to become wild, to make angry` | `to get frightened` | 18 |
+| `ανταποκρίνομαι` | `to respond` | `to correspond to, match` | 1 |
+| `αντιμετωπίζω` | `to confront, to face, to encounter, to cope with` | `to be treated (as)` | 11 |
+| `ασκώ` | `to use` | `to exercise, train` | 10 |
+| `ασφαλίζω` | `to secure` | `to get insured` | 15 |
+| `αφήνω` | `to leave, to let` | `to put oneself in someone's hands` | 1 |
+| `αφαιρώ` | `to subtract` | `to get distracted` | 10 |
+| `γίνομαι` | `to become` | `to take place` | 1 |
+| `γελάω` | `to laugh` | `to be mistaken; to fool oneself; to be fooled` | 9 |
+| `γυρίζω` | `to come back` | `to be filmed` | 6 |
+| `δίνω` | `to give` | `to devote oneself` | 1 |
+| `διαλύω` | `to dissolve` | `to fall apart (of a person); to break up (of a group)` | 8 |
+| `διατηρούμαι` | `to be maintained, to be preserved` | `to keep well (of a person)` | 9 |
+| `διαφημίζω` | `to advertise` | `to advertise (one's business)` | 2 |
+| `δοκιμάζω` | `to try (in general); to taste (food)` | `to try one's hand at, to test oneself` | 9 |
+| `δουλεύω` | `to work` | `to be worked (of a material)` | 1 |
+| `εκδηλώνομαι` | `to be expressed` | `to show one's feelings (to someone)` | 4 |
+| `ενεργώ` | `to act, to do` | `to be carried out` | 4 |
+| `επιστρέφω` | `to come back` | `to be returned (given back); to be refunded` | 4 |
+| `καταστρέφομαι` | `to be destroyed` | `to ruin oneself (health); to be ruined (financially)` | 4 |
+| `κολλάω` | `to stick` | `to be caught, to be passed on (an illness)` | 2 |
+| `λογαριάζω` | `to calculate` | `to count, to be taken into account` | 6 |
+| `μετράω` | `to count` | `to be counted (on one's fingers: to be very few)` | 2 |
+| `μυρίζω` | `to smell` | `to sense, get wind of` | 7 |
+| `ολοκληρώνω` | `to complete, to finish` | `to feel fulfilled, fulfil oneself` | 6 |
+| `πίνω` | `to drink` | `to be unbearable (in the negative, colloquial)` | 1 |
+| `παίρνω` | `to take` | `to get down, lose heart (with από κάτω)` | 10 |
+| `παραδίδω` | `to deliver` | `to give in, give up` | 7 |
+| `πετιέμαι` | `to pop out` | `to jump up (from sleep)` | 1 |
+| `πιάνω` | `to touch` | `to hold on (to)` | 2 |
+| `πουλάω` | `to sell` | `to sell oneself, to be for sale (of a person)` | 1 |
+| `προβάλλω` | `to play, to show` | `to promote oneself, to be promoted` | 2 |
+| `προβλέπω` | `to foresee, to expect` | `to be provided for (by rules)` | 4 |
+| `προσέχω` | `to pay attention to` | `to take care of oneself; to take care of oneself, to watch one's diet` | 8 |
+| `ρίχνω` | `to throw` | `to throw oneself, to jump (into the water); to throw oneself, to flop (onto a sofa); to throw oneself into (work)` | 13 |
+| `σκίζω` | `to tear` | `to go all out, to work flat out; to go all out, to bend over backwards; to go all out, to give one's all` | 12 |
+| `στολίζω` | `to decorate` | `to dress up` | 1 |
+| `στρώνω` | `to lay, to set, to make` | `to sprawl, to make oneself comfortable; to settle down to (study, work); to settle down (at the table)` | 8 |
+| `τονίζω` | `to put accent on` | `to be emphasised` | 2 |
+| `τοποθετώ` | `to place, to locate` | `to take a stand (on an issue)` | 1 |
+| `τρώω` | `to eat` | `to bicker, to squabble` | 9 |
+| `φέρνω` | `to bring` | `to behave, to treat (someone)` | 4 |
+| `φτιάχνω` | `to make` | `to do oneself up, get ready to go out` | 6 |
+| `φυτεύω` | `to plant` | `to plant oneself somewhere and stay put` | 3 |
+| `χαλάω` | `to break, to break down` | `to get upset` | 1 |
+| `χαρίζω` | `to donate, to gift` | `to go easy on someone` | 10 |
+| `ψάχνω` | `to search, to look for` | `to look around (for something), explore one's options` | 11 |

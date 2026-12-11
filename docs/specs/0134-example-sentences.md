@@ -1,6 +1,6 @@
 # Example sentences
 
-> Status: Implemented (approved by kyukhin on 2026-11-04); the drill examples (#364, #365) approved by kyukhin on 2026-11-22; the B1 drill examples (#371) approved by kyukhin on 2026-11-25, its size budget set after the pilot; the asked form (#389) approved by kyukhin on 2026-11-29; the simple and continuous cells spelt alike (#390, with #389's data task) approved by kyukhin on 2026-11-29; the corpus sentences (#385) approved by kyukhin on 2026-11-28, and their review round (the replacement rule, a passive's own sense, a second sample) approved by kyukhin on 2026-11-30, and the Definition examples in the learned language (#417) approved by kyukhin on 2026-12-06, and the passive skips read again and the table-order cells (#388) approved by kyukhin on 2026-12-09, with the reviewer's edits · Epic: #134 · Tickets: #177, #178, #339, #364, #365, #362, #378, #371, #389, #390, #385, #395, #417, #388 · Updated: 2026-12-09
+> Status: Implemented (approved by kyukhin on 2026-11-04); the drill examples (#364, #365) approved by kyukhin on 2026-11-22; the B1 drill examples (#371) approved by kyukhin on 2026-11-25, its size budget set after the pilot; the asked form (#389) approved by kyukhin on 2026-11-29; the simple and continuous cells spelt alike (#390, with #389's data task) approved by kyukhin on 2026-11-29; the corpus sentences (#385) approved by kyukhin on 2026-11-28, and their review round (the replacement rule, a passive's own sense, a second sample) approved by kyukhin on 2026-11-30, and the Definition examples in the learned language (#417) approved by kyukhin on 2026-12-06, and the passive skips read again and the table-order cells (#388) approved by kyukhin on 2026-12-09, with the reviewer's edits · Epic: #134 · Tickets: #177, #178, #339, #364, #365, #362, #378, #371, #389, #390, #385, #395, #417, #388 · Updated: 2026-12-11
 
 Read [0000-overview.md](0000-overview.md), [0129-dictionary-file.md](0129-dictionary-file.md) and [0136-word-forms.md](0136-word-forms.md) first, then the approved specs this epic builds on, still in open PRs: 0237 (downloads: the English bundle and the language packs), 0130 (word lists: `WordKey`) and 0131 (learning). Numbers marked "measured" come from a prototype of the pipeline, run on 2026-11-04 against the Tatoeba export of 2026-10-31 (pinned below) and the dictionary file of master `e9997dd` (151,674,880 bytes, sha256 `24a1494d…`), Python 3.14.0, SQLite 3.51.2.
 
@@ -210,7 +210,7 @@ After #371, 21,816 of the 25,426 cells of the B1/B1 scope that have a sentence s
 - **The translation shows the sense that the Greek has.** The drill's prompt still shows the list gloss (0132).
 - **No slang ships.** A cell whose passive is slang, or has no real use, stays without a sentence. Its skip line says what Greek says instead.
 - **Which lines.** The re-read takes the skip lines whose reason rests on the list gloss. That is about 650 to 900 of the 5,042 lines (Design, "Passive skips read again"). The issue's "about 490" came from a simpler search, which finds 495 lines today.
-- **Expected result.** About 200 to 350 more cells of the B1/B1 scope show a sentence. The app does not change.
+- **Expected result.** About 200 to 350 more cells of the B1/B1 scope show a sentence. The app does not change. As built, 237 cells of 42 verbs show a sentence (History, 2026-12-11).
 - **The table order** (0136, "The everyday form first (#388)"). In the cells of the issue's table and in three more cells, the table and the drill show the everyday form first: άκου before άκουγε. In 21 of these cells, the sentence changes one word, so it shows that form (Open question 37).
 - **Two glosses** (0130, "Two more verb glosses (#388)"). παρακαλώ reads `to ask, to beg; please`, and σχεδιάζω reads `to plan; to draw, to design`.
 
@@ -1433,7 +1433,7 @@ That leaves 3,482 candidate lines of 368 verbs. The issue's search finds 377 of 
 2. The selection takes a line when the classifier returns `sense`, or when the wider search finds it.
 3. The check of the selection:
    - False positives: the writer returns `not-sense` for a selected line that does not rest on the gloss. That line does not change. History counts them.
-   - False negatives: a reviewer reads 50 unselected candidate lines, drawn with a fixed seed (Claude's read in a separate session). When a line cites a sense, its wording goes into the classifier's brief. The classifier then reads all unselected lines again. Zero findings in the 50 lines bound the miss rate only to about 6%. So the check does not prove that the selection finds every line.
+   - False negatives: a reviewer reads 50 unselected candidate lines, drawn with a fixed seed (Claude's read in a separate session). When a line cites a sense, its wording goes into the classifier's brief. The classifier then reads all unselected lines again. Zero findings in the 50 lines bound the miss rate only to about 6%. So the check does not prove that the selection finds every line. As built, the 50 lines held 3 misses, and a precision pass read the second read's lines (History, 2026-12-10).
    - The round's working files list each line that only the classifier or only the search selects.
 
 **The estimate.** These figures come from Claude's read of samples in this spec's session. They are not a measure.
@@ -1444,7 +1444,7 @@ That leaves 3,482 candidate lines of 368 verbs. The issue's search finds 377 of 
 - In the 30 lines of the issue's search, about 12 name a sense in real everyday use. The others are slang, content or no use. So about 250 to 350 cells can get a row before the checks, and about 200 to 350 after them.
 
 **The re-read** (#385's re-read, batches s1 to s6, with the passive rule):
-- Batches of about 300 selected cells, whole verbs in each batch, so the new rows of one verb use one sense. About 3 batches.
+- Batches of about 300 selected cells, whole verbs in each batch, so the new rows of one verb use one sense. About 3 batches. As built, 11 batches of 76 to 100 cells (History, 2026-12-10).
 - Each batch also gives the writer the verb's passive rows that ship.
 - The old rule "one verb, one sense" (`GENERATE.md`) changes. After #388 a verb can have two passive senses. A thing is the subject in the list's sense (old rows), and a person in its own sense (new rows).
 - In each batch a writer, then a checker. Each works in a fresh model context. A checker never wrote the rows that it reads.
@@ -1508,7 +1508,7 @@ It returns `n`, `id`, `cell`, `verdict` and `reason`, as #395's `check-<b>.tsv`.
 
 **What changes in the data.**
 - `ell.tsv`: each row that passes every check gets an id after the highest (`--add`). Its `source` is `generated`, its `page` is empty, its `model` is the writer's id and date, its `check` is `ok`, its `checked_by` is the last checker's id and date, and `--add` gives its `texts_sha256`.
-- `ell-skipped.tsv`: the line of each cell with a new row goes. Each selected line that stays gets the writer's reason, or keeps its old one. It gets the `checked_by` of the checker that read it, with the date. A `not-sense` line does not change.
+- `ell-skipped.tsv`: the line of each cell with a new row goes. Each selected line that stays gets the writer's reason, or keeps its old one. As built, a line whose row failed a check gets the checker's reason (History, 2026-12-11). It gets the `checked_by` of the checker that read it, with the date. A `not-sense` line does not change.
 - `ell-readings.tsv`: the verdicts of the new pairs (`--pairs`) and the aspect lines of twin cells.
 - The build, its gates and the tools do not change.
 
@@ -1578,6 +1578,7 @@ Choice 2 can also give a cell another sentence that the build found. The pair ga
 - About 200 to 350 new rows add about 0.1 to 0.15 MB installed and about 0.02 MB to download.
 - The drill rows go from 9.33 MB to about 9.45 MB, within the 11 MB budget.
 - `ell.tsv` grows by about 0.1 MB.
+- As built (2026-12-11): 237 rows add 90,112 bytes installed, and the download changes by −4 bytes (0237). The drill rows take 9.43 MB.
 
 **The pack** (0237, "Release"):
 - Each PR cuts `ell` once. Only `ell` and its catalog row change. The format stays 4.
@@ -2092,3 +2093,26 @@ The passive skips read again (#388, approved by kyukhin on 2026-12-09, with the 
   - The check of missed lines: zero findings in 50 lines bound the miss rate only to about 6%. The selection does not claim to find every line.
   - kyukhin resolved Open questions 36 to 40.
 - 2026-12-09 (#388, PR A, as built): the 21 rows of "The table-order cells" have the reviewer's texts, taken word for word from the answer by a script, which also checked that each text changes one word. Their translations and `model` do not change, and `--add` is not used: the rows keep their ids. The 4 αναζητάω skip lines have the reviewer's reason, with θα or να and αναζητείται or αναζητούνται. The first rebuild failed the pair gate on one pair: κλέβω's aorist passive αυτός with Tatoeba 12057991 «Τ' αμάξι μας κλάπηκε.», which Choice 2 puts before 7798618 «Το κινητό του κλέφτηκε.» now that κλάπηκε is the first form. The Tatoeba check (`claude-opus-5-5` in a fresh context) gave it `ok`. That is one deviation: the spec said both of κλέβω's Tatoeba cells keep their sentences. `ell-readings.tsv` 5,630 → 5,631 lines. The 'no' verdict on περιμένω's continuous να αυτοί with 2000000166 is stale now, as it was given on the old text, and it is never used: stale verdicts 2 → 3. The drill's data date (`libredict-drill-ell`'s version) becomes 2026-12-09. As built: 27,241 cell rows, the B1/B1 scope 31,769 cells (with a sentence 26,833, skipped 4,936, open 0), drill rows 9.33 MB installed, every gate passes, `--pairs` lists 0. Against `ell-e1bbbc5e07b3`, 22 cells change their sentence (21 texts and κλέβω's αυτός). The pack is `ell-9d7a57b084ef` (0237).
+- 2026-12-10 (#388 PR B, the selection, as built): the wider search found 12 lines that say Greek uses the active with the same meaning (κερνάω). The classifier called them `other`, so the selection leaves them out, and no writer reads them for `not-sense`.
+- 2026-12-10 (#388 PR B, the selection, as built): the reviewer's 50 lines held 3 that cite a sense. So the classifier read the 2,688 unselected lines again with their wordings. It called 662 lines `sense`, and a precision pass in a fresh context kept 100 of them. These 100 lines joined the selection, which now holds 894 lines.
+- 2026-12-10 (#388 PR B, the re-read, as built): 894 lines of 136 verbs in 11 batches. Each batch holds 76 to 100 cells and whole verbs. Smaller batches than Design's 300 keep a batch in one model context. Batch 11 holds the 100 lines of the second read. Its rows file also holds the rows that earlier writers wrote for 9 of its verbs, so each verb keeps one sense.
+  - The writers wrote 291 rows, kept 439 skips and returned 164 lines as `not-sense`. Of the 164, 69 come from the classifier alone and 61 from the second read. 23 come from both the search and the classifier, and 11 from the search alone. These are the selection's false positives, and their lines do not change.
+  - The checkers gave the rows 277 `ok`, 10 `fix` and 4 `reject`, and the kept skips 418 `ok` and 21 `write`. In the fix round the 10 fixed rows, 20 new rows and 1 kept skip were all `ok`.
+  - The second pass read 307 rows: 269 `keep` and 38 `skip` (12.4%, within 10% to 30%).
+  - After the review of 2026-12-11, `ell.tsv` gains 237 rows of 42 verbs, with ids from 2000023399 to 2000023667. `ell-skipped.tsv` goes from 5,042 to 4,805 lines. 419 kept skips get the writer's reason, and 38 lines get the second pass's reason. 32 lines get the reviewer's reason, and 4 get the checker's reason for the reject of their row. Each line gets the `checked_by` of its last checker or of the reviewer. No new row is in a twin cell, so `ell-readings.tsv` gains no aspect line.
+  - The data step ran after PR A's merge, on master `3e25ae1` and its tables. The ids and the outcomes are the same as in a dry run before the merge.
+  - As built after the review: 27,478 cell rows. The B1/B1 scope has 31,769 cells: 27,070 with a sentence, 4,699 skipped, 0 open. The drill rows take 9.43 MB installed. Every gate passes, with 0 unchecked pairs and 0 unread twin pairs. `--pairs` lists 0 pairs, and both `--self-check`s pass. The stale verdicts stay at 3, as after PR A.
+  - The sample has the sha256 of `ell.tsv` as its seed: `aaa1c373d0f2…`. The reviewer read it on 2026-12-11. The pack is `ell-bf75411c6306` (0237).
+- 2026-12-10 (#388 PR B, the models, as built): the two classifier reads ran on `claude-sonnet-5-5`. The 50-line review, the precision pass, the writers, the checkers, the fix round and the second pass ran on `claude-opus-5-5`. Only the writers' and checkers' model ids go into `model` and `checked_by`.
+- 2026-12-11 (#388 PR B, the sample, as read): the reviewer's answer is Claude's read in a separate session, accepted by kyukhin. As drawn, the sample fails the bar with 17 rows fine, 2 weak and 1 wrong. The reviewer read all 269 new rows and the list of 48 verbs, so no second sample follows. kyukhin gives the final ok.
+  - 32 rows go back to skips with the reviewer's reasons, word for word. Whole verbs: παίρνω 10, φτιάχνω 6, ενεργώ 4, φυτεύω 3 and πίνω 1. Single rows: δοκιμάζω 5, προσέχω 2 and πετιέμαι 1.
+  - Each of these lines has its cell's θα or να and its cell's form, as the αναζητάω skips have. An alternative with the same subject takes the cell's tense and person from the forms tables. The `checked_by` is "Claude's read in a separate session, accepted by kyukhin 2026-12-11", as for #395's second sample.
+  - Row 2000023621 (τονίζω) gets the reviewer's text «Στα μαθήματα κολύμβησης θα τονίζονται πάντα οι κανόνες ασφάλειας.». Its translations stay, and the form, pair and aspect gates pass on it.
+  - The result is 237 new rows of 42 verbs. δοκιμάζω keeps 4 rows (an athlete or an artist about their work), and προσέχω keeps 6 (health).
+  - Slang passed under another label. For πίνω, φυτεύω and φτιάχνω the old reason said slang, but the writer called the sense colloquial, and both checks passed it. The rule for later rounds: "If the old reason calls the sense slang, keep the skip."
+  - The rule "one sense per verb" was not kept. ρίχνω and στρώνω have three senses, and διαλύω and καταστρέφομαι have two. The reviewer accepts them, because the senses are close and each translation shows its sense.
+  - The reviewer never met the personal passive παίρνομαι από κάτω. An idiom ships only when the reviewer knows it. ψάχνομαι and χαλιέμαι stay as adult colloquial speech, the closest to the line of Open question 40.
+  - The reviewer did not check the Russian outside the 20 sample rows or the forms and gates. The reviewer also did not read the 164 `not-sense` lines or the 409 kept skips outside the sample.
+  - `Scripts/reports/drill-examples-sample.md` keeps the 20 rows as drawn. It also holds what the reviewer read (CodeRabbit on #434). That is each row's gloss and sense, the 10 kept skips with the seed, and the list of verbs.
+  - λύνω's 4 present passive lines rested on the gloss only. They get the first checker's reason for the reject of their row, word for word, and keep its `checked_by` (CodeRabbit on #434). The reason rests on rule 5, and it names no Greek for what Greek says instead.
+  - As built: 27,478 cell rows and 9.43 MB of drill rows. Every gate passes, with 0 unchecked pairs and 0 unread twin pairs. The pack is `ell-bf75411c6306` (0237).
