@@ -388,14 +388,29 @@ enum SoundTheme: String, CaseIterable, Sendable {
     /// kyukhin's recordings of Mellstroy, used with his permission (#340).
     func clips(_ sound: FeedbackSound) -> [String] {
         guard self == .mellstroy else { return [] }
-        let names: [String] = switch sound {
-        case .right, .pairRight: ["right-1", "right-2", "right-3"]
-        case .wrong, .pairWrong: ["wrong-1", "wrong-2", "wrong-4", "wrong-5", "wrong-6-long", "wrong-7"]
+        let names: [String] = switch clipSet(sound) {
+        case .right: ["right-1", "right-2", "right-3"]
+        case .wrong: ["wrong-1", "wrong-2", "wrong-4", "wrong-5", "wrong-6-long", "wrong-7"]
         case .lessonStarted: ["lesson-started-1", "lesson-started-2"]
         case .lessonComplete: ["lesson-completed-1", "lesson-completed-2"]
         case .goalReached: ["goal-reached-1"]
+        case .pairRight, .pairWrong: []
         }
         return names.map { "Mellstroy/" + $0 }
+    }
+
+    /// The sound whose clips `sound` plays (#361): Mellstroy's `pairRight`
+    /// gives `right` and `pairWrong` gives `wrong`; every other sound, and
+    /// every other theme, gives itself. `TonePlayer` keeps the clip played
+    /// last per set of clips, so a shared clip never plays twice in a row.
+    /// Pure.
+    func clipSet(_ sound: FeedbackSound) -> FeedbackSound {
+        guard self == .mellstroy else { return sound }
+        switch sound {
+        case .pairRight: return .right
+        case .pairWrong: return .wrong
+        default: return sound
+        }
     }
 
     /// How many variants of `sound` the theme picks from: its clips, or the
@@ -528,8 +543,9 @@ final class FeedbackPlayer {
 /// or, for Mellstroy, its recorded clips (#340), one variant at random,
 /// never the same twice in a row. A new sound stops the one still playing,
 /// and `stop()` stops it when a run closes. The audio session is
-/// `.ambient`, set once: the silent switch mutes them and the user's music
-/// keeps playing. The players work on `queue`, never the main thread:
+/// `.ambient`, set once it succeeds: the silent switch mutes them and the
+/// user's music keeps playing. After a failure a sound plays nothing, its
+/// `whenDone` comes at once, and the next sound tries again (#361). The players work on `queue`, never the main thread:
 /// acquiring the audio output blocks until it runs, 15 s at a time when a
 /// simulator's audio stalls, and the run must not freeze meanwhile.
 @MainActor
@@ -540,7 +556,8 @@ final class TonePlayer: FeedbackSink {
     private let makePlayer: @Sendable (FeedbackSound, SoundTheme, Int) -> AVAudioPlayer?
     /// Each theme's players, by sound and variant. Used on `queue` only.
     nonisolated(unsafe) private var players: [SoundTheme: [FeedbackSound: [Int: AVAudioPlayer]]] = [:]
-    /// The variant each theme's sound played last. Used on `queue` only.
+    /// The variant each theme's set of clips played last (`SoundTheme.clipSet`).
+    /// Used on `queue` only.
     nonisolated(unsafe) private var lastVariant: [SoundTheme: [FeedbackSound: Int]] = [:]
     /// The player of the last sound, which may still play. Used on `queue` only.
     nonisolated(unsafe) private var current: AVAudioPlayer?
@@ -550,13 +567,17 @@ final class TonePlayer: FeedbackSink {
     /// of its call, so a stop also drops the plays queued before it (as
     /// `SpeechService` drops its words, #331). Read and written from any thread.
     private let stops = OSAllocatedUnfairLock(initialState: 0)
+    /// Set once `setAmbient` succeeded. Used on `queue` only.
     nonisolated(unsafe) private var isSessionSet = false
+    private let setAmbient: @Sendable () throws -> Void
 
     init(queue: DispatchQueue = DispatchQueue(label: "com.kyukhin.DictApp.TonePlayer", qos: .userInitiated),
+         setAmbient: @escaping @Sendable () throws -> Void = { try AVAudioSession.sharedInstance().setCategory(.ambient) },
          makePlayer: @escaping @Sendable (FeedbackSound, SoundTheme, Int) -> AVAudioPlayer? = {
              $1.player($0, variant: $2)
          }) {
         self.queue = queue
+        self.setAmbient = setAmbient
         self.makePlayer = makePlayer
     }
 
@@ -574,10 +595,17 @@ final class TonePlayer: FeedbackSink {
             let count = theme.variants(sound)
             guard count > 0 else { return ClipEnd.call(whenDone) }
             if !isSessionSet {
-                isSessionSet = true
-                try? AVAudioSession.sharedInstance().setCategory(.ambient)
+                do {
+                    try setAmbient()
+                    isSessionSet = true
+                } catch {
+                    // A stop since the call: the request is cancelled and gets no completion.
+                    guard stops.withLock({ $0 }) == asked else { return }
+                    return ClipEnd.call(whenDone)
+                }
             }
-            let variant = SoundTheme.pick(of: count, after: lastVariant[theme]?[sound]) { Int.random(in: 0..<$0) }
+            let set = theme.clipSet(sound)
+            let variant = SoundTheme.pick(of: count, after: lastVariant[theme]?[set]) { Int.random(in: 0..<$0) }
             if players[theme]?[sound]?[variant] == nil {
                 players[theme, default: [:]][sound, default: [:]][variant] = makePlayer(sound, theme, variant)
                 players[theme]?[sound]?[variant]?.prepareToPlay()
@@ -585,7 +613,6 @@ final class TonePlayer: FeedbackSink {
             guard let player = players[theme]?[sound]?[variant] else { return ClipEnd.call(whenDone) }
             // A stop since the call: the run is closed, nothing starts.
             guard stops.withLock({ $0 }) == asked else { return }
-            lastVariant[theme, default: [:]][sound] = variant
             current?.delegate = nil
             current?.stop()
             ending = whenDone.map(ClipEnd.init)
@@ -599,6 +626,8 @@ final class TonePlayer: FeedbackSink {
                 current = nil
                 return ClipEnd.call(whenDone)
             }
+            // The no-repeat history changes only once the clip plays.
+            lastVariant[theme, default: [:]][set] = variant
         }
     }
 

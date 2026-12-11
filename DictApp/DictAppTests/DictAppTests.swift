@@ -11,6 +11,7 @@ import Combine
 import CoreText
 import UIKit
 import OSLog
+import os
 import CryptoKit
 import UserNotifications
 import SwiftUI
@@ -5940,6 +5941,21 @@ extension DictAppTests {
         // or invent a language; it degrades to English.
         let englishOnly = [UILanguage(code: "en", displayKey: "language.en.name", nativeName: "English")]
         XCTAssertEqual(LocalizationManager.resolveInitialLanguage(persistedCode: "el", supported: englishOnly).code, "en")
+    }
+
+    /// #361: the five chart labels Xcode extracts from `StatisticsView` are
+    /// in the catalog as "Don't translate", with no localization: they never
+    /// show, and a key with no localization goes into no `.lproj`.
+    func testChartLabelsAreNotTranslated() throws {
+        let catalog = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("DictApp/Resources/Localizable.xcstrings")
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: catalog)) as? [String: Any])
+        let strings = try XCTUnwrap(json["strings"] as? [String: [String: Any]])
+        for key in ["Accuracy", "Day", "Exercises", "Goal", "Tense"] {
+            let entry = try XCTUnwrap(strings[key], "\(key) is in the catalog")
+            XCTAssertEqual(entry["shouldTranslate"] as? Bool, false, "\(key): Don't translate")
+            XCTAssertNil(entry["localizations"], "\(key): no localization")
+        }
     }
 
     /// Permanent completeness gate for every manifest language: an lproj
@@ -29763,6 +29779,22 @@ final class AnswerCheckerTests: XCTestCase {
         XCTAssertEqual(AnswerChecker.expectedForms("a (b"), ["a (b"], "an unclosed parenthesis is text")
     }
 
+    /// #361: a part in parentheses is optional in the other genders too:
+    /// "(πολύ) καλός", -ή, -ό takes καλή and πολύ καλή.
+    func testOptionalPartInTheOtherForms() {
+        let term = "(πολύ) καλός"
+        let forms = GenderForms.forms(of: term, endings: "-ή, -ό", lang: "ell", tables: [])
+        XCTAssertEqual(forms.first, term, "the term first")
+        for answer in ["καλή", "πολύ καλή"] {
+            let grade = AnswerChecker.grade(answer, expected: term, otherForms: forms, lang: "ell", mode: .strict)
+            XCTAssertEqual(grade, TypedGrade(outcome: .right, mindTheAccent: false, isOtherForm: true), answer)
+        }
+        for answer in ["καλός", "πολύ καλός"] {
+            let grade = AnswerChecker.grade(answer, expected: term, otherForms: forms, lang: "ell", mode: .strict)
+            XCTAssertEqual(grade, TypedGrade(outcome: .right, mindTheAccent: false, isOtherForm: false), answer)
+        }
+    }
+
     /// Arabic: harakat and the tatweel fold away, like Greek accents.
     func testArabicHarakatFold() {
         let vocalised = "كِتَاب", bare = "كتاب"
@@ -29945,6 +29977,8 @@ final class GenderFormsTests: XCTestCase {
             ("ξάφνου", "ell", ["ξάφνου"]), ("χώρια", "ell", ["χώρια"]), ("κοιτάζω", "ell", ["κοιτάζω"]),
             ("εννιά / ένα", "ell", ["εννιά", "ένα"]), ("A.M., am, AM", "eng", ["A.M.", "am", "AM"]),
             ("check-in", "eng", ["check-in"]), ("disk jockey", "eng", ["disk jockey"]),
+            ("check-in counter / check-in desk", "eng", ["check-in counter", "check-in desk"]),
+            ("modal", "eng", ["modal"]),
         ] {
             XCTAssertEqual(GenderForms.variants(endings, lang: lang), variants, endings)
         }
@@ -29964,6 +29998,22 @@ final class GenderFormsTests: XCTestCase {
         let own = AnswerChecker.grade("εννέα", expected: "εννέα", otherForms: forms, lang: "ell", mode: .strict)
         XCTAssertFalse(own.isOtherForm)
         XCTAssertEqual(own.outcome, .right)
+    }
+
+    /// #361: check-in desk and check-in counter are right for check-in; the
+    /// whole merged text is not; "modal" is right for "modal verb" (Open
+    /// question 15).
+    func testVariantIsGradedAsAnotherFormEnglish() {
+        let forms = ["check-in"] + GenderForms.variants("check-in counter / check-in desk", lang: "eng")
+        for answer in ["check-in desk", "check-in counter", "check-in"] {
+            XCTAssertEqual(AnswerChecker.grade(answer, expected: "check-in", otherForms: forms, lang: "eng",
+                                               mode: .strict).outcome, .right, answer)
+        }
+        XCTAssertEqual(AnswerChecker.grade("check-in counter / check-in desk", expected: "check-in", otherForms: forms,
+                                           lang: "eng", mode: .strict).outcome, .wrong)
+        let modal = ["modal verb"] + GenderForms.variants("modal", lang: "eng")
+        XCTAssertEqual(AnswerChecker.grade("modal", expected: "modal verb", otherForms: modal, lang: "eng",
+                                           mode: .strict).outcome, .right)
     }
 
     /// #418: a forms line is no list of spellings. English endings that hold
@@ -30430,6 +30480,82 @@ final class FeedbackPlayerTests: XCTestCase {
         let player = $1.player($0, variant: $2)
         player?.volume = 0
         return player
+    }
+
+    /// #361: a failed `setCategory` plays nothing and calls `whenDone` at
+    /// once; the next play tries again, and after a success none does.
+    func testFailedSessionSkipsTheSoundAndRetries() async {
+        let queue = DispatchQueue(label: "FeedbackPlayerTests.session")
+        let attempts = OSAllocatedUnfairLock(initialState: 0)
+        let tones = TonePlayer(queue: queue, setAmbient: {
+            if attempts.withLock({ $0 += 1; return $0 }) == 1 { throw CocoaError(.fileReadUnknown) }
+        }, makePlayer: Self.mutedPlayer)
+        let first = expectation(description: "whenDone of the failed play")
+        tones.play(.right, theme: .classic) { first.fulfill() }
+        await fulfillment(of: [first], timeout: 5)
+        XCTAssertEqual(tones.loadedSounds(.classic), [], "the failed play made no player")
+        XCTAssertEqual(attempts.withLock { $0 }, 1)
+
+        tones.play(.right, theme: .classic)
+        XCTAssertEqual(tones.loadedSounds(.classic), [.right], "the next play tries again and plays")
+        XCTAssertEqual(attempts.withLock { $0 }, 2)
+        tones.play(.wrong, theme: .classic)
+        XCTAssertEqual(tones.loadedSounds(.classic), [.right, .wrong])
+        XCTAssertEqual(attempts.withLock { $0 }, 2, "the session is set: no third try")
+    }
+
+    /// An `AVAudioPlayer` whose `play()` gives a set answer and logs its variant.
+    private final class ScriptedPlayer: AVAudioPlayer {
+        nonisolated(unsafe) var variant = 0
+        nonisolated(unsafe) var plays: OSAllocatedUnfairLock<[Int]>?
+        nonisolated(unsafe) var succeeds = true
+        override func play() -> Bool {
+            plays?.withLock { $0.append(variant) }
+            return succeeds
+        }
+    }
+
+    /// #361: a `stop()` after the call cancels a request whose setup fails:
+    /// it gets no `whenDone` (the `FeedbackSink` contract).
+    func testStoppedRequestWithFailedSessionGetsNoCompletion() async {
+        let queue = DispatchQueue(label: "FeedbackPlayerTests.stoppedSession")
+        let tones = TonePlayer(queue: queue, setAmbient: { throw CocoaError(.fileReadUnknown) },
+                               makePlayer: Self.mutedPlayer)
+        let gate = DispatchSemaphore(value: 0)
+        queue.async { gate.wait() }
+        let done = expectation(description: "whenDone of the stopped play")
+        done.isInverted = true
+        tones.play(.right, theme: .classic) { done.fulfill() }
+        tones.stop()
+        gate.signal()
+        await fulfillment(of: [done], timeout: 0.5)
+    }
+
+    /// #361: a play that fails does not change the no-repeat history, which
+    /// `wrong` and `pairWrong` share: the failed plays never pick the clip
+    /// the last successful play of the set used.
+    func testFailedPlayKeepsTheLastClip() async throws {
+        let log = OSAllocatedUnfairLock(initialState: [Int]())
+        let played = OSAllocatedUnfairLock(initialState: [Int]())
+        let tones = TonePlayer(queue: DispatchQueue(label: "FeedbackPlayerTests.history"), setAmbient: {},
+                               makePlayer: { sound, theme, variant in
+            guard let data = theme.data(sound, variant: variant) else { return nil }
+            let player = try? ScriptedPlayer(data: data, fileTypeHint: AVFileType.m4a.rawValue)
+            player?.variant = variant
+            player?.succeeds = sound == .wrong
+            player?.plays = sound == .wrong ? played : log
+            return player
+        })
+        tones.play(.wrong, theme: .mellstroy)
+        _ = tones.loadedSounds(.mellstroy)
+        let last = try XCTUnwrap(played.withLock { $0.first }, "the wrong play ran")
+        for _ in 0..<40 {
+            tones.play(.pairWrong, theme: .mellstroy)
+            _ = tones.loadedSounds(.mellstroy)
+        }
+        let picks = log.withLock { $0 }
+        XCTAssertEqual(picks.count, 40, "every failed play reached play()")
+        XCTAssertFalse(picks.contains(last), "a failed play keeps wrong's last clip in the history")
     }
 
     /// Under XCTest the app's own player is silent.
@@ -30945,6 +31071,39 @@ final class MellstroyThemeTests: XCTestCase {
         (0..<3).forEach { _ in once.play(.goalReached, theme: .mellstroy) }
         XCTAssertEqual(once.loadedSounds(.mellstroy), [.goalReached])
         XCTAssertEqual(goal.all.filter { $0.hasPrefix("play ") }, Array(repeating: "play mellstroy-goalReached-0", count: 3))
+    }
+
+    /// #361: `pairRight` plays the clips of `right`, `pairWrong` those of
+    /// `wrong`; every other sound, and every other theme, is its own set.
+    func testClipSet() {
+        XCTAssertEqual(SoundTheme.mellstroy.clipSet(.pairRight), .right)
+        XCTAssertEqual(SoundTheme.mellstroy.clipSet(.pairWrong), .wrong)
+        for sound in FeedbackSound.allCases where sound != .pairRight && sound != .pairWrong {
+            XCTAssertEqual(SoundTheme.mellstroy.clipSet(sound), sound, "\(sound)")
+        }
+        for theme in SoundTheme.allCases where theme != .mellstroy {
+            for sound in FeedbackSound.allCases {
+                XCTAssertEqual(theme.clipSet(sound), sound, "\(theme) \(sound)")
+            }
+        }
+    }
+
+    /// #361: wrong and pairWrong share one history of clips, and so do
+    /// right and pairRight: no clip plays twice in a row across the two.
+    func testPairsShareTheirClipsHistory() {
+        for (first, second, clips) in [(FeedbackSound.wrong, FeedbackSound.pairWrong, 6),
+                                       (.right, .pairRight, 3)] {
+            let log = SoundLog()
+            let tones = silentTones(log)
+            for index in 0..<120 {
+                tones.play(index.isMultiple(of: 2) ? first : second, theme: .mellstroy)
+            }
+            _ = tones.loadedSounds(.mellstroy)
+            let plays = log.all.filter { $0.hasPrefix("play ") }.map { $0.split(separator: "-").last.map(String.init) }
+            XCTAssertEqual(plays.count, 120, "\(first)")
+            XCTAssertFalse(zip(plays, plays.dropFirst()).contains { $0 == $1 }, "\(first): no clip twice in a row")
+            XCTAssertEqual(Set(plays).count, clips, "\(first): every clip plays")
+        }
     }
 
     /// A new sound stops the one still playing, whatever its theme; a sound
@@ -32699,6 +32858,21 @@ final class GenderFormsPackTests: XCTestCase {
         XCTAssertEqual(finnish, ["φινλανδικός", "φινλανδική", "φινλανδικό"])
         let house = try await DatabaseService.shared.genderTables(of: ["σπίτι"])
         XCTAssertEqual(house, [], "a noun has no gender table")
+    }
+
+    /// #361: no English variant of the `eng-lists` pack holds " / ": a merged
+    /// row gives one spelling for each part.
+    func testEveryEnglishVariantIsOneSpelling() async throws {
+        let queue = BundledDictionary(url: try PackFixtures.file(.engLists))
+        let endings = try await queue.read { db in
+            try String.fetchAll(db, sql: "SELECT endings FROM wordlist_item WHERE endings <> ''")
+        }
+        XCTAssertGreaterThan(endings.count, 100, "the lists are read")
+        for line in endings {
+            for variant in GenderForms.variants(line, lang: "eng") {
+                XCTAssertFalse(variant.contains(" / "), "'\(variant)' of '\(line)'")
+            }
+        }
     }
 
     /// Every word of the three Greek lists with gender endings gets all its

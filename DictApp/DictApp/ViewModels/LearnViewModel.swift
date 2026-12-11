@@ -867,8 +867,13 @@ final class ExerciseRunViewModel: ObservableObject {
     /// genders of a Greek list word with gender endings (`GenderForms`), from
     /// its tables, else its endings; else the word and the spelling variants
     /// in its endings (`GenderForms.variants`). Read once per run and word,
-    /// before the question shows. None for other words, or when the read
-    /// fails: the word itself is still right.
+    /// before the question shows. None for other words. When the read of
+    /// the tables fails, the genders are built from the endings, as for a word
+    /// without a table (#361, #213 retried first, for a qualifying
+    /// `SQLITE_IOERR` failure only; an error before the read wrapper, such as
+    /// an unavailable database pool, is not retried): its accent may then be
+    /// missing from the feminine and neuter, which Strict grades as an accent
+    /// slip.
     private func otherForms(of word: WordChoice) async -> [String] {
         guard GenderForms.endings(word.endings, lang: word.key.lang) != nil else {
             let variants = GenderForms.variants(word.endings, lang: word.key.lang)
