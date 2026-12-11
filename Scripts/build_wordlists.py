@@ -59,6 +59,9 @@ holds a semicolon, the mark that the app's `GenderForms.variants` reads as
 a forms line.
 
 Usage (from the repository root):
+    python3 Scripts/build_wordlists.py --self-check
+        offline (#361): `another_word_in` on the shapes of one and two
+        groups of articles, and `read_greek` on the committed Greek files
     python3 Scripts/build_wordlists.py --full Scripts/.cache/dictionaries-full.sqlite
         the step alone on a copy of a built full file: rewrites the report
         (after editing links.tsv, say) without the full build
@@ -263,7 +266,24 @@ def another_word_in(term: str, endings: str) -> str | None:
         return f"the endings {endings!r} hold another word: one word per row"
     if ARTICLE_IN_TERM.search(term):
         return f"the term {term!r} ends in a comma or holds an article after one"
+    if article_groups(endings) > 1:
+        return f"the endings {endings!r} hold two groups of articles: one word per row"
     return None
+
+
+ARTICLES = ("ο", "η", "το", "οι", "τα")
+
+
+def article_groups(endings: str) -> int:
+    """#361: how many groups of articles the endings hold. One article is a
+    group, and so are articles that "/" joins ("ο/η"). Two groups are two
+    words: "ο ειδικός, η"."""
+    count = 0
+    for token in re.split(r"[\s,]+", endings.strip()):
+        parts = token.lower().split("/")
+        if all(part in ARTICLES for part in parts):
+            count += 1
+    return count
 
 
 def read_greek(series: Series, failures: list[str]) -> list[Row]:
@@ -910,12 +930,40 @@ def report(built: list[Built], gates, failures: list[str], table_sizes: dict[str
 # Main: the step alone on a copy of a full file
 # ---------------------------------------------------------------------------
 
+def self_check() -> int:
+    """#361: `another_word_in` gives the right verdict on each shape, and the
+    committed Greek files give no failure. Offline."""
+    problems: list[str] = []
+    for term, endings in [("x", "ο ειδικός, η"), ("x", "ο ελεύθερη, η"), ("x", "η, το")]:
+        if another_word_in(term, endings) is None:
+            problems.append(f"{endings!r} passes: two groups of articles")
+    for term, endings in [("x", "ο/η"), ("x", "ο Μέγας"), ("x", "Άλμπερτ, ο"), ("x", "εννιά"),
+                          ("κοιτάω", "& -ώ / κοιτάζω")]:
+        if (why := another_word_in(term, endings)) is not None:
+            problems.append(f"{endings!r} fails: {why}")
+    failures: list[str] = []
+    rows = read_greek(GREEK, failures)
+    problems += [f"committed row: {failure}" for failure in failures]
+    for problem in problems:
+        print(f"FAIL {problem}")
+    if problems:
+        return 1
+    print(f"self-check ok: the article shapes, {len(rows):,} committed Greek rows")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run the word lists step alone on a copy of a built full file.")
-    parser.add_argument("--full", type=Path, required=True, help="A dictionaries-full.sqlite of build_dictionaries.py.")
+    parser.add_argument("--full", type=Path, help="A dictionaries-full.sqlite of build_dictionaries.py.")
+    parser.add_argument("--self-check", action="store_true",
+                        help="Offline: the article gate on its shapes and on the committed Greek files (#361).")
     parser.add_argument("--cache-dir", type=Path, default=inputs.DEFAULT_CACHE_DIR,
                         help="Where the pinned inputs are downloaded (default: Scripts/.cache).")
     args = parser.parse_args()
+    if args.self_check:
+        return self_check()
+    if args.full is None:
+        parser.error("--full is required without --self-check")
     with tempfile.TemporaryDirectory() as folder:
         copy = Path(folder) / "full.sqlite"
         shutil.copyfile(args.full, copy)

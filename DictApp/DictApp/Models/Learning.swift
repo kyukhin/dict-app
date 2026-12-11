@@ -2061,7 +2061,8 @@ enum AnswerChecker {
         let answer = normalize(typed, lang: lang)
         let own = Set(expectedForms(expected).map { normalize($0, lang: lang) }).subtracting([""])
         guard !answer.isEmpty, !own.isEmpty else { return TypedGrade(outcome: .wrong, mindTheAccent: false) }
-        let forms = own.union(otherForms.map { normalize($0, lang: lang) }).subtracting([""])
+        let others = otherForms.flatMap(expectedForms).map { normalize($0, lang: lang) }
+        let forms = own.union(others).subtracting([""])
         if forms.contains(answer) {
             return TypedGrade(outcome: .right, mindTheAccent: false, isOtherForm: !own.contains(answer))
         }
@@ -2163,7 +2164,9 @@ enum GenderForms {
     /// endings (split at " / ") of one word of Greek letters, not an article
     /// (ο, η, το, οι, τα), without a dash, parentheses or a comma; none at all
     /// after an "&" (κοιτάω, "& -ώ / κοιτάζω"). English
-    /// ("A.M., am, AM"): each of the comma-separated variants; none when the
+    /// ("A.M., am, AM"): each of the variants separated by commas or " / "
+    /// (#361: "check-in counter / check-in desk"), one that is only part of
+    /// the term too ("modal" for "modal verb"); none when the
     /// endings hold a semicolon, as a forms line does (#418: be's "I am, you
     /// are, …; was, were; …" lists forms, which a typed answer must not
     /// give). Empty for anything else, other languages and gender endings.
@@ -2172,7 +2175,8 @@ enum GenderForms {
         switch lang {
         case "eng":
             guard !isFormsLine(endings, lang: lang) else { return [] }
-            return endings.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            return endings.components(separatedBy: " / ").flatMap { $0.split(separator: ",") }
+                .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         case "ell":
             guard !endings.contains("&") else { return [] }
             let articles = ["ο", "η", "το", "οι", "τα"]

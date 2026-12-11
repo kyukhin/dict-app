@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#362] The Greek conjugation drill no longer asks the imperative of 83 verbs Greeks hardly give orders with (θέλω, μπορώ, πεινάω), and the imperative cells lose the past forms Wiktionary put there; βλέπω shows δες, σερβίρω its regular passive, and έρχομαι's imperative links to its grammar rule.
 
 ### Fixed
+- [#361] A typed answer takes the optional part of a term in its other genders. An English row such as "check-in counter / check-in desk" takes each spelling. A failed audio session no longer mutes the sounds for good. Mellstroy's pair sounds no longer repeat a clip of the right and wrong sounds.
 - [#424] An English lists update that ends while a learning run is open no longer brings back a card for was, did or had. The run skips a question whose card the update removed, and an answer given across the update counts for the verb's card.
 - [#396] Δεκέμβριος in FreeDict Greek–English reads "December", without the Old English "ærra geola", on the Definition screen and in learning.
 - [#390] πηγαίνω's continuous future and subjunctive no longer show the simple forms θα πάω and να πάτε, and 57 drill cells that showed a one-act or habit sentence of the wrong aspect, or υπόγραψες for υπογράφω, show a checked one.
