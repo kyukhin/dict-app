@@ -86,6 +86,11 @@ final class ConjugationDrillFlowTests: XCTestCase {
         if name.contains("testErchomaiImperativeShowsRule") {
             return ["-learningLanguages", "ell", "-drillLength", "1", "-drillPlan", "έρχομαι|imperativeSimple.passive|2sg"]
         }
+        // #373: πίνω's simple passive imperative is no cell any more; the plan's second cell is asked.
+        if name.contains("testNoPassiveImperativeOfAnActiveVerb") {
+            return ["-learningLanguages", "ell", "-drillLength", "1", "-drillPlan",
+                    "πίνω|imperativeSimple.passive|2pl;πίνω|present.active|2sg"]
+        }
         if name.contains("testNoRuleWithoutATopic") {
             return ["-learningLanguages", "ell", "-learningLists", "ky-ell-b1", "-drillLength", "15"]
         }
@@ -774,6 +779,21 @@ final class ConjugationDrillFlowTests: XCTestCase {
         XCTAssertTrue(grammar.waitForTopic(), "the topic")
         XCTAssertEqual(grammar.title.label, "The imperative")
         attachScreenshot("έρχομαι, Rule: the imperative")
+    }
+
+    /// #373 (0132): Practise on πίνω, `-drillPlan` its simple passive
+    /// imperative then its present: the imperative is no drill cell, so the
+    /// present comes first, and no question reads "Imperative: simple form,
+    /// passive".
+    func testNoPassiveImperativeOfAnActiveVerb() throws {
+        let drill = openDefinition("πίνω")
+        drill.practise()
+        XCTAssertTrue(drill.waitForQuestion(), "a question")
+        XCTAssertEqual(drill.promptTense.label, "Present", "the present comes first")
+        XCTAssertFalse(drill.promptTense.label.contains("passive"), drill.promptTense.label)
+        XCTAssertEqual(drill.answer(right: true), "right")
+        drill.run.tapContinue()
+        drill.run.tapDone()
     }
 
     /// Tenses up to B1 (Greek B1 checked): Practise on γράφω asks tenses
