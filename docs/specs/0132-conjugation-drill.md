@@ -1,6 +1,6 @@
 # Greek conjugation drill
 
-> Status: Implemented, with a revision for epic #292 (#295: the Conjugation row moves to Greek's Grammar section; #299: a wrong form shows its tense and person) and #300 (sounds), approved by kyukhin on 2026-11-10 and built (PRs #303, #304, #305); the rest approved by kyukhin on 2026-11-04; the example in the answer panel (#364) approved by kyukhin on 2026-11-22; no imperative for some verbs (#362) approved by kyukhin on 2026-11-23; the irregular note (#363) approved by kyukhin on 2026-11-24; the 2.1 line on the B1 examples (#371) approved by kyukhin on 2026-11-25; the asked form follows the example (#389) approved by kyukhin on 2026-11-29; the corpus byline (#385) approved by kyukhin on 2026-11-28 · Epic: #132 · Tickets: #167, #168, #169; #295, #299, #300; #329, #330, #331; #364; #362; #363; #371; #389; #385 · Updated: 2026-12-06
+> Status: Implemented, with a revision for epics #292 and #300. It moves the Conjugation row to Greek's Grammar section (#295), names a wrong form's tense and person (#299) and adds sounds (#300). kyukhin approved the revision on 2026-11-10, and PRs #303, #304 and #305 built it. kyukhin approved the rest on 2026-11-04. He approved the example in the answer panel (#364) on 2026-11-22. He approved no imperative for some verbs (#362) on 2026-11-23. He approved the irregular note (#363) on 2026-11-24. He approved the 2.1 line on the B1 examples (#371) on 2026-11-25. He approved the corpus byline (#385) on 2026-11-28. He approved the asked form that follows the example (#389) on 2026-11-29. He approved no passive imperative where Greek hardly uses one (#373) on 2026-12-11. Epic: #132 · Tickets: #167, #168, #169, #295, #299, #300, #329, #330, #331, #364, #362, #363, #371, #389, #385, #373. Updated: 2026-12-11
 
 Read [0000-overview.md](0000-overview.md), [0129-dictionary-file.md](0129-dictionary-file.md) and [0136-word-forms.md](0136-word-forms.md) (the Greek paradigms and `ParadigmLayout`) first. Then read the specs this epic builds on. kyukhin approved them on 2026-11-04. 0130 and 0237 are on master; 0131 and 0166 come with PR #235, which merges before this spec: [0130-word-lists.md](0130-word-lists.md) (E3, the Greek A1–B1 lists), [0131-learning.md](0131-learning.md) (E4: cards, the answer log, the run views, the Learn tab, its "For E5" section), [0166-learning-statistics.md](0166-learning-statistics.md) (E10: the goal, accuracy by tense) and [0237-downloads.md](0237-downloads.md) (#237: the Greek forms and lists move into the Greek pack, attached as `ell`). Numbers marked "measured" come from a prototype run on 2026-11-04 against the dictionary file of master `fc8c930` (format 3) and kyukhin's three CSVs of 2026-10-22, with είμαι moved to A1 (0130, Decisions).
 
@@ -91,10 +91,10 @@ The levels follow the ΚΕΓ syllabus (kyukhin, 2026-10-22), as #167 details it.
 | Tense (example forms) | Main voice | Passive of a verb with both voices |
 |---|---|---|
 | Present (γράφω) | A1 | A2 (γράφομαι) |
-| Aorist (έγραψα), Future: simple form (θα γράψω), Subjunctive: simple form (να γράψω), Imperative: simple form (γράψε) | A1 | B2 (γράφτηκα, θα γραφτώ, να γραφτώ, γράψου) |
+| Aorist (έγραψα), Future: simple form (θα γράψω), Subjunctive: simple form (να γράψω), Imperative: simple form (γράψε) | A1 | B2 (γράφτηκα, θα γραφτώ, να γραφτώ). The imperative only for 37 verbs (#373): 33 with εσύ and εσείς, 4 with εσείς only |
 | Imperfect (έγραφα) | B1 | B2 (γραφόμουν) |
 | Future: continuous form (θα γράφω), Subjunctive: continuous form (να γράφω) | B1 | B1 (θα γράφομαι, να γράφομαι) |
-| Imperative: continuous form (γράφε) | B1 | B2 (γράφεστε) |
+| Imperative: continuous form (γράφε) | B1 | never (#373) |
 | Perfect (έχω γράψει), Pluperfect (είχα γράψει), Future perfect (θα έχω γράψει) | B2 | B2 (έχω γραφτεί) |
 
 - **Main voice**: the active voice, or the passive for a verb with passive forms only (έρχομαι, κάθομαι, θυμάμαι; ντύνομαι from a list). A1 is active only (#167), so these verbs start at A2 with all their A1 tenses (ήρθα, θα έρθω, έλα) and then follow the main-voice column. Their questions carry the "passive" note (kyukhin, 2026-11-04). With tenses up to A1 they are not asked yet.
@@ -117,6 +117,7 @@ The levels follow the ΚΕΓ syllabus (kyukhin, 2026-10-22), as #167 details it.
 - Participles are not drilled in 2.0 (kyukhin, 2026-11-04). The tables keep showing them.
 - Forms tagged rare, archaic or dated are never asked or offered, as in the tables.
 - **No imperative where Greeks hardly use one** (#362; kyukhin 2026-11-21 and 2026-11-23): θέλω, μπορώ, πεινάω and the other verbs of "Imperatives" (Design) are never asked, offered or shown an imperative, of either form or voice. Their tables still show the forms. The imperative cells themselves lose the past forms Wiktionary put there (διήρκεσε, προέτεινε), βλέπω's ιδές is hidden as rare, and five -άω verbs ask their short form (σταμάτα) (0136, "Imperative cells"), and έρχομαι's imperative question shows Rule (0133).
+- **No passive imperative where Greeks hardly use one** (#373, approved by kyukhin on 2026-12-11). In the passive of a verb with both voices, the drill asks no continuous imperative. It asks the simple imperative only for the 37 verbs of "Passive imperatives" (Design), such as κρατήσου and χάσου. The passive voice of any verb, with passive forms only too, gets no continuous imperative. 4 of the 37 verbs keep only their εσείς cell. So the drill never asks, offers or shows πιωθείτε, ιδωθείτε or φαγωθείτε. The tables keep every form. A verb with passive forms only (έρχομαι, ντύνομαι) keeps its simple imperative.
 
 Each verb's questions by tense level:
 
@@ -124,7 +125,7 @@ Each verb's questions by tense level:
 |---|---|---|---|---|
 | γράφω | Present (not εγώ), Aorist, Future: simple form, Subjunctive: simple form, Imperative: simple form | Present · passive | Imperfect, Future: continuous form, Subjunctive: continuous form, Imperative: continuous form; θα and να + the passive present | The passive's past and simple tenses; Perfect, Pluperfect, Future perfect in both voices |
 | είμαι | Present (not εγώ), Future: simple form (θα είμαι), Subjunctive: simple form (να είμαι) | — | Imperfect (ήμουν) | — (no aorist infinitive, so no perfect) |
-| έρχομαι (with the "passive" note) | — | Present (not εγώ), ήρθα, θα έρθω, να έρθω, έλα | ερχόμουν, θα έρχομαι, να έρχομαι, έρχεστε | έχω έρθει, είχα έρθει, θα έχω έρθει |
+| έρχομαι (with the "passive" note) | — | Present (not εγώ), ήρθα, θα έρθω, να έρθω, έλα | ερχόμουν, θα έρχομαι, να έρχομαι | έχω έρθει, είχα έρθει, θα έχω έρθει |
 | πάω (Practise) | The tenses of πηγαίνω, whose table πάω shows (#144), asked as πηγαίνω | as πηγαίνω | as πηγαίνω | as πηγαίνω |
 | πρέπει | αυτός: θα πρέπει, να πρέπει | — | έπρεπε | — |
 
@@ -199,6 +200,9 @@ With Greek chosen, Statistics shows the Conjugation block once the drill has ans
 - 2026-11-24 (kyukhin, #363, Open questions 12 to 16, after Claude's read in a separate session): the list lives in the topic's `words`; it is groups A to D and P1 of 0133's table, υπάρχω included, and περιμένω and απέχω once #378 gave them aorists (68 verbs, 84 with the 16), not E or P2; the perfect tenses get the note at B2; the future, να and imperative topics link Irregular aorists; the three Wiktionary errors are fixed in #378, before #371; the Arabic note is "صيغة غير قياسية".
 - 2026-11-21 (kyukhin, #363): the drill says when the asked form is irregular. Irregularity is in the aorist stem (παίρνω: παίρνεις is regular; πήρα, πάρε, να πάρω, θα πάρω are not), so an "irregular" note, like the "passive" one, shows on the aorist, the simple future, the simple subjunctive and the simple imperative of a verb that "Irregular aorists" lists, and VoiceOver reads it. The topic also lists the other irregular aorists of the Greek lists, and kyukhin reviews that list (0133). In 2.1.0.
 - 2026-11-29 (kyukhin, #389, found in #385's review by the reviewer's pattern 1; Claude's read in a separate session, accepted by kyukhin): the drill asks the form the cell's example shows, for every source, read from the highlight, with no new column. When the example shows a variant of the cell (βαριόμουνα, not βαριόμουν), that variant is the right option; the other forms of the cell stay out of the options. The distractors stay their cells' first forms (Open question 17).
+- 2026-12-11 (kyukhin, #373, Open question 18): the 10 verbs that Claude proposed (group C) join the keep list. The reviewer adds 4 verbs with both cells and 4 with εσείς only. So the lists hold 33 and 4 verbs.
+- 2026-12-11 (kyukhin, #373, Open question 19): no passive voice of any verb gets a continuous imperative (rule 1, the reviewer's wider reading). 313 of the 314 cells of verbs with both voices read as the present passive εσείς. The 73 cells of verbs with passive forms only read as the present too.
+- 2026-12-11 (kyukhin, #373, Open question 20): #373 stays in v2.1.0.
 
 Design choices of this spec, for review:
 - One card per (verb, tense, voice) on E4's tables and ladder. No migration and no new static table.
@@ -466,6 +470,59 @@ Not in the list:
 - The verbs with one skipped person keep their imperative: γελάω, διαφωνώ, διδάσκω, μπερδεύω, παντρεύω, συμφωνώ, χάνω, βρέχομαι.
 - μοιάζω and νομίζω stay in the list as the issue has them, though #365 found one natural cell each (the two stale rows above).
 
+### Passive imperatives (#373, approved by kyukhin on 2026-12-11)
+
+kyukhin, 2026-11-23 (#362, Decisions): Greeks do not say most B2 passive imperatives of active verbs (πιωθείτε, ιδωθείτε, φαγωθείτε), and a separate 2.1 ticket removes them. Measured with `drill_cells.py` on master `ca73566` and the pack `ell-bf75411c6306`. The reviewer's answer (accepted by kyukhin on 2026-12-11) changed the rule and the list: the History lines have the steps.
+
+**The cells.** The passive of a verb with both voices has 920 imperative cells in 314 verbs. The issue counted 959 in 327. That count came before #362's list took every imperative of 13 of these verbs.
+
+| Cell | Cells | Spelt as |
+|---|---|---|
+| Continuous, εσείς | 313 | the present passive εσείς (γράφεστε), which the drill asks from A2 |
+| Continuous, εσύ | 1 | χτενίζου only. No other verb has this cell |
+| Simple, εσύ | 294 | no other cell of any lemma in the pack |
+| Simple, εσείς | 312 | the passive dependent εσείς, the form after να and θα |
+
+By list: A1 320, A2 94, B1 506. All are B2 cells, so none is in the 2.0 scope or in the B1/B1 examples scope (0134).
+
+**The rule** (pure, `Learning.swift`):
+1. The passive voice gets no imperativeContinuous cell, for any verb.
+2. The passive of a verb whose main voice is active gets `imperativeSimple` cells only for a card word of `DrillVerb.passiveImperative` (εσύ and εσείς). The second set, `DrillVerb.passiveImperativePlural`, gets εσείς only.
+
+A verb with passive forms only keeps its simple imperative, and rule 1 takes its continuous one. 73 verbs lose it. 65 of them are already skipped in `ell-skipped.tsv` and 8 have a generated row (#362 covers the verbs without any imperative). `DrillVerb.init` applies the rule as it applies `noImperative`. So the options, the tense rows, "You chose" and Practise on Definition follow it.
+
+**The evidence for the list.** A simple passive imperative counts as used when real Greek text shows its εσύ form. That form has no other reading. The εσείς form also reads as να or θα + the dependent, so its counts are no evidence.
+- **F, frequency (19 verbs).** The εσύ form is one of the 50,000 most frequent words of FrequencyWords' Greek list: 18 verbs. The list counts OpenSubtitles 2018 (`frequencywords/el_50k.txt` in `inputs.json`), and its last word has 164 uses. The cut of 164 uses was chosen by nobody: it is the last line of the 50k-word file. Or a sentence of the pinned Tatoeba export holds the form: 8 verbs, 7 of them also in the frequency list.
+- **C**: below the cut of the 50k list (164 uses). The list is a reviewed list. The counts help the reader and are not the rule.
+  - The full list of the same source has counts for group C. First five: σερβιρίσου 160, σκουπίσου 133, συστήσου 100, ξυρίσου 67, χτενίσου 39. Last five: γράψου 34, γυμνάσου 28, προστατέψου 16, λούσου 9, κεράσου 5.
+  - Subtitles are translated film speech: «Παραδοθείτε» and «Καλυφθείτε» are high, home speech is low.
+  - The 10 are Claude's proposals: everyday reflexives, offers and notices (kyukhin, 2026-12-11, Open question 18).
+- **P, the reviewer's additions (8 verbs, Open question 18).** Both cells: οργανώνω (οργανώσου, οργανωθείτε), τακτοποιώ (τακτοποιήσου, τακτοποιηθείτε), τυλίγω (τυλίξου, τυλιχτείτε), βάφω (βάψου, βαφτείτε). The verbs with εσείς only are reciprocal ("Γνωριστείτε!", "Χωριστείτε σε ομάδες"). Their εσύ forms are not said (subtitles: γνωρίσου 3, χωρίσου 1). So they go in a second set, `DrillVerb.passiveImperativePlural`. Cells with one person already exist: 17 verbs have no εσύ cell.
+
+Every passive imperative cell with a drill example today (11 cells of 10 verbs) is in F or C.
+
+| Group | List | Verbs (the εσύ form) |
+|---|---|---|
+| F | A1 | αφήνω αφέσου, φέρνω φέρσου, χάνω χάσου, κρατάω κρατήσου, πιάνω πιάσου, μαζεύω μαζέψου, καλύπτω καλύψου, συνδέω συνδέσου |
+| F | A2 | εξηγώ εξηγήσου, βεβαιώνω βεβαιώσου, στρώνω στρώσου (Tatoeba only), κοιτάω κοιτάξου |
+| F | B1 | εξαφανίζω εξαφανίσου, παραδίδω παραδώσου, συγκεντρώνω συγκεντρώσου, στηρίζω στηρίξου, βολεύω βολέψου, φανερώνω φανερώσου, σκεπάζω σκεπάσου |
+| C | A1 | γράφω γράψου (enrol, and its εσείς cell has a drill example), συστήνω συστήσου (introduce yourself), σερβίρω σερβιρίσου (help yourself) |
+| C | A2 | σκουπίζω σκουπίσου (wipe yourself) |
+| P | all | both cells: οργανώνω (οργανώσου, οργανωθείτε), τακτοποιώ (τακτοποιήσου, τακτοποιηθείτε), τυλίγω (τυλίξου, τυλιχτείτε), βάφω (βάψου, βαφτείτε). εσείς only: γνωρίζω (γνωριστείτε), χωρίζω (χωριστείτε), φιλάω (φιληθείτε), αγκαλιάζω (αγκαλιαστείτε) |
+| C | B1 | κερνάω κεράσου (help yourself), λούζω λούσου, χτενίζω χτενίσου, ξυρίζω ξυρίσου (personal care), γυμνάζω γυμνάσου (work out), προστατεύω προστατεύσου (protect yourself) |
+
+**Counts.** The rule keeps 70 cells in 37 verbs: the εσύ and εσείς cells of 33 verbs and the εσείς cell of 4. It removes 923 cells. 850 are cells of verbs with both voices (314 continuous and 536 simple). 73 are continuous cells of verbs with passive forms only (65 skipped in `ell-skipped.tsv`, 8 generated rows). 277 verbs of the 314 lose every passive imperative. The drill's cells go from 56,728 to 55,805. No other cell leaves. The pool keeps 595 verbs and the 2.0 scope keeps 7,278 cells. The B1/B1 scope goes from 31,769 to 31,696, because the 73 cells are B1 cells.
+
+**Why a keep list.** A remove list would hold 277 verbs, and Practise on a verb outside the lists would still ask its passive imperative. With a keep list, such a verb asks none. Practise on πλένω, whose passive the lists give as πλένομαι, also asks none. A session asks πλύσου under πλένομαι, as before.
+
+- **Where the list lives**: in code, as #362's list (kyukhin, 2026-11-23): `DrillVerb.passiveImperative` (33 card words in NFC) and `DrillVerb.passiveImperativePlural` (4). Rejected: a runtime read of `word_rank`. A new frequency file would then change the drill with no review.
+- **Unchanged**: `voices` keep the forms, so the ⓘ example rule still avoids them. The Definition tables and the Conjugation screen's tense list do not change.
+- **Cards**: the planner keeps a card of a removed facet that the learner answered before, and never plans it again. Its log rows stay in the statistics. No migration.
+- **Port**: `drill_cells.py` gets `PASSIVE_IMPERATIVE` and `PASSIVE_IMPERATIVE_PLURAL`, with the same words and the same rules. `testPassiveImperativeMatchesThePythonPort` fails when the two lists differ.
+- **Examples** (0134): the build runs again. No removed cell has a cell row in the pack, so `example_word` keeps its rows. Three verdicts in `ell-readings.tsv` go stale. The build reports them and never uses them. The 8 generated rows and the 65 skip lines of the continuous passive imperative leave `ell.tsv` and `ell-skipped.tsv`. `Scripts/reports/examples-qa.md` gets the new cell count.
+- **Pack** (0237): no removed cell has a cell row, and the 8 generated rows leave. So the rebuilt `ell` pack differs from master's (see History, as built). The PR cuts `ell` once, with the placeholder release `packs-20261224`: `ell-9c720f2666bb`, was `ell-bf75411c6306`.
+- **Size**: about 1 stream-day. App 0.25 (the set, the rule, the port), tests 0.25, data 0.25 (the build, the report, the counts), QA 0.25. kyukhin's review of the list comes first. No new Swift file, string, dependency or Xcode step. `INFOPLIST_KEY_CFBundleDisplayName` stays `LibreDict`. On master for 2.1.0.
+
 ### Irregular forms (#363; approved by kyukhin on 2026-11-24)
 
 The list is the topic's, in 0133 ("Irregular aorists (#363)"). Here is the drill side.
@@ -597,6 +654,9 @@ About 18 new keys in all 5 languages, translated by the implementing agent (over
 | `DictApp/DictApp/ViewModels/LearnViewModel.swift`, `Views/ExerciseView.swift`, `Resources/Localizable.xcstrings` | `show()` sets the note; its line; `drill.irregularNote` | #363 |
 | `Scripts/data/grammar/eng/ell-aorist-irregular.md`, `rus/ell-aorist-irregular.md`, `Scripts/build_grammar.py`, `Packs/ell-*.sqlite.xz`, `Scripts/reports/grammar-review.md` | 0133's list and word cap; the pack rebuilt | #363 |
 | `DictAppTests.swift`; `ConjugationDrillFlowTests`, `ConjugationPage`, `AccessibilityIdentifiers` | The #363 tests below and in 0133 | #363 |
+| `Learning.swift`, `drill_cells.py` | The two keep sets, the rule and the ports | #373 |
+| `examples-qa.md`, `ell-readings.tsv`, `ell.tsv`, `ell-skipped.tsv`, the tests | The counts, 7 verdicts, 73 rows less, the tests | #373 |
+| `Packs/`, `dictionaries.sqlite` | The rebuilt `ell` pack and its catalog row | #373 |
 | `DictApp/DictApp/Resources/Localizable.xcstrings` | The keys | #168 |
 | `DictApp/DictAppTests/DictAppTests.swift` | The unit classes in the Test plan | all |
 | `DictApp/DictAppUITests/TestCases/ConjugationDrillFlowTests.swift`, `PageObjects/ConjugationPage.swift`, `TestHelpers/AccessibilityIdentifiers.swift`; additions to `ArabicLocalizationTests`, `GreekLocalizationTests`, `iPadSpecificTests`, `StatisticsFlowTests` | UI tests (a synchronized folder, no Xcode step) | #168, #169 |
@@ -619,6 +679,7 @@ Sizes are pipeline days: development, QA on the four simulators, review and the 
 - **Calendar.** #167 can start on 11-05 and merge as soon as #151 is in, before 11-18: it only adds types and one read. #169 follows #157 and #163 (about 11-13) and merges about 11-17. #168 follows #159 and #154 and merges after #169, about 11-21 to 11-25. All of it is inside the 11-18 to 11-27 window, with 11-26 and 11-27 as slack.
 - **If late**: nothing is cut, Practise on the Definition screen included; the release date moves (kyukhin, 2026-11-04, Decisions).
 - **#364**: the example in the answer panel is #364's app part, 1.0 stream-day of its 2.5. Its sizes, order and the data part are in 0134's "Tickets, order and sizes".
+- **#373**: about 1 stream-day, after kyukhin's review of the list ("Passive imperatives").
 
 ## Test plan
 
@@ -665,6 +726,10 @@ Unit classes go in `DictAppTests.swift`. Async tests, and classes that are mostl
 | #363 with #362: a verb without an imperative | Unit `DrillIrregularNoteTests.testNoImperativeVerb` (θέλω at B2: the note on its aorist, simple future and simple subjunctive questions; no imperative question) |
 | #363: περιμένω, listed once #378 gave it its aorist and its dependent, shows the note | Unit `DrillIrregularNoteTests.testPerimenoAoristIsIrregular` (the pack's list: περίμενα and θα περιμένω yes, the present no) |
 | #363: the list, Rule and Definition | 0133's test plan |
+| #373: no excluded cell is asked, offered as an option or shown in the drill | Unit `DrillVerbTests.testPassiveImperativeOnlyForListedVerbs`. πίνω and τρώω have no passive imperative facet in `cells` or in `questions(level: .b2)`, and their other passive facets stay. No option of their questions at B2 (3 seeds) is a passive imperative form (πιωθείτε, φαγωθείτε). κρατάω keeps `imperativeSimple.passive` (κρατήσου, κρατηθείτε) and has no `imperativeContinuous.passive`. The 4 verbs of `passiveImperativePlural` keep only the εσείς cell. έρχομαι keeps its simple imperative and has no continuous one. Definition's `drillVerb` for πίνω is the same. `DrillVerbPoolTests.testPassiveImperativeWordsAreDrillVerbs`: 33 words, and the 4 of the second set. Each is the card word of a pool verb with both voices and a simple passive imperative cell. `DrillVerbTests.testPassiveImperativeMatchesThePythonPort` (both sets). `ConjugationPlannerTests.testRemovedPassiveImperativeCardIsNeverPlanned`. A due `imperativeSimple.passive` card of πίνω stays, and no session or Practise plans it. κρατάω's card still comes first. `ConjugationPlannerTests.testEveryPlannedItemBuilds` as before. UI `ConjugationDrillFlowTests.testNoPassiveImperativeOfAnActiveVerb`. Practise on πίνω, with `-drillPlan "πίνω\|imperativeSimple.passive\|2pl;πίνω\|present.active\|2sg"`, asks the present first. No `drill_prompt_tense` reads "Imperative: simple form, passive". |
+| #373: the tables keep the forms | Unit `DrillVerbTests.testTablesKeepThePassiveImperatives`: πίνω's `voices[.passive]` holds πιωθείτε, and the Definition table of πίνω shows it under "All forms" (`InflectionTable`). |
+| #373: the examples build agrees with the drill | Build: `drill_cells.py` gives 55,805 cells, the gates pass, and the report lists the stale verdicts. `DrillExampleDataTests.testCellKeysAreDrillCells` on the pack. |
+| #373: 0132 matches | Review of the PR. |
 | Performance | QA: the Conjugation screen ready in under 300 ms with all three Greek lists checked and tenses up to B2 (iPhone 15 Pro simulator, iOS 17.5, median of 3), recorded in History |
 | Offline | Review: no networking API in the diff besides the call to 0237's `PackService.install` |
 
@@ -695,6 +760,12 @@ Questions 12 to 16 are #363's.
 Question 17 is #389's.
 
 17. **Distractors beside a variant (#389).** Resolved 2026-11-29 as recommended: the distractors stay their cells' first forms. Step 3 of the builder already drops any candidate spelt like any form of the asked cell, so άκουγε never appears beside άκου (Decisions).
+
+Questions 18 to 20 are #373's.
+
+18. **The proposed additions (C, #373).** Resolved 2026-12-11 by kyukhin, with the reviewer's answer. All 10 verbs of group C stay on the keep list. 8 verbs join: 4 with both cells and 4 with εσείς only (Decisions).
+19. **The continuous passive imperative (#373).** Resolved 2026-12-11 by kyukhin, with the reviewer's answer: yes, and wider. No passive voice of any verb gets it (Decisions).
+20. **Timing against 2026-12-18 (#373).** Resolved 2026-12-11 by kyukhin, as recommended: #373 stays in v2.1.0 (Decisions). "Likely with no new pack" is no longer true: the continuous passive imperative leaves 8 rows, so the PR cuts `ell`. The B2 tenses show only when the learner raises "Tenses up to".
 
 ## History
 
@@ -742,3 +813,8 @@ Question 17 is #389's.
 - 2026-11-28 (#385): the answer panel's byline also names a corpus sentence's document, collection and licence, "adapted" where LibreDict changed it, and the translation's source, in the same small print; no layout change (0134, "Corpus sentences").
 - 2026-11-29 (#389, found in #385's review; approved by kyukhin the same day, Claude's read in a separate session accepted): the drill asks the form the cell's example shows, read from the highlight for every source, with no new column. The app takes the cell's form whose last word is the span's last word. `ConjugationQuestion.shownForm(in:)` and `following(_:)` are applied in `show()`; the builder, the distractors and the seeded order do not change; with no example it asks the first form. Measured: no cell holds two forms with the same last word (57,034 cells, 12,998 of them with several forms). On master's pack, 74 cell rows ask a variant now (the data test counts them). Open question 17.
 - 2026-12-06 (#417, 0134 Open question 35, approved by kyukhin on 2026-12-06): the answer panel's example shows its translation in smaller secondary type (`.subheadline`, was `.body`), as the Definition screen and learning's sheet do: the three share `ExampleSentenceView`. No other change to the drill or its code (0134, "Examples in the learned language").
+- 2026-12-11 (#373, Draft, waiting for kyukhin's review): in the drill, the passive of a verb with both voices loses its continuous imperative. It keeps the simple one only for 29 verbs: 19 with a subtitle or Tatoeba hit and 10 of Claude's proposals. Open questions 18 to 20.
+- 2026-12-11 (kyukhin, #373): Open questions 18 and 19 resolved as recommended (Decisions).
+- 2026-12-11: #373 approved by kyukhin, with Open question 20 resolved (v2.1.0).
+- 2026-12-11 (kyukhin, #373, the reviewer's answer accepted): rule 1 covers every verb. So the 8 generated rows and the 65 skip lines of the continuous passive imperative leave. The keep list gets 4 verbs with both cells. A second set holds 4 verbs with εσείς only. Group C's evidence has the reviewer's words. Open questions 18 to 20 are resolved as above. Counts: 70 cells in 37 verbs kept and 923 removed. The drill goes from 56,728 to 55,805 cells. The B1/B1 scope goes from 31,769 to 31,696.
+- 2026-12-11 (#373, as built): `DrillVerb.passiveImperative`, `DrillVerb.passiveImperativePlural` and the rule in `DrillVerb.init` are in `Learning.swift`, with the ports in `drill_cells.py`. `drill_cells.py` gives the reviewer's counts: 55,805 cells, 70 kept in 37 verbs, B1/B1 31,696, the 2.0 scope unchanged at 7,278. Deviation: 7 cells change their sentence. Their twin continuous imperative left. The present passive εσείς of ταλαιπωρώ and of 6 more verbs now shows a Tatoeba sentence first. It comes before the generated row in 6 cells and before the corpus row of αναφέρομαι. Each has an `ok` line in `ell-readings.tsv`. The PR cuts `ell` once with `packs-20261224`: `ell-9c720f2666bb`.

@@ -84,6 +84,20 @@ NO_IMPERATIVE = frozenset(unicodedata.normalize("NFC", word) for word in """
     βραβεύομαι εκδηλώνομαι συζητιέμαι καταστρέφομαι διατηρούμαι παρασκευάζομαι
     θεραπεύομαι
     """.split())
+# `DrillVerb.passiveImperative` (#373): the card words of the verbs with both
+# voices whose passive keeps its simple imperative in the drill. The same
+# words as the Swift set; `testPassiveImperativeMatchesThePythonPort` fails on
+# a drift.
+PASSIVE_IMPERATIVE = frozenset(unicodedata.normalize("NFC", word) for word in """
+    αφήνω φέρνω χάνω κρατάω πιάνω μαζεύω καλύπτω συνδέω εξηγώ βεβαιώνω στρώνω κοιτάω
+    εξαφανίζω παραδίδω συγκεντρώνω στηρίζω βολεύω φανερώνω σκεπάζω
+    γράφω συστήνω σερβίρω σκουπίζω προστατεύω κερνάω γυμνάζω ξυρίζω λούζω χτενίζω
+    οργανώνω τακτοποιώ τυλίγω βάφω
+    """.split())
+# `DrillVerb.passiveImperativePlural`: the same words, only the εσείς cell.
+PASSIVE_IMPERATIVE_PLURAL = frozenset(unicodedata.normalize("NFC", word) for word in """
+    γνωρίζω χωρίζω φιλάω αγκαλιάζω
+    """.split())
 IMPERATIVES = frozenset({"imperativeContinuous", "imperativeSimple"})
 
 
@@ -328,10 +342,19 @@ class DrillVerb:
         asks_imperative = word not in NO_IMPERATIVE  # #362
         for voice, vf in voices.items():
             lacks = lacks_dependent(vf)
+            active_verbs_passive = main == ACTIVE and voice == PASSIVE  # #373
+            plural_only = active_verbs_passive and word in PASSIVE_IMPERATIVE_PLURAL
             for tense in TENSES:
                 if not asks_imperative and tense in IMPERATIVES:
                     continue
+                if voice == PASSIVE and tense == "imperativeContinuous":
+                    continue
+                if active_verbs_passive and tense == "imperativeSimple" and not (
+                        word in PASSIVE_IMPERATIVE or plural_only):
+                    continue
                 for person in tense_persons(tense):
+                    if plural_only and tense == "imperativeSimple" and person != "2pl":
+                        continue
                     if impersonal and person != "3sg":
                         continue
                     forms = tense_forms(tense, vf, person, lacks)

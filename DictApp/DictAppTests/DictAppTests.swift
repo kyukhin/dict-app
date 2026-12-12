@@ -25334,7 +25334,7 @@ final class ConjugationFormsTests: XCTestCase {
                         "imperativeContinuous.active", "imperativeSimple.active", "futureContinuous.active",
                         "subjunctiveContinuous.active", "subjunctiveSimple.active",
                         "present.passive", "futureContinuous.passive", "subjunctiveContinuous.passive"])
-        XCTAssertEqual(Fixture.facetsAsked(verb, .b2).count, 24, "every tense in both voices")
+        XCTAssertEqual(Fixture.facetsAsked(verb, .b2).count, 23, "every tense in both voices but the continuous passive imperative (#373)")
 
         let first = ParadigmLayout.Person.firstSingular
         XCTAssertEqual(verb.forms(ConjugationFacet(.aorist, .active), first), ["έγραψα"])
@@ -25401,12 +25401,12 @@ final class ConjugationFormsTests: XCTestCase {
 
         let b1 = Fixture.facetsAsked(verb, .b1)
         XCTAssertEqual(b1, ["present.passive", "imperfect.passive", "aorist.passive", "future.passive",
-                            "imperativeContinuous.passive", "imperativeSimple.passive", "futureContinuous.passive",
+                            "imperativeSimple.passive", "futureContinuous.passive",
                             "subjunctiveContinuous.passive", "subjunctiveSimple.passive"])
-        XCTAssertEqual(Fixture.questions(verb, .b1)["imperativeContinuous.passive"], ["2pl"], "έρχεστε; no εσύ")
+        XCTAssertNil(Fixture.questions(verb, .b1)["imperativeContinuous.passive"], "no continuous passive imperative (#373)")
         XCTAssertEqual(verb.forms(ConjugationFacet(.imperfect, .passive), .firstSingular), ["ερχόμουν", "ερχόμουνα"])
         XCTAssertEqual(verb.forms(ConjugationFacet(.perfect, .passive), .firstSingular), ["έχω έρθει", "έχω έλθει"])
-        XCTAssertEqual(Fixture.facetsAsked(verb, .b2).count, 12)
+        XCTAssertEqual(Fixture.facetsAsked(verb, .b2).count, 11)
 
         let passive = Fixture.everyForm(of: verb)
         for seed in UInt64(0)..<20 {
@@ -25684,6 +25684,129 @@ final class DrillVerbTests: XCTestCase {
         XCTAssertEqual(DrillVerb.noImperative.subtracting(port).sorted(), [], "only in DrillVerb.noImperative")
         // Scalar by scalar: Set<String> equality treats NFD and NFC as equal.
         XCTAssertEqual(DrillVerb.noImperative.filter {
+            !$0.unicodeScalars.elementsEqual($0.precomposedStringWithCanonicalMapping.unicodeScalars)
+        }, [], "the Swift set is NFC")
+    }
+
+    /// #373: the passive of a verb with both voices has no continuous
+    /// imperative cell and a simple one only for `passiveImperative`.
+    /// πίνω and τρώω lose both: `questions` lists none at B2, no option is
+    /// one of their forms (πιωθείτε, φαγωθείτε), and their other passive
+    /// facets stay. κρατάω keeps the simple one (κρατήσου, κρατηθείτε) and
+    /// not the continuous one. έρχομαι (passive forms only) keeps both.
+    func testPassiveImperativeOnlyForListedVerbs() async throws {
+        let imperatives: Set<ConjugationTense> = [.imperativeSimple, .imperativeContinuous]
+        let simple = ConjugationFacet(.imperativeSimple, .passive)
+        let continuous = ConjugationFacet(.imperativeContinuous, .passive)
+        XCTAssertEqual(DrillVerb.passiveImperative.count, 33)
+        XCTAssertEqual(DrillVerb.passiveImperativePlural.count, 4)
+        XCTAssertTrue(DrillVerb.passiveImperative.isDisjoint(with: DrillVerb.passiveImperativePlural))
+        for word in ["πίνω", "τρώω"] {
+            XCTAssertFalse(DrillVerb.passiveImperative.contains(word), word)
+            let verb = try await Fixture.verb(word)
+            XCTAssertEqual(verb.mainVoice, .active, word)
+            XCTAssertNil(verb.cells[simple], "\(word): no simple passive imperative cell")
+            XCTAssertNil(verb.cells[continuous], "\(word): no continuous passive imperative cell")
+            XCTAssertNotNil(verb.cells[ConjugationFacet(.imperativeSimple, .active)], "\(word): the active imperative stays")
+            XCTAssertNotNil(verb.cells[ConjugationFacet(.present, .passive)], "\(word): its other passive facets stay")
+            let questions = Fixture.questions(verb, .b2)
+            XCTAssertNil(questions[simple.rawValue], word)
+            XCTAssertNil(questions[continuous.rawValue], word)
+            XCTAssertNotNil(questions[ConjugationFacet(.present, .passive).rawValue], word)
+            // The cell is the rule's only difference: the same verb under a listed word keeps it.
+            let listed = DrillVerb(word: "κρατάω", citation: verb.citation, translation: verb.translation,
+                                   listLevel: verb.listLevel, rank: verb.rank, seq: verb.seq,
+                                   mainVoice: verb.mainVoice, voices: verb.voices, isImpersonal: verb.isImpersonal)
+            XCTAssertNotNil(listed.cells[simple], "\(word)'s forms under a listed word give the cell")
+            XCTAssertNil(listed.cells[continuous], "the continuous one is never asked")
+            let passiveImperativeOnly = Set(verb.voices[.passive].map { voice in
+                imperatives.flatMap { tense in tense.persons.flatMap { tense.forms(voice, $0) } }
+            } ?? []).subtracting(Set(verb.cells.values.flatMap { $0.values.flatMap(\.forms) }))
+            XCTAssertFalse(passiveImperativeOnly.isEmpty, "\(word): forms no other cell has")
+            for seed in UInt64(1)...3 {
+                for (facet, persons) in ConjugationQuestionBuilder.questions(verb: verb, level: .b2) {
+                    for person in persons {
+                        let question = try XCTUnwrap(Fixture.build(verb, facet.tense, person, voice: facet.voice,
+                                                                   level: .b2, seed: seed))
+                        let label = "\(word) \(facet.rawValue) \(person.rawValue) seed \(seed)"
+                        XCTAssertFalse(question.optionSlots.contains { $0.facet == simple || $0.facet == continuous }, label)
+                        XCTAssertTrue(Set(question.options).isDisjoint(with: passiveImperativeOnly), "\(label): \(question.options)")
+                    }
+                }
+            }
+        }
+        let krato = try await Fixture.verb("κρατάω")
+        XCTAssertTrue(DrillVerb.passiveImperative.contains("κρατάω"))
+        XCTAssertEqual(krato.cells[simple]?[.secondSingular]?.forms.first, "κρατήσου")
+        XCTAssertTrue(krato.cells[simple]?[.secondPlural]?.forms.contains("κρατηθείτε") ?? false)
+        XCTAssertNil(krato.cells[continuous], "κρατάω has no continuous passive imperative")
+        XCTAssertNotNil(Fixture.questions(krato, .b2)[simple.rawValue], "κρατάω keeps the question")
+        XCTAssertNil(Fixture.questions(krato, .b2)[continuous.rawValue])
+
+        let erchomai = try await Fixture.verb("έρχομαι")
+        XCTAssertEqual(erchomai.mainVoice, .passive)
+        XCTAssertNotNil(erchomai.cells[simple], "έρχομαι keeps its simple imperative")
+        XCTAssertNil(erchomai.cells[continuous], "no passive voice asks the continuous imperative (#373)")
+        XCTAssertNotNil(erchomai.cells[simple]?[.secondPlural])
+        for word in DrillVerb.passiveImperativePlural.sorted() {
+            let verb = try await Fixture.verb(word)
+            XCTAssertEqual(verb.mainVoice, .active, word)
+            XCTAssertNil(verb.cells[continuous], word)
+            XCTAssertEqual(verb.cells[simple]?.keys.sorted { $0.rawValue < $1.rawValue }, [.secondPlural],
+                           "\(word): only the εσείς cell")
+            XCTAssertNotNil(verb.cells[ConjugationFacet(.imperativeSimple, .active)]?[.secondSingular], word)
+        }
+        for word in DrillVerb.passiveImperative.sorted() {
+            let verb = try await Fixture.verb(word)
+            XCTAssertNil(verb.cells[continuous], word)
+        }
+
+        // Practise on Definition builds the same πίνω.
+        let pino = try await Fixture.verb("πίνω")
+        let settings = SettingsService(store: InMemoryKeyValueStore())
+        let languages = LearningLanguageService(settings: settings, packs: FakePairPacks(languagesWithLists: ["ell"]),
+                                                uiLanguage: { "en" })
+        let definition = DefinitionViewModel(entry: InflectionFixture.entry("πίνω", pos: "verb"), db: .shared,
+                                             settings: settings, languages: languages, hasVoice: { _ in false })
+        await definition.loadInflection(locale: Locale(identifier: "en"))
+        let practised = try XCTUnwrap(definition.drillVerb, "πίνω gives Practise")
+        XCTAssertEqual(practised.cells, pino.cells, "Practise asks no passive imperative of πίνω either")
+    }
+
+    /// #373: the tables keep every form. πίνω's passive voice holds πιωθείτε,
+    /// and the Definition table shows it.
+    func testTablesKeepThePassiveImperatives() async throws {
+        let verb = try await Fixture.verb("πίνω")
+        let passive = try XCTUnwrap(verb.voices[.passive])
+        XCTAssertTrue(ConjugationTense.imperativeSimple.forms(passive, .secondPlural, lacksDependent: false)
+            .contains("πιωθείτε"))
+        let table = try await InflectionFixture.table("πίνω", pos: "verb")
+        XCTAssertTrue(table.forms("inflection_cell_passive_imperative_simple_2pl")?.contains("πιωθείτε") ?? false,
+                      "the Definition table shows πιωθείτε")
+    }
+
+    /// #373: `drill_cells.py`'s `PASSIVE_IMPERATIVE` holds exactly the words
+    /// of `DrillVerb.passiveImperative`, in NFC.
+    func testPassiveImperativeMatchesThePythonPort() throws {
+        try checkPort("PASSIVE_IMPERATIVE = frozenset(", DrillVerb.passiveImperative, count: 33)
+        try checkPort("PASSIVE_IMPERATIVE_PLURAL = frozenset(", DrillVerb.passiveImperativePlural, count: 4)
+    }
+
+    private func checkPort(_ name: String, _ swift: Set<String>, count: Int) throws {
+        let script = PackFixtures.assets.deletingLastPathComponent().appendingPathComponent("Scripts/drill_cells.py")
+        let source = try String(contentsOf: script, encoding: .utf8)
+        let start = try XCTUnwrap(source.range(of: name), "PASSIVE_IMPERATIVE in drill_cells.py")
+        let open = try XCTUnwrap(source.range(of: "\"\"\"", range: start.upperBound..<source.endIndex), "its word block")
+        let close = try XCTUnwrap(source.range(of: "\"\"\"", range: open.upperBound..<source.endIndex), "its end")
+        let block = source[open.upperBound..<close.lowerBound]
+        XCTAssertFalse(block.contains("#"), "no comment inside the word block")
+        let words = block.split(whereSeparator: \.isWhitespace).map(String.init)
+        XCTAssertEqual(words.count, Set(words).count, "no word twice in the port")
+        let port = Set(words.map(\.precomposedStringWithCanonicalMapping))
+        XCTAssertEqual(port.count, count)
+        XCTAssertEqual(port.subtracting(swift).sorted(), [], "only in drill_cells.py")
+        XCTAssertEqual(swift.subtracting(port).sorted(), [], "only in the Swift set")
+        XCTAssertEqual(swift.filter {
             !$0.unicodeScalars.elementsEqual($0.precomposedStringWithCanonicalMapping.unicodeScalars)
         }, [], "the Swift set is NFC")
     }
@@ -26438,6 +26561,34 @@ final class DrillVerbPoolTests: XCTestCase {
         }
     }
 
+    /// #373: every word of `DrillVerb.passiveImperative` is the card word of
+    /// a verb of the three lists with both voices and a simple passive
+    /// imperative cell, and none has a continuous one.
+    @MainActor
+    func testPassiveImperativeWordsAreDrillVerbs() async throws {
+        try await db.setup(userPath: tempDir.appendingPathComponent("packs.sqlite").path,
+                           dictionaryURL: try TestDictionary.bundledURL(), packFiles: try PackFixtures.all())
+        let verbs = try await db.drillVerbs(lists: DrillScope.lists.map(\.id), meaningsLang: "eng")
+        let byWord = Dictionary(uniqueKeysWithValues: verbs.map { ($0.word, $0) })
+        XCTAssertEqual(DrillVerb.passiveImperative.count, 33)
+        for word in DrillVerb.passiveImperativePlural.sorted() {
+            let verb = try XCTUnwrap(byWord[word], "\(word) is a card word")
+            XCTAssertEqual(verb.mainVoice, .active, word)
+            XCTAssertNotNil(verb.cells[ConjugationFacet(.imperativeSimple, .passive)]?[.secondPlural], word)
+            XCTAssertNil(verb.cells[ConjugationFacet(.imperativeSimple, .passive)]?[.secondSingular], word)
+        }
+        for word in DrillVerb.passiveImperative.sorted() {
+            guard let verb = byWord[word] else {
+                XCTFail("\(word) is no card word of the three lists' verbs")
+                continue
+            }
+            XCTAssertEqual(verb.mainVoice, .active, "\(word) has both voices")
+            XCTAssertNotNil(verb.voices[.passive], "\(word) has passive forms")
+            XCTAssertNotNil(verb.cells[ConjugationFacet(.imperativeSimple, .passive)], "\(word) asks the simple passive imperative")
+            XCTAssertNil(verb.cells[ConjugationFacet(.imperativeContinuous, .passive)], "\(word) asks no continuous one")
+        }
+    }
+
     /// #330: a list word that is a lemma of another part of speech and of
     /// no verb (φορά "time", a noun) never takes a verb's table, though it
     /// spells one of its forms (φοράω's αυτός). The three lists' words that
@@ -26926,17 +27077,13 @@ final class ConjugationDrillEdgeTests: XCTestCase {
         }
     }
 
-    /// The tense after the answer holds only the persons with a form: έρχομαι's
-    /// continuous imperative has only εσείς; πρέπει, impersonal, only αυτός
-    /// (#330: θα πρέπουν is no longer shown).
+    /// The tense after the answer holds only the persons with a form:
+    /// έρχομαι's continuous imperative is no cell since #373; πρέπει,
+    /// impersonal, only αυτός (#330: θα πρέπουν is no longer shown).
     func testTenseRowsOnlyHoldPersonsWithForms() async throws {
         let erchomai = try await Fixture.verb("έρχομαι")
-        let come = try XCTUnwrap(Fixture.build(erchomai, .imperativeContinuous, .secondPlural, voice: .passive,
-                                               level: .b1))
-        XCTAssertEqual(come.tenseRows.map(\.person), [.secondPlural])
-        XCTAssertEqual(come.tenseRows.first?.forms, ["έρχεστε"])
-        XCTAssertNil(Fixture.build(erchomai, .imperativeContinuous, .secondSingular, voice: .passive, level: .b1),
-                     "no εσύ form")
+        XCTAssertNil(Fixture.build(erchomai, .imperativeContinuous, .secondPlural, voice: .passive, level: .b1),
+                     "no continuous passive imperative (#373)")
         let prepei = try await Fixture.verb("πρέπει")
         let must = try XCTUnwrap(Fixture.build(prepei, .future, .thirdSingular, level: .a1))
         XCTAssertEqual(must.tenseRows.map(\.person), [.thirdSingular])
@@ -35091,6 +35238,34 @@ final class ConjugationPlannerTests: XCTestCase {
         }
     }
 
+    /// #373 (0132, "Passive imperatives", Cards): a due card of a passive
+    /// imperative facet of a verb off the list, answered before the change,
+    /// is never planned again, in a session or in Practise, while the verb's
+    /// other facets are; the same due card of κρατάω still comes first.
+    func testRemovedPassiveImperativeCardIsNeverPlanned() throws {
+        let pino = try Fixture.verb("πίνω"), krato = try Fixture.verb("κρατάω")
+        XCTAssertFalse(DrillVerb.passiveImperative.contains(pino.word))
+        XCTAssertTrue(DrillVerb.passiveImperative.contains(krato.word))
+        let yesterday = today.adding(days: -1)
+        let cards = [Fixture.card("πίνω", "imperativeSimple.passive", step: 2, due: yesterday),
+                     Fixture.card("κρατάω", "imperativeSimple.passive", step: 2, due: today)]
+        func isPassiveImperative(_ item: DrillItem) -> Bool {
+            item.facet.voice == .passive && [.imperativeSimple, .imperativeContinuous].contains(item.facet.tense)
+        }
+        for seed in UInt64(1)...20 {
+            let plan = Fixture.session([pino, krato], level: .b2, cards: cards, seed: seed)
+            XCTAssertFalse(plan.contains { $0.verb.word == "πίνω" && isPassiveImperative($0) }, "seed \(seed)")
+            XCTAssertTrue(plan.contains { $0.verb.word == "πίνω" }, "πίνω's other facets, seed \(seed)")
+            XCTAssertEqual(plan.first.map { "\($0.verb.word) \($0.facet.rawValue) \($0.origin)" },
+                           "κρατάω imperativeSimple.passive due", "the only plannable due card first, seed \(seed)")
+            XCTAssertEqual(plan.filter { $0.origin == .due }.count, 1, "πίνω's due card is not a due item, seed \(seed)")
+
+            let practise = Fixture.verbRun(pino, level: .b2, cards: cards, seed: seed)
+            XCTAssertFalse(practise.isEmpty, "seed \(seed)")
+            XCTAssertFalse(practise.contains(where: isPassiveImperative), "Practise on πίνω, seed \(seed)")
+        }
+    }
+
     /// Every item of the planner builds a question: sessions at each level,
     /// single-verb runs at B2 and their repeats, over 300 verbs of the file.
     func testEveryPlannedItemBuilds() throws {
@@ -41670,7 +41845,7 @@ final class DrillIrregularNoteTests: XCTestCase {
         XCTAssertTrue(marks(erchomai, Facet(.imperativeSimple, .passive), listed))
         XCTAssertTrue(marks(erchomai, Facet(.future, .passive), listed))
         XCTAssertFalse(marks(erchomai, Facet(.present, .passive), listed), "έρχομαι, εγώ is regular in form")
-        XCTAssertFalse(marks(erchomai, Facet(.imperativeContinuous, .passive), listed))
+        XCTAssertFalse(marks(erchomai, Facet(.imperativeContinuous, .passive), listed), "no such cell since #373")
         XCTAssertEqual(marked(erchomai, links([])), [], "unlisted: none")
         // Not listed by the topic of the same kind: a θυμάμαι (passive only) has none.
         let thymame = try await Fixture.verb("θυμάμαι")
