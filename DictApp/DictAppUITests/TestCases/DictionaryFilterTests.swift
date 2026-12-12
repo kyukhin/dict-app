@@ -156,6 +156,18 @@ final class DictionaryFilterTests: XCTestCase {
     /// Turn both `wordnet` and `openrussian` off, then issue a query. Search
     /// must return zero rows — this is the SQL short-circuit path in
     /// `DatabaseService.search()` when `enabledSources` is the empty set.
+    /// Issue #437, iOS 27: the default-placement search field slid out of view after a
+    /// tab round trip (Search, Settings, Search). The field must be there and
+    /// hittable on return.
+    func testSearchFieldSurvivesTabRoundTrip() throws {
+        _ = tabBarPage.tapSettingsTab()
+        _ = tabBarPage.tapSearchTab()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: TestData.Timeouts.medium),
+                      "Search field must exist after Settings and back")
+        XCTAssertTrue(field.isHittable, "Search field must be on screen after Settings and back")
+    }
+
     func testDisablingAllDictionariesReturnsEmpty() throws {
         // 1) Disable both dictionaries in Settings.
         let settingsPage = tabBarPage.tapSettingsTab()

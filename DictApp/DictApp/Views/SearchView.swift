@@ -101,8 +101,8 @@ struct SearchView: View {
 
 /// `.searchable` for the Search root. On iPad with iOS 26 the field sits in a
 /// drawer under the title at all times and keeps the navigation bar while a
-/// query is in it; everywhere else it is today's default placement. The gate
-/// is the only difference between platforms.
+/// query is in it; everywhere else the drawer is `.always` too, without the
+/// `.avoidHidingContent` part (#437). The gate is the only difference.
 ///
 /// Why iPad iOS 26 needs it: the floating tab strip lives in the navigation
 /// bar there, and with the default placement two system behaviours each hide
@@ -122,7 +122,11 @@ private struct SearchFieldPlacement: ViewModifier {
                             prompt: Text("search.prompt"))
                 .searchPresentationToolbarBehavior(.avoidHidingContent)
         } else {
-            content.searchable(text: $text, prompt: Text("search.prompt"))
+            // Issue #437: on iOS 27 the automatic placement slid the field
+            // out of view after a tab round trip; `.always` keeps it in place.
+            content.searchable(text: $text,
+                               placement: .navigationBarDrawer(displayMode: .always),
+                               prompt: Text("search.prompt"))
         }
     }
 }

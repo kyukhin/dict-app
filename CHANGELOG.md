@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#371] The Greek conjugation drill shows example sentences for the verbs and tenses up to B1 (about 17,300 new ones), and twelve verb tables Wiktionary had wrong are fixed (απελπίζομαι, συναντάω, καίω, προσθέτω, απασχολούμαι, εμφανίζομαι, κλίνω, παράγω, πετάω, συνθέτω, μελετάω, προτιμάω). The Irregular aorists topic also lists καταστρέφομαι, πλένομαι and συμπεριλαμβάνομαι.
 
 ### Changed
+- [#382] The app builds with Xcode 27.2 and the iOS 27.2 SDK, and the tests run on iOS 27.2.
 - [#373] The Greek conjugation drill no longer asks a continuous passive imperative, or the simple one of most verbs with both voices, such as πιωθείτε. It still asks the simple one for 37 verbs, such as κρατήσου. The tables keep every form.
 - [#388] The Greek tables show the everyday form first in 37 cells of eight verbs. For example, άκου comes before άκουγε, and ήλπισα comes before έλπισα. The drill gets a new first form in 76 cells. 34 cells show it in their sentence and 41 have no sentence. One cell, κλέβω's aorist passive αυτοί, still asks κλέφτηκαν, because its sentence shows that form. The gloss of παρακαλώ is now `to ask, to beg; please`, and the gloss of σχεδιάζω is `to plan; to draw, to design`.
 - [#386] Five Greek list verbs get glosses that cover what the conjugation drill asks (κλίνομαι, λούζομαι, λησμονιέμαι, κυνηγάω and σβήνω). A word already in learning gets the new gloss when you install the Greek pack update. A semicolon now separates senses, so two meanings with the same sense do not show together as options or in Match the pairs.
@@ -23,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#362] The Greek conjugation drill no longer asks the imperative of 83 verbs Greeks hardly give orders with (θέλω, μπορώ, πεινάω), and the imperative cells lose the past forms Wiktionary put there; βλέπω shows δες, σερβίρω its regular passive, and έρχομαι's imperative links to its grammar rule.
 
 ### Fixed
+- [#437] The Search field stays under the title after you visit another tab. On iOS 27 it slid out of view until you pulled the list down.
 - [#361] A typed answer takes the optional part of a term in its other genders. An English row such as "check-in counter / check-in desk" takes each spelling. A failed audio session no longer mutes the sounds for good. Mellstroy's pair sounds no longer repeat a clip of the right and wrong sounds.
 - [#424] An English lists update that ends while a learning run is open no longer brings back a card for was, did or had. The run skips a question whose card the update removed, and an answer given across the update counts for the verb's card.
 - [#396] Δεκέμβριος in FreeDict Greek–English reads "December", without the Old English "ærra geola", on the Definition screen and in learning.
