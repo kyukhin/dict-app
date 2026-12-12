@@ -298,6 +298,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 αναρωτιέμαι|present.passive|1pl	5358457	035d46d1e2022098	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αναφέρομαι|aorist.passive|3sg	5290251	e99525c208b17c68	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: the Second World War and a grandfather lost in it.
 αναφέρομαι|perfect.passive|3pl	5375417	7eb718b2e3926faf	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+αναφέρομαι|present.passive|2pl	5496615	40d51e2a232dc928	ok	claude-sonnet-5-5 2026-12-11	Tatoeba check (#373: the twin imperative cell left, so the sentence serves this cell)
 αναφέρομαι|present.passive|2sg	5286056	6ebfea4a31da6378	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αναφέρομαι|present.passive|3sg	10165040	dbd4f7e64e8ecd71	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αναφέρω|aorist.active|1pl	2000001069	8641b94583e02701	ok	claude-opus-5-5 2026-11-29	aspect
@@ -665,6 +666,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 αστράφτω|imperativeSimple.active|2sg	1000000358	4fd91b164f2d3796	no	claude-opus-5-5 2026-11-22	Άστραψε και βρόντησε is an impersonal aorist, not an order.
 αστράφτω|imperfect.active|3sg	9286920	e23d34e9fda544ee	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ασχολούμαι|future.passive|1sg	11537413	71403ff9eacc7f97	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+ασχολούμαι|present.passive|2pl	9110006	ccce8ca30ff286ce	ok	claude-sonnet-5-5 2026-12-11	Tatoeba check (#373: the twin imperative cell left, so the sentence serves this cell)
 ασχολούμαι|subjunctiveSimple.passive|1sg	3679916	f9ca179cba42f5fe	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αυξάνω|aorist.passive|3pl	11564210	4e11174eda101b66	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 αυξάνω|present.active|3sg	1550887	70ea84ec355d7d6f	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -1169,6 +1171,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 δέχομαι|aorist.passive|1sg	9445227	62f5ef9eea12a7bc	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 δέχομαι|aorist.passive|3sg	11354742	af56546dfc4d5605	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 δέχομαι|perfect.passive|1sg	7775576	e3d10f637a267184	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: the speaker has received threats.
+δέχομαι|present.passive|2pl	1389757	b7ff97af0c5c2187	ok	claude-sonnet-5-5 2026-12-11	Tatoeba check (#373: the twin imperative cell left, so the sentence serves this cell)
 δέχομαι|subjunctiveContinuous.passive|3pl	9114922	17b12f216e89820a	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: politics: the anarchist slogan neither god nor master.
 δέχομαι|subjunctiveSimple.passive|1sg	2854852	24d5c74da322fcb8	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 δίνω|aorist.active|1pl	8236396	fdf61415f1c95939	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -1482,6 +1485,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 εμπιστεύομαι|aorist.passive|3sg	5442999	28f9dc66d3313809	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 εμπιστεύομαι|future.passive|1sg	5613232	a2e48f270a22ca25	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 εμπιστεύομαι|imperativeSimple.passive|2pl	5358480	0213307f57d20523	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+εμπιστεύομαι|present.passive|2pl	5466243	e3e03742c15f7cb0	ok	claude-sonnet-5-5 2026-12-11	Tatoeba check (#373: the twin imperative cell left, so the sentence serves this cell)
 εμπιστεύομαι|present.passive|2sg	3365164	a24a2455ccb78cc7	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 εμπιστεύομαι|present.passive|3pl	5483310	8402e1872208b3a8	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 εμπιστεύομαι|present.passive|3sg	5442998	6396410711771ee6	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -1685,6 +1689,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 εργάζομαι|imperativeSimple.passive|2pl	12149377	7231477ca40751b5	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 εργάζομαι|imperfect.passive|3sg	11475849	faf6e3cd3752a1e3	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 εργάζομαι|perfect.passive|3sg	5516748	f22c1814372ab313	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+εργάζομαι|present.passive|2pl	1518205	ee2594a6cd4a8535	ok	claude-sonnet-5-5 2026-12-11	Tatoeba check (#373: the twin imperative cell left, so the sentence serves this cell)
 εργάζομαι|present.passive|2sg	5358458	2c8932740a4786a4	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 εργάζομαι|present.passive|3pl	5454668	830e9889c1fcf09b	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 εργάζομαι|present.passive|3sg	2000462	21497bbebddc50d4	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -2484,6 +2489,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 κρύβομαι|imperfect.passive|3sg	5444324	36540d8a18dc53ec	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κρύβομαι|perfect.passive|3sg	11492440	9c826d5cec50e47e	no	claude-opus-5-5 2026-11-23	Tatoeba check, content: violence: crime, prison and an informant on a gang leader.
 κρύβομαι|pluperfect.passive|3sg	11534710	f1e20cc00130fac6	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+κρύβομαι|present.passive|2pl	5585830	12081f38aa931a5e	ok	claude-sonnet-5-5 2026-12-11	Tatoeba check (#373: the twin imperative cell left, so the sentence serves this cell)
 κρύβομαι|present.passive|2sg	7798868	552f72f0e3cf1173	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κρύβομαι|present.passive|3pl	11248469	b13c6dfcb89ffafd	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 κρύβομαι|present.passive|3sg	5593689	66c49fda84868ce2	ok	claude-opus-5-5 2026-11-23	Tatoeba check
@@ -4808,6 +4814,7 @@ cell	sentence_id	texts_sha256	verdict	checked_by	reason
 τακτοποιώ|aorist.active|2sg	7792919	1c6e63319d3a1672	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 τακτοποιώ|aorist.active|3pl	9519066	12c7145d1ec66330	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 τακτοποιώ|perfect.active|2sg	7792920	abc8c0f8c93bbce8	ok	claude-opus-5-5 2026-11-23	Tatoeba check
+ταλαιπωρώ|present.passive|2pl	9562628	84e7e877eceaebd5	ok	claude-sonnet-5-5 2026-12-11	Tatoeba check (#373: the twin imperative cell left, so the sentence serves this cell)
 ταλαιπωρώ|present.passive|2sg	3000673	45fd82caf0ea8b18	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ταξιδεύω|aorist.active|1pl	5458016	f6478c152ab55495	ok	claude-opus-5-5 2026-11-23	Tatoeba check
 ταξιδεύω|aorist.active|1pl	5609779	3e4ea8aadbce2d5a	no	claude-opus-5-5 2026-11-23	Tatoeba check, eng: Νότια Αφρική is South Africa, the English says South America.

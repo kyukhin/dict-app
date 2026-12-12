@@ -1364,8 +1364,17 @@ struct DrillVerb: Equatable, Sendable {
         var cells: [ConjugationFacet: [Person: Cell]] = [:]
         for (voice, voiceForms) in voices {
             let lacksDependent = ConjugationTense.lacksDependent(voiceForms)
+            // #373: no passive voice asks a continuous imperative. The simple one
+            // is asked in the passive of a verb with both voices only for
+            // `passiveImperative`, and for εσείς only for `passiveImperativePlural`.
+            let isActiveVerbsPassive = mainVoice == .active && voice == .passive
+            let pluralOnly = isActiveVerbsPassive && Self.passiveImperativePlural.contains(word)
             for tense in ConjugationTense.allCases where asksImperative || !Self.imperatives.contains(tense) {
+                if voice == .passive && tense == .imperativeContinuous { continue }
+                if isActiveVerbsPassive && tense == .imperativeSimple
+                    && !Self.passiveImperative.contains(word) && !pluralOnly { continue }
                 for person in tense.persons where !isImpersonal || person == .thirdSingular {
+                    if pluralOnly && tense == .imperativeSimple && person != .secondPlural { continue }
                     let forms = tense.forms(voiceForms, person, lacksDependent: lacksDependent)
                     guard !forms.isEmpty else { continue }
                     let keys = forms.map(ConjugationQuestionBuilder.fold)
@@ -1401,6 +1410,29 @@ struct DrillVerb: Equatable, Sendable {
         "ακούγομαι", "συνεχίζομαι", "δημιουργούμαι", "συμπεριλαμβάνομαι", "αναπτύσσομαι", "παράγομαι",
         "βραβεύομαι", "εκδηλώνομαι", "συζητιέμαι", "καταστρέφομαι", "διατηρούμαι", "παρασκευάζομαι",
         "θεραπεύομαι",
+    ].map(\.precomposedStringWithCanonicalMapping))
+
+    /// The card words of the verbs with both voices whose passive keeps its
+    /// simple imperative in the drill (#373; kyukhin 2026-12-11): the εσύ form
+    /// is in real Greek text (19, group F), or kyukhin kept Claude's proposal
+    /// (10, group C). No other verb with both voices asks, offers or shows a
+    /// passive imperative, and no passive asks the continuous one. `voices` keep
+    /// every form. `drill_cells.py` has the same list (`PASSIVE_IMPERATIVE`).
+    static let passiveImperative: Set<String> = Set([
+        // F (19).
+        "αφήνω", "φέρνω", "χάνω", "κρατάω", "πιάνω", "μαζεύω", "καλύπτω", "συνδέω", "εξηγώ", "βεβαιώνω", "στρώνω", "κοιτάω",
+        "εξαφανίζω", "παραδίδω", "συγκεντρώνω", "στηρίζω", "βολεύω", "φανερώνω", "σκεπάζω",
+        // C (10).
+        "γράφω", "συστήνω", "σερβίρω", "σκουπίζω", "προστατεύω", "κερνάω", "γυμνάζω", "ξυρίζω", "λούζω", "χτενίζω",
+        // The reviewer's four with both cells (4).
+        "οργανώνω", "τακτοποιώ", "τυλίγω", "βάφω",
+    ].map(\.precomposedStringWithCanonicalMapping))
+
+    /// The card words of the verbs whose passive keeps only the simple
+    /// imperative for εσείς (#373; reciprocal verbs: the εσύ form is not said).
+    /// `drill_cells.py` has the same list (`PASSIVE_IMPERATIVE_PLURAL`).
+    static let passiveImperativePlural: Set<String> = Set([
+        "γνωρίζω", "χωρίζω", "φιλάω", "αγκαλιάζω",
     ].map(\.precomposedStringWithCanonicalMapping))
 
     /// The tenses `noImperative` leaves out.

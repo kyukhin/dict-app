@@ -1,5 +1,4 @@
 cell	reason	checked_by
-έρχομαι|imperativeContinuous.passive|2pl	rejected by the check: Pattern Z: an open invitation is Να έρχεστε όποτε θέλετε or Ελάτε; a bare Έρχεστε reads as the present "you come whenever you like", so no natural sentence shows this cell.	claude-opus-5-5 2026-11-26
 αγαπάω|futureContinuous.passive|1sg	passive εγώ "I will be loved": the personal passive of αγαπάω lives in set να phrases (να αγαπώ και να αγαπιέμαι); for the future Greek says «θα με αγαπάνε» (active 3pl), and the reciprocal needs a plural	claude-opus-5-5 2026-11-27
 αγαπάω|futureContinuous.passive|2sg	passive εσύ "you will be loved": Greek says «θα σε αγαπάνε» or «θα σε αγαπάμε» (active); the reciprocal reading needs a plural subject	claude-opus-5-5 2026-11-27
 αγαπάω|imperativeContinuous.active|2pl	αγαπάτε as an order belongs to scripture and slogans; everyday Greek says να αγαπάτε, and a bare αγαπάτε reads as the present	claude-opus-5-5 2026-11-26
@@ -69,7 +68,6 @@ cell	reason	checked_by
 αιμορραγώ|subjunctiveContinuous.active|2pl	rejected by the check: Pattern Y: the shipped 3sg row has this frame (Αν η πληγή συνεχίσει να αιμορραγεί, πήγαινε στον γιατρό), and row 39 uses συνεχίζω να again.	claude-opus-5-5 2026-11-27
 αιμορραγώ|subjunctiveContinuous.active|3pl	να αιμορραγούν needs a body part and illness detail (rule 7)	claude-opus-5-5 2026-11-26
 αιμορραγώ|subjunctiveSimple.active|1pl	no natural sentence: a shared "so that we don't bleed" is not said (kept 1sg, 2sg, 2pl, 3sg, 3pl)	claude-opus-5-5 2026-11-26
-αισθάνομαι|imperativeContinuous.passive|2pl	a Greek says the simple νιώστε or αισθανθείτε (σαν στο σπίτι σας); αισθάνεστε reads as the present	claude-opus-5-5 2026-11-26
 αισιοδοξώ|future.active|2pl	αισιοδοξώ has no aorist; its θα-form is a state, natural only in a result or "to the end" frame (kept for εγώ and εμείς); for εσείς every sentence needs the same crutch (B11)	claude-opus-5-5 2026-11-26
 αισιοδοξώ|future.active|2sg	αισιοδοξώ has no aorist; its θα-form is a state, natural only in a result or "to the end" frame (kept for εγώ and εμείς); for εσύ every sentence needs the same crutch (B11)	claude-opus-5-5 2026-11-26
 αισιοδοξώ|future.active|3pl	αισιοδοξώ has no aorist; its θα-form is a state, natural only in a result or "to the end" frame (kept for εγώ and εμείς); for αυτοί every sentence needs the same crutch (B11)	claude-opus-5-5 2026-11-26
@@ -257,9 +255,7 @@ cell	reason	checked_by
 αναπτύσσω|imperativeContinuous.active|2pl	exam and essay instructions use Να αναπτύξετε or Αναπτύξτε; αναπτύσσετε reads as the present	claude-opus-5-5 2026-11-26
 αναπτύσσω|imperativeContinuous.active|2sg	rare form with no natural order use; Greek says ανάπτυξε or να αναπτύσσεις	claude-opus-5-5 2026-11-26
 αναρρώνω|futureContinuous.active|1pl	rejected by the check: A group convalescing together after flu is not an everyday situation (the skip was right); one person recovering is the shipped 1sg, 2sg and 3sg rows.	claude-opus-5-5 2026-11-27
-αναρωτιέμαι|imperativeContinuous.passive|2pl	"wonder!" has no use as an imperative	claude-opus-5-5 2026-11-26
 αναφέρομαι|futureContinuous.passive|2pl	rejected by the check: Near copy of the shipped να 2pl row (Σας παρακαλώ να αναφέρεστε μόνο στο θέμα της συζήτησης) in the shipped 1pl frame (Στα επόμενα μαθήματα…); a book or a talk are row 115 and the shipped 1sg (Y).	claude-opus-5-5 2026-11-27
-αναφέρομαι|imperativeContinuous.passive|2pl	no natural standing order with αναφέρεστε; it reads as the present	claude-opus-5-5 2026-11-26
 αναφέρομαι|imperativeSimple.passive|2sg	the 2sg imperative αναφέρσου is hardly used; a request to εσύ takes the same verb's να αναφερθείς	claude-opus-5-5 2026-11-26
 αναφέρομαι|subjunctiveContinuous.passive|3pl	no natural αυτοί frame that is not one of the other persons' sentences	claude-opus-5-5 2026-11-26
 αναφέρω|futureContinuous.active|2pl	only an instruction frame («σε κάθε απάντηση θα αναφέρετε») fits, which reads as one task (B9); crutch (B11)	claude-opus-5-5 2026-11-26
@@ -339,7 +335,6 @@ cell	reason	checked_by
 ανταμώνω|subjunctiveContinuous.passive|3pl	ανταμώνομαι is not in use: Greek says the active «να ανταμώνουν» or «να βρίσκονται»	claude-opus-5-5 2026-11-27
 ανταμώνω|subjunctiveContinuous.passive|3sg	ανταμώνομαι is not in use: Greek says the active «να ανταμώνει» or «να βρίσκεται με»	claude-opus-5-5 2026-11-27
 ανταποκρίνομαι|futureContinuous.passive|1sg	ανταποκρίνομαι for εγώ: no natural ongoing future; Greeks say θα απαντώ	claude-opus-5-5 2026-11-26
-ανταποκρίνομαι|imperativeContinuous.passive|2pl	pattern Z: a bare «Ανταποκρίνεστε…» reads as the present; staff rules say «να ανταποκρίνεστε»	claude-opus-5-5 2026-11-26
 ανταποκρίνομαι|imperativeSimple.passive|2sg	ανταποκρίσου is hardly used: an εσύ order with this learned verb sounds stilted (Greeks say απάντησε)	claude-opus-5-5 2026-11-26
 αντιγράφω|futureContinuous.passive|1pl	αντιγράφομαι for a person has no real use	claude-opus-5-5 2026-11-26
 αντιγράφω|futureContinuous.passive|1sg	αντιγράφομαι for a person has no real use	claude-opus-5-5 2026-11-26
@@ -498,7 +493,6 @@ cell	reason	checked_by
 απαντάω|subjunctiveContinuous.passive|2sg	no personal passive in 2sg	claude-opus-5-5 2026-11-27
 απαντάω|subjunctiveContinuous.passive|3pl	answering is said with the active (πρέπει να απαντάμε στις ερωτήσεις των μαθητών); απαντάται / απαντώνται 'is found, occurs' is a learned word of written texts, with no everyday να use	claude-opus-5-5 2026-12-09
 απαντάω|subjunctiveContinuous.passive|3sg	answering is said with the active (πρέπει να απαντάμε σε κάθε μήνυμα); απαντάται / απαντώνται 'is found, occurs' is a learned word of written texts, with no everyday να use	claude-opus-5-5 2026-12-09
-απασχολούμαι|imperativeContinuous.passive|2pl	no natural standing order with απασχολείστε; it reads as the present	claude-opus-5-5 2026-11-26
 απασχολούμαι|imperativeSimple.passive|2pl	the imperative of απασχολούμαι is not in everyday use; for "occupy yourselves" a Greek says ασχοληθείτε	claude-opus-5-5 2026-11-26
 απασχολούμαι|imperativeSimple.passive|2sg	the imperative of απασχολούμαι is not in everyday use; for "occupy yourself" a Greek says ασχολήσου	claude-opus-5-5 2026-11-26
 απασχολώ|imperativeContinuous.active|2pl	pattern Z: advice to parents says να απασχολείτε or απασχολήστε; απασχολείτε reads as the present (Με τι απασχολείτε τα παιδιά;)	claude-opus-5-5 2026-11-26
@@ -525,7 +519,6 @@ cell	reason	checked_by
 απογειώνομαι|futureContinuous.passive|1sg	rejected by the check: Pattern Y: a pilot's 'Από + month' routine is row 224's frame and the shipped απογειώνω 1sg (Από τον Μάιο θα απογειώνω μόνος μου το αεροπλάνο); Rhodes repeats the shipped 3sg.	claude-opus-5-5 2026-11-27
 απογειώνομαι|futureContinuous.passive|2pl	rejected by the check: Passengers say «θα πετάτε από τον Βόλο»; «Με τη νέα εταιρεία θα απογειώνεστε» is the airline-route crutch again (Y).	claude-opus-5-5 2026-11-27
 απογειώνομαι|futureContinuous.passive|2sg	rejected by the check: Pattern Y: the pilot frame (Ως πιλότος…) repeats row 228 and the shipped απογειώνω pilot rows.	claude-opus-5-5 2026-11-27
-απογειώνομαι|imperativeContinuous.passive|2pl	no real use as an order: nobody is told to keep taking off (a one-off order would be απογειωθείτε)	claude-opus-5-5 2026-11-26
 απογειώνομαι|imperativeSimple.passive|2pl	an order to take off is given as clearance (είστε ελεύθεροι να απογειωθείτε); the figurative απογειωθείτε 'get carried away, get high' is advertising talk or drug slang	claude-opus-5-5 2026-12-09
 απογειώνομαι|imperativeSimple.passive|2sg	an order to take off is given as permission (μπορείς να απογειωθείς); the figurative απογειώσου 'get carried away, get high' is advertising talk or drug slang	claude-opus-5-5 2026-12-09
 απογειώνομαι|subjunctiveContinuous.passive|1pl	rejected by the check: Pattern Y: «Ως πιλότοι» repeats row 227; the liking frame is rows 230 and 231.	claude-opus-5-5 2026-11-27
@@ -704,7 +697,6 @@ cell	reason	checked_by
 αρκώ|subjunctiveSimple.active|1sg	αρκώ "suffice" is not said of the speaker in the simple subjunctive; "to be enough" for a person is "να είμαι αρκετός"	claude-opus-5-5 2026-11-22
 αρκώ|subjunctiveSimple.active|2pl	αρκώ "suffice" takes a thing as subject; a person "you (pl) to suffice" is not said	claude-opus-5-5 2026-11-22
 αρκώ|subjunctiveSimple.active|2sg	αρκώ "suffice" takes a thing as subject; a person "you to suffice" is not said	claude-opus-5-5 2026-11-22
-αρνούμαι|imperativeContinuous.passive|2pl	no natural standing order to refuse; αρνείστε reads as the present	claude-opus-5-5 2026-11-26
 αρνούμαι|subjunctiveContinuous.passive|2pl	Point 2: a stated right takes the simple form (Μπορείτε να αρνηθείτε να απαντήσετε); the double continuous να is forced.	claude-opus-5-5 2026-11-29
 αρρωσταίνω|futureContinuous.active|3pl	change of state: the continuous future needs συνέχεια or συχνά in every person (crutch, B11); kept 2sg and 3sg	claude-opus-5-5 2026-11-27
 αρρωσταίνω|imperativeSimple.active|2pl	no natural positive request to get ill; Greeks only say μην αρρωστήσετε (another cell)	claude-opus-5-5 2026-11-22
@@ -730,7 +722,6 @@ cell	reason	checked_by
 αστράφτω|subjunctiveContinuous.active|1sg	rejected by the check: Pattern Y: dazzling in a dress at parties repeats the shipped 2sg and rows 307 to 310.	claude-opus-5-5 2026-11-27
 ασφαλίζω|futureContinuous.active|1pl	a one-off job forced into a habit: drawers are childproofed once (θα ασφαλίσουμε), and a daily habit would be κλειδώνουμε	claude-opus-5-5 2026-12-02
 ασφαλίζω|futureContinuous.active|3sg	Point 4: ασφαλίζω with a building as object reads first as 'insure'; for locking up each evening Greek says θα κλειδώνει το γκαράζ.	claude-opus-5-5 2026-11-29
-ασχολούμαι|imperativeContinuous.passive|2pl	pattern Z: advice says the simple «Ασχοληθείτε»; a bare «ασχολείστε» reads as the present	claude-opus-5-5 2026-11-26
 αυξάνω|futureContinuous.passive|1pl	αυξάνομαι of people is said of a population seen from outside (ο πληθυσμός αυξάνεται); a group speaking of itself says θα γινόμαστε όλο και περισσότεροι	claude-opus-5-5 2026-11-27
 αυξάνω|futureContinuous.passive|1sg	passive εγώ of αυξάνω: αυξάνομαι is said of numbers and amounts, not of a person	claude-opus-5-5 2026-11-27
 αυξάνω|futureContinuous.passive|2pl	passive εσείς of αυξάνω: no use for persons	claude-opus-5-5 2026-11-27
@@ -754,14 +745,12 @@ cell	reason	checked_by
 αφαιρώ|present.passive|2sg	in the sense "subtract" αφαιρείσαι has no personal use (its personal use is "be absent-minded", another sense)	claude-opus-5-5 2026-11-26
 βαριέμαι|futureContinuous.passive|2pl	the same boredom-duration crutch in every person (B11); four persons kept	claude-opus-5-5 2026-11-26
 βαριέμαι|futureContinuous.passive|3pl	the same boredom-duration crutch in every person (B11); four persons kept	claude-opus-5-5 2026-11-26
-βασίζομαι|imperativeContinuous.passive|2pl	pattern Z: advice takes Να βασίζεστε (another cell); a bare Βασίζεστε reads as the present	claude-opus-5-5 2026-11-26
 βεβαιώνω|futureContinuous.active|1pl	a future of repeated assuring fits a prediction about others (θα σε βεβαιώνουν, rows 3sg and 3pl); speakers assure once, in the present (σας βεβαιώνουμε ότι…), not as a future habit	claude-opus-5-5 2026-11-27
 βεβαιώνω|futureContinuous.active|1sg	a future of repeated assuring fits a prediction about others (θα σε βεβαιώνουν, rows 3sg and 3pl); a speaker assures once, in the present (σε βεβαιώνω ότι…), not as a future habit	claude-opus-5-5 2026-11-27
 βεβαιώνω|futureContinuous.active|2pl	a standing instruction to reassure someone is said θα του λέτε ότι…; βεβαιώνω 'assure' is a one-time act in the present (τον βεβαιώνετε ότι…), and its future habit fits only a prediction about others (rows 3sg, 3pl)	claude-opus-5-5 2026-11-27
 βεβαιώνω|futureContinuous.active|2sg	a standing instruction to reassure someone is said θα του λες ότι…; βεβαιώνω 'assure' is a one-time act in the present, and its future habit fits only a prediction about others (rows 3sg, 3pl)	claude-opus-5-5 2026-11-27
 βεβαιώνω|imperativeContinuous.active|2pl	no natural standing order: one does not order people to keep assuring, and confirming a booking is επιβεβαιώνετε (pattern Z)	claude-opus-5-5 2026-11-26
 βεβαιώνω|imperativeContinuous.active|2sg	no natural standing order: one does not order someone to keep assuring, and confirming a booking is επιβεβαιώνω	claude-opus-5-5 2026-11-26
-βελτιώνομαι|imperativeContinuous.passive|2pl	"get better!" as an εσείς order: a Greek says να βελτιώνεστε at most (pattern Z)	claude-opus-5-5 2026-11-26
 βελτιώνω|futureContinuous.active|1sg	the continuous future needs the same "every day" crutch here (B11); kept 3sg and 1pl	claude-opus-5-5 2026-11-27
 βελτιώνω|futureContinuous.active|2pl	Point 1: as the skip found, a course aim reads as a result and «με μικρά κείμενα» is a calque; Greek says «θα βελτιώσετε το γράψιμό σας γράφοντας μικρά κείμενα».	claude-opus-5-5 2026-11-29
 βελτιώνω|futureContinuous.active|3pl	Point 2: a bare prediction that nothing motivates; Greek says «οι μαθητές θα βελτιώσουν σιγά σιγά τους βαθμούς τους».	claude-opus-5-5 2026-11-29
@@ -770,7 +759,6 @@ cell	reason	checked_by
 βιάζομαι|futureContinuous.passive|2pl	θα βιάζεστε leans on a crutch in every person; kept 2sg and 1pl	claude-opus-5-5 2026-11-26
 βιάζομαι|futureContinuous.passive|3pl	θα βιάζονται leans on a crutch in every person; kept 2sg and 1pl	claude-opus-5-5 2026-11-26
 βιάζομαι|futureContinuous.passive|3sg	θα βιάζεται leans on a crutch in every person; kept 2sg and 1pl	claude-opus-5-5 2026-11-26
-βιάζομαι|imperativeContinuous.passive|2pl	pattern Z: Greeks say the simple «Βιαστείτε!»; a bare «Βιάζεστε» reads as the present	claude-opus-5-5 2026-11-26
 βλάπτω|futureContinuous.active|1sg	rejected by the check: θα βλάπτω reads first as a guess about now ('I must be harming my eyes'); a speaker's own future harm is θα χαλάσω / θα βλάψω. Pattern Y: the 1sg, 2sg and 2pl futures all lean on one condition-then-θα βλάπτ- crutch; the earlier skip was right.	claude-opus-5-5 2026-11-27
 βλάπτω|futureContinuous.active|2pl	rejected by the check: Pattern Y: the harm of a present habit is said in the present (βλάπτετε τα δόντια σας) or the simple future (θα τα χαλάσετε); this is the same conditional crutch as the 1sg and 2sg rows.	claude-opus-5-5 2026-11-27
 βλάπτω|futureContinuous.active|2sg	rejected by the check: A general truth dressed as a future: Greek says Χωρίς ύπνο βλάπτεις την υγεία σου (present); pattern Y as in the 1sg and 2pl rows.	claude-opus-5-5 2026-11-27
@@ -866,11 +854,9 @@ cell	reason	checked_by
 βράζω|subjunctiveContinuous.passive|3sg	food takes the intransitive active (να βράζει); the passive is not said	claude-opus-5-5 2026-11-27
 βρέχομαι|futureContinuous.passive|2pl	the same rain crutch in every person (B11); four natural persons kept	claude-opus-5-5 2026-11-26
 βρέχομαι|futureContinuous.passive|3pl	the same rain crutch in every person (B11); four natural persons kept	claude-opus-5-5 2026-11-26
-βρέχομαι|imperativeContinuous.passive|2pl	a positive continuous imperative of βρέχομαι is not in real use (Greeks say βρέξτε το κεφάλι σας), and βρέχεστε would read as the present	claude-opus-5-5 2026-11-26
 βρέχομαι|imperativeSimple.passive|2pl	a positive order "get wet!" is not a natural speech act; Greeks only say μη βραχείτε	claude-opus-5-5 2026-11-22
 βρίζω|imperativeContinuous.active|2pl	no positive order "keep swearing"; μη βρίζετε is another cell	claude-opus-5-5 2026-11-26
 βρίζω|imperativeContinuous.active|2sg	no positive order "keep swearing"	claude-opus-5-5 2026-11-26
-βρίσκομαι|imperativeContinuous.passive|2pl	no natural order with βρίσκεστε in the sense "be located"; it reads as the present	claude-opus-5-5 2026-11-26
 βρίσκω|imperativeContinuous.active|2pl	pattern Z: no natural plural standing order; βρίσκετε reads as the present	claude-opus-5-5 2026-11-26
 βραβεύομαι|futureContinuous.passive|1pl	βραβεύομαι for εμείς again and again in the future is not said; kept 3sg and 3pl	claude-opus-5-5 2026-11-27
 βραβεύομαι|futureContinuous.passive|1sg	βραβεύομαι for a person again and again in the future is not said; kept 3sg and 3pl (prizes as a standing rule)	claude-opus-5-5 2026-11-27
@@ -894,7 +880,6 @@ cell	reason	checked_by
 βροντάω|imperativeSimple.active|2pl	no natural order to several people to bang or slam something	claude-opus-5-5 2026-11-26
 βροντάω|imperativeSimple.active|2sg	the list sense "to thunder" is impersonal; an order to εσύ exists only as "slam (the door)", another sense	claude-opus-5-5 2026-11-26
 βροντάω|subjunctiveSimple.active|1pl	βροντάω "bang, slam" in a we-να has no natural sentence beyond forced door-slamming	claude-opus-5-5 2026-11-26
-γίνομαι|imperativeContinuous.passive|2pl	the continuous imperative Γίνεστε…! is not in use; orders use γίνετε or να γίνεστε (pattern Z)	claude-opus-5-5 2026-11-26
 γίνομαι|subjunctiveContinuous.passive|1pl	no natural 1pl να frame in the 'become' sense; stilted	claude-opus-5-5 2026-11-26
 γελάω|futureContinuous.passive|1pl	a future of being fooled is said with the active (θα μας ξεγελάνε) or the simple future of γελιέμαι; θα γελιόμαστε is natural only in the generic 2sg row that ships (pattern Y)	claude-opus-5-5 2026-12-09
 γελάω|futureContinuous.passive|1sg	rejected by the check: γελιέμαι 'be fooled' is alive as 'be mistaken' (γελιέσαι, αν δεν γελιέμαι, γελάστηκα); a speaker's own continuous future 'I won't be fooled by salespeople' with από is forced (Greeks say δεν θα με γελάνε, pattern K). The 2sg rows keep the natural persons (pattern Y).	claude-opus-5-5 2026-11-27
@@ -930,7 +915,6 @@ cell	reason	checked_by
 γεύομαι|futureContinuous.passive|1sg	rejected by the check: γεύομαι is the register of menus and ads (γευτείτε) and of tasting an experience; a speaker sampling cheeses on holiday says θα δοκιμάζω, so θα γεύομαι here is stilted. The earlier skip was right.	claude-opus-5-5 2026-11-27
 γεύομαι|futureContinuous.passive|2sg	tour and menu texts address εσείς; an εσύ continuous future of γεύομαι sounds wrong (B10 register)	claude-opus-5-5 2026-11-27
 γεύομαι|futureContinuous.passive|3sg	Point 3: a baby trying new foods «θα δοκιμάζει καινούργιες τροφές»; γεύομαι is 'savour' and bookish here.	claude-opus-5-5 2026-11-29
-γεύομαι|imperativeContinuous.passive|2pl	no natural continuous imperative; ads say γευτείτε (pattern Z)	claude-opus-5-5 2026-11-26
 γιορτάζω|futureContinuous.passive|1pl	passive γιορτάζομαι of a person has no use	claude-opus-5-5 2026-11-27
 γιορτάζω|futureContinuous.passive|1sg	passive γιορτάζομαι of a person has no use	claude-opus-5-5 2026-11-27
 γιορτάζω|futureContinuous.passive|2pl	passive γιορτάζομαι of a person has no use	claude-opus-5-5 2026-11-27
@@ -1000,9 +984,7 @@ cell	reason	checked_by
 γυρίζω|subjunctiveContinuous.passive|1sg	no personal passive: 'come back' is the active (να γυρίζω), and γυρίζεται 'is filmed' takes a film or a scene, never a person	claude-opus-5-5 2026-12-09
 γυρίζω|subjunctiveContinuous.passive|2pl	no personal passive: 'come back' is the active (να γυρίζετε), and γυρίζεται 'is filmed' takes a film or a scene, never a person	claude-opus-5-5 2026-12-09
 γυρίζω|subjunctiveContinuous.passive|2sg	no personal passive: 'come back' is the active (να γυρίζεις), and γυρίζεται 'is filmed' takes a film or a scene, never a person	claude-opus-5-5 2026-12-09
-δένομαι|imperativeContinuous.passive|2pl	no natural positive continuous imperative (Greeks say φοράτε ζώνη, δεθείτε once), and δένεστε would read as the present	claude-opus-5-5 2026-11-26
 δένω|futureContinuous.active|1sg	'I will be tying' needs a crutch; the 2sg row carries the future	claude-opus-5-5 2026-11-26
-δέχομαι|imperativeContinuous.passive|2pl	"accept!" as an εσείς continuous order: a Greek says δεχτείτε or να δέχεστε (pattern Z)	claude-opus-5-5 2026-11-26
 δίνω|futureContinuous.passive|1pl	for a person Greek says θα αφοσιωνόμαστε or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl)	claude-opus-5-5 2026-11-27
 δίνω|futureContinuous.passive|1sg	for a person Greek says θα αφοσιώνομαι or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl)	claude-opus-5-5 2026-11-27
 δίνω|futureContinuous.passive|2pl	for a person Greek says θα αφοσιώνεστε or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl)	claude-opus-5-5 2026-11-27
@@ -1012,7 +994,6 @@ cell	reason	checked_by
 δίνω|subjunctiveContinuous.passive|1sg	for a person Greek says να αφοσιώνομαι or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl)	claude-opus-5-5 2026-11-27
 δίνω|subjunctiveContinuous.passive|2pl	for a person Greek says να αφοσιώνεστε or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl)	claude-opus-5-5 2026-11-27
 δίνω|subjunctiveContinuous.passive|2sg	for a person Greek says να αφοσιώνεσαι or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl)	claude-opus-5-5 2026-11-27
-δανείζομαι|imperativeContinuous.passive|2pl	no natural standing order to borrow; δανείζεστε reads as the present	claude-opus-5-5 2026-11-26
 δείχνω|futureContinuous.passive|1pl	δειχνόμαστε has no everyday use	claude-opus-5-5 2026-11-27
 δείχνω|futureContinuous.passive|1sg	δείχνομαι has no everyday use; Greeks use the active (με δείχνουν)	claude-opus-5-5 2026-11-27
 δείχνω|futureContinuous.passive|2pl	δείχνεστε has no everyday use	claude-opus-5-5 2026-11-27
@@ -1081,7 +1062,6 @@ cell	reason	checked_by
 διαβάζω|subjunctiveContinuous.passive|1pl	a plural personal subject of διαβάζομαι has no use; Greek says να μας διαβάζουν (active 3pl)	claude-opus-5-5 2026-11-27
 διαβάζω|subjunctiveContinuous.passive|2pl	a plural personal subject of διαβάζομαι has no use; Greek says να σας διαβάζουν (active 3pl)	claude-opus-5-5 2026-11-27
 διαγωνίζομαι|futureContinuous.passive|1sg	'I will be competing' needs a crutch; the 2sg and 3pl rows carry the future	claude-opus-5-5 2026-11-26
-διαγωνίζομαι|imperativeContinuous.passive|2pl	Διαγωνίζεστε…! as a standing order is not natural; Greek says να διαγωνίζεστε (pattern Z)	claude-opus-5-5 2026-11-26
 διαγωνίζομαι|imperativeSimple.passive|2sg	the 2sg order is very rare; Greeks say πάρε μέρος / δήλωσε συμμετοχή ("take part", "sign up"); the 2pl survives only in contest ads	claude-opus-5-5 2026-11-26
 διαγωνίζομαι|subjunctiveContinuous.passive|1pl	Point 3: rivalry between classmates is «ανταγωνιζόμαστε»; διαγωνίζομαι is taking part in a contest.	claude-opus-5-5 2026-11-29
 διαγωνίζομαι|subjunctiveContinuous.passive|3pl	Point 3: competing over everything is rivalry, «ανταγωνίζονται»; διαγωνίζομαι is taking part in a contest.	claude-opus-5-5 2026-11-29
@@ -1224,7 +1204,6 @@ cell	reason	checked_by
 διδάσκω|futureContinuous.passive|2pl	an ongoing 'learn (from)' in the future is θα μαθαίνετε (από), and a pupil being taught is θα κάνετε or θα σας διδάσκουν (active 3pl); θα διδάσκεστε reads first as the pupil	claude-opus-5-5 2026-12-09
 διδάσκω|futureContinuous.passive|2sg	an ongoing 'learn (from)' in the future is θα μαθαίνεις (από), and a pupil being taught is θα κάνεις or θα σε διδάσκουν (active 3pl); θα διδάσκεσαι reads first as the pupil	claude-opus-5-5 2026-12-09
 διδάσκω|imperativeSimple.active|2sg	δίδαξε as an order is bookish; everyday Greek says μάθε σε	claude-opus-5-5 2026-11-22
-διηγούμαι|imperativeContinuous.passive|2pl	no natural standing order with διηγείστε; a Greek says the simple διηγηθείτε or πείτε	claude-opus-5-5 2026-11-26
 διοργανώνω|futureContinuous.passive|1pl	passive εμείς of διοργανώνω has no real use	claude-opus-5-5 2026-11-27
 διοργανώνω|futureContinuous.passive|1sg	passive εγώ of διοργανώνω has no real use (a person is not organised)	claude-opus-5-5 2026-11-27
 διοργανώνω|futureContinuous.passive|2pl	passive εσείς of διοργανώνω has no real use	claude-opus-5-5 2026-11-27
@@ -1302,7 +1281,6 @@ cell	reason	checked_by
 δροσίζω|imperativeContinuous.active|2pl	transitive δροσίζω has no natural continuous order (Greeks say δροσιστείτε, the passive); δροσίζετε would read as the present	claude-opus-5-5 2026-11-26
 δροσίζω|imperativeContinuous.active|2sg	transitive δροσίζω has no natural continuous order (Greeks say δροσίσου, the passive)	claude-opus-5-5 2026-11-26
 δροσίζω|subjunctiveContinuous.active|3pl	Point 2: «συνεχίζουν να» is a crutch, as walls never stop cooling; Greek says «κρατάνε το σπίτι δροσερό ακόμα και τον Αύγουστο».	claude-opus-5-5 2026-11-29
-δυσκολεύομαι|imperativeContinuous.passive|2pl	"have trouble!" has no use as an imperative	claude-opus-5-5 2026-11-26
 δυσκολεύομαι|imperativeSimple.passive|2pl	a positive order "have trouble!" is not said; δυσκολεύομαι has no natural imperative	claude-opus-5-5 2026-11-26
 δυσκολεύομαι|imperativeSimple.passive|2sg	a positive order "have trouble!" is not said; δυσκολεύομαι has no natural imperative	claude-opus-5-5 2026-11-26
 δωρίζω|futureContinuous.passive|1pl	δωρίζομαι "be donated" has no use with a person as subject	claude-opus-5-5 2026-11-27
@@ -1396,9 +1374,7 @@ cell	reason	checked_by
 εκδηλώνομαι|futureContinuous.passive|2pl	showing one's feelings as a future plan is said θα δείχνετε τα συναισθήματά σας; εκδηλώνομαι lives in the present and after μη φοβάστε να (row kept), and as a prediction about others (rows 3sg, 3pl)	claude-opus-5-5 2026-11-27
 εκδηλώνομαι|futureContinuous.passive|2sg	showing one's feelings as a future plan is said θα δείχνεις τα συναισθήματά σου; εκδηλώνομαι lives in the present and after δεν είναι κακό να (row kept), and as a prediction about others (rows 3sg, 3pl)	claude-opus-5-5 2026-11-27
 εκδηλώνομαι|subjunctiveSimple.passive|1pl	εκδηλώνομαι "declare one's feelings" is said of one person to another; no natural να-sentence for εμείς	claude-opus-5-5 2026-11-26
-εκπαιδεύομαι|imperativeContinuous.passive|2pl	no natural standing order with εκπαιδεύεστε; it reads as the present	claude-opus-5-5 2026-11-26
 εκπαιδεύομαι|imperativeSimple.passive|2sg	the εσύ imperative εκπαιδεύσου is hardly used; no natural order	claude-opus-5-5 2026-11-26
-εκφράζομαι|imperativeContinuous.passive|2pl	εσείς continuous imperative: a Greek says εκφραστείτε or να εκφράζεστε (pattern Z)	claude-opus-5-5 2026-11-26
 εκφράζω|imperativeContinuous.active|2pl	pattern Z: no natural standing plural order; a bare «εκφράζετε» reads as the present	claude-opus-5-5 2026-11-26
 εκφράζω|imperativeContinuous.active|2sg	the continuous εσύ order «Έκφραζε…» is hardly said; advice uses «να εκφράζεις»	claude-opus-5-5 2026-11-26
 ελέγχω|futureContinuous.passive|1pl	not how Greeks say it: holding back on sweets is κρατιέμαι or προσέχω (θα προσέχουμε με τα γλυκά), not ελέγχομαι	claude-opus-5-5 2026-12-02
@@ -1421,7 +1397,6 @@ cell	reason	checked_by
 ελπίζω|futureContinuous.active|2pl	rejected by the check: Telling εσείς what they will be hoping is an odd speech act, and ελπίζω's continuous future has no everyday frame here (Greek says μπορείτε μόνο να ελπίζετε); the earlier state-verb skip was right.	claude-opus-5-5 2026-11-27
 ελπίζω|imperativeSimple.active|2pl	state verb: the order ελπίστε is not said in everyday Greek	claude-opus-5-5 2026-11-22
 ελπίζω|imperativeSimple.active|2sg	state verb; έλπισε as an order is not natural (rule 5, state verbs)	claude-opus-5-5 2026-11-22
-εμπιστεύομαι|imperativeContinuous.passive|2pl	an order to trust says the simple εμπιστευτείτε; εμπιστεύεστε reads as the present	claude-opus-5-5 2026-11-26
 εμποδίζω|futureContinuous.passive|1pl	people held back are said with the active (κανείς δεν θα μας εμποδίζει, τα έργα θα μας εμποδίζουν); εμποδίζομαι of a person is not in everyday use	claude-opus-5-5 2026-11-27
 εμποδίζω|futureContinuous.passive|1sg	a person held back is said with the active (κανείς δεν θα με εμποδίζει); εμποδίζομαι of a person is not in everyday use	claude-opus-5-5 2026-11-27
 εμποδίζω|futureContinuous.passive|2pl	people held back are said with the active (κανείς δεν θα σας εμποδίζει); εμποδίζομαι of a person is not in everyday use	claude-opus-5-5 2026-11-27
@@ -1444,13 +1419,11 @@ cell	reason	checked_by
 εμπορεύομαι|future.passive|3pl	the simple future of this durative trade verb has no natural 3pl frame; a standing trade takes θα εμπορεύονται	claude-opus-5-5 2026-11-26
 εμπορεύομαι|future.passive|3sg	rejected by the check: A company's marketing a product in ten countries is a standing activity (AB: θα εμπορεύεται); the simple future θα εμπορευτεί of this durative learned verb has no natural frame, as the writer found for the other five persons.	claude-opus-5-5 2026-11-26
 εμπορεύομαι|futureContinuous.passive|3pl	Point 3: εμπορεύομαι wants the goods it trades; at a market Greek says «θα πουλάνε μόνο αγρότες της περιοχής».	claude-opus-5-5 2026-11-29
-εμπορεύομαι|imperativeContinuous.passive|2pl	no natural order to keep trading; εμπορεύεστε reads as the present	claude-opus-5-5 2026-11-26
 εμπορεύομαι|imperativeSimple.passive|2pl	a 2pl order "trade!" (εμπορευτείτε) has no everyday use	claude-opus-5-5 2026-11-26
 εμπορεύομαι|imperativeSimple.passive|2sg	a 2sg order "trade!" (εμπορεύσου) has no everyday use	claude-opus-5-5 2026-11-26
 εμπορεύομαι|subjunctiveSimple.passive|1sg	a person's own simple να ("to trade/sell") of this durative trade verb sounds stilted; Greeks say να πουλήσω	claude-opus-5-5 2026-11-26
 εμπορεύομαι|subjunctiveSimple.passive|2pl	the simple να of this durative trade verb has no natural 2pl frame (Greeks say να πουλήσετε)	claude-opus-5-5 2026-11-26
 εμπορεύομαι|subjunctiveSimple.passive|2sg	the simple να of this durative trade verb has no natural 2sg frame (Greeks say να πουλήσεις)	claude-opus-5-5 2026-11-26
-εμφανίζομαι|imperativeContinuous.passive|2pl	"appear!" has no use as an εσείς continuous order (pattern Z)	claude-opus-5-5 2026-11-26
 ενδιαφέρω|aorist.active|1pl	"we interested (someone)" in the aorist is not natural, and the aorist is spelled like the imperfect	claude-opus-5-5 2026-11-22
 ενδιαφέρω|aorist.active|1sg	"I interested someone" (ενδιέφερα) is hardly said, and the spelling is also the imperfect; no sentence fixes one finished event	claude-opus-5-5 2026-11-22
 ενδιαφέρω|aorist.active|2pl	"you (pl) interested someone" with a person subject is not natural, and ενδιαφέρατε is also the imperfect, so no finished event can show the aorist	claude-opus-5-5 2026-11-22
@@ -1485,7 +1458,6 @@ cell	reason	checked_by
 ενεργώ|subjunctiveContinuous.passive|2sg	the personal ενεργούμαι means 'have a bowel movement', a bodily function (rule 6); a person who acts takes the active (να ενεργείς)	claude-opus-5-5 2026-12-09
 ενεργώ|subjunctiveContinuous.passive|3pl	the passive "be carried out" is office language (ενεργείται έρευνα); everyday Greek says να γίνονται, and the personal passive is the bodily sense	Claude's read in a separate session, accepted by kyukhin 2026-12-11
 ενεργώ|subjunctiveContinuous.passive|3sg	the passive "be carried out" is office language (ενεργείται έρευνα); everyday Greek says να γίνεται, and the personal passive is the bodily sense	Claude's read in a separate session, accepted by kyukhin 2026-12-11
-ενημερώνομαι|imperativeContinuous.passive|2pl	Greek notices say ενημερωθείτε or να ενημερώνεστε; the bare form reads as the present 'you are informed'	claude-opus-5-5 2026-11-26
 εννοώ|aorist.active|1pl	aorist of a state (B11): εννοήσαμε is bookish "we grasped", not "we meant" (Greek uses the imperfect εννοούσαμε)	claude-opus-5-5 2026-11-26
 εννοώ|aorist.active|1sg	εννόησα is bookish "I grasped", not "I meant" (Greeks say εννοούσα); aorist of a state (B11), as σήμανα	claude-opus-5-5 2026-11-26
 εννοώ|aorist.active|2pl	aorist of a state (B11): εννοήσατε is bookish "you grasped", not "you meant" (Greek uses the imperfect εννοούσατε)	claude-opus-5-5 2026-11-26
@@ -1657,7 +1629,6 @@ cell	reason	checked_by
 επιβιβάζομαι|futureContinuous.passive|1pl	a passenger talking about their own boarding says θα παίρνουμε το πλοίο / θα μπαίνουμε στο αεροπλάνο; επιβιβάζομαι is notice language (kept 3pl, 3sg, 2pl)	claude-opus-5-5 2026-11-27
 επιβιβάζομαι|futureContinuous.passive|1sg	a passenger talking about their own boarding says θα παίρνω το πλοίο / θα μπαίνω στο αεροπλάνο; επιβιβάζομαι is notice language (kept 3pl, 3sg, 2pl)	claude-opus-5-5 2026-11-27
 επιβιβάζομαι|futureContinuous.passive|2sg	a notice verb; an εσύ continuous future is the wrong register (B10)	claude-opus-5-5 2026-11-27
-επιβιβάζομαι|imperativeContinuous.passive|2pl	εσείς continuous imperative: announcements use the simple form or a passive frame (pattern Z)	claude-opus-5-5 2026-11-26
 επιβιβάζομαι|imperativeSimple.passive|2sg	notice and announcement register: an εσύ order to board is not said (pattern W); a friend says ανέβα	claude-opus-5-5 2026-11-26
 επιβιβάζομαι|subjunctiveContinuous.passive|1pl	a passenger talking about their own boarding says να μπαίνουμε / να ανεβαίνουμε στο πλοίο; επιβιβάζομαι is notice language (kept 3pl, 2pl)	claude-opus-5-5 2026-11-27
 επιβιβάζομαι|subjunctiveContinuous.passive|1sg	a passenger talking about their own boarding says να μπαίνω / να ανεβαίνω στο πλοίο; επιβιβάζομαι is notice language (kept 3pl, 2pl)	claude-opus-5-5 2026-11-27
@@ -1715,7 +1686,6 @@ cell	reason	checked_by
 επιστρέφω|subjunctiveContinuous.passive|2pl	no person subject in either sense: for come back Greek says the active να επιστρέφετε, and for a refund the money is the subject (να σας επιστρέφονται τα χρήματα)	claude-opus-5-5 2026-12-09
 επιστρέφω|subjunctiveContinuous.passive|2sg	no person subject in either sense: for come back Greek says the active να επιστρέφεις, and for a refund the money is the subject (να σου επιστρέφονται τα χρήματα)	claude-opus-5-5 2026-12-09
 επιτρέπω|imperativeContinuous.active|2pl	pattern Z: notices use Μην επιτρέπετε (another cell) or Επιτρέψτε (simple); Επιτρέπετε reads as the present	claude-opus-5-5 2026-11-26
-εργάζομαι|imperativeContinuous.passive|2pl	an order 'work!' is εργαστείτε or να εργάζεστε; the bare form reads as the present 'you work'	claude-opus-5-5 2026-11-26
 εργάζομαι|imperativeSimple.passive|2sg	εργάσου is bookish; Greeks say δούλεψε (δουλεύω, "work", the everyday synonym)	claude-opus-5-5 2026-11-26
 ερευνάω|futureContinuous.passive|1pl	passive εμείς of ερευνάω: no real use	claude-opus-5-5 2026-11-27
 ερευνάω|futureContinuous.passive|1sg	passive εγώ of ερευνάω: a person is not researched	claude-opus-5-5 2026-11-27
@@ -1751,9 +1721,6 @@ cell	reason	checked_by
 ερωτεύομαι|futureContinuous.passive|1sg	pattern Y: a repeated falling in love needs ξανά και ξανά in every person (kept 2sg, 3sg); Greek says it with the present (ερωτεύομαι εύκολα) or να	claude-opus-5-5 2026-11-27
 ερωτεύομαι|futureContinuous.passive|2pl	pattern Y: a repeated falling in love needs ξανά και ξανά in every person (kept 2sg, 3sg); for εσείς the habit is the filled να row	claude-opus-5-5 2026-11-27
 ερωτεύομαι|futureContinuous.passive|3pl	pattern Y: falling in love is one event for each person (θα ερωτευτούν, simple); the repeated reading is kept in 2sg and 3sg	claude-opus-5-5 2026-11-27
-ερωτεύομαι|imperativeContinuous.passive|2pl	a positive continuous order to fall in love exists only in slogans; ερωτεύεστε reads as the present	claude-opus-5-5 2026-11-26
-ετοιμάζομαι|imperativeContinuous.passive|2pl	εσείς continuous imperative: a Greek says ετοιμαστείτε (pattern Z)	claude-opus-5-5 2026-11-26
-ευχαριστιέμαι|imperativeContinuous.passive|2pl	a wish to a group is said with απολαύστε or να ευχαριστιέστε; Ευχαριστιέστε…! is not natural (pattern Z)	claude-opus-5-5 2026-11-26
 ευχαριστώ|futureContinuous.active|1pl	a 1pl continuous future of ευχαριστώ needs the same "for life" crutch as 1sg (B11)	claude-opus-5-5 2026-11-27
 ευχαριστώ|futureContinuous.active|3pl	a 3pl continuous future of ευχαριστώ needs the same "for life" crutch as 1sg (B11)	claude-opus-5-5 2026-11-27
 ευχαριστώ|futureContinuous.active|3sg	a 3sg continuous future of ευχαριστώ needs the same "for life / every time" crutch as 1sg (B11)	claude-opus-5-5 2026-11-27
@@ -1762,10 +1729,8 @@ cell	reason	checked_by
 εύχομαι|futureContinuous.passive|2pl	a speech-act verb: a continuous future for εσείς needs a crutch (B11); kept 1sg, 2sg	claude-opus-5-5 2026-11-27
 εύχομαι|futureContinuous.passive|3pl	a speech-act verb: a continuous future for αυτοί needs a crutch (B11); kept 1sg, 2sg	claude-opus-5-5 2026-11-27
 εύχομαι|futureContinuous.passive|3sg	a speech-act verb: a continuous future for αυτός needs a crutch (B11); kept 1sg, 2sg	claude-opus-5-5 2026-11-27
-εύχομαι|imperativeContinuous.passive|2pl	no natural positive continuous order to wish; εύχεστε reads as the present	claude-opus-5-5 2026-11-26
 εύχομαι|subjunctiveContinuous.passive|2pl	Point 2: εύχομαι is left with no wish and no person, so the thought is incomplete; Greek says «να στέλνετε ευχές με κάρτες ή με μηνύματα».	claude-opus-5-5 2026-11-29
 ζαλίζομαι|futureContinuous.passive|1pl	rejected by the check: Pattern Y/U: getting dizzy in the car is a general truth in the present (ζαλιζόμαστε) or one trip in the simple (θα ζαλιστούμε); the θα-continuous needs the same αν-crutch as the kept persons, and 1sg, 2sg, 3sg and 2pl already carry it.	claude-opus-5-5 2026-11-27
-ζεσταίνομαι|imperativeContinuous.passive|2pl	no natural positive continuous order (Greeks say ζεσταθείτε once); ζεσταίνεστε reads as the present	claude-opus-5-5 2026-11-26
 ζεσταίνω|imperativeContinuous.active|2pl	instructions and recipes say the simple ζεστάνετε; no natural standing order in the plural	claude-opus-5-5 2026-11-26
 ζητάω|futureContinuous.passive|1pl	ζητιόμαστε of persons is not said; Greeks say θα μας ζητάνε	claude-opus-5-5 2026-11-27
 ζητάω|futureContinuous.passive|1sg	ζητιέμαι of a person ("be in demand") is not said of oneself; Greeks say θα με ζητάνε	claude-opus-5-5 2026-11-27
@@ -1891,7 +1856,6 @@ cell	reason	checked_by
 θεωρώ|futureContinuous.passive|2pl	no natural εσείς frame; Greeks say θα θεωρηθείτε for a judgement	claude-opus-5-5 2026-11-27
 θεωρώ|imperativeContinuous.active|2pl	no natural order use; θεωρείτε reads as the present (Τι θεωρείτε;)	claude-opus-5-5 2026-11-26
 θυμάμαι|futureContinuous.passive|3sg	the same "will remember for years / always" crutch as the other persons (B11); kept 2sg, 1pl, 2pl, 3pl	claude-opus-5-5 2026-11-27
-θυμάμαι|imperativeContinuous.passive|2pl	θυμάμαι has no continuous imperative in use (orders are θυμήσου, θυμηθείτε); θυμάστε reads as the present	claude-opus-5-5 2026-11-26
 θυμώνω|futureContinuous.active|3pl	for αυτοί a future anger is one event (θα θυμώσουν) or a state (θα είναι θυμωμένοι); the repeated "every time" reading is kept in 3sg	claude-opus-5-5 2026-11-27
 θυμώνω|imperativeContinuous.active|2pl	"keep getting angry!" has no use as a positive order	claude-opus-5-5 2026-11-26
 θυμώνω|imperativeContinuous.active|2sg	"keep getting angry!" has no use as a positive order	claude-opus-5-5 2026-11-26
@@ -2335,7 +2299,6 @@ cell	reason	checked_by
 κουβεντιάζω|subjunctiveContinuous.passive|3pl	κουβεντιάζομαι 'be discussed' is rare; Greeks say συζητιούνται or the active 3pl	claude-opus-5-5 2026-11-27
 κουβεντιάζω|subjunctiveContinuous.passive|3sg	κουβεντιάζομαι 'be discussed' is rare; Greeks say συζητιέται or the active 3pl	claude-opus-5-5 2026-11-27
 κουνιέμαι|futureContinuous.passive|1sg	for εγώ moving to music is θα χορεύω and moving about is θα πηγαινοέρχομαι; a 1sg θα κουνιέμαι has no everyday frame beyond the kept 1sg να	claude-opus-5-5 2026-11-27
-κουνιέμαι|imperativeContinuous.passive|2pl	"get a move on" is said with the simple κουνηθείτε; κουνιέστε reads as the present	claude-opus-5-5 2026-11-26
 κουνώ|futureContinuous.active|1pl	κουνάω of εμείς in the continuous future: only a waving frame that copies the εγώ row, and its words (σημαία) are off the lists	claude-opus-5-5 2026-11-27
 κουνώ|futureContinuous.active|2pl	a group waving or shaking takes the imperative (Κουνάτε τα χέρια σας!, kept); a 2pl future of κουνάω is only one dance task, not repetition (pattern N)	claude-opus-5-5 2026-11-27
 κουράζομαι|futureContinuous.passive|1pl	change-of-state verb (pattern U): an εμείς continuous future would need a crutch; kept 1sg, 2sg, 3sg, 3pl	claude-opus-5-5 2026-11-27
@@ -2347,7 +2310,6 @@ cell	reason	checked_by
 κρατάω|futureContinuous.active|3pl	needs a ceremony frame (flags, balloons) with words outside the lists; stilted	claude-opus-5-5 2026-11-26
 κρυώνω|imperativeSimple.active|2pl	no natural positive request to get cold	claude-opus-5-5 2026-11-22
 κρυώνω|imperativeSimple.active|2sg	an order "get cold!" (κρύωσε) is not said	claude-opus-5-5 2026-11-22
-κρύβομαι|imperativeContinuous.passive|2pl	an order to hide says the simple κρυφτείτε; κρύβεστε reads as the present	claude-opus-5-5 2026-11-26
 κρύβω|futureContinuous.active|2pl	a 2pl continuous future of κρύβω only fits the 2sg "how long will you keep hiding" frame	claude-opus-5-5 2026-11-27
 κρύβω|imperativeContinuous.active|2pl	pattern Z: no natural plural order to keep hiding something; notices say φυλάσσετε or μην αφήνετε, and a bare κρύβετε reads as the present	claude-opus-5-5 2026-11-26
 κυκλοφορώ|futureContinuous.passive|1pl	no passive use; Greeks use the intransitive active	claude-opus-5-5 2026-11-27
@@ -2599,7 +2561,6 @@ cell	reason	checked_by
 λυπάμαι|futureContinuous.passive|2pl	pattern Y: a lasting sorrow of εσείς needs the same «που δεν θα…» crutch as the 1sg row; Greek says it with λείπω (θα σας λείπουν, "you will miss them")	claude-opus-5-5 2026-11-27
 λυπάμαι|futureContinuous.passive|3pl	pattern Y: a lasting sorrow of αυτοί needs the same «που δεν θα…» crutch as the 1sg row; Greek says it with λείπω (θα τους λείπεις, "they will miss you")	claude-opus-5-5 2026-11-27
 λυπάμαι|futureContinuous.passive|3sg	λυπάμαι is "be sorry, pity"; of a dog Greeks say στενοχωριέται	Claude's read in a separate session, accepted by kyukhin 2026-11-28
-λυπάμαι|imperativeContinuous.passive|2pl	no natural standing order with λυπάστε; only the negative (μη λυπάστε) is said, which is another cell (pattern Z)	claude-opus-5-5 2026-11-26
 λυπάμαι|subjunctiveContinuous.passive|1sg	no natural 1sg να + continuous frame of λυπάμαι (B10)	claude-opus-5-5 2026-11-27
 λύνω|futureContinuous.passive|1pl	the person idiom λύνομαι στα γέλια 'crack up' is a sudden burst, said in the aorist or a habitual present; a future of laughing takes γελάω (θα γελάμε)	claude-opus-5-5 2026-12-09
 λύνω|futureContinuous.passive|1sg	the person idiom λύνομαι στα γέλια 'crack up' is a sudden burst, said in the aorist or a habitual present; a future of laughing takes γελάω (θα γελάω)	claude-opus-5-5 2026-12-09
@@ -2695,7 +2656,6 @@ cell	reason	checked_by
 μεταμορφώνομαι|futureContinuous.passive|1pl	pattern Y: a repeated change of εμείς in the future needs a crutch; Greek says it in the present (Πάνω στη σκηνή μεταμορφωνόμαστε) or as one change with the simple form (θα γίνουμε άλλοι άνθρωποι)	claude-opus-5-5 2026-11-27
 μεταμορφώνομαι|futureContinuous.passive|2pl	pattern Y: a repeated change of εσείς in the future needs a crutch; Greek asks it in the present (Σε τι μεταμορφώνεστε φέτος τις Απόκριες;) or as one change with the simple form	claude-opus-5-5 2026-11-27
 μεταμορφώνομαι|futureContinuous.passive|2sg	pattern Y: a repeated change of εσύ in the future is the actor frame of the 1sg row; otherwise Greek says it in the present (Μεταμορφώνεσαι όταν μιλάς για μουσική!)	claude-opus-5-5 2026-11-27
-μεταμορφώνομαι|imperativeContinuous.passive|2pl	no natural positive continuous order to be transformed; μεταμορφώνεστε reads as the present	claude-opus-5-5 2026-11-26
 μετατρέπω|futureContinuous.passive|1pl	for persons Greek says γίνομαι (θα γινόμαστε), not μετατρέπομαι, which is said of things (τα εργοστάσια μετατρέπονται σε μουσεία)	claude-opus-5-5 2026-11-27
 μετατρέπω|futureContinuous.passive|1sg	for a person Greek says γίνομαι (θα γίνομαι), not μετατρέπομαι, which is said of things (το νερό μετατρέπεται σε πάγο)	claude-opus-5-5 2026-11-27
 μετατρέπω|futureContinuous.passive|2pl	for persons Greek says γίνομαι (θα γίνεστε), not μετατρέπομαι, which is said of things	claude-opus-5-5 2026-11-27
@@ -2771,7 +2731,6 @@ cell	reason	checked_by
 μισώ|subjunctiveContinuous.passive|3pl	"be hated" is said with the active; no neutral passive	claude-opus-5-5 2026-11-27
 μισώ|subjunctiveContinuous.passive|3sg	"be hated" is said with the active; no neutral passive	claude-opus-5-5 2026-11-27
 μοιάζω|imperativeSimple.active|2pl	no natural positive request to resemble someone	claude-opus-5-5 2026-11-22
-μοιράζομαι|imperativeContinuous.passive|2pl	parents say να μοιράζεστε or the simple μοιραστείτε; a bare μοιράζεστε reads as the present	claude-opus-5-5 2026-11-26
 μοιράζω|imperativeContinuous.active|2pl	εσείς continuous imperative: a Greek says μοιράστε (pattern Z)	claude-opus-5-5 2026-11-26
 μπερδεύω|imperativeContinuous.active|2pl	no natural positive order to keep confusing someone; μπερδεύετε reads as the present	claude-opus-5-5 2026-11-26
 μπερδεύω|imperativeContinuous.active|2sg	no natural positive order to keep confusing or tangling; Greek uses only μη μπερδεύεις	claude-opus-5-5 2026-11-26
@@ -2782,7 +2741,6 @@ cell	reason	checked_by
 μυγιάζομαι|futureContinuous.passive|2pl	pattern Y: a future touchiness of εσείς needs a crutch; Greek says it as a trait in the present (Γιατί μυγιάζεστε με κάθε σχόλιο;); kept 1sg and 2sg	claude-opus-5-5 2026-11-27
 μυγιάζομαι|futureContinuous.passive|3pl	pattern Y: a future touchiness of αυτοί needs a crutch; Greek says it as a trait in the present (μυγιάζονται για μικρά πράγματα); kept 1sg and 2sg	claude-opus-5-5 2026-11-27
 μυγιάζομαι|futureContinuous.passive|3sg	pattern Y: a future touchiness of αυτός needs a crutch; Greek says it as a trait in the present (μυγιάζεται εύκολα); kept 1sg and 2sg	claude-opus-5-5 2026-11-27
-μυγιάζομαι|imperativeContinuous.passive|2pl	no positive order to keep taking offence exists; only Μη μυγιάζεστε, which is another cell	claude-opus-5-5 2026-11-26
 μυγιάζομαι|imperativeSimple.passive|2pl	a positive order to take offence is not said; only the negative (μη μυγιάζεστε) is natural, which is another cell	claude-opus-5-5 2026-11-26
 μυγιάζομαι|imperativeSimple.passive|2sg	a positive order to take offence is not said; only the negative (μη μυγιάζεσαι) is natural, which is another cell	claude-opus-5-5 2026-11-26
 μυρίζω|futureContinuous.active|1pl	no natural 1pl continuous future; stilted	claude-opus-5-5 2026-11-27
@@ -2818,7 +2776,6 @@ cell	reason	checked_by
 νοιάζομαι|futureContinuous.passive|2pl	every person of θα νοιάζομαι leans on πάντα; kept 1sg and 3pl	claude-opus-5-5 2026-11-26
 νοιάζομαι|futureContinuous.passive|2sg	every person of θα νοιάζομαι leans on πάντα; kept 1sg and 3pl	claude-opus-5-5 2026-11-26
 νοιάζομαι|futureContinuous.passive|3sg	every person of θα νοιάζομαι leans on πάντα; kept 1sg and 3pl	claude-opus-5-5 2026-11-26
-νοιάζομαι|imperativeContinuous.passive|2pl	εσείς continuous imperative: a Greek says νοιαστείτε or φροντίστε (pattern Z)	claude-opus-5-5 2026-11-26
 νομίζω|futureContinuous.passive|1pl	νομίζομαι is not in use	claude-opus-5-5 2026-11-26
 νομίζω|futureContinuous.passive|1sg	νομίζομαι is not in use	claude-opus-5-5 2026-11-26
 νομίζω|futureContinuous.passive|2pl	νομίζομαι is not in use	claude-opus-5-5 2026-11-26
@@ -2859,7 +2816,6 @@ cell	reason	checked_by
 νοστιμεύω|subjunctiveContinuous.passive|3pl	recipes use the active; the passive of dishes is not said	claude-opus-5-5 2026-11-27
 νοστιμεύω|subjunctiveContinuous.passive|3sg	recipes use the active (νοστιμεύουμε τη σαλάτα); the passive of a dish is not said	claude-opus-5-5 2026-11-27
 ντρέπομαι|futureContinuous.passive|1pl	the frame the skip ruled out: one visit's embarrassment at the pool, which Greek says θα ντραπούμε (or ντρεπόμαστε να φορέσουμε τα παλιά μαγιό)	claude-opus-5-5 2026-12-02
-ντρέπομαι|imperativeContinuous.passive|2pl	no natural positive continuous order to be ashamed; ντρέπεστε reads as the present	claude-opus-5-5 2026-11-26
 ντύνομαι|futureContinuous.passive|3sg	built to fill the cell: a winter habit with no reason for the future, which Greek says in the present (τον χειμώνα ο παππούς φοράει δύο πουλόβερ)	claude-opus-5-5 2026-12-02
 νυστάζω|futureContinuous.active|2pl	the same sleepiness crutch in every person (B11); three persons kept	claude-opus-5-5 2026-11-26
 νυστάζω|futureContinuous.active|3pl	the same sleepiness crutch in every person (B11); three persons kept	claude-opus-5-5 2026-11-26
@@ -2888,7 +2844,6 @@ cell	reason	checked_by
 ξαναπαίρνω|subjunctiveContinuous.passive|3pl	ξαναπαίρνω has no passive in use	claude-opus-5-5 2026-11-26
 ξαναπαίρνω|subjunctiveContinuous.passive|3sg	ξαναπαίρνω has no passive in use	claude-opus-5-5 2026-11-26
 ξεκινάω|imperativeContinuous.active|2pl	εσείς continuous imperative in a slogan: Greeks say Ξεκινήστε τη μέρα σας… (B11)	claude-opus-5-5 2026-11-26
-ξεκουράζομαι|imperativeContinuous.passive|2pl	advice to rest is said with να (Να ξεκουράζεστε…) or ξεκουραστείτε; Ξεκουράζεστε…! is not natural (pattern Z)	claude-opus-5-5 2026-11-26
 ξενυχτάω|imperativeContinuous.active|2pl	pattern Z: the natural order is the negative Μην ξενυχτάτε (another cell); a positive Ξενυχτάτε reads as the present	claude-opus-5-5 2026-11-26
 ξεσπάω|imperativeContinuous.active|2pl	continuous imperative of ξεσπάω has no natural positive use for εσείς, and ξεσπάτε then reads as the present	claude-opus-5-5 2026-11-25
 ξεφλουδίζω|futureContinuous.passive|1pl	no personal passive	claude-opus-5-5 2026-11-27
@@ -2911,7 +2866,6 @@ cell	reason	checked_by
 ξεχνάω|futureContinuous.active|3sg	θα ξεχνάω needs "keep forgetting" (συνέχεια) in every person; kept 1sg	claude-opus-5-5 2026-11-26
 ξεχνάω|imperativeContinuous.active|2pl	"keep forgetting!" has no use as a positive order	claude-opus-5-5 2026-11-26
 ξεχνιέμαι|futureContinuous.passive|3pl	Point 2: a general fact with a future nothing motivates; Greek says the present «οι νέες λέξεις ξεχνιούνται γρήγορα» or «θα τις ξεχνάμε».	claude-opus-5-5 2026-11-29
-ξεχνιέμαι|imperativeContinuous.passive|2pl	only the negative (μην ξεχνιέστε) is said, which is another cell; Ξεχνιέστε…! is not natural	claude-opus-5-5 2026-11-26
 ξεχνιέμαι|imperativeSimple.passive|2sg	ξεχάσου is rare in speech; the request to unwind is said as να ξεχαστείς (another cell)	claude-opus-5-5 2026-11-26
 ξεχωρίζω|futureContinuous.active|3pl	one class task described as an activity (pattern N), with no time frame; a learned skill is said θα μπορούν να ξεχωρίζουν or with σύντομα	claude-opus-5-5 2026-12-02
 ξεχωρίζω|futureContinuous.passive|1pl	ξεχωρίζομαι is not in use; standing out is the active ξεχωρίζω	claude-opus-5-5 2026-11-26
@@ -2984,7 +2938,6 @@ cell	reason	checked_by
 ονειρεύομαι|futureContinuous.passive|2pl	would lean on the same 'for days, all winter' crutch as the 1sg and 2sg rows	claude-opus-5-5 2026-11-26
 ονειρεύομαι|futureContinuous.passive|3pl	would lean on the same 'for days, all winter' crutch as the 1sg and 2sg rows	claude-opus-5-5 2026-11-26
 ονειρεύομαι|futureContinuous.passive|3sg	would lean on the same 'for days, all winter' crutch as the 1sg and 2sg rows	claude-opus-5-5 2026-11-26
-ονειρεύομαι|imperativeContinuous.passive|2pl	a continuous order to dream exists only in slogans; ονειρεύεστε reads as the present	claude-opus-5-5 2026-11-26
 ονομάζω|futureContinuous.active|2sg	the frame the skip ruled out: a standing εσύ naming role built to fill the cell; a pet is named once (θα το ονομάσεις)	claude-opus-5-5 2026-12-02
 ονομάζω|futureContinuous.active|3sg	not how Greeks say it: a guide tells us each island's name (θα μας λέει πώς λέγεται), and ονομάζει reads as giving names	claude-opus-5-5 2026-12-02
 ονομάζω|futureContinuous.passive|1pl	not how Greeks say it: a team's name takes the team as subject (η ομάδα μας θα λέγεται «Οι Κόκκινοι»), not 'in the team we will be called'	claude-opus-5-5 2026-12-02
@@ -3050,7 +3003,6 @@ cell	reason	checked_by
 παντρεύομαι|futureContinuous.passive|2pl	getting married is one event for a couple: Greek says θα παντρευτείτε (simple); the continuous future is said only of many couples (kept 3pl row)	claude-opus-5-5 2026-11-27
 παντρεύομαι|futureContinuous.passive|2sg	getting married is one event; θα παντρεύεσαι would need a mocking "keep marrying" frame	claude-opus-5-5 2026-11-27
 παντρεύομαι|futureContinuous.passive|3sg	one event for one person; only the generic plural (couples, from a date on) is natural, kept in 3pl	claude-opus-5-5 2026-11-27
-παντρεύομαι|imperativeContinuous.passive|2pl	no natural positive continuous order to get married; παντρεύεστε reads as the present	claude-opus-5-5 2026-11-26
 παντρεύομαι|subjunctiveContinuous.passive|1sg	a habit or general να for one speaker's marriage is not said	claude-opus-5-5 2026-11-27
 παντρεύω|futureContinuous.active|1pl	rejected by the check: Pattern Y: officiating (the mayor marries couples somewhere) is the only continuous-future use in every person; the shipped 3sg and 3pl rows carry it, and a municipality 'we' adds the same crutch.	claude-opus-5-5 2026-11-27
 παντρεύω|futureContinuous.active|1sg	rejected by the check: Pattern Y, and a near copy of the shipped 3sg row (ο δήμαρχος θα παντρεύει ζευγάρια στην παραλία).	claude-opus-5-5 2026-11-27
@@ -3132,7 +3084,6 @@ cell	reason	checked_by
 παραδέχομαι|futureContinuous.passive|2sg	continuous future of "admit" is natural only as a resolution (1sg kept); other persons take θα παραδεχτεί (pattern Y)	claude-opus-5-5 2026-11-27
 παραδέχομαι|futureContinuous.passive|3pl	pattern Y: a habit of admitting for αυτοί in the future needs a crutch; Greek says it in the present (Ακόμα και οι αντίπαλοι παραδέχονται…) or once with θα παραδεχτούν	claude-opus-5-5 2026-11-27
 παραδέχομαι|futureContinuous.passive|3sg	continuous future of "admit": Greeks say ποτέ δεν θα παραδεχτεί (simple); pattern Y	claude-opus-5-5 2026-11-27
-παραδέχομαι|imperativeContinuous.passive|2pl	pattern Z: no natural standing plural order; a bare «παραδέχεστε» reads as the present	claude-opus-5-5 2026-11-26
 παραδίδω|futureContinuous.passive|1pl	παραδίδομαι 'give in, give up' is one act: Greek says θα παραδοθούμε (simple); a lasting attitude takes the present or να (δεν παραδιδόμαστε εύκολα)	claude-opus-5-5 2026-12-09
 παραδίδω|futureContinuous.passive|1sg	παραδίδομαι 'give in, give up' is one act: Greek says θα παραδοθώ (simple); a lasting attitude takes the present or να (δεν παραδίδομαι εύκολα)	claude-opus-5-5 2026-12-09
 παραδίδω|futureContinuous.passive|2pl	παραδίδομαι 'give in, give up' is one act: Greek says θα παραδοθείτε (simple); a lasting attitude takes the present or να (δεν παραδίδεστε εύκολα)	claude-opus-5-5 2026-12-09
@@ -3220,7 +3171,6 @@ cell	reason	checked_by
 παρατηρώ|subjunctiveContinuous.passive|2pl	παρατηρούμαι has no personal 2pl use; only impersonal παρατηρείται	claude-opus-5-5 2026-11-27
 παρατηρώ|subjunctiveContinuous.passive|2sg	παρατηρούμαι has no personal 2sg use; only impersonal παρατηρείται	claude-opus-5-5 2026-11-27
 παρουσιάζομαι|futureContinuous.passive|2sg	Point 5: appearing on TV is θα εμφανίζεσαι or θα βγαίνεις στην τηλεόραση; παρουσιάζομαι is 'report, present oneself' (pattern L).	claude-opus-5-5 2026-11-29
-παρουσιάζομαι|imperativeContinuous.passive|2pl	an order to report or appear says the simple παρουσιαστείτε; παρουσιάζεστε reads as the present	claude-opus-5-5 2026-11-26
 παρουσιάζω|imperativeContinuous.active|2sg	no natural standing εσύ order of παρουσιάζω; a habit is told with «να παρουσιάζεις»	claude-opus-5-5 2026-11-26
 πασπαλίζω|futureContinuous.active|1pl	built to fill the cell: nobody sprinkles sugar all day; the Christmas plan is θα φτιάχνουμε γλυκά όλη μέρα	claude-opus-5-5 2026-12-02
 πασπαλίζω|futureContinuous.active|3pl	built to fill the cell: a café's habit is told in the present (εκεί πασπαλίζουν κάθε καπουτσίνο με κακάο); the future has no reason	claude-opus-5-5 2026-12-02
@@ -3347,7 +3297,6 @@ cell	reason	checked_by
 περιλαμβάνω|subjunctiveContinuous.passive|1sg	a person as subject of "be included" is said with είμαι or the active (να είμαι στη λίστα, να με βάλουν); περιλαμβάνομαι is said of things	claude-opus-5-5 2026-11-27
 περιλαμβάνω|subjunctiveContinuous.passive|2pl	a person as subject of "be included" is said with είμαι or the active (να είστε στη λίστα, να σας βάλουμε); περιλαμβάνομαι is said of things	claude-opus-5-5 2026-11-27
 περιλαμβάνω|subjunctiveContinuous.passive|2sg	a person as subject of "be included" is said with είμαι or the active (να είσαι στη λίστα, να σε βάλουμε); περιλαμβάνομαι is said of things	claude-opus-5-5 2026-11-27
-περιποιούμαι|imperativeContinuous.passive|2pl	pattern Z: advice takes Να περιποιείστε (another cell); a bare Περιποιείστε reads as the present	claude-opus-5-5 2026-11-26
 περισσεύω|subjunctiveContinuous.active|1pl	pattern Y: "be in the way" after να is the kept 1sg frame (Δεν θέλω να περισσεύω); for εμείς Greek says δεν θέλουμε να σας ενοχλούμε	claude-opus-5-5 2026-11-27
 περισσεύω|subjunctiveContinuous.active|2pl	"be in the way" of εσείς after να is said to the guest with νιώθω (μη νιώθετε ότι περισσεύετε), a present, not a να clause; no natural 2pl continuous να	claude-opus-5-5 2026-11-27
 περισσεύω|subjunctiveContinuous.active|2sg	"be in the way" of εσύ after να is said to the guest with νιώθω (μη νιώθεις ότι περισσεύεις), a present, not a να clause; no natural 2sg continuous να	claude-opus-5-5 2026-11-27
@@ -3381,7 +3330,6 @@ cell	reason	checked_by
 περπατάω|subjunctiveContinuous.passive|3pl	a road or path "being walked" is not said in Greek (K)	claude-opus-5-5 2026-11-27
 περπατάω|subjunctiveContinuous.passive|3sg	a road or path "being walked" is not said in Greek (K)	claude-opus-5-5 2026-11-27
 πετιέμαι|futureContinuous.passive|3pl	without πάνω or στον ύπνο τους, θα πετιούνται reads as "are thrown away"; Greek says θα πετάγονται στον ύπνο τους	Claude's read in a separate session, accepted by kyukhin 2026-12-11
-πετιέμαι|imperativeContinuous.passive|2pl	pattern Z: an invitation to pop over takes Πεταχτείτε (simple) or να περνάτε; Πετιέστε reads as the present	claude-opus-5-5 2026-11-26
 πετυχαίνω|futureContinuous.active|1sg	the frame the skip ruled out: getting the pronunciation right is one result, said θα πετύχω κι εγώ τη σωστή προφορά	claude-opus-5-5 2026-12-02
 πετυχαίνω|imperativeContinuous.active|2pl	"succeed!" has no use as a continuous imperative	claude-opus-5-5 2026-11-26
 πετυχαίνω|imperativeContinuous.active|2sg	"succeed!" has no use as a continuous imperative	claude-opus-5-5 2026-11-26
@@ -3446,7 +3394,6 @@ cell	reason	checked_by
 πλέκω|subjunctiveContinuous.passive|2pl	no personal passive use	claude-opus-5-5 2026-11-27
 πλέκω|subjunctiveContinuous.passive|2sg	no personal passive use	claude-opus-5-5 2026-11-27
 πλένομαι|futureContinuous.passive|3pl	a true passive future (dishes, cars) is said with the active 3pl (θα τα πλένουν); stilted	claude-opus-5-5 2026-11-27
-πλένομαι|imperativeContinuous.passive|2pl	pattern Z: pool notices say «Κάντε ντους»; a bare «Πλένεστε» reads as the present	claude-opus-5-5 2026-11-26
 πλακώνω|futureContinuous.active|1pl	a continuous future of "squash, press down" has no repeated or ongoing use for εμείς; Greek says the simple θα πλακώσουμε (one squashing) or πατάμε το χώμα	claude-opus-5-5 2026-11-27
 πλακώνω|futureContinuous.active|1sg	a continuous future of "squash, press down" has no ongoing use for εγώ; for soil Greek says θα πατάω το χώμα, and the everyday πλακώνω "arrive, pile in" is another sense	claude-opus-5-5 2026-11-27
 πλακώνω|futureContinuous.active|2pl	no ongoing εσείς future of "squash, press down"; Greek says the simple θα πλακώσετε (one squashing)	claude-opus-5-5 2026-11-27
@@ -3633,7 +3580,6 @@ cell	reason	checked_by
 προβλέπω|subjunctiveContinuous.passive|2sg	a person as subject of προβλέπομαι has no use	claude-opus-5-5 2026-11-27
 προετοιμάζομαι|futureContinuous.passive|2pl	an εσείς ongoing preparation needs the same crutch as the other persons (B11)	claude-opus-5-5 2026-11-27
 προετοιμάζομαι|futureContinuous.passive|3pl	a 3pl ongoing preparation needs the same crutch as the other persons (B11)	claude-opus-5-5 2026-11-27
-προετοιμάζομαι|imperativeContinuous.passive|2pl	pattern Z: Greek says Προετοιμαστείτε or να προετοιμάζεστε; προετοιμάζεστε reads as the present	claude-opus-5-5 2026-11-26
 προετοιμάζω|futureContinuous.active|2sg	no natural ongoing εσύ frame; Greeks say θα ετοιμάζεις in everyday talk	claude-opus-5-5 2026-11-27
 προετοιμάζω|imperativeContinuous.active|2pl	no natural standing order in the plural; a one-off request says the simple προετοιμάστε, and προετοιμάζετε reads as the present	claude-opus-5-5 2026-11-26
 προετοιμάζω|subjunctiveContinuous.active|1pl	Point 1: the everyday frame the skip rejected; of presents at home Greek says ετοιμάζουμε τα δώρα, not προετοιμάζουμε.	claude-opus-5-5 2026-11-29
@@ -3670,10 +3616,8 @@ cell	reason	checked_by
 προσέχω|present.passive|3sg	προσέχεται has no natural everyday use	claude-opus-5-5 2026-11-22
 προσέχω|subjunctiveContinuous.passive|3pl	no true passive in use; Greeks say the active (να τα προσέχουν)	claude-opus-5-5 2026-11-27
 προσέχω|subjunctiveContinuous.passive|3sg	no true passive in use; Greeks say the active (να το προσέχουν)	claude-opus-5-5 2026-11-27
-προσαρμόζομαι|imperativeContinuous.passive|2pl	Greeks say προσαρμοστείτε or να προσαρμόζεστε (pattern Z); the bare form reads as the present	claude-opus-5-5 2026-11-26
 προσγειώνομαι|futureContinuous.passive|1pl	Point 1: the frequent-flyer frame the skip rejected, and landing takes no «για το Σαββατοκύριακο»; Greek says θα πετάμε για τη Ρόδο.	claude-opus-5-5 2026-11-29
 προσγειώνομαι|futureContinuous.passive|2pl	the frame the skip ruled out: a repeated landing built from a habitual 'if you take'; for a flight Greek says θα προσγειωθείτε	claude-opus-5-5 2026-12-02
-προσγειώνομαι|imperativeContinuous.passive|2pl	no natural order to keep landing; Προσγειώνεστε reads as the present	claude-opus-5-5 2026-11-26
 προσθέτω|futureContinuous.passive|1sg	passive of προσθέτω (προστίθεμαι) has no use with a person as subject; only things "are added"	claude-opus-5-5 2026-11-25
 προσθέτω|futureContinuous.passive|2pl	passive of προσθέτω has no use with a person as subject; only things "are added"	claude-opus-5-5 2026-11-25
 προσθέτω|futureContinuous.passive|2sg	passive of προσθέτω has no use with a person as subject; only things "are added"	claude-opus-5-5 2026-11-25
@@ -3765,7 +3709,6 @@ cell	reason	checked_by
 ρωτάω|subjunctiveContinuous.passive|3pl	ρωτιέμαι has no everyday use; Greeks say να τους ρωτάνε (active 3pl)	claude-opus-5-5 2026-11-26
 ρωτάω|subjunctiveContinuous.passive|3sg	ρωτιέται has no everyday use; Greeks say να τον ρωτάνε (active 3pl)	claude-opus-5-5 2026-11-26
 σέβομαι|futureContinuous.passive|3sg	a third-singular continuous future of σέβομαι needs a crutch; three persons kept	claude-opus-5-5 2026-11-27
-σέβομαι|imperativeContinuous.passive|2pl	pattern Z: a Greek says Να σέβεστε or Σεβαστείτε; a bare Σέβεστε reads as the present	claude-opus-5-5 2026-11-26
 σαπίζω|futureContinuous.active|1pl	σαπίζω of εμείς: only slang, not the list sense	claude-opus-5-5 2026-11-27
 σαπίζω|futureContinuous.active|2pl	σαπίζω of εσείς: only slang, not the list sense	claude-opus-5-5 2026-11-27
 σαπίζω|futureContinuous.active|2sg	σαπίζω of εσύ: only slang, not the list sense	claude-opus-5-5 2026-11-27
@@ -3840,7 +3783,6 @@ cell	reason	checked_by
 σημειώνω|subjunctiveContinuous.passive|1sg	σημειώνομαι with a person as subject has no use	claude-opus-5-5 2026-11-27
 σημειώνω|subjunctiveContinuous.passive|2pl	σημειώνομαι with a person as subject has no use	claude-opus-5-5 2026-11-27
 σημειώνω|subjunctiveContinuous.passive|2sg	σημειώνομαι with a person as subject has no use	claude-opus-5-5 2026-11-27
-σκέφτομαι|imperativeContinuous.passive|2pl	the order is Σκεφτείτε; σκέφτεστε as a standing order is not said and reads as the present	claude-opus-5-5 2026-11-26
 σκίζω|futureContinuous.active|1pl	"we will keep tearing" has no everyday frame: Greek says the simple θα σκίσουμε for one act, and the habit with πρέπει να σκίζουμε (kept 1pl να)	claude-opus-5-5 2026-11-27
 σκίζω|futureContinuous.active|1sg	the frame the skip ruled out: a resolution to tear something daily, built to fill the cell (a calendar leaf is a φύλλο; σελίδα του ημερολογίου reads as a diary page)	claude-opus-5-5 2026-12-02
 σκίζω|futureContinuous.active|2pl	Greeks say κόβω τα εισιτήρια, not σκίζω	Claude's read in a separate session, accepted by kyukhin 2026-11-30
@@ -4042,7 +3984,6 @@ cell	reason	checked_by
 συμβολίζω|subjunctiveContinuous.passive|2sg	συμβολίζομαι has no use for a person	claude-opus-5-5 2026-11-27
 συμβουλεύομαι|futureContinuous.passive|1sg	only a stilted resolution frame; the natural habit is said with να (kept 1sg να)	claude-opus-5-5 2026-11-27
 συμβουλεύομαι|futureContinuous.passive|3pl	Point 2: «πάντα» carries a future about unnamed cooks and someone's grandmother; Greek states such a habit in the present (συμβουλεύονται).	claude-opus-5-5 2026-11-29
-συμβουλεύομαι|imperativeContinuous.passive|2pl	εσείς continuous imperative: leaflets say συμβουλευτείτε (pattern Z)	claude-opus-5-5 2026-11-26
 συμβουλεύω|imperativeContinuous.active|2pl	no natural standing order with συμβουλεύετε; it reads as the present	claude-opus-5-5 2026-11-26
 συμπαθώ|futureContinuous.active|1pl	the continuous future of a liking needs πάντα in every person (crutch, B11); kept 1sg and 3sg	claude-opus-5-5 2026-11-27
 συμπαθώ|futureContinuous.active|2pl	the continuous future of a liking needs πάντα in every person (crutch, B11); kept 1sg and 3sg	claude-opus-5-5 2026-11-27
@@ -4064,7 +4005,6 @@ cell	reason	checked_by
 συμπεριλαμβάνομαι|imperfect.passive|2sg	a process passive: the εσύ imperfect has no natural everyday use (Greeks say ήσουν κι εσύ στη λίστα)	claude-opus-5-5 2026-11-26
 συμπεριλαμβάνομαι|subjunctiveContinuous.passive|1sg	a person wanting to be included says να είμαι κι εγώ μέσα; να συμπεριλαμβάνομαι of oneself is stiff	claude-opus-5-5 2026-11-27
 συμπεριλαμβάνομαι|subjunctiveContinuous.passive|2sg	rejected by the check: Register (pattern W): learned συμπεριλαμβάνομαι in a friend's εσύ reproach; Greek says αν θέλεις να σε υπολογίζουμε / να σε βάζουμε στα σχέδια.	claude-opus-5-5 2026-11-27
-συμπεριφέρομαι|imperativeContinuous.passive|2pl	pattern Z: an order to keep behaving takes να in Greek («Να συμπεριφέρεστε καλά»), as «να φέρεστε» in B11	claude-opus-5-5 2026-11-26
 συμπληρώνω|futureContinuous.passive|1pl	συμπληρώνομαι with a person as subject has no real use	claude-opus-5-5 2026-11-27
 συμπληρώνω|futureContinuous.passive|1sg	συμπληρώνομαι with a person as subject has no real use; kept 3sg and 3pl (forms, places)	claude-opus-5-5 2026-11-27
 συμπληρώνω|futureContinuous.passive|2sg	συμπληρώνομαι with a person as subject has no real use	claude-opus-5-5 2026-11-27
@@ -4457,10 +4397,7 @@ cell	reason	checked_by
 υποστηρίζω|subjunctiveContinuous.passive|1sg	personal passive not said; Greeks say να με υποστηρίζουν	claude-opus-5-5 2026-11-26
 υποστηρίζω|subjunctiveContinuous.passive|2pl	personal passive not said; Greeks say να σας υποστηρίζουν	claude-opus-5-5 2026-11-26
 υποστηρίζω|subjunctiveContinuous.passive|2sg	personal passive not said; Greeks say να σε υποστηρίζουν	claude-opus-5-5 2026-11-26
-υπόσχομαι|imperativeContinuous.passive|2pl	no natural order to keep promising; a Greek says the simple υποσχεθείτε	claude-opus-5-5 2026-11-26
 φέρνω|present.passive|3sg	φέρνεται "is brought" is not said; Greeks use the active (το φέρνουν)	claude-opus-5-5 2026-11-22
-φέρομαι|imperativeContinuous.passive|2pl	εσείς continuous imperative of a moral precept: Greeks say να φέρεστε / φερθείτε (B11)	claude-opus-5-5 2026-11-26
-φαίνομαι|imperativeContinuous.passive|2pl	"appear!" has no use as an imperative	claude-opus-5-5 2026-11-26
 φανερώνω|futureContinuous.active|1pl	revealing is a one-off act; the continuous future needs a crutch in every person (B11)	claude-opus-5-5 2026-11-27
 φανερώνω|futureContinuous.active|1sg	revealing is a one-off act; the continuous future needs a crutch in every person (B11)	claude-opus-5-5 2026-11-27
 φανερώνω|futureContinuous.active|2pl	revealing is a one-off act; the continuous future needs a crutch in every person (B11)	claude-opus-5-5 2026-11-27
@@ -4484,7 +4421,6 @@ cell	reason	checked_by
 φανερώνω|subjunctiveContinuous.passive|2pl	φανερώνομαι "show oneself" is literary for people; Greek says να εμφανίζεστε or να φαίνεστε	claude-opus-5-5 2026-11-27
 φανερώνω|subjunctiveContinuous.passive|2sg	φανερώνομαι "show oneself" is literary for people; Greek says να εμφανίζεσαι or να φαίνεσαι	claude-opus-5-5 2026-11-27
 φαντάζομαι|futureContinuous.passive|2pl	The relaxation frame copies the 2pl imperative (Φανταστείτε ότι είστε σε μια παραλία), and «Θα φαντάζεστε» reads first as 'as you can imagine'.	claude-opus-5-5 2026-11-28
-φαντάζομαι|imperativeContinuous.passive|2pl	an invitation to imagine says the simple φανταστείτε; φαντάζεστε reads as the present	claude-opus-5-5 2026-11-26
 φαντάζομαι|subjunctiveContinuous.passive|2pl	φαντάζομαι of εσείς after να: no natural continuous frame	claude-opus-5-5 2026-11-27
 φεύγω|imperativeContinuous.active|2pl	a Greek says the simple φύγετε; φεύγετε reads as the present	claude-opus-5-5 2026-11-26
 φιλάω|futureContinuous.passive|1pl	built to fill the cell: nobody asks ahead whether new friends will kiss on meeting; the reciprocal lives in the present (φιλιόμαστε όταν βλεπόμαστε)	claude-opus-5-5 2026-12-02
@@ -4589,7 +4525,6 @@ cell	reason	checked_by
 χάνω|imperativeContinuous.active|2sg	no natural standing order to keep losing; only the negative (μη χάνεις) is said, which is another cell	claude-opus-5-5 2026-11-26
 χάνω|imperativeSimple.active|2pl	no natural positive request to lose something; Greeks say μη χάσετε (another cell)	claude-opus-5-5 2026-11-22
 χαίρομαι|futureContinuous.passive|2pl	not how Greeks say it: you will enjoy cooking is θα απολαμβάνετε το μαγείρεμα or θα σας αρέσει να μαγειρεύετε, not χαίρεστε να	claude-opus-5-5 2026-12-02
-χαίρομαι|imperativeContinuous.passive|2pl	pattern Z: Greeks say the set «Να χαίρεστε»; a bare «Χαίρεστε…» reads as the present	claude-opus-5-5 2026-11-26
 χαίρω|future.active|1pl	χαίρω lives only in fixed phrases (χαίρω πολύ, χαίρετε); θα χαίρουμε is not said	claude-opus-5-5 2026-11-22
 χαίρω|future.active|1sg	χαίρω lives only in set greetings (χαίρω πολύ, χαίρετε); θα χαίρω is not in use	claude-opus-5-5 2026-11-22
 χαίρω|future.active|2pl	χαίρω lives only in set greetings; θα χαίρετε is only archaic (θα χαίρετε άκρας υγείας)	claude-opus-5-5 2026-11-22

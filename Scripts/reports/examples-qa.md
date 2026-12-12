@@ -58,7 +58,7 @@ Verb ranking (QA only): `frequencywords/el_50k.txt`, sha256 `7ec8f6de52c38f36a04
 | Drill: every cell row's span holds its cell's form by the match rule | 0 problems | 0 | pass |
 | Drill: every cell key is a drill cell, one row each (`ord` 1); every Tatoeba id below 10^9 | 0 problems | 0 | pass |
 | Drill: the word examples do not change (the hash of the word rows) | equal | equal | pass |
-| Drill rows and the sentences only they use, installed | 9.43 MB | ≤ 11.0 MB | pass |
+| Drill rows and the sentences only they use, installed | 9.42 MB | ≤ 11.0 MB | pass |
 | Drill: every cell of the gate's scope (Verbs up to B1, tenses up to B1 (2.1)) has a sentence or is listed as skipped, and no skipped cell has one but its own corpus row (#365, #385) | 0 open, 0 skipped with a sentence | 0, 0 | pass |
 | Drill: the data files pass the form gate (0134, Checks 1; #365) and the corpus gate (#385, Checks 1 to 9) | 0 problems | 0 | pass |
 | Drill: every cell row's (cell, sentence) is its data row's own cell or `ok` in the readings file, each with the hash of the Greek, English and Russian the pair ships with (#371) | 0 unchecked, 3 stale verdicts | 0 unchecked | pass |
@@ -323,18 +323,18 @@ The 60 most frequent of the 304 tokens whose inferred keys are skipped, with the
 The cells: every cell the conjugation drill can ask (`drill_cells.py`, a port of 0132's rules: the three Greek lists' verbs, every tense up to B2, both voices). A cell's sentence holds the cell's whole form by 0134's match rule and is keyed `<word>|<facet>|<person>` in `example_word`. Every cell of the coverage gate's scope (Verbs up to B1, tenses up to B1 (2.1)) has one sentence or is skipped; the gate does not cover the cells outside it, such as the B2 tenses', which can have neither a sentence nor a skip entry. Sources, in this order: Tatoeba (#364), Wiktionary usage examples (#365), sentences from openly licensed corpora (#385) and generated sentences (#365), the last three from `Scripts/data/drill-examples/`. "Skipped": cells with no natural sentence, listed in `ell-skipped.tsv`, which the coverage gate counts as done. "Waiting for a reading verdict": open cells whose found sentences hold them only through a spelling of another reading (match rule 5), which takes a sentence only with an `ok` verdict of the second pass.
 
 - The pool: 595 verbs: A1 196, A2 66, B1 333; 102 with passive forms only, 4 impersonal
-- Cells: 56,728; with a sentence: 27,478 (48.4%); sentences: 27,271, of them already word examples: 1,793, new: 25,478
-- Homographs: aspect-only cells (one sentence serves both) 321; cells with a spelling of another reading 4,285, of them with a sentence through that spelling (an `ok` verdict, or a data row written for the cell) 2,196, through another of their forms 296, waiting for a reading verdict 270; reading verdicts in `ell-readings.tsv`: ok 4,223, no 1,408
+- Cells: 55,805; with a sentence: 27,470 (49.2%); sentences: 27,263, of them already word examples: 1,797, new: 25,466
+- Homographs: aspect-only cells (one sentence serves both) 321; cells with a spelling of another reading 3,819, of them with a sentence through that spelling (an `ok` verdict, or a data row written for the cell) 1,978, through another of their forms 463, waiting for a reading verdict 134; reading verdicts in `ell-readings.tsv`: ok 4,230, no 1,408
 - Spellings in the cells of two verbs (43): έχει φερθεί, έχεις φερθεί, έχετε φερθεί, έχουμε φερθεί, έχουν φερθεί, έχω φερθεί, είχα φερθεί, είχαμε φερθεί, είχαν φερθεί, είχατε φερθεί, είχε φερθεί, είχες φερθεί, θα έχει φερθεί, θα έχεις φερθεί, θα έχετε φερθεί, θα έχουμε φερθεί, θα έχουν φερθεί, θα έχω φερθεί, θα φερθεί, θα φερθείς, θα φερθείτε, θα φερθούμε, θα φερθούν, θα φερθούνε, θα φερθώ, να φερθεί, να φερθείς, να φερθείτε, να φερθούμε, να φερθούν, να φερθούνε, να φερθώ, πέστε, πιέστε, φέρθηκα, φέρθηκαν, φέρθηκε, φέρθηκες, φερθήκαμε, φερθήκαν, φερθήκανε, φερθήκατε, φερθείτε.
 
 ### Data files (#365)
 
-- `ell.tsv`: wiktionary 351 rows, 351 in the pack, generated 23,442 rows, 21,652 in the pack; stale (cells the drill no longer asks, skipped): 2
-- `ell-readings.tsv`: 5,631 verdicts (ok 4,223, no 1,408); stale (no drill cell, or no candidate sentence): 176; stale (the sentence's text or a translation changed since the check, #371): 3; data rows whose own check was given on other texts: 0
-- `ell-skipped.tsv`: 4,805 cells, 4,742 in the gate's scope; of them with their own corpus row, which ships over the skip line (#385): 43; with a found sentence, left out: 11; stale: 63
-- The coverage gate's scope (Verbs up to B1, tenses up to B1 (2.1)): 31,769 cells; with a sentence 27,070, skipped 4,699, open 0
+- `ell.tsv`: wiktionary 351 rows, 351 in the pack, generated 23,434 rows, 21,638 in the pack; stale (cells the drill no longer asks, skipped): 2
+- `ell-readings.tsv`: 5,638 verdicts (ok 4,230, no 1,408); stale (no drill cell, or no candidate sentence): 176; stale (the sentence's text or a translation changed since the check, #371): 3; data rows whose own check was given on other texts: 0
+- `ell-skipped.tsv`: 4,740 cells, 4,677 in the gate's scope; of them with their own corpus row, which ships over the skip line (#385): 43; with a found sentence, left out: 11; stale: 63
+- The coverage gate's scope (Verbs up to B1, tenses up to B1 (2.1)): 31,696 cells; with a sentence 27,062, skipped 4,634, open 0
 - The data file's date (`libredict-drill-ell`'s version): 2026-12-11; Wiktionary: enwiktionary 2026-10-01
-- `ell-corpus.tsv` (#385): 1,839 rows, 1,838 in the pack; `ell-corpus-documents.tsv`: 1,009 documents ("Corpus sentences" below)
+- `ell-corpus.tsv` (#385): 1,839 rows, 1,837 in the pack; `ell-corpus-documents.tsv`: 1,009 documents ("Corpus sentences" below)
 
 ### By verb list and tense level
 
@@ -342,19 +342,19 @@ The cells: every cell the conjugation drill can ask (`drill_cells.py`, a port of
 |---|---|---|---|---|---|---|---|---|
 | A1 verbs, A1 tenses | 4,296 | 1,640 (38.2%) | 84 (2.0%) | 401 (9.3%) | 2,119 (49.3%) | 52 | 0 (0.0%) | 0 |
 | A1 verbs, A2 tenses | 1,151 | 231 (20.1%) | 25 (2.2%) | 67 (5.8%) | 538 (46.7%) | 290 | 0 (0.0%) | 0 |
-| A1 verbs, B1 tenses | 5,106 | 434 (8.5%) | 37 (0.7%) | 300 (5.9%) | 3,430 (67.2%) | 905 | 0 (0.0%) | 0 |
-| A1 verbs, B2 tenses | 8,459 | 233 (2.8%) | 28 (0.3%) | 5 (0.1%) | 16 (0.2%) | 0 | 8,177 (96.7%) | 105 |
+| A1 verbs, B1 tenses | 5,091 | 434 (8.5%) | 37 (0.7%) | 300 (5.9%) | 3,427 (67.3%) | 893 | 0 (0.0%) | 0 |
+| A1 verbs, B2 tenses | 8,165 | 233 (2.9%) | 28 (0.3%) | 5 (0.1%) | 16 (0.2%) | 0 | 7,883 (96.5%) | 59 |
 | A2 verbs, A1 tenses | 1,439 | 223 (15.5%) | 24 (1.7%) | 119 (8.3%) | 991 (68.9%) | 82 | 0 (0.0%) | 0 |
 | A2 verbs, A2 tenses | 392 | 50 (12.8%) | 7 (1.8%) | 35 (8.9%) | 216 (55.1%) | 84 | 0 (0.0%) | 0 |
-| A2 verbs, B1 tenses | 1,695 | 44 (2.6%) | 5 (0.3%) | 51 (3.0%) | 1,235 (72.9%) | 360 | 0 (0.0%) | 0 |
-| A2 verbs, B2 tenses | 2,776 | 31 (1.1%) | 6 (0.2%) | 1 (0.0%) | 2 (0.1%) | 0 | 2,736 (98.6%) | 29 |
+| A2 verbs, B1 tenses | 1,689 | 44 (2.6%) | 5 (0.3%) | 51 (3.0%) | 1,234 (73.1%) | 355 | 0 (0.0%) | 0 |
+| A2 verbs, B2 tenses | 2,693 | 31 (1.2%) | 6 (0.2%) | 1 (0.0%) | 2 (0.1%) | 0 | 2,653 (98.5%) | 15 |
 | B1 verbs, A1 tenses | 6,331 | 333 (5.3%) | 81 (1.3%) | 446 (7.0%) | 5,244 (82.8%) | 227 | 0 (0.0%) | 0 |
-| B1 verbs, A2 tenses | 2,891 | 204 (7.1%) | 33 (1.1%) | 212 (7.3%) | 1,877 (64.9%) | 565 | 0 (0.0%) | 0 |
-| B1 verbs, B1 tenses | 8,468 | 80 (0.9%) | 23 (0.3%) | 200 (2.4%) | 6,031 (71.2%) | 2,134 | 0 (0.0%) | 0 |
-| B1 verbs, B2 tenses | 13,724 | 67 (0.5%) | 11 (0.1%) | 1 (0.0%) | 7 (0.1%) | 0 | 13,638 (99.4%) | 136 |
+| B1 verbs, A2 tenses | 2,891 | 211 (7.3%) | 33 (1.1%) | 211 (7.3%) | 1,871 (64.7%) | 565 | 0 (0.0%) | 0 |
+| B1 verbs, B1 tenses | 8,416 | 80 (1.0%) | 23 (0.3%) | 200 (2.4%) | 6,027 (71.6%) | 2,086 | 0 (0.0%) | 0 |
+| B1 verbs, B2 tenses | 13,251 | 67 (0.5%) | 11 (0.1%) | 1 (0.0%) | 7 (0.1%) | 0 | 13,165 (99.4%) | 60 |
 | **A1 and A2 verbs, tenses up to A2 (2.0)** | 7,278 | 2,144 (29.5%) | 140 (1.9%) | 622 (8.5%) | 3,864 (53.1%) | 508 | 0 (0.0%) | 0 |
-| **Verbs up to B1, tenses up to B1 (2.1)** | 31,769 | 3,239 (10.2%) | 319 (1.0%) | 1,831 (5.8%) | 21,681 (68.2%) | 4,699 | 0 (0.0%) | 0 |
-| **All** | 56,728 | 3,570 (6.3%) | 364 (0.6%) | 1,838 (3.2%) | 21,706 (38.3%) | 4,699 | 24,551 (43.3%) | 270 |
+| **Verbs up to B1, tenses up to B1 (2.1)** | 31,696 | 3,246 (10.2%) | 319 (1.0%) | 1,830 (5.8%) | 21,667 (68.4%) | 4,634 | 0 (0.0%) | 0 |
+| **All** | 55,805 | 3,577 (6.4%) | 364 (0.7%) | 1,837 (3.3%) | 21,692 (38.9%) | 4,634 | 23,701 (42.5%) | 134 |
 
 ### By tense and voice
 
@@ -362,18 +362,17 @@ All verbs and tense levels. Main voice: the active, or the passive of a verb wit
 
 | Tense | Voice | Cells | Tatoeba | Wiktionary | Corpus | Generated | Skipped | None | Waiting for a reading verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| present | main | 2,955 | 710 (24.0%) | 60 (2.0%) | 337 (11.4%) | 1,800 (60.9%) | 48 | 0 (0.0%) | 0 |
-| present | passive | 1,970 | 68 (3.5%) | 32 (1.6%) | 90 (4.6%) | 986 (50.1%) | 794 | 0 (0.0%) | 0 |
+| present | main | 2,955 | 716 (24.2%) | 60 (2.0%) | 336 (11.4%) | 1,795 (60.7%) | 48 | 0 (0.0%) | 0 |
+| present | passive | 1,970 | 69 (3.5%) | 32 (1.6%) | 90 (4.6%) | 985 (50.0%) | 794 | 0 (0.0%) | 0 |
 | imperfect | main | 3,532 | 227 (6.4%) | 32 (0.9%) | 193 (5.5%) | 3,004 (85.1%) | 76 | 0 (0.0%) | 0 |
 | imperfect | passive | 1,822 | 2 (0.1%) | 2 (0.1%) | 0 | 0 | 0 | 1,818 (99.8%) | 115 |
 | aorist | main | 3,488 | 715 (20.5%) | 60 (1.7%) | 243 (7.0%) | 2,360 (67.7%) | 110 | 0 (0.0%) | 0 |
 | aorist | passive | 1,949 | 58 (3.0%) | 16 (0.8%) | 0 | 7 (0.4%) | 0 | 1,868 (95.8%) | 6 |
 | future | main | 3,549 | 377 (10.6%) | 42 (1.2%) | 216 (6.1%) | 2,774 (78.2%) | 140 | 0 (0.0%) | 0 |
 | future | passive | 1,977 | 10 (0.5%) | 2 (0.1%) | 1 (0.1%) | 2 (0.1%) | 0 | 1,962 (99.2%) | 6 |
-| imperativeContinuous | main | 875 | 8 (0.9%) | 0 | 14 (1.6%) | 425 (48.6%) | 428 | 0 (0.0%) | 0 |
-| imperativeContinuous | passive | 314 | 0 | 0 | 0 | 0 | 0 | 314 (100.0%) | 136 |
+| imperativeContinuous | main | 802 | 8 (1.0%) | 0 | 14 (1.7%) | 417 (52.0%) | 363 | 0 (0.0%) | 0 |
 | imperativeSimple | main | 989 | 175 (17.7%) | 10 (1.0%) | 65 (6.6%) | 644 (65.1%) | 95 | 0 (0.0%) | 0 |
-| imperativeSimple | passive | 606 | 8 (1.3%) | 1 (0.2%) | 0 | 2 (0.3%) | 0 | 595 (98.2%) | 1 |
+| imperativeSimple | passive | 70 | 8 (11.4%) | 1 (1.4%) | 0 | 2 (2.9%) | 0 | 59 (84.3%) | 1 |
 | futureContinuous | main | 3,488 | 27 (0.8%) | 2 (0.1%) | 103 (3.0%) | 2,778 (79.6%) | 578 | 0 (0.0%) | 0 |
 | futureContinuous | passive | 1,943 | 2 (0.1%) | 0 | 4 (0.2%) | 775 (39.9%) | 1,162 | 0 (0.0%) | 0 |
 | perfect | main | 3,488 | 180 (5.2%) | 14 (0.4%) | 3 (0.1%) | 5 (0.1%) | 0 | 3,286 (94.2%) | 0 |
@@ -405,21 +404,21 @@ By the lists' frequency rank. Each: cells without a sentence of all its cells, t
 - είμαι (A1, rank 3): 0 of 23 open; up to A2: none
 - έχω (A1, rank 15): 0 of 25 open; up to A2: none
 - κάνω (A1, rank 23): 11 of 63 open; up to A2: none
-- λέω (A1, rank 26): 57 of 124 open; up to A2: none
+- λέω (A1, rank 26): 55 of 122 open; up to A2: none
 - μπορώ (A1, rank 30): 18 of 59 open; up to A2: none
 - ξέρω (A1, rank 33): 2 of 25 open; up to A2: none
 - θέλω (A1, rank 34): 19 of 59 open; up to A2: future.active 1sg (skipped)
 - πηγαίνω (A1, rank 38): 13 of 63 open; up to A2: none
 - πρέπει (A1, rank 45): 0 of 3 open; up to A2: none
-- βλέπω (A1, rank 52): 57 of 125 open; up to A2: none
-- έρχομαι (A1, rank 53): 14 of 62 open; up to A2: none
-- παίρνω (A1, rank 64): 71 of 126 open; up to A2: present.passive 1sg (skipped), present.passive 2sg (skipped), present.passive 1pl (skipped), present.passive 2pl (skipped)
+- βλέπω (A1, rank 52): 55 of 123 open; up to A2: none
+- έρχομαι (A1, rank 53): 13 of 61 open; up to A2: none
+- παίρνω (A1, rank 64): 68 of 123 open; up to A2: present.passive 1sg (skipped), present.passive 2sg (skipped), present.passive 1pl (skipped), present.passive 2pl (skipped)
 - βρίσκω (A1, rank 73): 15 of 63 open; up to A2: none
-- γίνομαι (A1, rank 82): 16 of 62 open; up to A2: none
+- γίνομαι (A1, rank 82): 15 of 61 open; up to A2: none
 - νομίζω (A1, rank 83): 77 of 119 open; up to A2: present.passive 1sg (skipped), present.passive 2sg (skipped), present.passive 3sg (skipped), present.passive 1pl (skipped), present.passive 2pl (skipped), present.passive 3pl (skipped)
 - υπάρχω (A1, rank 85): 36 of 59 open; up to A2: aorist.active 2sg (skipped), aorist.active 1pl (skipped), aorist.active 2pl (skipped), future.active 1sg (skipped), future.active 2sg (skipped), future.active 1pl (skipped), future.active 2pl (skipped), subjunctiveSimple.active 1sg (skipped), subjunctiveSimple.active 2sg (skipped), subjunctiveSimple.active 1pl (skipped), subjunctiveSimple.active 2pl (skipped)
 - φεύγω (A1, rank 88): 14 of 63 open; up to A2: none
-- μιλάω (A1, rank 89): 61 of 126 open; up to A2: none
+- μιλάω (A1, rank 89): 58 of 123 open; up to A2: none
 - ευχαριστώ (A1, rank 96): 22 of 62 open; up to A2: none
 - μένω (A1, rank 101): 14 of 63 open; up to A2: none
 
@@ -431,12 +430,12 @@ Rows of cells the drill no longer asks, which the build skips.
 
 ### Corpus sentences (#385)
 
-`ell-corpus.tsv`: 1,839 rows from 1,009 documents (`ell-corpus-documents.tsv`, each with its licence as its document states it); 1,838 ship, 1,838 of them for their own cells; NonCommercial rows allowed: yes (`NC_ALLOWED`). A corpus row ranks after Tatoeba and Wiktionary and before generated rows, and serves another cell only with an `ok` verdict.
+`ell-corpus.tsv`: 1,839 rows from 1,009 documents (`ell-corpus-documents.tsv`, each with its licence as its document states it); 1,837 ship, 1,837 of them for their own cells; NonCommercial rows allowed: yes (`NC_ALLOWED`). A corpus row ranks after Tatoeba and Wiktionary and before generated rows, and serves another cell only with an `ok` verdict.
 
 | Collection | Licence | Documents | Rows | Shipped | Not shipped |
 |---|---|---|---|---|---|
 | CLARIN:EL | CC BY-NC-SA 4.0 | 682 | 929 | 928 | 1 its cell takes a generated sentence |
-| CLARIN:EL | CC BY-NC 4.0 | 267 | 452 | 452 | 0 |
+| CLARIN:EL | CC BY-NC 4.0 | 267 | 452 | 451 | 1 its cell takes a Tatoeba sentence |
 | openbook.gr | CC BY-SA 4.0 | 5 | 126 | 126 | 0 |
 | openbook.gr | public domain | 5 | 93 | 93 | 0 |
 | openbook.gr | CC BY-NC-SA 4.0 | 12 | 82 | 82 | 0 |
@@ -449,12 +448,12 @@ Rows of cells the drill no longer asks, which the build skips.
 | Global Storybooks | CC BY-NC 3.0 | 1 | 1 | 1 | 0 |
 | Vikidia | CC BY-SA 3.0 | 1 | 1 | 1 | 0 |
 
-By licence (documents in the file; rows shipped): public domain 5; 93, CC BY 3.0 11; 12, CC BY 4.0 14; 25, CC BY-SA 3.0 1; 1, CC BY-SA 4.0 5; 126, CC BY-NC 3.0 2; 5, CC BY-NC 4.0 272; 528, CC BY-NC-SA 3.0 5; 38, CC BY-NC-SA 4.0 694; 1,010. NonCommercial rows shipped: 1,581.
-- Adapted (LibreDict changed punctuation, capitals, a look-alike letter or a speaker tag; the byline says "adapted"): 530 of the 1,838 shipped rows
-- Corpus rows shown by cells in the coverage gate's scope: 1,831
-- Generated rows superseded by a corpus row (kept in `ell.tsv` as the fallback): 1,778; 1,777 no longer ship, 1 still serve another cell through an `ok` verdict
-- Waiting pairs (other cells a corpus row holds without an `ok` verdict; no pair round in #385, kyukhin 2026-11-28): 1,848 in 1,141 cells; of them in cells that show a generated sentence or none: 697 in 470 cells
-- Cells that change against the choice without corpus rows: 1,838; all of them cells that show a corpus row: yes
+By licence (documents in the file; rows shipped): public domain 5; 93, CC BY 3.0 11; 12, CC BY 4.0 14; 25, CC BY-SA 3.0 1; 1, CC BY-SA 4.0 5; 126, CC BY-NC 3.0 2; 5, CC BY-NC 4.0 272; 527, CC BY-NC-SA 3.0 5; 38, CC BY-NC-SA 4.0 694; 1,010. NonCommercial rows shipped: 1,580.
+- Adapted (LibreDict changed punctuation, capitals, a look-alike letter or a speaker tag; the byline says "adapted"): 529 of the 1,837 shipped rows
+- Corpus rows shown by cells in the coverage gate's scope: 1,830
+- Generated rows superseded by a corpus row (kept in `ell.tsv` as the fallback): 1,777; 1,776 no longer ship, 1 still serve another cell through an `ok` verdict
+- Waiting pairs (other cells a corpus row holds without an `ok` verdict; no pair round in #385, kyukhin 2026-11-28): 1,836 in 1,130 cells; of them in cells that show a generated sentence or none: 685 in 459 cells
+- Cells that change against the choice without corpus rows: 1,837; all of them cells that show a corpus row: yes
 
 The waiting pairs in cells that show a generated sentence or none (cell: corpus ids):
 
@@ -490,7 +489,6 @@ The waiting pairs in cells that show a generated sentence or none (cell: corpus 
 - ανακαλύπτω\|imperativeSimple.active\|2sg: 3000001674
 - ανακατεύω\|aorist.active\|3sg: 3000000141
 - ανακοινώνω\|imperativeSimple.active\|2sg: 3000000144
-- αναφέρομαι\|imperativeContinuous.passive\|2pl: 3000000172
 - αναφέρομαι\|imperfect.passive\|1pl: 3000000792
 - αναφέρομαι\|present.passive\|1pl: 3000000792
 - αναφέρω\|aorist.active\|3sg: 3000000180, 3000000181
@@ -551,7 +549,6 @@ The waiting pairs in cells that show a generated sentence or none (cell: corpus 
 - βρίσκομαι\|imperfect.passive\|3pl: 3000002118
 - βρίσκω\|imperfect.active\|1pl: 3000001028
 - βρίσκω\|perfect.active\|2pl: 3000000053
-- γίνομαι\|imperativeContinuous.passive\|2pl: 3000000898
 - γίνομαι\|present.passive\|2pl: 3000000898
 - γελάω\|futureContinuous.active\|1pl: 3000002343
 - γελάω\|imperfect.active\|3pl: 3000000828
@@ -566,7 +563,6 @@ The waiting pairs in cells that show a generated sentence or none (cell: corpus 
 - γράφω\|imperfect.passive\|1pl: 3000000563
 - γράφω\|present.active\|1pl: 3000002016
 - γυμνάζω\|imperativeContinuous.active\|2sg: 3000000565
-- γυμνάζω\|imperativeContinuous.passive\|2pl: 3000000568
 - γυμνάζω\|imperfect.passive\|1pl: 3000000566
 - γυρίζω\|imperativeContinuous.active\|2pl: 3000000581
 - γυρίζω\|imperativeSimple.active\|2sg: 3000001254
@@ -588,7 +584,6 @@ The waiting pairs in cells that show a generated sentence or none (cell: corpus 
 - διανυκτερεύω\|subjunctiveSimple.active\|3sg: 3000000724
 - διασκεδάζω\|imperativeContinuous.active\|2sg: 3000000654
 - διασκεδάζω\|subjunctiveSimple.active\|1pl: 3000001790
-- διδάσκω\|imperativeContinuous.passive\|2pl: 3000000669
 - διδάσκω\|imperativeSimple.active\|2sg: 3000002500
 - διηγούμαι\|imperfect.passive\|3pl: 3000000675
 - διορθώνω\|aorist.active\|3sg: 3000001818
@@ -596,7 +591,6 @@ The waiting pairs in cells that show a generated sentence or none (cell: corpus 
 - δουλεύω\|imperativeSimple.active\|2sg: 3000002588
 - δροσίζω\|imperativeSimple.active\|2sg: 3000000709
 - δροσίζω\|imperfect.passive\|1pl: 3000000713
-- δυσκολεύομαι\|imperativeContinuous.passive\|2pl: 3000000719
 - δυσκολεύομαι\|imperfect.passive\|1pl: 3000000718
 - είμαι\|future.active\|3pl: 3000001648
 - είμαι\|future.active\|3sg: 3000001648
@@ -605,7 +599,6 @@ The waiting pairs in cells that show a generated sentence or none (cell: corpus 
 - είμαι\|present.active\|3pl: 3000000005, 3000000007, 3000000028, 3000000108, 3000000124, 3000000136, 3000000167, 3000000172, 3000000203, 3000000289, 3000000300, 3000000305, 3000000315, 3000000329, 3000000339, 3000000340, 3000000372, 3000000373, 3000000429, 3000000503, 3000000525, 3000000533, 3000000572, 3000000576, 3000000595, 3000000714, 3000000728, 3000000746, 3000000755, 3000000760, 3000000801, 3000000819, 3000000885, 3000000905, 3000000944, 3000000975, 3000001051, 3000001056, 3000001100, 3000001127, 3000001139, 3000001180, 3000001244, 3000001433, 3000001449, 3000001533, 3000001549, 3000001553, 3000001565, 3000001570, 3000001589, 3000001639, 3000001641, 3000001652, 3000001679, 3000001715, 3000001732, 3000001826, 3000001880, 3000001919, 3000001950, 3000002116, 3000002119, 3000002147, 3000002151, 3000002154, 3000002161, 3000002172, 3000002180, 3000002204, 3000002211, 3000002272, 3000002305, 3000002383, 3000002403, 3000002429, 3000002431, 3000002508, 3000002526, 3000002613, 3000002634
 - είμαι\|subjunctiveSimple.active\|3pl: 3000000009, 3000001818
 - είμαι\|subjunctiveSimple.active\|3sg: 3000000009, 3000001818
-- εκφράζομαι\|imperativeContinuous.passive\|2pl: 3000000735
 - ελπίζω\|present.active\|1pl: 3000001972, 3000002287
 - εξακολουθώ\|imperativeSimple.active\|2sg: 3000000810
 - εξασφαλίζω\|imperativeContinuous.active\|2sg: 3000000817
@@ -618,10 +611,7 @@ The waiting pairs in cells that show a generated sentence or none (cell: corpus 
 - ερμηνεύω\|futureContinuous.active\|2sg: 3000001098, 3000001112
 - ερμηνεύω\|imperativeContinuous.active\|2pl: 3000001704
 - ερμηνεύω\|present.active\|2pl: 3000001704
-- ερωτεύομαι\|imperativeContinuous.passive\|2pl: 3000000898
 - ερωτεύομαι\|present.passive\|3pl: 3000001101
-- ετοιμάζομαι\|imperativeContinuous.passive\|2pl: 3000000902, 3000001592
-- ζεσταίνομαι\|imperativeContinuous.passive\|2pl: 3000000933
 - ζεσταίνομαι\|imperfect.passive\|1pl: 3000000932, 3000001528
 - ζεσταίνω\|imperativeSimple.active\|2sg: 3000000938
 - ζητάω\|imperativeSimple.active\|2sg: 3000002380
@@ -738,7 +728,6 @@ The waiting pairs in cells that show a generated sentence or none (cell: corpus 
 - μπαίνω\|imperativeContinuous.active\|2sg: 3000002479
 - μπαίνω\|imperfect.active\|3sg: 3000002479
 - μπαίνω\|present.active\|2pl: 3000001477
-- ντρέπομαι\|imperativeContinuous.passive\|2pl: 3000001519
 - ντρέπομαι\|present.passive\|2sg: 3000002457
 - ντύνομαι\|imperfect.passive\|1pl: 3000000544, 3000000932, 3000001528, 3000001822
 - ξέρω\|imperativeContinuous.active\|2pl: 3000001859, 3000001879, 3000002154, 3000002296
@@ -868,7 +857,6 @@ The waiting pairs in cells that show a generated sentence or none (cell: corpus 
 - στηρίζω\|imperativeContinuous.active\|2pl: 3000002119
 - στηρίζω\|imperativeSimple.active\|2sg: 3000002115
 - στολίζω\|imperativeContinuous.active\|2pl: 3000002129
-- συγχωρώ\|imperativeContinuous.passive\|2pl: 3000002154
 - συγχωρώ\|imperativeSimple.active\|2sg: 3000002151
 - συζητάω\|imperativeContinuous.active\|2pl: 3000002158
 - συζητάω\|imperfect.active\|2sg: 3000000445
@@ -1281,9 +1269,9 @@ The share of each generated row's words that are words of the Greek lists up to 
 
 | Share | Rows |
 |---|---|
-| 100% | 20,474 |
+| 100% | 20,468 |
 | 90 to 99% | 588 |
-| 75 to 89% | 2,325 |
+| 75 to 89% | 2,323 |
 | 50 to 74% | 53 |
 | below 50% | 0 |
 
@@ -1310,13 +1298,12 @@ The 20 lowest, with the words outside the lists:
 - 2000015987 τελειώνω|subjunctiveContinuous.active|2sg (67%): Συνήθισε να τελειώνεις ό,τι αρχίζεις. — συνήθισε, ό
 - 2000023202 υπογραμμίζω|futureContinuous.passive|3sg (67%): Σε κάθε συνάντηση θα υπογραμμίζεται η σημασία της ασφάλειας. — συνάντηση, σημασία, ασφάλειας
 
-### Skipped cells (4,805)
+### Skipped cells (4,740)
 
 The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's reason, those in the coverage gate's scope (Verbs up to B1, tenses up to B1 (2.1)) first. A cell whose own corpus row ships says so; its line is the fallback should the row drop (#385).
 
 | Cell | In scope | Reason |
 |---|---|---|
-| έρχομαι\|imperativeContinuous.passive\|2pl | yes | rejected by the check: Pattern Z: an open invitation is Να έρχεστε όποτε θέλετε or Ελάτε; a bare Έρχεστε reads as the present "you come whenever you like", so no natural sentence shows this cell. |
 | αγαπάω\|futureContinuous.passive\|1sg | yes | passive εγώ "I will be loved": the personal passive of αγαπάω lives in set να phrases (να αγαπώ και να αγαπιέμαι); for the future Greek says «θα με αγαπάνε» (active 3pl), and the reciprocal needs a plural |
 | αγαπάω\|futureContinuous.passive\|2sg | yes | passive εσύ "you will be loved": Greek says «θα σε αγαπάνε» or «θα σε αγαπάμε» (active); the reciprocal reading needs a plural subject |
 | αγαπάω\|imperativeContinuous.active\|2pl | yes | αγαπάτε as an order belongs to scripture and slogans; everyday Greek says να αγαπάτε, and a bare αγαπάτε reads as the present |
@@ -1386,7 +1373,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | αιμορραγώ\|subjunctiveContinuous.active\|2pl | yes | rejected by the check: Pattern Y: the shipped 3sg row has this frame (Αν η πληγή συνεχίσει να αιμορραγεί, πήγαινε στον γιατρό), and row 39 uses συνεχίζω να again. |
 | αιμορραγώ\|subjunctiveContinuous.active\|3pl | yes | να αιμορραγούν needs a body part and illness detail (rule 7) |
 | αιμορραγώ\|subjunctiveSimple.active\|1pl | yes | no natural sentence: a shared "so that we don't bleed" is not said (kept 1sg, 2sg, 2pl, 3sg, 3pl) |
-| αισθάνομαι\|imperativeContinuous.passive\|2pl | yes | a Greek says the simple νιώστε or αισθανθείτε (σαν στο σπίτι σας); αισθάνεστε reads as the present |
 | αισιοδοξώ\|future.active\|2pl | yes | αισιοδοξώ has no aorist; its θα-form is a state, natural only in a result or "to the end" frame (kept for εγώ and εμείς); for εσείς every sentence needs the same crutch (B11) |
 | αισιοδοξώ\|future.active\|2sg | yes | αισιοδοξώ has no aorist; its θα-form is a state, natural only in a result or "to the end" frame (kept for εγώ and εμείς); for εσύ every sentence needs the same crutch (B11) |
 | αισιοδοξώ\|future.active\|3pl | yes | αισιοδοξώ has no aorist; its θα-form is a state, natural only in a result or "to the end" frame (kept for εγώ and εμείς); for αυτοί every sentence needs the same crutch (B11) |
@@ -1574,9 +1560,7 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | αναπτύσσω\|imperativeContinuous.active\|2pl | yes | exam and essay instructions use Να αναπτύξετε or Αναπτύξτε; αναπτύσσετε reads as the present |
 | αναπτύσσω\|imperativeContinuous.active\|2sg | yes | rare form with no natural order use; Greek says ανάπτυξε or να αναπτύσσεις |
 | αναρρώνω\|futureContinuous.active\|1pl | yes | rejected by the check: A group convalescing together after flu is not an everyday situation (the skip was right); one person recovering is the shipped 1sg, 2sg and 3sg rows. |
-| αναρωτιέμαι\|imperativeContinuous.passive\|2pl | yes | "wonder!" has no use as an imperative |
 | αναφέρομαι\|futureContinuous.passive\|2pl | yes | rejected by the check: Near copy of the shipped να 2pl row (Σας παρακαλώ να αναφέρεστε μόνο στο θέμα της συζήτησης) in the shipped 1pl frame (Στα επόμενα μαθήματα…); a book or a talk are row 115 and the shipped 1sg (Y). |
-| αναφέρομαι\|imperativeContinuous.passive\|2pl | yes | no natural standing order with αναφέρεστε; it reads as the present |
 | αναφέρομαι\|imperativeSimple.passive\|2sg | yes | the 2sg imperative αναφέρσου is hardly used; a request to εσύ takes the same verb's να αναφερθείς |
 | αναφέρομαι\|subjunctiveContinuous.passive\|3pl | yes | no natural αυτοί frame that is not one of the other persons' sentences (shows its corpus row 3000000173) |
 | αναφέρω\|futureContinuous.active\|2pl | yes | only an instruction frame («σε κάθε απάντηση θα αναφέρετε») fits, which reads as one task (B9); crutch (B11) |
@@ -1656,7 +1640,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | ανταμώνω\|subjunctiveContinuous.passive\|3pl | yes | ανταμώνομαι is not in use: Greek says the active «να ανταμώνουν» or «να βρίσκονται» |
 | ανταμώνω\|subjunctiveContinuous.passive\|3sg | yes | ανταμώνομαι is not in use: Greek says the active «να ανταμώνει» or «να βρίσκεται με» |
 | ανταποκρίνομαι\|futureContinuous.passive\|1sg | yes | ανταποκρίνομαι for εγώ: no natural ongoing future; Greeks say θα απαντώ |
-| ανταποκρίνομαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: a bare «Ανταποκρίνεστε…» reads as the present; staff rules say «να ανταποκρίνεστε» |
 | ανταποκρίνομαι\|imperativeSimple.passive\|2sg | yes | ανταποκρίσου is hardly used: an εσύ order with this learned verb sounds stilted (Greeks say απάντησε) |
 | αντιγράφω\|futureContinuous.passive\|1pl | yes | αντιγράφομαι for a person has no real use |
 | αντιγράφω\|futureContinuous.passive\|1sg | yes | αντιγράφομαι for a person has no real use |
@@ -1815,7 +1798,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | απαντάω\|subjunctiveContinuous.passive\|2sg | yes | no personal passive in 2sg |
 | απαντάω\|subjunctiveContinuous.passive\|3pl | yes | answering is said with the active (πρέπει να απαντάμε στις ερωτήσεις των μαθητών); απαντάται / απαντώνται 'is found, occurs' is a learned word of written texts, with no everyday να use |
 | απαντάω\|subjunctiveContinuous.passive\|3sg | yes | answering is said with the active (πρέπει να απαντάμε σε κάθε μήνυμα); απαντάται / απαντώνται 'is found, occurs' is a learned word of written texts, with no everyday να use |
-| απασχολούμαι\|imperativeContinuous.passive\|2pl | yes | no natural standing order with απασχολείστε; it reads as the present |
 | απασχολούμαι\|imperativeSimple.passive\|2pl | yes | the imperative of απασχολούμαι is not in everyday use; for "occupy yourselves" a Greek says ασχοληθείτε |
 | απασχολούμαι\|imperativeSimple.passive\|2sg | yes | the imperative of απασχολούμαι is not in everyday use; for "occupy yourself" a Greek says ασχολήσου |
 | απασχολώ\|imperativeContinuous.active\|2pl | yes | pattern Z: advice to parents says να απασχολείτε or απασχολήστε; απασχολείτε reads as the present (Με τι απασχολείτε τα παιδιά;) |
@@ -1842,7 +1824,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | απογειώνομαι\|futureContinuous.passive\|1sg | yes | rejected by the check: Pattern Y: a pilot's 'Από + month' routine is row 224's frame and the shipped απογειώνω 1sg (Από τον Μάιο θα απογειώνω μόνος μου το αεροπλάνο); Rhodes repeats the shipped 3sg. |
 | απογειώνομαι\|futureContinuous.passive\|2pl | yes | rejected by the check: Passengers say «θα πετάτε από τον Βόλο»; «Με τη νέα εταιρεία θα απογειώνεστε» is the airline-route crutch again (Y). |
 | απογειώνομαι\|futureContinuous.passive\|2sg | yes | rejected by the check: Pattern Y: the pilot frame (Ως πιλότος…) repeats row 228 and the shipped απογειώνω pilot rows. |
-| απογειώνομαι\|imperativeContinuous.passive\|2pl | yes | no real use as an order: nobody is told to keep taking off (a one-off order would be απογειωθείτε) |
 | απογειώνομαι\|imperativeSimple.passive\|2pl | yes | an order to take off is given as clearance (είστε ελεύθεροι να απογειωθείτε); the figurative απογειωθείτε 'get carried away, get high' is advertising talk or drug slang |
 | απογειώνομαι\|imperativeSimple.passive\|2sg | yes | an order to take off is given as permission (μπορείς να απογειωθείς); the figurative απογειώσου 'get carried away, get high' is advertising talk or drug slang |
 | απογειώνομαι\|subjunctiveContinuous.passive\|1pl | yes | rejected by the check: Pattern Y: «Ως πιλότοι» repeats row 227; the liking frame is rows 230 and 231. |
@@ -2015,7 +1996,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | αρκώ\|subjunctiveSimple.active\|1sg | yes | αρκώ "suffice" is not said of the speaker in the simple subjunctive; "to be enough" for a person is "να είμαι αρκετός" |
 | αρκώ\|subjunctiveSimple.active\|2pl | yes | αρκώ "suffice" takes a thing as subject; a person "you (pl) to suffice" is not said |
 | αρκώ\|subjunctiveSimple.active\|2sg | yes | αρκώ "suffice" takes a thing as subject; a person "you to suffice" is not said |
-| αρνούμαι\|imperativeContinuous.passive\|2pl | yes | no natural standing order to refuse; αρνείστε reads as the present |
 | αρνούμαι\|subjunctiveContinuous.passive\|2pl | yes | Point 2: a stated right takes the simple form (Μπορείτε να αρνηθείτε να απαντήσετε); the double continuous να is forced. |
 | αρρωσταίνω\|futureContinuous.active\|3pl | yes | change of state: the continuous future needs συνέχεια or συχνά in every person (crutch, B11); kept 2sg and 3sg (shows its corpus row 3000000358) |
 | αρχίζω\|imperativeContinuous.active\|2pl | yes | a start order to a group is the simple Αρχίστε!; Αρχίζετε…! as a standing order is not natural (pattern Z) |
@@ -2037,7 +2017,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | αστράφτω\|subjunctiveContinuous.active\|1sg | yes | rejected by the check: Pattern Y: dazzling in a dress at parties repeats the shipped 2sg and rows 307 to 310. |
 | ασφαλίζω\|futureContinuous.active\|1pl | yes | a one-off job forced into a habit: drawers are childproofed once (θα ασφαλίσουμε), and a daily habit would be κλειδώνουμε |
 | ασφαλίζω\|futureContinuous.active\|3sg | yes | Point 4: ασφαλίζω with a building as object reads first as 'insure'; for locking up each evening Greek says θα κλειδώνει το γκαράζ. |
-| ασχολούμαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: advice says the simple «Ασχοληθείτε»; a bare «ασχολείστε» reads as the present |
 | αυξάνω\|futureContinuous.passive\|1pl | yes | αυξάνομαι of people is said of a population seen from outside (ο πληθυσμός αυξάνεται); a group speaking of itself says θα γινόμαστε όλο και περισσότεροι |
 | αυξάνω\|futureContinuous.passive\|1sg | yes | passive εγώ of αυξάνω: αυξάνομαι is said of numbers and amounts, not of a person |
 | αυξάνω\|futureContinuous.passive\|2pl | yes | passive εσείς of αυξάνω: no use for persons |
@@ -2061,14 +2040,12 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | αφαιρώ\|present.passive\|2sg | yes | in the sense "subtract" αφαιρείσαι has no personal use (its personal use is "be absent-minded", another sense) (shows its corpus row 3000000401) |
 | βαριέμαι\|futureContinuous.passive\|2pl | yes | the same boredom-duration crutch in every person (B11); four persons kept |
 | βαριέμαι\|futureContinuous.passive\|3pl | yes | the same boredom-duration crutch in every person (B11); four persons kept |
-| βασίζομαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: advice takes Να βασίζεστε (another cell); a bare Βασίζεστε reads as the present |
 | βεβαιώνω\|futureContinuous.active\|1pl | yes | a future of repeated assuring fits a prediction about others (θα σε βεβαιώνουν, rows 3sg and 3pl); speakers assure once, in the present (σας βεβαιώνουμε ότι…), not as a future habit |
 | βεβαιώνω\|futureContinuous.active\|1sg | yes | a future of repeated assuring fits a prediction about others (θα σε βεβαιώνουν, rows 3sg and 3pl); a speaker assures once, in the present (σε βεβαιώνω ότι…), not as a future habit |
 | βεβαιώνω\|futureContinuous.active\|2pl | yes | a standing instruction to reassure someone is said θα του λέτε ότι…; βεβαιώνω 'assure' is a one-time act in the present (τον βεβαιώνετε ότι…), and its future habit fits only a prediction about others (rows 3sg, 3pl) |
 | βεβαιώνω\|futureContinuous.active\|2sg | yes | a standing instruction to reassure someone is said θα του λες ότι…; βεβαιώνω 'assure' is a one-time act in the present, and its future habit fits only a prediction about others (rows 3sg, 3pl) |
 | βεβαιώνω\|imperativeContinuous.active\|2pl | yes | no natural standing order: one does not order people to keep assuring, and confirming a booking is επιβεβαιώνετε (pattern Z) |
 | βεβαιώνω\|imperativeContinuous.active\|2sg | yes | no natural standing order: one does not order someone to keep assuring, and confirming a booking is επιβεβαιώνω |
-| βελτιώνομαι\|imperativeContinuous.passive\|2pl | yes | "get better!" as an εσείς order: a Greek says να βελτιώνεστε at most (pattern Z) |
 | βελτιώνω\|futureContinuous.active\|1sg | yes | the continuous future needs the same "every day" crutch here (B11); kept 3sg and 1pl |
 | βελτιώνω\|futureContinuous.active\|2pl | yes | Point 1: as the skip found, a course aim reads as a result and «με μικρά κείμενα» is a calque; Greek says «θα βελτιώσετε το γράψιμό σας γράφοντας μικρά κείμενα». |
 | βελτιώνω\|futureContinuous.active\|3pl | yes | Point 2: a bare prediction that nothing motivates; Greek says «οι μαθητές θα βελτιώσουν σιγά σιγά τους βαθμούς τους». |
@@ -2077,7 +2054,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | βιάζομαι\|futureContinuous.passive\|2pl | yes | θα βιάζεστε leans on a crutch in every person; kept 2sg and 1pl |
 | βιάζομαι\|futureContinuous.passive\|3pl | yes | θα βιάζονται leans on a crutch in every person; kept 2sg and 1pl |
 | βιάζομαι\|futureContinuous.passive\|3sg | yes | θα βιάζεται leans on a crutch in every person; kept 2sg and 1pl |
-| βιάζομαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: Greeks say the simple «Βιαστείτε!»; a bare «Βιάζεστε» reads as the present |
 | βλάπτω\|futureContinuous.active\|1sg | yes | rejected by the check: θα βλάπτω reads first as a guess about now ('I must be harming my eyes'); a speaker's own future harm is θα χαλάσω / θα βλάψω. Pattern Y: the 1sg, 2sg and 2pl futures all lean on one condition-then-θα βλάπτ- crutch; the earlier skip was right. |
 | βλάπτω\|futureContinuous.active\|2pl | yes | rejected by the check: Pattern Y: the harm of a present habit is said in the present (βλάπτετε τα δόντια σας) or the simple future (θα τα χαλάσετε); this is the same conditional crutch as the 1sg and 2sg rows. |
 | βλάπτω\|futureContinuous.active\|2sg | yes | rejected by the check: A general truth dressed as a future: Greek says Χωρίς ύπνο βλάπτεις την υγεία σου (present); pattern Y as in the 1sg and 2pl rows. |
@@ -2173,11 +2149,9 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | βράζω\|subjunctiveContinuous.passive\|3sg | yes | food takes the intransitive active (να βράζει); the passive is not said |
 | βρέχομαι\|futureContinuous.passive\|2pl | yes | the same rain crutch in every person (B11); four natural persons kept |
 | βρέχομαι\|futureContinuous.passive\|3pl | yes | the same rain crutch in every person (B11); four natural persons kept |
-| βρέχομαι\|imperativeContinuous.passive\|2pl | yes | a positive continuous imperative of βρέχομαι is not in real use (Greeks say βρέξτε το κεφάλι σας), and βρέχεστε would read as the present |
 | βρέχομαι\|imperativeSimple.passive\|2pl | yes | a positive order "get wet!" is not a natural speech act; Greeks only say μη βραχείτε |
 | βρίζω\|imperativeContinuous.active\|2pl | yes | no positive order "keep swearing"; μη βρίζετε is another cell |
 | βρίζω\|imperativeContinuous.active\|2sg | yes | no positive order "keep swearing" |
-| βρίσκομαι\|imperativeContinuous.passive\|2pl | yes | no natural order with βρίσκεστε in the sense "be located"; it reads as the present |
 | βρίσκω\|imperativeContinuous.active\|2pl | yes | pattern Z: no natural plural standing order; βρίσκετε reads as the present |
 | βραβεύομαι\|futureContinuous.passive\|1pl | yes | βραβεύομαι for εμείς again and again in the future is not said; kept 3sg and 3pl |
 | βραβεύομαι\|futureContinuous.passive\|1sg | yes | βραβεύομαι for a person again and again in the future is not said; kept 3sg and 3pl (prizes as a standing rule) |
@@ -2201,7 +2175,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | βροντάω\|imperativeSimple.active\|2pl | yes | no natural order to several people to bang or slam something |
 | βροντάω\|imperativeSimple.active\|2sg | yes | the list sense "to thunder" is impersonal; an order to εσύ exists only as "slam (the door)", another sense |
 | βροντάω\|subjunctiveSimple.active\|1pl | yes | βροντάω "bang, slam" in a we-να has no natural sentence beyond forced door-slamming |
-| γίνομαι\|imperativeContinuous.passive\|2pl | yes | the continuous imperative Γίνεστε…! is not in use; orders use γίνετε or να γίνεστε (pattern Z) |
 | γίνομαι\|subjunctiveContinuous.passive\|1pl | yes | no natural 1pl να frame in the 'become' sense; stilted (shows its corpus row 3000000505) |
 | γελάω\|futureContinuous.passive\|1pl | yes | a future of being fooled is said with the active (θα μας ξεγελάνε) or the simple future of γελιέμαι; θα γελιόμαστε is natural only in the generic 2sg row that ships (pattern Y) |
 | γελάω\|futureContinuous.passive\|1sg | yes | rejected by the check: γελιέμαι 'be fooled' is alive as 'be mistaken' (γελιέσαι, αν δεν γελιέμαι, γελάστηκα); a speaker's own continuous future 'I won't be fooled by salespeople' with από is forced (Greeks say δεν θα με γελάνε, pattern K). The 2sg rows keep the natural persons (pattern Y). |
@@ -2235,7 +2208,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | γεύομαι\|futureContinuous.passive\|1sg | yes | rejected by the check: γεύομαι is the register of menus and ads (γευτείτε) and of tasting an experience; a speaker sampling cheeses on holiday says θα δοκιμάζω, so θα γεύομαι here is stilted. The earlier skip was right. |
 | γεύομαι\|futureContinuous.passive\|2sg | yes | tour and menu texts address εσείς; an εσύ continuous future of γεύομαι sounds wrong (B10 register) |
 | γεύομαι\|futureContinuous.passive\|3sg | yes | Point 3: a baby trying new foods «θα δοκιμάζει καινούργιες τροφές»; γεύομαι is 'savour' and bookish here. |
-| γεύομαι\|imperativeContinuous.passive\|2pl | yes | no natural continuous imperative; ads say γευτείτε (pattern Z) |
 | γιορτάζω\|futureContinuous.passive\|1pl | yes | passive γιορτάζομαι of a person has no use |
 | γιορτάζω\|futureContinuous.passive\|1sg | yes | passive γιορτάζομαι of a person has no use |
 | γιορτάζω\|futureContinuous.passive\|2pl | yes | passive γιορτάζομαι of a person has no use |
@@ -2305,9 +2277,7 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | γυρίζω\|subjunctiveContinuous.passive\|1sg | yes | no personal passive: 'come back' is the active (να γυρίζω), and γυρίζεται 'is filmed' takes a film or a scene, never a person |
 | γυρίζω\|subjunctiveContinuous.passive\|2pl | yes | no personal passive: 'come back' is the active (να γυρίζετε), and γυρίζεται 'is filmed' takes a film or a scene, never a person |
 | γυρίζω\|subjunctiveContinuous.passive\|2sg | yes | no personal passive: 'come back' is the active (να γυρίζεις), and γυρίζεται 'is filmed' takes a film or a scene, never a person |
-| δένομαι\|imperativeContinuous.passive\|2pl | yes | no natural positive continuous imperative (Greeks say φοράτε ζώνη, δεθείτε once), and δένεστε would read as the present |
 | δένω\|futureContinuous.active\|1sg | yes | 'I will be tying' needs a crutch; the 2sg row carries the future |
-| δέχομαι\|imperativeContinuous.passive\|2pl | yes | "accept!" as an εσείς continuous order: a Greek says δεχτείτε or να δέχεστε (pattern Z) |
 | δίνω\|futureContinuous.passive\|1pl | yes | for a person Greek says θα αφοσιωνόμαστε or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl) |
 | δίνω\|futureContinuous.passive\|1sg | yes | for a person Greek says θα αφοσιώνομαι or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl) |
 | δίνω\|futureContinuous.passive\|2pl | yes | for a person Greek says θα αφοσιώνεστε or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl) |
@@ -2317,7 +2287,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | δίνω\|subjunctiveContinuous.passive\|1sg | yes | for a person Greek says να αφοσιώνομαι or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl) |
 | δίνω\|subjunctiveContinuous.passive\|2pl | yes | for a person Greek says να αφοσιώνεστε or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl) |
 | δίνω\|subjunctiveContinuous.passive\|2sg | yes | for a person Greek says να αφοσιώνεσαι or δίνω τον εαυτό μου (devote oneself); δίνομαι with a personal subject is literary, and the true passive takes a thing (rows 3sg, 3pl) |
-| δανείζομαι\|imperativeContinuous.passive\|2pl | yes | no natural standing order to borrow; δανείζεστε reads as the present |
 | δείχνω\|futureContinuous.passive\|1pl | yes | δειχνόμαστε has no everyday use |
 | δείχνω\|futureContinuous.passive\|1sg | yes | δείχνομαι has no everyday use; Greeks use the active (με δείχνουν) |
 | δείχνω\|futureContinuous.passive\|2pl | yes | δείχνεστε has no everyday use |
@@ -2386,7 +2355,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | διαβάζω\|subjunctiveContinuous.passive\|1pl | yes | a plural personal subject of διαβάζομαι has no use; Greek says να μας διαβάζουν (active 3pl) |
 | διαβάζω\|subjunctiveContinuous.passive\|2pl | yes | a plural personal subject of διαβάζομαι has no use; Greek says να σας διαβάζουν (active 3pl) |
 | διαγωνίζομαι\|futureContinuous.passive\|1sg | yes | 'I will be competing' needs a crutch; the 2sg and 3pl rows carry the future |
-| διαγωνίζομαι\|imperativeContinuous.passive\|2pl | yes | Διαγωνίζεστε…! as a standing order is not natural; Greek says να διαγωνίζεστε (pattern Z) |
 | διαγωνίζομαι\|imperativeSimple.passive\|2sg | yes | the 2sg order is very rare; Greeks say πάρε μέρος / δήλωσε συμμετοχή ("take part", "sign up"); the 2pl survives only in contest ads |
 | διαγωνίζομαι\|subjunctiveContinuous.passive\|1pl | yes | Point 3: rivalry between classmates is «ανταγωνιζόμαστε»; διαγωνίζομαι is taking part in a contest. |
 | διαγωνίζομαι\|subjunctiveContinuous.passive\|3pl | yes | Point 3: competing over everything is rivalry, «ανταγωνίζονται»; διαγωνίζομαι is taking part in a contest. |
@@ -2527,7 +2495,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | διδάσκω\|futureContinuous.passive\|2pl | yes | an ongoing 'learn (from)' in the future is θα μαθαίνετε (από), and a pupil being taught is θα κάνετε or θα σας διδάσκουν (active 3pl); θα διδάσκεστε reads first as the pupil |
 | διδάσκω\|futureContinuous.passive\|2sg | yes | an ongoing 'learn (from)' in the future is θα μαθαίνεις (από), and a pupil being taught is θα κάνεις or θα σε διδάσκουν (active 3pl); θα διδάσκεσαι reads first as the pupil |
 | διδάσκω\|imperativeSimple.active\|2sg | yes | δίδαξε as an order is bookish; everyday Greek says μάθε σε |
-| διηγούμαι\|imperativeContinuous.passive\|2pl | yes | no natural standing order with διηγείστε; a Greek says the simple διηγηθείτε or πείτε |
 | διοργανώνω\|futureContinuous.passive\|1pl | yes | passive εμείς of διοργανώνω has no real use |
 | διοργανώνω\|futureContinuous.passive\|1sg | yes | passive εγώ of διοργανώνω has no real use (a person is not organised) |
 | διοργανώνω\|futureContinuous.passive\|2pl | yes | passive εσείς of διοργανώνω has no real use |
@@ -2603,7 +2570,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | δροσίζω\|imperativeContinuous.active\|2pl | yes | transitive δροσίζω has no natural continuous order (Greeks say δροσιστείτε, the passive); δροσίζετε would read as the present |
 | δροσίζω\|imperativeContinuous.active\|2sg | yes | transitive δροσίζω has no natural continuous order (Greeks say δροσίσου, the passive) |
 | δροσίζω\|subjunctiveContinuous.active\|3pl | yes | Point 2: «συνεχίζουν να» is a crutch, as walls never stop cooling; Greek says «κρατάνε το σπίτι δροσερό ακόμα και τον Αύγουστο». |
-| δυσκολεύομαι\|imperativeContinuous.passive\|2pl | yes | "have trouble!" has no use as an imperative |
 | δυσκολεύομαι\|imperativeSimple.passive\|2pl | yes | a positive order "have trouble!" is not said; δυσκολεύομαι has no natural imperative |
 | δυσκολεύομαι\|imperativeSimple.passive\|2sg | yes | a positive order "have trouble!" is not said; δυσκολεύομαι has no natural imperative |
 | δωρίζω\|futureContinuous.passive\|1pl | yes | δωρίζομαι "be donated" has no use with a person as subject |
@@ -2697,9 +2663,7 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | εκδηλώνομαι\|futureContinuous.passive\|2pl | yes | showing one's feelings as a future plan is said θα δείχνετε τα συναισθήματά σας; εκδηλώνομαι lives in the present and after μη φοβάστε να (row kept), and as a prediction about others (rows 3sg, 3pl) |
 | εκδηλώνομαι\|futureContinuous.passive\|2sg | yes | showing one's feelings as a future plan is said θα δείχνεις τα συναισθήματά σου; εκδηλώνομαι lives in the present and after δεν είναι κακό να (row kept), and as a prediction about others (rows 3sg, 3pl) |
 | εκδηλώνομαι\|subjunctiveSimple.passive\|1pl | yes | εκδηλώνομαι "declare one's feelings" is said of one person to another; no natural να-sentence for εμείς |
-| εκπαιδεύομαι\|imperativeContinuous.passive\|2pl | yes | no natural standing order with εκπαιδεύεστε; it reads as the present |
 | εκπαιδεύομαι\|imperativeSimple.passive\|2sg | yes | the εσύ imperative εκπαιδεύσου is hardly used; no natural order |
-| εκφράζομαι\|imperativeContinuous.passive\|2pl | yes | εσείς continuous imperative: a Greek says εκφραστείτε or να εκφράζεστε (pattern Z) |
 | εκφράζω\|imperativeContinuous.active\|2pl | yes | pattern Z: no natural standing plural order; a bare «εκφράζετε» reads as the present |
 | εκφράζω\|imperativeContinuous.active\|2sg | yes | the continuous εσύ order «Έκφραζε…» is hardly said; advice uses «να εκφράζεις» |
 | ελέγχω\|futureContinuous.passive\|1pl | yes | not how Greeks say it: holding back on sweets is κρατιέμαι or προσέχω (θα προσέχουμε με τα γλυκά), not ελέγχομαι |
@@ -2720,7 +2684,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | ελπίζω\|future.active\|3pl | yes | state verb: the simple future θα ελπίσουν has no set frame Greeks use |
 | ελπίζω\|future.active\|3sg | yes | simple future of the state verb ελπίζω has no natural 3sg use |
 | ελπίζω\|futureContinuous.active\|2pl | yes | rejected by the check: Telling εσείς what they will be hoping is an odd speech act, and ελπίζω's continuous future has no everyday frame here (Greek says μπορείτε μόνο να ελπίζετε); the earlier state-verb skip was right. |
-| εμπιστεύομαι\|imperativeContinuous.passive\|2pl | yes | an order to trust says the simple εμπιστευτείτε; εμπιστεύεστε reads as the present |
 | εμποδίζω\|futureContinuous.passive\|1pl | yes | people held back are said with the active (κανείς δεν θα μας εμποδίζει, τα έργα θα μας εμποδίζουν); εμποδίζομαι of a person is not in everyday use |
 | εμποδίζω\|futureContinuous.passive\|1sg | yes | a person held back is said with the active (κανείς δεν θα με εμποδίζει); εμποδίζομαι of a person is not in everyday use |
 | εμποδίζω\|futureContinuous.passive\|2pl | yes | people held back are said with the active (κανείς δεν θα σας εμποδίζει); εμποδίζομαι of a person is not in everyday use |
@@ -2743,13 +2706,11 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | εμπορεύομαι\|future.passive\|3pl | yes | the simple future of this durative trade verb has no natural 3pl frame; a standing trade takes θα εμπορεύονται |
 | εμπορεύομαι\|future.passive\|3sg | yes | rejected by the check: A company's marketing a product in ten countries is a standing activity (AB: θα εμπορεύεται); the simple future θα εμπορευτεί of this durative learned verb has no natural frame, as the writer found for the other five persons. |
 | εμπορεύομαι\|futureContinuous.passive\|3pl | yes | Point 3: εμπορεύομαι wants the goods it trades; at a market Greek says «θα πουλάνε μόνο αγρότες της περιοχής». |
-| εμπορεύομαι\|imperativeContinuous.passive\|2pl | yes | no natural order to keep trading; εμπορεύεστε reads as the present |
 | εμπορεύομαι\|imperativeSimple.passive\|2pl | yes | a 2pl order "trade!" (εμπορευτείτε) has no everyday use |
 | εμπορεύομαι\|imperativeSimple.passive\|2sg | yes | a 2sg order "trade!" (εμπορεύσου) has no everyday use |
 | εμπορεύομαι\|subjunctiveSimple.passive\|1sg | yes | a person's own simple να ("to trade/sell") of this durative trade verb sounds stilted; Greeks say να πουλήσω |
 | εμπορεύομαι\|subjunctiveSimple.passive\|2pl | yes | the simple να of this durative trade verb has no natural 2pl frame (Greeks say να πουλήσετε) |
 | εμπορεύομαι\|subjunctiveSimple.passive\|2sg | yes | the simple να of this durative trade verb has no natural 2sg frame (Greeks say να πουλήσεις) |
-| εμφανίζομαι\|imperativeContinuous.passive\|2pl | yes | "appear!" has no use as an εσείς continuous order (pattern Z) |
 | ενδιαφέρω\|aorist.active\|1pl | yes | "we interested (someone)" in the aorist is not natural, and the aorist is spelled like the imperfect |
 | ενδιαφέρω\|aorist.active\|1sg | yes | "I interested someone" (ενδιέφερα) is hardly said, and the spelling is also the imperfect; no sentence fixes one finished event |
 | ενδιαφέρω\|aorist.active\|2pl | yes | "you (pl) interested someone" with a person subject is not natural, and ενδιαφέρατε is also the imperfect, so no finished event can show the aorist |
@@ -2783,7 +2744,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | ενεργώ\|subjunctiveContinuous.passive\|2sg | yes | the personal ενεργούμαι means 'have a bowel movement', a bodily function (rule 6); a person who acts takes the active (να ενεργείς) |
 | ενεργώ\|subjunctiveContinuous.passive\|3pl | yes | the passive "be carried out" is office language (ενεργείται έρευνα); everyday Greek says να γίνονται, and the personal passive is the bodily sense |
 | ενεργώ\|subjunctiveContinuous.passive\|3sg | yes | the passive "be carried out" is office language (ενεργείται έρευνα); everyday Greek says να γίνεται, and the personal passive is the bodily sense |
-| ενημερώνομαι\|imperativeContinuous.passive\|2pl | yes | Greek notices say ενημερωθείτε or να ενημερώνεστε; the bare form reads as the present 'you are informed' |
 | εννοώ\|aorist.active\|1pl | yes | aorist of a state (B11): εννοήσαμε is bookish "we grasped", not "we meant" (Greek uses the imperfect εννοούσαμε) |
 | εννοώ\|aorist.active\|1sg | yes | εννόησα is bookish "I grasped", not "I meant" (Greeks say εννοούσα); aorist of a state (B11), as σήμανα |
 | εννοώ\|aorist.active\|2pl | yes | aorist of a state (B11): εννοήσατε is bookish "you grasped", not "you meant" (Greek uses the imperfect εννοούσατε) |
@@ -2955,7 +2915,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | επιβιβάζομαι\|futureContinuous.passive\|1pl | yes | a passenger talking about their own boarding says θα παίρνουμε το πλοίο / θα μπαίνουμε στο αεροπλάνο; επιβιβάζομαι is notice language (kept 3pl, 3sg, 2pl) |
 | επιβιβάζομαι\|futureContinuous.passive\|1sg | yes | a passenger talking about their own boarding says θα παίρνω το πλοίο / θα μπαίνω στο αεροπλάνο; επιβιβάζομαι is notice language (kept 3pl, 3sg, 2pl) |
 | επιβιβάζομαι\|futureContinuous.passive\|2sg | yes | a notice verb; an εσύ continuous future is the wrong register (B10) |
-| επιβιβάζομαι\|imperativeContinuous.passive\|2pl | yes | εσείς continuous imperative: announcements use the simple form or a passive frame (pattern Z) |
 | επιβιβάζομαι\|imperativeSimple.passive\|2sg | yes | notice and announcement register: an εσύ order to board is not said (pattern W); a friend says ανέβα |
 | επιβιβάζομαι\|subjunctiveContinuous.passive\|1pl | yes | a passenger talking about their own boarding says να μπαίνουμε / να ανεβαίνουμε στο πλοίο; επιβιβάζομαι is notice language (kept 3pl, 2pl) |
 | επιβιβάζομαι\|subjunctiveContinuous.passive\|1sg | yes | a passenger talking about their own boarding says να μπαίνω / να ανεβαίνω στο πλοίο; επιβιβάζομαι is notice language (kept 3pl, 2pl) |
@@ -3011,7 +2970,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | επιστρέφω\|subjunctiveContinuous.passive\|2pl | yes | no person subject in either sense: for come back Greek says the active να επιστρέφετε, and for a refund the money is the subject (να σας επιστρέφονται τα χρήματα) |
 | επιστρέφω\|subjunctiveContinuous.passive\|2sg | yes | no person subject in either sense: for come back Greek says the active να επιστρέφεις, and for a refund the money is the subject (να σου επιστρέφονται τα χρήματα) |
 | επιτρέπω\|imperativeContinuous.active\|2pl | yes | pattern Z: notices use Μην επιτρέπετε (another cell) or Επιτρέψτε (simple); Επιτρέπετε reads as the present |
-| εργάζομαι\|imperativeContinuous.passive\|2pl | yes | an order 'work!' is εργαστείτε or να εργάζεστε; the bare form reads as the present 'you work' |
 | εργάζομαι\|imperativeSimple.passive\|2sg | yes | εργάσου is bookish; Greeks say δούλεψε (δουλεύω, "work", the everyday synonym) |
 | ερευνάω\|futureContinuous.passive\|1pl | yes | passive εμείς of ερευνάω: no real use |
 | ερευνάω\|futureContinuous.passive\|1sg | yes | passive εγώ of ερευνάω: a person is not researched |
@@ -3047,9 +3005,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | ερωτεύομαι\|futureContinuous.passive\|1sg | yes | pattern Y: a repeated falling in love needs ξανά και ξανά in every person (kept 2sg, 3sg); Greek says it with the present (ερωτεύομαι εύκολα) or να |
 | ερωτεύομαι\|futureContinuous.passive\|2pl | yes | pattern Y: a repeated falling in love needs ξανά και ξανά in every person (kept 2sg, 3sg); for εσείς the habit is the filled να row |
 | ερωτεύομαι\|futureContinuous.passive\|3pl | yes | pattern Y: falling in love is one event for each person (θα ερωτευτούν, simple); the repeated reading is kept in 2sg and 3sg |
-| ερωτεύομαι\|imperativeContinuous.passive\|2pl | yes | a positive continuous order to fall in love exists only in slogans; ερωτεύεστε reads as the present |
-| ετοιμάζομαι\|imperativeContinuous.passive\|2pl | yes | εσείς continuous imperative: a Greek says ετοιμαστείτε (pattern Z) |
-| ευχαριστιέμαι\|imperativeContinuous.passive\|2pl | yes | a wish to a group is said with απολαύστε or να ευχαριστιέστε; Ευχαριστιέστε…! is not natural (pattern Z) |
 | ευχαριστώ\|futureContinuous.active\|1pl | yes | a 1pl continuous future of ευχαριστώ needs the same "for life" crutch as 1sg (B11) |
 | ευχαριστώ\|futureContinuous.active\|3pl | yes | a 3pl continuous future of ευχαριστώ needs the same "for life" crutch as 1sg (B11) |
 | ευχαριστώ\|futureContinuous.active\|3sg | yes | a 3sg continuous future of ευχαριστώ needs the same "for life / every time" crutch as 1sg (B11) |
@@ -3058,10 +3013,8 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | εύχομαι\|futureContinuous.passive\|2pl | yes | a speech-act verb: a continuous future for εσείς needs a crutch (B11); kept 1sg, 2sg |
 | εύχομαι\|futureContinuous.passive\|3pl | yes | a speech-act verb: a continuous future for αυτοί needs a crutch (B11); kept 1sg, 2sg |
 | εύχομαι\|futureContinuous.passive\|3sg | yes | a speech-act verb: a continuous future for αυτός needs a crutch (B11); kept 1sg, 2sg |
-| εύχομαι\|imperativeContinuous.passive\|2pl | yes | no natural positive continuous order to wish; εύχεστε reads as the present |
 | εύχομαι\|subjunctiveContinuous.passive\|2pl | yes | Point 2: εύχομαι is left with no wish and no person, so the thought is incomplete; Greek says «να στέλνετε ευχές με κάρτες ή με μηνύματα». |
 | ζαλίζομαι\|futureContinuous.passive\|1pl | yes | rejected by the check: Pattern Y/U: getting dizzy in the car is a general truth in the present (ζαλιζόμαστε) or one trip in the simple (θα ζαλιστούμε); the θα-continuous needs the same αν-crutch as the kept persons, and 1sg, 2sg, 3sg and 2pl already carry it. |
-| ζεσταίνομαι\|imperativeContinuous.passive\|2pl | yes | no natural positive continuous order (Greeks say ζεσταθείτε once); ζεσταίνεστε reads as the present |
 | ζεσταίνω\|imperativeContinuous.active\|2pl | yes | instructions and recipes say the simple ζεστάνετε; no natural standing order in the plural |
 | ζητάω\|futureContinuous.passive\|1pl | yes | ζητιόμαστε of persons is not said; Greeks say θα μας ζητάνε |
 | ζητάω\|futureContinuous.passive\|1sg | yes | ζητιέμαι of a person ("be in demand") is not said of oneself; Greeks say θα με ζητάνε |
@@ -3185,7 +3138,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | θεωρώ\|futureContinuous.passive\|2pl | yes | no natural εσείς frame; Greeks say θα θεωρηθείτε for a judgement |
 | θεωρώ\|imperativeContinuous.active\|2pl | yes | no natural order use; θεωρείτε reads as the present (Τι θεωρείτε;) |
 | θυμάμαι\|futureContinuous.passive\|3sg | yes | the same "will remember for years / always" crutch as the other persons (B11); kept 2sg, 1pl, 2pl, 3pl |
-| θυμάμαι\|imperativeContinuous.passive\|2pl | yes | θυμάμαι has no continuous imperative in use (orders are θυμήσου, θυμηθείτε); θυμάστε reads as the present |
 | θυμώνω\|futureContinuous.active\|3pl | yes | for αυτοί a future anger is one event (θα θυμώσουν) or a state (θα είναι θυμωμένοι); the repeated "every time" reading is kept in 3sg |
 | θυμώνω\|imperativeContinuous.active\|2pl | yes | "keep getting angry!" has no use as a positive order |
 | θυμώνω\|imperativeContinuous.active\|2sg | yes | "keep getting angry!" has no use as a positive order |
@@ -3625,7 +3577,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | κουβεντιάζω\|subjunctiveContinuous.passive\|3pl | yes | κουβεντιάζομαι 'be discussed' is rare; Greeks say συζητιούνται or the active 3pl |
 | κουβεντιάζω\|subjunctiveContinuous.passive\|3sg | yes | κουβεντιάζομαι 'be discussed' is rare; Greeks say συζητιέται or the active 3pl |
 | κουνιέμαι\|futureContinuous.passive\|1sg | yes | for εγώ moving to music is θα χορεύω and moving about is θα πηγαινοέρχομαι; a 1sg θα κουνιέμαι has no everyday frame beyond the kept 1sg να |
-| κουνιέμαι\|imperativeContinuous.passive\|2pl | yes | "get a move on" is said with the simple κουνηθείτε; κουνιέστε reads as the present |
 | κουνώ\|futureContinuous.active\|1pl | yes | κουνάω of εμείς in the continuous future: only a waving frame that copies the εγώ row, and its words (σημαία) are off the lists |
 | κουνώ\|futureContinuous.active\|2pl | yes | a group waving or shaking takes the imperative (Κουνάτε τα χέρια σας!, kept); a 2pl future of κουνάω is only one dance task, not repetition (pattern N) |
 | κουράζομαι\|futureContinuous.passive\|1pl | yes | change-of-state verb (pattern U): an εμείς continuous future would need a crutch; kept 1sg, 2sg, 3sg, 3pl |
@@ -3635,7 +3586,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | κρίνω\|futureContinuous.passive\|1pl | yes | not how Greeks say it: candidates are examined in a skill (θα εξεταζόμαστε, θα μας βαθμολογούν και στην προφορά), not κρινόμαστε |
 | κρίνω\|imperativeContinuous.active\|2pl | yes | the continuous and simple imperative share the spelling, and the only common use is Μην κρίνετε (another cell); a positive order to keep judging is not said |
 | κρατάω\|futureContinuous.active\|3pl | yes | needs a ceremony frame (flags, balloons) with words outside the lists; stilted |
-| κρύβομαι\|imperativeContinuous.passive\|2pl | yes | an order to hide says the simple κρυφτείτε; κρύβεστε reads as the present |
 | κρύβω\|futureContinuous.active\|2pl | yes | a 2pl continuous future of κρύβω only fits the 2sg "how long will you keep hiding" frame |
 | κρύβω\|imperativeContinuous.active\|2pl | yes | pattern Z: no natural plural order to keep hiding something; notices say φυλάσσετε or μην αφήνετε, and a bare κρύβετε reads as the present |
 | κυκλοφορώ\|futureContinuous.passive\|1pl | yes | no passive use; Greeks use the intransitive active |
@@ -3883,7 +3833,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | λυπάμαι\|futureContinuous.passive\|2pl | yes | pattern Y: a lasting sorrow of εσείς needs the same «που δεν θα…» crutch as the 1sg row; Greek says it with λείπω (θα σας λείπουν, "you will miss them") |
 | λυπάμαι\|futureContinuous.passive\|3pl | yes | pattern Y: a lasting sorrow of αυτοί needs the same «που δεν θα…» crutch as the 1sg row; Greek says it with λείπω (θα τους λείπεις, "they will miss you") |
 | λυπάμαι\|futureContinuous.passive\|3sg | yes | λυπάμαι is "be sorry, pity"; of a dog Greeks say στενοχωριέται |
-| λυπάμαι\|imperativeContinuous.passive\|2pl | yes | no natural standing order with λυπάστε; only the negative (μη λυπάστε) is said, which is another cell (pattern Z) |
 | λυπάμαι\|subjunctiveContinuous.passive\|1sg | yes | no natural 1sg να + continuous frame of λυπάμαι (B10) |
 | λύνω\|futureContinuous.passive\|1pl | yes | the person idiom λύνομαι στα γέλια 'crack up' is a sudden burst, said in the aorist or a habitual present; a future of laughing takes γελάω (θα γελάμε) |
 | λύνω\|futureContinuous.passive\|1sg | yes | the person idiom λύνομαι στα γέλια 'crack up' is a sudden burst, said in the aorist or a habitual present; a future of laughing takes γελάω (θα γελάω) |
@@ -3979,7 +3928,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | μεταμορφώνομαι\|futureContinuous.passive\|1pl | yes | pattern Y: a repeated change of εμείς in the future needs a crutch; Greek says it in the present (Πάνω στη σκηνή μεταμορφωνόμαστε) or as one change with the simple form (θα γίνουμε άλλοι άνθρωποι) |
 | μεταμορφώνομαι\|futureContinuous.passive\|2pl | yes | pattern Y: a repeated change of εσείς in the future needs a crutch; Greek asks it in the present (Σε τι μεταμορφώνεστε φέτος τις Απόκριες;) or as one change with the simple form |
 | μεταμορφώνομαι\|futureContinuous.passive\|2sg | yes | pattern Y: a repeated change of εσύ in the future is the actor frame of the 1sg row; otherwise Greek says it in the present (Μεταμορφώνεσαι όταν μιλάς για μουσική!) |
-| μεταμορφώνομαι\|imperativeContinuous.passive\|2pl | yes | no natural positive continuous order to be transformed; μεταμορφώνεστε reads as the present |
 | μετατρέπω\|futureContinuous.passive\|1pl | yes | for persons Greek says γίνομαι (θα γινόμαστε), not μετατρέπομαι, which is said of things (τα εργοστάσια μετατρέπονται σε μουσεία) |
 | μετατρέπω\|futureContinuous.passive\|1sg | yes | for a person Greek says γίνομαι (θα γίνομαι), not μετατρέπομαι, which is said of things (το νερό μετατρέπεται σε πάγο) |
 | μετατρέπω\|futureContinuous.passive\|2pl | yes | for persons Greek says γίνομαι (θα γίνεστε), not μετατρέπομαι, which is said of things |
@@ -4054,7 +4002,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | μισώ\|subjunctiveContinuous.passive\|2sg | yes | μισούμαι "be hated" needs a hated person as subject (rule 7); no neutral use |
 | μισώ\|subjunctiveContinuous.passive\|3pl | yes | "be hated" is said with the active; no neutral passive |
 | μισώ\|subjunctiveContinuous.passive\|3sg | yes | "be hated" is said with the active; no neutral passive |
-| μοιράζομαι\|imperativeContinuous.passive\|2pl | yes | parents say να μοιράζεστε or the simple μοιραστείτε; a bare μοιράζεστε reads as the present |
 | μοιράζω\|imperativeContinuous.active\|2pl | yes | εσείς continuous imperative: a Greek says μοιράστε (pattern Z) |
 | μπερδεύω\|imperativeContinuous.active\|2pl | yes | no natural positive order to keep confusing someone; μπερδεύετε reads as the present |
 | μπερδεύω\|imperativeContinuous.active\|2sg | yes | no natural positive order to keep confusing or tangling; Greek uses only μη μπερδεύεις |
@@ -4063,7 +4010,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | μυγιάζομαι\|futureContinuous.passive\|2pl | yes | pattern Y: a future touchiness of εσείς needs a crutch; Greek says it as a trait in the present (Γιατί μυγιάζεστε με κάθε σχόλιο;); kept 1sg and 2sg |
 | μυγιάζομαι\|futureContinuous.passive\|3pl | yes | pattern Y: a future touchiness of αυτοί needs a crutch; Greek says it as a trait in the present (μυγιάζονται για μικρά πράγματα); kept 1sg and 2sg |
 | μυγιάζομαι\|futureContinuous.passive\|3sg | yes | pattern Y: a future touchiness of αυτός needs a crutch; Greek says it as a trait in the present (μυγιάζεται εύκολα); kept 1sg and 2sg |
-| μυγιάζομαι\|imperativeContinuous.passive\|2pl | yes | no positive order to keep taking offence exists; only Μη μυγιάζεστε, which is another cell |
 | μυγιάζομαι\|imperativeSimple.passive\|2pl | yes | a positive order to take offence is not said; only the negative (μη μυγιάζεστε) is natural, which is another cell |
 | μυγιάζομαι\|imperativeSimple.passive\|2sg | yes | a positive order to take offence is not said; only the negative (μη μυγιάζεσαι) is natural, which is another cell |
 | μυρίζω\|futureContinuous.active\|1pl | yes | no natural 1pl continuous future; stilted (shows its corpus row 3000001496) |
@@ -4097,7 +4043,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | νοιάζομαι\|futureContinuous.passive\|2pl | yes | every person of θα νοιάζομαι leans on πάντα; kept 1sg and 3pl |
 | νοιάζομαι\|futureContinuous.passive\|2sg | yes | every person of θα νοιάζομαι leans on πάντα; kept 1sg and 3pl |
 | νοιάζομαι\|futureContinuous.passive\|3sg | yes | every person of θα νοιάζομαι leans on πάντα; kept 1sg and 3pl |
-| νοιάζομαι\|imperativeContinuous.passive\|2pl | yes | εσείς continuous imperative: a Greek says νοιαστείτε or φροντίστε (pattern Z) |
 | νομίζω\|futureContinuous.passive\|1pl | yes | νομίζομαι is not in use |
 | νομίζω\|futureContinuous.passive\|1sg | yes | νομίζομαι is not in use |
 | νομίζω\|futureContinuous.passive\|2pl | yes | νομίζομαι is not in use |
@@ -4137,7 +4082,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | νοστιμεύω\|subjunctiveContinuous.passive\|3pl | yes | recipes use the active; the passive of dishes is not said |
 | νοστιμεύω\|subjunctiveContinuous.passive\|3sg | yes | recipes use the active (νοστιμεύουμε τη σαλάτα); the passive of a dish is not said |
 | ντρέπομαι\|futureContinuous.passive\|1pl | yes | the frame the skip ruled out: one visit's embarrassment at the pool, which Greek says θα ντραπούμε (or ντρεπόμαστε να φορέσουμε τα παλιά μαγιό) |
-| ντρέπομαι\|imperativeContinuous.passive\|2pl | yes | no natural positive continuous order to be ashamed; ντρέπεστε reads as the present |
 | ντύνομαι\|futureContinuous.passive\|3sg | yes | built to fill the cell: a winter habit with no reason for the future, which Greek says in the present (τον χειμώνα ο παππούς φοράει δύο πουλόβερ) |
 | νυστάζω\|futureContinuous.active\|2pl | yes | the same sleepiness crutch in every person (B11); three persons kept |
 | νυστάζω\|futureContinuous.active\|3pl | yes | the same sleepiness crutch in every person (B11); three persons kept |
@@ -4164,7 +4108,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | ξαναπαίρνω\|subjunctiveContinuous.passive\|3pl | yes | ξαναπαίρνω has no passive in use |
 | ξαναπαίρνω\|subjunctiveContinuous.passive\|3sg | yes | ξαναπαίρνω has no passive in use |
 | ξεκινάω\|imperativeContinuous.active\|2pl | yes | εσείς continuous imperative in a slogan: Greeks say Ξεκινήστε τη μέρα σας… (B11) |
-| ξεκουράζομαι\|imperativeContinuous.passive\|2pl | yes | advice to rest is said with να (Να ξεκουράζεστε…) or ξεκουραστείτε; Ξεκουράζεστε…! is not natural (pattern Z) |
 | ξενυχτάω\|imperativeContinuous.active\|2pl | yes | pattern Z: the natural order is the negative Μην ξενυχτάτε (another cell); a positive Ξενυχτάτε reads as the present |
 | ξεσπάω\|imperativeContinuous.active\|2pl | yes | continuous imperative of ξεσπάω has no natural positive use for εσείς, and ξεσπάτε then reads as the present |
 | ξεφλουδίζω\|futureContinuous.passive\|1pl | yes | no personal passive |
@@ -4187,7 +4130,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | ξεχνάω\|futureContinuous.active\|3sg | yes | θα ξεχνάω needs "keep forgetting" (συνέχεια) in every person; kept 1sg (shows its corpus row 3000001566) |
 | ξεχνάω\|imperativeContinuous.active\|2pl | yes | "keep forgetting!" has no use as a positive order |
 | ξεχνιέμαι\|futureContinuous.passive\|3pl | yes | Point 2: a general fact with a future nothing motivates; Greek says the present «οι νέες λέξεις ξεχνιούνται γρήγορα» or «θα τις ξεχνάμε». |
-| ξεχνιέμαι\|imperativeContinuous.passive\|2pl | yes | only the negative (μην ξεχνιέστε) is said, which is another cell; Ξεχνιέστε…! is not natural |
 | ξεχνιέμαι\|imperativeSimple.passive\|2sg | yes | ξεχάσου is rare in speech; the request to unwind is said as να ξεχαστείς (another cell) |
 | ξεχωρίζω\|futureContinuous.active\|3pl | yes | one class task described as an activity (pattern N), with no time frame; a learned skill is said θα μπορούν να ξεχωρίζουν or with σύντομα |
 | ξεχωρίζω\|futureContinuous.passive\|1pl | yes | ξεχωρίζομαι is not in use; standing out is the active ξεχωρίζω |
@@ -4260,7 +4202,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | ονειρεύομαι\|futureContinuous.passive\|2pl | yes | would lean on the same 'for days, all winter' crutch as the 1sg and 2sg rows |
 | ονειρεύομαι\|futureContinuous.passive\|3pl | yes | would lean on the same 'for days, all winter' crutch as the 1sg and 2sg rows |
 | ονειρεύομαι\|futureContinuous.passive\|3sg | yes | would lean on the same 'for days, all winter' crutch as the 1sg and 2sg rows |
-| ονειρεύομαι\|imperativeContinuous.passive\|2pl | yes | a continuous order to dream exists only in slogans; ονειρεύεστε reads as the present |
 | ονομάζω\|futureContinuous.active\|2sg | yes | the frame the skip ruled out: a standing εσύ naming role built to fill the cell; a pet is named once (θα το ονομάσεις) |
 | ονομάζω\|futureContinuous.active\|3sg | yes | not how Greeks say it: a guide tells us each island's name (θα μας λέει πώς λέγεται), and ονομάζει reads as giving names |
 | ονομάζω\|futureContinuous.passive\|1pl | yes | not how Greeks say it: a team's name takes the team as subject (η ομάδα μας θα λέγεται «Οι Κόκκινοι»), not 'in the team we will be called' |
@@ -4324,7 +4265,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | παντρεύομαι\|futureContinuous.passive\|2pl | yes | getting married is one event for a couple: Greek says θα παντρευτείτε (simple); the continuous future is said only of many couples (kept 3pl row) |
 | παντρεύομαι\|futureContinuous.passive\|2sg | yes | getting married is one event; θα παντρεύεσαι would need a mocking "keep marrying" frame |
 | παντρεύομαι\|futureContinuous.passive\|3sg | yes | one event for one person; only the generic plural (couples, from a date on) is natural, kept in 3pl |
-| παντρεύομαι\|imperativeContinuous.passive\|2pl | yes | no natural positive continuous order to get married; παντρεύεστε reads as the present |
 | παντρεύομαι\|subjunctiveContinuous.passive\|1sg | yes | a habit or general να for one speaker's marriage is not said |
 | παντρεύω\|futureContinuous.active\|1pl | yes | rejected by the check: Pattern Y: officiating (the mayor marries couples somewhere) is the only continuous-future use in every person; the shipped 3sg and 3pl rows carry it, and a municipality 'we' adds the same crutch. |
 | παντρεύω\|futureContinuous.active\|1sg | yes | rejected by the check: Pattern Y, and a near copy of the shipped 3sg row (ο δήμαρχος θα παντρεύει ζευγάρια στην παραλία). |
@@ -4406,7 +4346,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | παραδέχομαι\|futureContinuous.passive\|2sg | yes | continuous future of "admit" is natural only as a resolution (1sg kept); other persons take θα παραδεχτεί (pattern Y) |
 | παραδέχομαι\|futureContinuous.passive\|3pl | yes | pattern Y: a habit of admitting for αυτοί in the future needs a crutch; Greek says it in the present (Ακόμα και οι αντίπαλοι παραδέχονται…) or once with θα παραδεχτούν |
 | παραδέχομαι\|futureContinuous.passive\|3sg | yes | continuous future of "admit": Greeks say ποτέ δεν θα παραδεχτεί (simple); pattern Y |
-| παραδέχομαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: no natural standing plural order; a bare «παραδέχεστε» reads as the present |
 | παραδίδω\|futureContinuous.passive\|1pl | yes | παραδίδομαι 'give in, give up' is one act: Greek says θα παραδοθούμε (simple); a lasting attitude takes the present or να (δεν παραδιδόμαστε εύκολα) |
 | παραδίδω\|futureContinuous.passive\|1sg | yes | παραδίδομαι 'give in, give up' is one act: Greek says θα παραδοθώ (simple); a lasting attitude takes the present or να (δεν παραδίδομαι εύκολα) |
 | παραδίδω\|futureContinuous.passive\|2pl | yes | παραδίδομαι 'give in, give up' is one act: Greek says θα παραδοθείτε (simple); a lasting attitude takes the present or να (δεν παραδίδεστε εύκολα) |
@@ -4494,7 +4433,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | παρατηρώ\|subjunctiveContinuous.passive\|2pl | yes | παρατηρούμαι has no personal 2pl use; only impersonal παρατηρείται |
 | παρατηρώ\|subjunctiveContinuous.passive\|2sg | yes | παρατηρούμαι has no personal 2sg use; only impersonal παρατηρείται |
 | παρουσιάζομαι\|futureContinuous.passive\|2sg | yes | Point 5: appearing on TV is θα εμφανίζεσαι or θα βγαίνεις στην τηλεόραση; παρουσιάζομαι is 'report, present oneself' (pattern L). |
-| παρουσιάζομαι\|imperativeContinuous.passive\|2pl | yes | an order to report or appear says the simple παρουσιαστείτε; παρουσιάζεστε reads as the present |
 | παρουσιάζω\|imperativeContinuous.active\|2sg | yes | no natural standing εσύ order of παρουσιάζω; a habit is told with «να παρουσιάζεις» |
 | πασπαλίζω\|futureContinuous.active\|1pl | yes | built to fill the cell: nobody sprinkles sugar all day; the Christmas plan is θα φτιάχνουμε γλυκά όλη μέρα |
 | πασπαλίζω\|futureContinuous.active\|3pl | yes | built to fill the cell: a café's habit is told in the present (εκεί πασπαλίζουν κάθε καπουτσίνο με κακάο); the future has no reason |
@@ -4615,7 +4553,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | περιλαμβάνω\|subjunctiveContinuous.passive\|1sg | yes | a person as subject of "be included" is said with είμαι or the active (να είμαι στη λίστα, να με βάλουν); περιλαμβάνομαι is said of things |
 | περιλαμβάνω\|subjunctiveContinuous.passive\|2pl | yes | a person as subject of "be included" is said with είμαι or the active (να είστε στη λίστα, να σας βάλουμε); περιλαμβάνομαι is said of things |
 | περιλαμβάνω\|subjunctiveContinuous.passive\|2sg | yes | a person as subject of "be included" is said with είμαι or the active (να είσαι στη λίστα, να σε βάλουμε); περιλαμβάνομαι is said of things |
-| περιποιούμαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: advice takes Να περιποιείστε (another cell); a bare Περιποιείστε reads as the present |
 | περισσεύω\|subjunctiveContinuous.active\|1pl | yes | pattern Y: "be in the way" after να is the kept 1sg frame (Δεν θέλω να περισσεύω); for εμείς Greek says δεν θέλουμε να σας ενοχλούμε |
 | περισσεύω\|subjunctiveContinuous.active\|2pl | yes | "be in the way" of εσείς after να is said to the guest with νιώθω (μη νιώθετε ότι περισσεύετε), a present, not a να clause; no natural 2pl continuous να |
 | περισσεύω\|subjunctiveContinuous.active\|2sg | yes | "be in the way" of εσύ after να is said to the guest with νιώθω (μη νιώθεις ότι περισσεύεις), a present, not a να clause; no natural 2sg continuous να |
@@ -4649,7 +4586,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | περπατάω\|subjunctiveContinuous.passive\|3pl | yes | a road or path "being walked" is not said in Greek (K) |
 | περπατάω\|subjunctiveContinuous.passive\|3sg | yes | a road or path "being walked" is not said in Greek (K) |
 | πετιέμαι\|futureContinuous.passive\|3pl | yes | without πάνω or στον ύπνο τους, θα πετιούνται reads as "are thrown away"; Greek says θα πετάγονται στον ύπνο τους |
-| πετιέμαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: an invitation to pop over takes Πεταχτείτε (simple) or να περνάτε; Πετιέστε reads as the present |
 | πετυχαίνω\|futureContinuous.active\|1sg | yes | the frame the skip ruled out: getting the pronunciation right is one result, said θα πετύχω κι εγώ τη σωστή προφορά |
 | πετυχαίνω\|imperativeContinuous.active\|2pl | yes | "succeed!" has no use as a continuous imperative |
 | πετυχαίνω\|imperativeContinuous.active\|2sg | yes | "succeed!" has no use as a continuous imperative |
@@ -4714,7 +4650,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | πλέκω\|subjunctiveContinuous.passive\|2pl | yes | no personal passive use |
 | πλέκω\|subjunctiveContinuous.passive\|2sg | yes | no personal passive use |
 | πλένομαι\|futureContinuous.passive\|3pl | yes | a true passive future (dishes, cars) is said with the active 3pl (θα τα πλένουν); stilted |
-| πλένομαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: pool notices say «Κάντε ντους»; a bare «Πλένεστε» reads as the present |
 | πλακώνω\|futureContinuous.active\|1pl | yes | a continuous future of "squash, press down" has no repeated or ongoing use for εμείς; Greek says the simple θα πλακώσουμε (one squashing) or πατάμε το χώμα |
 | πλακώνω\|futureContinuous.active\|1sg | yes | a continuous future of "squash, press down" has no ongoing use for εγώ; for soil Greek says θα πατάω το χώμα, and the everyday πλακώνω "arrive, pile in" is another sense |
 | πλακώνω\|futureContinuous.active\|2pl | yes | no ongoing εσείς future of "squash, press down"; Greek says the simple θα πλακώσετε (one squashing) |
@@ -4897,7 +4832,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | προβλέπω\|subjunctiveContinuous.passive\|2sg | yes | a person as subject of προβλέπομαι has no use |
 | προετοιμάζομαι\|futureContinuous.passive\|2pl | yes | an εσείς ongoing preparation needs the same crutch as the other persons (B11) |
 | προετοιμάζομαι\|futureContinuous.passive\|3pl | yes | a 3pl ongoing preparation needs the same crutch as the other persons (B11) |
-| προετοιμάζομαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: Greek says Προετοιμαστείτε or να προετοιμάζεστε; προετοιμάζεστε reads as the present |
 | προετοιμάζω\|futureContinuous.active\|2sg | yes | no natural ongoing εσύ frame; Greeks say θα ετοιμάζεις in everyday talk |
 | προετοιμάζω\|imperativeContinuous.active\|2pl | yes | no natural standing order in the plural; a one-off request says the simple προετοιμάστε, and προετοιμάζετε reads as the present |
 | προετοιμάζω\|subjunctiveContinuous.active\|1pl | yes | Point 1: the everyday frame the skip rejected; of presents at home Greek says ετοιμάζουμε τα δώρα, not προετοιμάζουμε. |
@@ -4934,10 +4868,8 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | προσέχω\|present.passive\|3sg | yes | προσέχεται has no natural everyday use |
 | προσέχω\|subjunctiveContinuous.passive\|3pl | yes | no true passive in use; Greeks say the active (να τα προσέχουν) |
 | προσέχω\|subjunctiveContinuous.passive\|3sg | yes | no true passive in use; Greeks say the active (να το προσέχουν) |
-| προσαρμόζομαι\|imperativeContinuous.passive\|2pl | yes | Greeks say προσαρμοστείτε or να προσαρμόζεστε (pattern Z); the bare form reads as the present |
 | προσγειώνομαι\|futureContinuous.passive\|1pl | yes | Point 1: the frequent-flyer frame the skip rejected, and landing takes no «για το Σαββατοκύριακο»; Greek says θα πετάμε για τη Ρόδο. |
 | προσγειώνομαι\|futureContinuous.passive\|2pl | yes | the frame the skip ruled out: a repeated landing built from a habitual 'if you take'; for a flight Greek says θα προσγειωθείτε |
-| προσγειώνομαι\|imperativeContinuous.passive\|2pl | yes | no natural order to keep landing; Προσγειώνεστε reads as the present |
 | προσθέτω\|futureContinuous.passive\|1sg | yes | passive of προσθέτω (προστίθεμαι) has no use with a person as subject; only things "are added" |
 | προσθέτω\|futureContinuous.passive\|2pl | yes | passive of προσθέτω has no use with a person as subject; only things "are added" |
 | προσθέτω\|futureContinuous.passive\|2sg | yes | passive of προσθέτω has no use with a person as subject; only things "are added" |
@@ -5029,7 +4961,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | ρωτάω\|subjunctiveContinuous.passive\|3pl | yes | ρωτιέμαι has no everyday use; Greeks say να τους ρωτάνε (active 3pl) |
 | ρωτάω\|subjunctiveContinuous.passive\|3sg | yes | ρωτιέται has no everyday use; Greeks say να τον ρωτάνε (active 3pl) |
 | σέβομαι\|futureContinuous.passive\|3sg | yes | a third-singular continuous future of σέβομαι needs a crutch; three persons kept |
-| σέβομαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: a Greek says Να σέβεστε or Σεβαστείτε; a bare Σέβεστε reads as the present |
 | σαπίζω\|futureContinuous.active\|1pl | yes | σαπίζω of εμείς: only slang, not the list sense |
 | σαπίζω\|futureContinuous.active\|2pl | yes | σαπίζω of εσείς: only slang, not the list sense |
 | σαπίζω\|futureContinuous.active\|2sg | yes | σαπίζω of εσύ: only slang, not the list sense |
@@ -5102,7 +5033,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | σημειώνω\|subjunctiveContinuous.passive\|1sg | yes | σημειώνομαι with a person as subject has no use |
 | σημειώνω\|subjunctiveContinuous.passive\|2pl | yes | σημειώνομαι with a person as subject has no use |
 | σημειώνω\|subjunctiveContinuous.passive\|2sg | yes | σημειώνομαι with a person as subject has no use |
-| σκέφτομαι\|imperativeContinuous.passive\|2pl | yes | the order is Σκεφτείτε; σκέφτεστε as a standing order is not said and reads as the present |
 | σκίζω\|futureContinuous.active\|1pl | yes | "we will keep tearing" has no everyday frame: Greek says the simple θα σκίσουμε for one act, and the habit with πρέπει να σκίζουμε (kept 1pl να) |
 | σκίζω\|futureContinuous.active\|1sg | yes | the frame the skip ruled out: a resolution to tear something daily, built to fill the cell (a calendar leaf is a φύλλο; σελίδα του ημερολογίου reads as a diary page) |
 | σκίζω\|futureContinuous.active\|2pl | yes | Greeks say κόβω τα εισιτήρια, not σκίζω |
@@ -5304,7 +5234,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | συμβολίζω\|subjunctiveContinuous.passive\|2sg | yes | συμβολίζομαι has no use for a person |
 | συμβουλεύομαι\|futureContinuous.passive\|1sg | yes | only a stilted resolution frame; the natural habit is said with να (kept 1sg να) |
 | συμβουλεύομαι\|futureContinuous.passive\|3pl | yes | Point 2: «πάντα» carries a future about unnamed cooks and someone's grandmother; Greek states such a habit in the present (συμβουλεύονται). |
-| συμβουλεύομαι\|imperativeContinuous.passive\|2pl | yes | εσείς continuous imperative: leaflets say συμβουλευτείτε (pattern Z) |
 | συμβουλεύω\|imperativeContinuous.active\|2pl | yes | no natural standing order with συμβουλεύετε; it reads as the present |
 | συμπαθώ\|futureContinuous.active\|1pl | yes | the continuous future of a liking needs πάντα in every person (crutch, B11); kept 1sg and 3sg |
 | συμπαθώ\|futureContinuous.active\|2pl | yes | the continuous future of a liking needs πάντα in every person (crutch, B11); kept 1sg and 3sg |
@@ -5324,7 +5253,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | συμπεριλαμβάνομαι\|imperfect.passive\|2sg | yes | a process passive: the εσύ imperfect has no natural everyday use (Greeks say ήσουν κι εσύ στη λίστα) |
 | συμπεριλαμβάνομαι\|subjunctiveContinuous.passive\|1sg | yes | a person wanting to be included says να είμαι κι εγώ μέσα; να συμπεριλαμβάνομαι of oneself is stiff |
 | συμπεριλαμβάνομαι\|subjunctiveContinuous.passive\|2sg | yes | rejected by the check: Register (pattern W): learned συμπεριλαμβάνομαι in a friend's εσύ reproach; Greek says αν θέλεις να σε υπολογίζουμε / να σε βάζουμε στα σχέδια. |
-| συμπεριφέρομαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: an order to keep behaving takes να in Greek («Να συμπεριφέρεστε καλά»), as «να φέρεστε» in B11 |
 | συμπληρώνω\|futureContinuous.passive\|1pl | yes | συμπληρώνομαι with a person as subject has no real use |
 | συμπληρώνω\|futureContinuous.passive\|1sg | yes | συμπληρώνομαι with a person as subject has no real use; kept 3sg and 3pl (forms, places) |
 | συμπληρώνω\|futureContinuous.passive\|2sg | yes | συμπληρώνομαι with a person as subject has no real use |
@@ -5715,10 +5643,7 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | υποστηρίζω\|subjunctiveContinuous.passive\|1sg | yes | personal passive not said; Greeks say να με υποστηρίζουν |
 | υποστηρίζω\|subjunctiveContinuous.passive\|2pl | yes | personal passive not said; Greeks say να σας υποστηρίζουν |
 | υποστηρίζω\|subjunctiveContinuous.passive\|2sg | yes | personal passive not said; Greeks say να σε υποστηρίζουν |
-| υπόσχομαι\|imperativeContinuous.passive\|2pl | yes | no natural order to keep promising; a Greek says the simple υποσχεθείτε |
 | φέρνω\|present.passive\|3sg | yes | φέρνεται "is brought" is not said; Greeks use the active (το φέρνουν) |
-| φέρομαι\|imperativeContinuous.passive\|2pl | yes | εσείς continuous imperative of a moral precept: Greeks say να φέρεστε / φερθείτε (B11) |
-| φαίνομαι\|imperativeContinuous.passive\|2pl | yes | "appear!" has no use as an imperative |
 | φανερώνω\|futureContinuous.active\|1pl | yes | revealing is a one-off act; the continuous future needs a crutch in every person (B11) |
 | φανερώνω\|futureContinuous.active\|1sg | yes | revealing is a one-off act; the continuous future needs a crutch in every person (B11) |
 | φανερώνω\|futureContinuous.active\|2pl | yes | revealing is a one-off act; the continuous future needs a crutch in every person (B11) |
@@ -5742,7 +5667,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | φανερώνω\|subjunctiveContinuous.passive\|2pl | yes | φανερώνομαι "show oneself" is literary for people; Greek says να εμφανίζεστε or να φαίνεστε |
 | φανερώνω\|subjunctiveContinuous.passive\|2sg | yes | φανερώνομαι "show oneself" is literary for people; Greek says να εμφανίζεσαι or να φαίνεσαι |
 | φαντάζομαι\|futureContinuous.passive\|2pl | yes | The relaxation frame copies the 2pl imperative (Φανταστείτε ότι είστε σε μια παραλία), and «Θα φαντάζεστε» reads first as 'as you can imagine'. |
-| φαντάζομαι\|imperativeContinuous.passive\|2pl | yes | an invitation to imagine says the simple φανταστείτε; φαντάζεστε reads as the present |
 | φαντάζομαι\|subjunctiveContinuous.passive\|2pl | yes | φαντάζομαι of εσείς after να: no natural continuous frame (shows its corpus row 3000002430) |
 | φεύγω\|imperativeContinuous.active\|2pl | yes | a Greek says the simple φύγετε; φεύγετε reads as the present |
 | φιλάω\|futureContinuous.passive\|1pl | yes | built to fill the cell: nobody asks ahead whether new friends will kiss on meeting; the reciprocal lives in the present (φιλιόμαστε όταν βλεπόμαστε) |
@@ -5845,7 +5769,6 @@ The cells with no natural sentence (kyukhin 2026-11-22), with the second pass's 
 | χάνω\|imperativeContinuous.active\|2sg | yes | no natural standing order to keep losing; only the negative (μη χάνεις) is said, which is another cell |
 | χάνω\|imperativeSimple.active\|2pl | yes | no natural positive request to lose something; Greeks say μη χάσετε (another cell) |
 | χαίρομαι\|futureContinuous.passive\|2pl | yes | not how Greeks say it: you will enjoy cooking is θα απολαμβάνετε το μαγείρεμα or θα σας αρέσει να μαγειρεύετε, not χαίρεστε να |
-| χαίρομαι\|imperativeContinuous.passive\|2pl | yes | pattern Z: Greeks say the set «Να χαίρεστε»; a bare «Χαίρεστε…» reads as the present |
 | χαίρω\|future.active\|1pl | yes | χαίρω lives only in fixed phrases (χαίρω πολύ, χαίρετε); θα χαίρουμε is not said |
 | χαίρω\|future.active\|1sg | yes | χαίρω lives only in set greetings (χαίρω πολύ, χαίρετε); θα χαίρω is not in use |
 | χαίρω\|future.active\|2pl | yes | χαίρω lives only in set greetings; θα χαίρετε is only archaic (θα χαίρετε άκρας υγείας) |
@@ -6134,9 +6057,9 @@ Sentences and translations each tag kept out.
 
 | Table | Rows | sha256 of the rows in key order |
 |---|---|---|
-| `example_sentence` | 65,769 | `4428865d0985df0ae5bc2ecbeff54a9a651d83427c6467660dd4dc7ce5c5e766` |
-| `example_translation` | 119,493 | `06e7e57d4bdfd69300857ce6c28a01404a6dfaa15469d872ad48445242af03e7` |
-| `example_word` | 78,395 | `1c8280999685629e2e998074f67a3a86106ac417e3111151d43013951f3a8fe0` |
+| `example_sentence` | 65,757 | `360f2eb85f641bcaadd15594e17ee15a0075afaf07d8b1a30b505c6878263b95` |
+| `example_translation` | 119,466 | `34bd62d85623b1c02e21d9e550c5744981dea1257c4894fe9ef43ed678dd461b` |
+| `example_word` | 78,387 | `da601bfe8cdc00ffa4ae1a709626554cf7f40a8c89dc84bf1bd34bdbda6f0a60` |
 
 The word examples alone (the rows of word keys, their sentences and translations), which the drill rows leave unchanged (#364):
 
@@ -6150,16 +6073,16 @@ The drill rows (the cell rows, and the sentences and translations only they use,
 
 | Table | Rows | sha256 of the rows in key order |
 |---|---|---|
-| `example_sentence` | 25,478 | `70b37c5b33ab9e876a451f6aa27879b6d3d37550c4a7ba3f5e9d83b1744352cd` |
-| `example_translation` | 49,557 | `64f38d9644cd8a6ce0286379dff53cf96e26104546dcab708174ee999cf6a6d0` |
-| `example_word` | 27,478 | `1b4e80415fb7df4e94562c1f528e9a56fa3afa4299d5bef0f9bb976d8fb70de5` |
+| `example_sentence` | 25,466 | `524764b170555e186c0953c0dd0ab4234d5faa784304b9b084c520f0c1db4e69` |
+| `example_translation` | 49,530 | `8da54964add8a717f40d4c428145f6b11c77da8e6ea612e5aa6fc6c1d537bf1b` |
+| `example_word` | 27,470 | `1a7d2324034ec8b187ffeb97c50c84d5684d7c6ac7d09b0d13dcee6d88ad76c8` |
 
 | Rows | `example_sentence` | `example_translation` | `example_word` | Installed | Download (xz) |
 |---|---|---|---|---|---|
-| all | 5,677,056 | 10,018,816 | 3,076,096 | 18,771,968 | 4,727,236 |
-| Greek (ell pack) | 4,014,080 | 5,578,752 | 2,207,744 | 11,800,576 | 2,460,096 |
+| all | 5,672,960 | 10,014,720 | 3,076,096 | 18,763,776 | 4,730,456 |
+| Greek (ell pack) | 4,009,984 | 5,578,752 | 2,207,744 | 11,796,480 | 2,458,452 |
 | English (eng-lists pack) | 1,662,976 | 4,435,968 | 876,544 | 6,975,488 | 2,335,908 |
 | Word examples (all files) | 2,629,632 | 5,271,552 | 1,454,080 | 9,355,264 | 2,960,560 |
-| Drill rows and the sentences only they use | 3,051,520 | 4,743,168 | 1,634,304 | 9,428,992 | 1,784,088 |
+| Drill rows and the sentences only they use | 3,047,424 | 4,739,072 | 1,634,304 | 9,420,800 | 1,780,872 |
 
 Bytes from `dbstat` on a VACUUMed file of the rows alone; the xz size is of that file (preset 6), an estimate of each pack's growth.
