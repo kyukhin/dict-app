@@ -297,7 +297,7 @@ The dates are to be replanned with #237 (0131, Decisions); the order stays as in
 | #165: a learned, a learning and a new word show the right status and dates | Unit `WordStatusTextTests` (the three states; today, tomorrow and a date; mistakes); `LearningStatsStoreTests.testErrorCountForAWord` (only the word's recognition and production rows: a conjugation row and the same spelling in another language do not count). UI `StatisticsFlowTests.testDefinitionShowsStatus` (the fixture's three words) |
 | #165: words not in learning show nothing extra | UI `StatisticsFlowTests.testDefinitionWithoutLearningShowsNothing` (a word never added, and a paused word: no `learning_status`) |
 | #166: nothing leaves the device | Review: no networking API in the diff; the app makes no network calls of its own (overview) |
-| #166, #164: 5 UI languages, Arabic right to left, iPhone and iPad, iOS 17.5 and 26.4 | `testEveryCatalogKeyIsTranslatedInEveryShippedLanguage`; UI `ArabicLocalizationTests.testStatisticsRightToLeft` (today's bar at the left edge), `GreekLocalizationTests.testStatisticsInGreek`, `iPadSpecificTests.testStatisticsOnIPad`; the matrix run of `StatisticsFlowTests` |
+| #166, #164: 5 UI languages, Arabic right to left, iPhone and iPad, iOS 17.5 and 27.2 | `testEveryCatalogKeyIsTranslatedInEveryShippedLanguage`; UI `ArabicLocalizationTests.testStatisticsRightToLeft` (today's bar at the left edge), `GreekLocalizationTests.testStatisticsInGreek`, `iPadSpecificTests.testStatisticsOnIPad`; the matrix run of `StatisticsFlowTests` |
 | Performance | QA: the 1-year and 50k-row fixtures. The Learn home under 100 ms and the statistics screen under 300 ms, recorded in History |
 
 ## Open questions
