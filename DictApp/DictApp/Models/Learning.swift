@@ -2093,15 +2093,17 @@ enum AnswerChecker {
         let answer = normalize(typed, lang: lang)
         let own = Set(expectedForms(expected).map { normalize($0, lang: lang) }).subtracting([""])
         guard !answer.isEmpty, !own.isEmpty else { return TypedGrade(outcome: .wrong, mindTheAccent: false) }
-        let others = otherForms.flatMap(expectedForms).map { normalize($0, lang: lang) }
-        let forms = own.union(others).subtracting([""])
-        if forms.contains(answer) {
+        let others = Set(otherForms.flatMap(expectedForms).map { normalize($0, lang: lang) }).subtracting([""])
+        if own.contains(answer) || others.contains(answer) {
             return TypedGrade(outcome: .right, mindTheAccent: false, isOtherForm: !own.contains(answer))
         }
-        guard Set(forms.map(foldNormalized)).contains(foldNormalized(answer)) else {
+        // #440: an accent slip is another form's only when no own form matches folded.
+        let folded = foldNormalized(answer)
+        let isOwn = own.contains { foldNormalized($0) == folded }
+        guard isOwn || others.contains(where: { foldNormalized($0) == folded }) else {
             return TypedGrade(outcome: .wrong, mindTheAccent: false)
         }
-        return TypedGrade(outcome: mode == .strict ? .wrong : .accent, mindTheAccent: true)
+        return TypedGrade(outcome: mode == .strict ? .wrong : .accent, mindTheAccent: true, isOtherForm: !isOwn)
     }
 
     /// NFC, trimmed, inner spaces collapsed, lowercased; trailing `. ! ? ;`
@@ -2276,20 +2278,28 @@ enum GenderForms {
     /// αγαπημένος, -η, -ο gives αγαπημένη, αγαπημένο; βαθύς, -ιά, -ύ gives
     /// βαθιά, βαθύ; μερικοί, -ές, -ά gives μερικές, μερικά. An ending of two
     /// letters or more that starts with the stem's last letter replaces it
-    /// (καινούριος, -ια, ιο: καινούρια, καινούριο). Empty for a word with
-    /// no such ending.
+    /// (καινούριος, -ια, ιο: καινούρια, καινούριο). Parts in parentheses
+    /// after the word stay (καλός (πολύ), -ή: καλή (πολύ)). Empty for a
+    /// word with no such ending.
     static func fromEndings(_ term: String, endings: [String]) -> [String] {
         let term = term.precomposedStringWithCanonicalMapping
-        guard let masculine = masculineEndings.first(where: { term.hasSuffix($0) && term.count > $0.count })
+        // #440: parts in parentheses after the word stay as they are.
+        var end = term.endIndex
+        while term[..<end].last == ")", let open = term[..<end].lastIndex(of: "(") {
+            end = open
+            while let before = term[..<end].last, before.isWhitespace { end = term.index(before: end) }
+        }
+        let word = term[..<end], tail = term[end...]
+        guard let masculine = masculineEndings.first(where: { word.hasSuffix($0) && word.count > $0.count })
         else { return [] }
-        let stem = term.dropLast(masculine.count)
+        let stem = word.dropLast(masculine.count)
         return endings.map { ending in
             var stem = stem
             if ending.count > 1, let last = stem.last, let first = ending.first,
                AnswerChecker.fold(String(last), lang: "ell") == AnswerChecker.fold(String(first), lang: "ell") {
                 stem = stem.dropLast()
             }
-            return String(stem) + ending
+            return String(stem) + ending + tail
         }
     }
 }
