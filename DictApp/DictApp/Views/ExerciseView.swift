@@ -1256,7 +1256,7 @@ struct ConjugationRunView: View {
                     VStack(alignment: .leading, spacing: 24) {
                         ConjugationQuestionView(question: question, meaningsLang: vm.meaningsLang,
                                                 feedback: vm.feedback, answerHints: vm.answerHints,
-                                                spokenWord: vm.spokenWord,
+                                                spokenWord: vm.spokenWord, hint: vm.example?.translation,
                                                 onTenseInfo: { vm.tenseInfo(isOpen: $0) }) { option in
                             Task { await vm.choose(option) }
                         }
@@ -1328,6 +1328,11 @@ struct GrammarRuleSheet: View {
 /// options. With VoiceOver on, the name, the person and the note are one
 /// stop as before #329 ("Aorist, εγώ, passive"), and the ⓘ is the next;
 /// otherwise (UI tests) each is an element of its own.
+///
+/// A gap question (0408, #413) shows the cell's sentence with the form as a
+/// gap and the verb in brackets (`GapSentenceView`), with its translation
+/// under it; the tense line, ⓘ, person and notes wait for the answer and
+/// then show under the sentence. The options are the same.
 struct ConjugationQuestionView: View {
     let question: ConjugationQuestion
     let meaningsLang: String
@@ -1336,6 +1341,8 @@ struct ConjugationQuestionView: View {
     /// #331: the verb spoken as the question appeared, the verb's
     /// accessibility value; empty for none.
     var spokenWord = ""
+    /// A gap question's translation, under the sentence.
+    var hint: ExampleTranslation?
     /// The ⓘ popover opened (true) or closed: its time is not the answer's.
     var onTenseInfo: (Bool) -> Void = { _ in }
     let onChoose: (Int) -> Void
@@ -1346,39 +1353,60 @@ struct ConjugationQuestionView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(AttributedString.learning(question.verb.citation, lang: ConjugationPlanner.lang))
-                    .font(.largeTitle.bold())
-                    .fixedSize(horizontal: false, vertical: true)
-                    // VoiceOver turned on mid-question would read the verb twice.
-                    .accessibilityValue(Text(verbatim: voiceOver ? "" : spokenWord))
-                    .accessibilityIdentifier("drill_prompt_verb")
-                if !question.verb.translation.isEmpty {
-                    Text(AttributedString.learning(question.verb.translation, lang: meaningsLang))
-                        .font(.title3)
+            if let gap = question.gap {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("exercise.gap.title")
+                        .font(.headline)
                         .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("drill_prompt_translation")
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        tenseLine
-                        tenseInfoButton
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("gap_title")
+                    GapSentenceView(gap: gap, citation: question.verb.citation, hint: hint, spokenWord: spokenWord)
+                    // The learner finds the tense and the person in the sentence.
+                    if feedback != nil {
+                        tenseBlock
                     }
-                    personLine
-                    passiveNote
-                    irregularNote
                 }
+                .accessibilityElement(children: .contain)
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(AttributedString.learning(question.verb.citation, lang: ConjugationPlanner.lang))
+                        .font(.largeTitle.bold())
+                        .fixedSize(horizontal: false, vertical: true)
+                        // VoiceOver turned on mid-question would read the verb twice.
+                        .accessibilityValue(Text(verbatim: voiceOver ? "" : spokenWord))
+                        .accessibilityIdentifier("drill_prompt_verb")
+                    if !question.verb.translation.isEmpty {
+                        Text(AttributedString.learning(question.verb.translation, lang: meaningsLang))
+                            .font(.title3)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("drill_prompt_translation")
+                    }
+                    tenseBlock
+                }
+                // The ⓘ comes after the prompt, not between the form's name and
+                // the person.
+                .accessibilityElement(children: .contain)
             }
-            // The ⓘ comes after the prompt, not between the form's name and
-            // the person.
-            .accessibilityElement(children: .contain)
             ChoiceOptions(options: question.options.map { Question.Option(text: $0) }, lang: ConjugationPlanner.lang,
                           rightIndex: question.rightIndex, feedback: feedback, answerHints: answerHints,
                           onChoose: onChoose)
         }
         .onChange(of: showsTenseInfo) { _, isOpen in
             onTenseInfo(isOpen)
+        }
+    }
+
+    /// The tense line with ⓘ, the person and the notes.
+    private var tenseBlock: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                tenseLine
+                tenseInfoButton
+            }
+            personLine
+            passiveNote
+            irregularNote
         }
     }
 
@@ -1450,6 +1478,62 @@ struct ConjugationQuestionView: View {
                 .accessibilityHidden(voiceOver)
                 .accessibilityIdentifier("drill_irregular_note")
         }
+    }
+}
+
+/// A sentence with a gap (0408, "The gap"): the text with four low lines
+/// in the secondary colour where the form was, the verb's citation in
+/// brackets after the gap when `citation` is given, and the translation
+/// under it (`gap_hint`). VoiceOver reads the sentence as one element
+/// (`gap_sentence`), with "blank" at the gap, then the citation; the Greek
+/// or English words keep their own voice. In a right-to-left language the
+/// sentence keeps left to right (FSI…PDI) and the line starts with U+200F
+/// (#119). `spokenWord` is the verb the question spoke, the element's
+/// value, for UI tests.
+struct GapSentenceView: View {
+    let gap: SentenceGap
+    var citation: String?
+    var hint: ExampleTranslation?
+    var spokenWord = ""
+    @Environment(\.locale) private var locale
+    @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(sentence)
+                .font(.title2)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(Text(gap.accessibilityLabel(
+                    blank: SettingsViewModel.localizedString("exercise.gap.blank", locale: locale),
+                    citation: citation, locale: locale)))
+                // VoiceOver turned on mid-question would read the verb twice.
+                .accessibilityValue(Text(verbatim: voiceOver ? "" : spokenWord))
+                .accessibilityIdentifier("gap_sentence")
+            if let hint {
+                Text(ExampleText.spoken(hint.text, lang: hint.lang))
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("gap_hint")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The sentence as drawn: the gap mark in the secondary colour, " (γράφω)"
+    /// after it.
+    private var sentence: AttributedString {
+        var text = AttributedString.learning(gap.before, lang: gap.lang)
+        var mark = AttributedString(SentenceGap.mark)
+        mark.foregroundColor = .secondary
+        text += mark
+        if let citation, !citation.isEmpty {
+            text += AttributedString.learning(" (\(citation))", lang: ConjugationPlanner.lang)
+        }
+        text += AttributedString.learning(gap.after, lang: gap.lang)
+        guard layoutDirection == .rightToLeft else { return text }
+        return AttributedString("\u{200F}\u{2068}") + text + AttributedString("\u{2069}")
     }
 }
 

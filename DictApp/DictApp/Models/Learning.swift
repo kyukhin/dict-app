@@ -98,6 +98,7 @@ enum ExerciseKind: String, CaseIterable, Sendable {
     case productionTyped = "production_typed"
     case match
     case conjugation
+    case conjugationGap = "conjugation_gap"
 }
 
 /// The run an answer came from (`learn_review.mode`).
@@ -1082,6 +1083,24 @@ enum ConjugationTense: String, CaseIterable, Sendable {
         }
     }
 
+    /// The other aspect of the tense (0408, #413; `TWIN_TENSES` of
+    /// `build_examples.py`, both ways): the continuous future and the future,
+    /// the continuous and the simple subjunctive, the continuous and the
+    /// simple imperative, the imperfect and the aorist. nil for the others.
+    var twin: ConjugationTense? {
+        switch self {
+        case .futureContinuous: return .future
+        case .future: return .futureContinuous
+        case .subjunctiveContinuous: return .subjunctiveSimple
+        case .subjunctiveSimple: return .subjunctiveContinuous
+        case .imperativeContinuous: return .imperativeSimple
+        case .imperativeSimple: return .imperativeContinuous
+        case .imperfect: return .aorist
+        case .aorist: return .imperfect
+        case .present, .perfect, .pluperfect, .futurePerfect: return nil
+        }
+    }
+
     /// The tenses built on the aorist stem (#363), where an irregular aorist
     /// shows: the aorist, the simple future, subjunctive and imperative, and
     /// the perfect tenses (aorist infinitive).
@@ -1632,6 +1651,10 @@ struct ConjugationQuestion: Sendable {
     /// The "irregular" note (#363): the aorist-stem form of a verb that
     /// "Irregular aorists" lists. Set by the run when it publishes the question.
     var showsIrregularNote = false
+    /// 0408, #413: the cell's sentence with the asked form as a gap; nil for
+    /// the question as before. With a gap the tense line, ⓘ, person and notes
+    /// wait for the answer.
+    var gap: SentenceGap?
     /// The passive of a verb with both voices: "passive" in the tense line.
     var showsVoice: Bool { facet.voice == .passive && verb.mainVoice == .active }
 }
@@ -1676,6 +1699,7 @@ extension ConjugationQuestion {
                                            rightIndex: rightIndex, rightForms: rightForms,
                                            tenseRows: tenseRows, optionSlots: optionSlots)
         question.showsIrregularNote = showsIrregularNote
+        question.gap = gap
         return question
     }
 }
@@ -1697,8 +1721,14 @@ enum ConjugationQuestionBuilder {
     /// 3. a candidate that folds like a right form or a taken option is dropped;
     /// 4. one from A, one from B, the third from A ∪ B; gaps from C, then D;
     /// 5. the options are shuffled with `rng`.
+    ///
+    /// `excluding` (0408, #413) are cells whose forms no option takes: a
+    /// candidate that folds like one of their forms is dropped, as it does
+    /// for the asked cell's. The gap question leaves out the forms that
+    /// also fit its translation.
     static func build<G: RandomNumberGenerator>(verb: DrillVerb, facet: ConjugationFacet, person: Person,
-                                                level: DrillLevel, rng: inout G) -> ConjugationQuestion? {
+                                                level: DrillLevel, excluding: Set<ConjugationQuestion.Slot> = [],
+                                                rng: inout G) -> ConjugationQuestion? {
         guard let asked = verb.cell(facet, person), let right = asked.forms.first else { return nil }
         let rightForms = asked.forms
         let levelFacets = facets(of: verb, level: level)
@@ -1719,6 +1749,9 @@ enum ConjugationQuestionBuilder {
         ]
 
         var taken = Set(asked.keys)
+        for slot in excluding {
+            taken.formUnion(verb.cell(slot.facet, slot.person)?.keys ?? [])
+        }
         var picked: [(form: String, slot: ConjugationQuestion.Slot)] = []
         /// Picks one candidate of `group` at random, if any is left.
         func pick(_ group: [Candidate]) -> Bool {
@@ -3024,20 +3057,28 @@ struct DrillItem: Equatable, Sendable {
     /// The run's tense level, which the options come from.
     let level: DrillLevel
     let origin: Origin
+    /// The card's rung when the run was planned (0408, #413): 0 for a card
+    /// with no answer and for a retry. A gap question starts at 1.
+    var step = 0
 
     var card: CardKey { ConjugationPlanner.card(word: verb.word, facet: facet) }
 
     /// The question, built just before it shows with the run's generator
-    /// (0131), so its options follow `-learningSeed`.
-    func question<G: RandomNumberGenerator>(rng: inout G) -> ConjugationQuestion? {
-        ConjugationQuestionBuilder.build(verb: verb, facet: facet, person: person, level: level, rng: &rng)
+    /// (0131), so its options follow `-learningSeed`. `excluding`: the cells
+    /// whose forms no option takes (`ConjugationQuestionBuilder.build`).
+    func question<G: RandomNumberGenerator>(excluding: Set<ConjugationQuestion.Slot> = [],
+                                            rng: inout G) -> ConjugationQuestion? {
+        ConjugationQuestionBuilder.build(verb: verb, facet: facet, person: person, level: level,
+                                         excluding: excluding, rng: &rng)
     }
 
     /// The answer `DatabaseService.recordAnswer` logs (0132, "Answers and
-    /// cards"): exercise `conjugation`, mode `drill`, the person as
+    /// cards"): exercise `conjugation` (`conjugation_gap` for a gap question,
+    /// 0408), mode `drill`, the person as
     /// `detail`, the time capped at 60 s (`ReviewSummary.durationCapMs`).
-    func answer(_ outcome: Outcome, runID: UUID, durationMs: Int) -> AnswerRecord {
-        AnswerRecord(card: card, exercise: .conjugation, mode: .drill, runID: runID, outcome: outcome,
+    func answer(_ outcome: Outcome, runID: UUID, durationMs: Int,
+                exercise: ExerciseKind = .conjugation) -> AnswerRecord {
+        AnswerRecord(card: card, exercise: exercise, mode: .drill, runID: runID, outcome: outcome,
                      durationMs: min(max(durationMs, 0), ReviewSummary.durationCapMs), detail: person.rawValue)
     }
 }
@@ -3132,7 +3173,7 @@ enum ConjugationPlanner {
             previous = candidate.verbIndex
             let person = candidate.persons[ConjugationQuestionBuilder.randomIndex(candidate.persons.count, using: &rng)]
             plan.append(DrillItem(verb: candidate.verb, facet: candidate.facet, person: person, level: level,
-                                  origin: groups[group].origin))
+                                  origin: groups[group].origin, step: candidate.state?.step ?? 0))
         }
         return plan
     }
@@ -3165,7 +3206,8 @@ enum ConjugationPlanner {
                 let origin = planned.insert(facet).inserted
                     ? (Self.origin(of: states[facet.rawValue], today: today) ?? .practice)
                     : .practice
-                plan.append(DrillItem(verb: verb, facet: facet, person: person, level: level, origin: origin))
+                plan.append(DrillItem(verb: verb, facet: facet, person: person, level: level, origin: origin,
+                                      step: states[facet.rawValue]?.step ?? 0))
             }
             open.removeAll { $0.persons.isEmpty }
         }
@@ -3406,6 +3448,174 @@ enum DrillText {
 
     private static func localized(_ key: String, _ locale: Locale) -> String {
         SettingsViewModel.localizedString(key, locale: locale)
+    }
+}
+
+// MARK: - Sentence gaps (0408, #413)
+
+/// An example with its highlighted form left out (0408, "The gap"): the
+/// text before and after the form, and the form as the sentence spells it.
+/// The drill's gap question and the Sentences trainer draw it
+/// (`GapSentenceView`). Pure.
+struct SentenceGap: Equatable, Sendable {
+    /// Four low lines: the same width for every answer, so it gives no hint.
+    static let mark = "____"
+
+    /// ISO 639-3 of the sentence: its voice.
+    let lang: String
+    /// The text up to the form, and after it. The characters next to the
+    /// form stay (an apostrophe, a hyphen, punctuation).
+    let before: String
+    let after: String
+    /// The form as the sentence spells it: a capital at the start of the sentence.
+    let answer: String
+
+    /// A word example's gap, nil when the example gives none: all of
+    /// - the span is not empty and is inside the text;
+    /// - no apostrophe follows the span (an elided form: the Θ of "Θ' αγοράσω μία.");
+    /// - no hyphen touches the span (a part of a word: "eight-acre");
+    /// - the form does not occur again in the sentence, case and accents ignored.
+    static func word(_ example: ExampleSentence) -> SentenceGap? {
+        guard let gap = split(example) else { return nil }
+        if let next = gap.after.unicodeScalars.first, apostrophes.contains(next) { return nil }
+        if let next = gap.after.unicodeScalars.first, hyphens.contains(next) { return nil }
+        if let last = gap.before.unicodeScalars.last, hyphens.contains(last) { return nil }
+        return occursOnce(gap, in: example) ? gap : nil
+    }
+
+    /// Whether the form of `gap` occurs once in the sentence, as a word or a
+    /// run of words, case and accents ignored: a second one would show the answer.
+    private static func occursOnce(_ gap: SentenceGap, in example: ExampleSentence) -> Bool {
+        let form = tokens(gap.answer)
+        guard !form.isEmpty else { return false }
+        let text = tokens(example.text)
+        var found = 0
+        if text.count >= form.count {
+            for start in 0...(text.count - form.count) where Array(text[start..<start + form.count]) == form {
+                found += 1
+            }
+        }
+        return found <= 1
+    }
+
+    /// A drill cell's gap, nil when the cell gives none: the span holds
+    /// exactly the words of `shownForm`, the form the sentence shows
+    /// (`ConjugationQuestion.shownForm`, #389), case ignored. A clitic or
+    /// μη(ν) between the words (θα σ' αγαπούμε), or an elided clitic glued
+    /// to the form, blocks it, and so does a second occurrence of the form in
+    /// the sentence (it would show the answer): the drill asks the cell as before.
+    static func cell(_ example: ExampleSentence, shownForm: String?) -> SentenceGap? {
+        guard let shownForm, let gap = split(example) else { return nil }
+        let spanWords = words(gap.answer)
+        guard !spanWords.isEmpty, spanWords == words(shownForm) else { return nil }
+        return occursOnce(gap, in: example) ? gap : nil
+    }
+
+    /// The text of an option that shows the answer (0408): its first letter
+    /// lower case, unless `word`, the word in learning, starts with a capital.
+    func optionText(word: String) -> String {
+        guard let first = answer.first, let wordFirst = word.first, !wordFirst.isUppercase else { return answer }
+        return first.lowercased() + answer.dropFirst()
+    }
+
+    /// The sentence as VoiceOver reads it: the Greek or English words in
+    /// their own voice, "blank" (the UI language's, `exercise.gap.blank`) at
+    /// the gap, then the citation of the verb in `citationLang`'s voice. A
+    /// composed Arabic line starts with U+200F (#119).
+    func accessibilityLabel(blank: String, citation: String?, citationLang: String = ConjugationPlanner.lang,
+                            locale: Locale) -> AttributedString {
+        func spaced(_ text: String, leading: Bool) -> String {
+            // A space only between words: none before punctuation ("blank?").
+            guard !text.isEmpty, let edge = leading ? text.first : text.last, edge.isLetter || edge.isNumber else {
+                return text
+            }
+            return leading ? " " + text : text + " "
+        }
+        var label = ExampleText.spoken(spaced(before, leading: false), lang: lang) + AttributedString(blank)
+        label += ExampleText.spoken(spaced(after, leading: true), lang: lang)
+        if let citation, !citation.isEmpty {
+            label += AttributedString(locale.language.characterDirection == .rightToLeft ? "\u{060C} " : ", ")
+                + ExampleText.spoken(citation, lang: citationLang)
+        }
+        return locale.language.characterDirection == .rightToLeft ? AttributedString("\u{200F}") + label : label
+    }
+
+    private static let apostrophes: Set<Unicode.Scalar> = ["'", "\u{2019}", "\u{02BC}"]
+    private static let hyphens: Set<Unicode.Scalar> = ["-", "\u{2010}", "\u{2011}"]
+
+    /// The example cut at its span, nil for an empty span or one outside the text.
+    private static func split(_ example: ExampleSentence) -> SentenceGap? {
+        let scalars = Array(example.text.unicodeScalars)
+        let span = example.form
+        guard span.lowerBound >= 0, span.lowerBound < span.upperBound, span.upperBound <= scalars.count else {
+            return nil
+        }
+        func text(_ part: ArraySlice<Unicode.Scalar>) -> String {
+            var view = String.UnicodeScalarView()
+            view.append(contentsOf: part)
+            return String(view)
+        }
+        return SentenceGap(lang: example.lang, before: text(scalars[..<span.lowerBound]),
+                           after: text(scalars[span.upperBound...]), answer: text(scalars[span]))
+    }
+
+    /// The words of a text, folded (`ConjugationQuestionBuilder.fold`): runs
+    /// of letters, digits and marks, so "don't" is don and t.
+    private static func tokens(_ text: String) -> [String] {
+        var result: [String] = []
+        var current = String.UnicodeScalarView()
+        for scalar in text.unicodeScalars {
+            if CharacterSet.alphanumerics.contains(scalar) || scalar.properties.generalCategory == .nonspacingMark
+                || scalar == "_" {
+                current.append(scalar)
+            } else if !current.isEmpty {
+                result.append(ConjugationQuestionBuilder.fold(String(current)))
+                current = String.UnicodeScalarView()
+            }
+        }
+        if !current.isEmpty { result.append(ConjugationQuestionBuilder.fold(String(current))) }
+        return result
+    }
+
+    /// The words of a span or a form as the cell rule compares them: split
+    /// at spaces, lowercased, NFC, without punctuation (accents kept).
+    private static func words(_ text: String) -> [String] {
+        text.split(whereSeparator: \.isWhitespace).map { ConjugationTense.exampleWord(String($0)) }.filter { !$0.isEmpty }
+    }
+}
+
+/// When the drill asks a gap, and which forms its options leave out (0408,
+/// "#413: the form in a sentence"). Pure.
+enum DrillGapRule {
+    typealias Slot = ConjugationQuestion.Slot
+
+    /// The drill asks a gap question when the card is on rung 1 or higher
+    /// (it has an answer), the cell's sentence gives a gap, and the sentence
+    /// has a translation by learning's rule. `forced` (DEBUG `-drillGaps`)
+    /// asks it on any rung. Otherwise the drill asks the cell as before.
+    static func asksGap(step: Int, gap: SentenceGap?, hasTranslation: Bool, forced: Bool = false) -> Bool {
+        gap != nil && hasTranslation && (forced || step >= 1)
+    }
+
+    /// The cells whose forms the options leave out, since with the tense
+    /// hidden they also fit the translation: the twin cell (the same verb,
+    /// voice and person in the other aspect of the tense, #390), and, with
+    /// an English translation, the other "you" in the same tense (εσύ for
+    /// εσείς, and the reverse).
+    static func leftOut(facet: ConjugationFacet, person: ParadigmLayout.Person,
+                        translationLang: String?) -> Set<Slot> {
+        var slots: Set<Slot> = []
+        if let twin = facet.tense.twin {
+            slots.insert(Slot(facet: ConjugationFacet(twin, facet.voice), person: person))
+        }
+        if translationLang == "eng" {
+            switch person {
+            case .secondSingular: slots.insert(Slot(facet: facet, person: .secondPlural))
+            case .secondPlural: slots.insert(Slot(facet: facet, person: .secondSingular))
+            default: break
+            }
+        }
+        return slots
     }
 }
 

@@ -54,6 +54,10 @@ final class ConjugationPage: BasePage {
     var spokenVerb: String {
         ((promptVerb.value as? String) ?? "").precomposedStringWithCanonicalMapping
     }
+    /// 0408, #413: a gap question's sentence and its translation.
+    var gapSentence: XCUIElement { element(AccessibilityIdentifiers.Gap.sentence) }
+    var gapHint: XCUIElement { element(AccessibilityIdentifiers.Gap.hint) }
+    var gapTitle: XCUIElement { element(AccessibilityIdentifiers.Gap.title) }
     var tenseInfoButton: XCUIElement { app.buttons[IDs.tenseInfo].firstMatch }
     var tenseInfoPopover: XCUIElement { element(IDs.tenseInfoPopover) }
     var tenseInfoText: XCUIElement { element(IDs.tenseInfoText) }
@@ -107,6 +111,11 @@ final class ConjugationPage: BasePage {
             Thread.sleep(forTimeInterval: 0.15)
         } while Date() < deadline
         return false
+    }
+
+    /// Waits for a gap question (0408, #413): its sentence shown, no feedback bar.
+    func waitForGapQuestion(timeout: TimeInterval = TestData.Timeouts.long) -> Bool {
+        gapSentence.waitForExistence(timeout: timeout) && !run.feedback.exists
     }
 
     /// ⓘ: opens the popover of the question's form (#329).
