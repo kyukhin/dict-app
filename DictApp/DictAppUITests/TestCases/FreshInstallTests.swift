@@ -141,8 +141,10 @@ final class FreshInstallTests: XCTestCase {
         app.launch()
         let launched = Date()
         let searchScreen = app.descendants(matching: .any)[AccessibilityIdentifiers.TabBar.searchTab].firstMatch
-        XCTAssertTrue(searchScreen.waitForExistence(timeout: TestData.Timeouts.launch),
-                      "the Search screen is up once the packs are installed")
+        // Not `Timeouts.launch` (120 s, a ceiling for other suites, #446): this
+        // test times the launch, so a launch that is seconds slower fails here.
+        XCTAssertTrue(searchScreen.waitForExistence(timeout: TestData.Timeouts.medium),
+                      "the Search screen is up within 5 s of launch once the packs are installed")
         record("Search screen with every pack installed", since: launched)
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: TestData.Timeouts.short),
                       "the search field is up within 2 s of launch")

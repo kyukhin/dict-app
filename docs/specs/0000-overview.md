@@ -1,6 +1,6 @@
 # LibreDict overview
 
-> Status: Approved by kyukhin on 2026-10-27 · Epic: — · Tickets: — · Updated: 2026-12-11
+> Status: Approved by kyukhin on 2026-10-27 · Epic: — · Tickets: — · Updated: 2026-12-19
 
 This spec describes the app as shipped in 1.4.0 (tag `v1.4.0`, master `f0f806e`), plus the v2.0.0 changes merged since (see History). Read it before any design, development, testing or review task, then read the spec of your epic. It describes the code as it is now. The last sections list what v2.0.0 will change. Paths are relative to the repo root. Links work from this folder.
 
@@ -255,7 +255,7 @@ The unit tests do not run in parallel, and test timeouts are on (see [DictApp.xc
   | `-AppleLanguages` / `-AppleLocale` | Set the language in the language suites |
 
   Seven log-heavy suites set `OS_ACTIVITY_MODE=disable` so XCTest logging cannot crash the app on iOS 17.5 (#125): DictionaryInfo, DictionaryPairGrouping, DictionaryOrderRefresh, the two Greek suites, DictionaryFilter (its chip tests, #145) and InflectionTable (#144).
-- Every suite creates `TabBarPage` right after launch. Its initialiser waits in `waitForDictionariesReady()` until the Search screen is up (30 s); every dictionary is searchable from the first frame (#138). `FreshInstallTests` times the launch itself instead (2 s, #140).
+- Every suite creates `TabBarPage` right after launch. Its initialiser calls `waitForDictionariesReady()`. The call waits for the Search screen for 120 s at most (#446). The 120 s is a ceiling, not a target: every dictionary is searchable from the first frame (#138). A launch over 30 s (the time in `launch()` and the first wait after it) passes and shows as a "Slow launch" activity. A timeout attaches the accessibility tree and a screenshot. `FreshInstallTests` times the launch itself instead: 2 s with English alone, 5 s with every pack installed (#140).
 - Switch tabs only through `TabBarPage.tap(_:)` / `XCUIApplication.tabButton(_:)`. With a `UITabBar` (iPhone, iPad 17.x) the button is found by index. On the iPadOS 26 strip it is found by the SF Symbol identifier: `magnifyingglass`, `clock`, `bookmark` or `gearshape`. The helper dismisses the keyboard first, checks that the tab got selected and pops a pushed Definition (#76, #102, #104).
 - `scrollToElement` decides reachability by geometry and never reads `isHittable`, which can throw on slow simulators.
 
@@ -328,3 +328,4 @@ The specs of these epics will replace parts of this overview:
 - 2026-12-01 (kyukhin): Why states the product goal: a general platform to which more languages to learn are added, Greek the first.
 - 2026-12-11 (#382): the matrix runs on iOS 27.2 in place of iOS 26.4. The app builds with Xcode 27.2 and the iOS 27.2 SDK. The deployment target stays iOS 17.0.
 - 2026-12-11 (#437): the Search field stays under the title after a tab round trip. On iOS 27 it slid out of view until a pull-down. The placement is now `.navigationBarDrawer(displayMode: .always)` on iPhone too (Screens).
+- 2026-12-19 (#446): the UI-test launch wait is 120 s, in place of 30 s. The first launch on a fresh simulator took up to 19 s on a busy host (Test plan).

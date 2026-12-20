@@ -186,10 +186,34 @@ extension XCUIApplication {
     /// depend on where `.searchable` places its field. Call right after
     /// `launch()`, before navigating: every launch starts on the Search tab.
     /// Language-independent (by identifier). Returns at once on a warm launch.
+    ///
+    /// The timeout is a ceiling, not a target (Issue #446): the first launch
+    /// on a fresh simulator took 16 s and 19 s on a busy host. A launch over
+    /// `TestData.Timeouts.slowLaunch` still passes, but is logged as an
+    /// activity; a failure attaches the accessibility tree and a screenshot.
     @discardableResult
     func waitForDictionariesReady(launchTimeout: TimeInterval = TestData.Timeouts.launch) -> Bool {
-        descendants(matching: .any)[AccessibilityIdentifiers.TabBar.searchTab].firstMatch
+        let started = Date()
+        let ready = descendants(matching: .any)[AccessibilityIdentifiers.TabBar.searchTab].firstMatch
             .waitForExistence(timeout: launchTimeout)
+        // `launch()` is synchronous and can take most of a slow launch, so the
+        // log adds its time, once: a later wait measures only itself.
+        let elapsed = Date().timeIntervalSince(started) + ((self as? LibreDictApp)?.takeLaunchDuration() ?? 0)
+        if !ready {
+            let tree = XCTAttachment(string: debugDescription)
+            tree.name = "Launch timeout: accessibility tree"
+            tree.lifetime = .keepAlways
+            let screen = XCTAttachment(screenshot: screenshot())
+            screen.name = "Launch timeout: screenshot"
+            screen.lifetime = .keepAlways
+            XCTContext.runActivity(named: "Search screen not up after \(Int(elapsed)) s") { activity in
+                activity.add(tree)
+                activity.add(screen)
+            }
+        } else if elapsed > TestData.Timeouts.slowLaunch {
+            XCTContext.runActivity(named: "Slow launch: Search screen up after \(Int(elapsed)) s") { _ in }
+        }
+        return ready
     }
 
     // MARK: - Tabs (Issues #102, #104)
@@ -373,8 +397,19 @@ extension XCUIApplication {
 /// plays the learning sounds through the Mac's speakers (#300). Build the
 /// app with this, never with `XCUIApplication()`.
 final class LibreDictApp: XCUIApplication {
+    /// The time inside the last `launch()`, for the slow-launch log (#446).
+    private var launchDuration: TimeInterval?
+
+    /// The time inside the last `launch()`, once; then 0 until the next launch.
+    func takeLaunchDuration() -> TimeInterval {
+        defer { launchDuration = nil }
+        return launchDuration ?? 0
+    }
+
     override func launch() {
         if !launchArguments.contains("-muteSounds") { launchArguments.append("-muteSounds") }
+        let started = Date()
         super.launch()
+        launchDuration = Date().timeIntervalSince(started)
     }
 }
