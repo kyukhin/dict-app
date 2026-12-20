@@ -1698,7 +1698,7 @@ final class MatchPairsViewModel: ObservableObject {
             let today = clock.today
             // #424: a pick that `introduce` skips (an English lists update ended since the
             // pick) means a round of fewer than five words, so the round picks again from
-            // the lists attached now.
+            // the lists attached now. #430: so does a pick whose card is gone by the end of the setup.
             var picked: MatchWordPicker.Pick?
             for _ in 0..<3 {
                 let newWords = try await NewWordPicker(db: db, settings: settings)
@@ -1712,8 +1712,14 @@ final class MatchPairsViewModel: ObservableObject {
                 if !pick.lists.isEmpty {
                     skipped = try await db.introduce(pick.lists, sourceOrder: sourceOrder, today: today)
                 }
-                if skipped.isEmpty {
+                guard skipped.isEmpty else { continue }
+                // #430: the step can still delete a word's cards after `introduce` and before the round
+                // shows, so each word of the round must have its card after this last await.
+                let count = (try? await db.answeredCount(on: today)) ?? 0
+                let keys = pick.words.map { CardKey(word: $0.key, kind: .recognition) }
+                if try await db.cardStates(keys).count == keys.count {
                     picked = pick
+                    answeredBefore = count
                     break
                 }
             }
@@ -1722,7 +1728,6 @@ final class MatchPairsViewModel: ObservableObject {
                 return
             }
             round = MatchRound(words: pick.words, rng: &rng)
-            answeredBefore = (try? await db.answeredCount(on: today)) ?? 0
             runID = UUID()
             startedAt = clock.now()
             lastMatchAt = startedAt

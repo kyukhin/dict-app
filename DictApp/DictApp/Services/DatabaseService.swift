@@ -2952,7 +2952,7 @@ actor DatabaseService {
         #if DEBUG
         await introduceGate?()
         #endif
-        return try await dictionaryWrite(pool) { db in
+        let skipped = try await dictionaryWrite(pool) { db in
             var skipped: Set<WordKey> = []
             var hasVerb = false
             for item in items {
@@ -2965,12 +2965,14 @@ actor DatabaseService {
                     if VerbFormFold.verbs.contains(item.key.word) { hasVerb = true }
                 }
                 let entry = try Self.entry(for: item, sourceOrder: sourceOrder, in: db, schemas: schemas).map(EntryKey.init)
+                // #430: the gloss is the list's now, not the pick's: a pack attached since the pick may have fixed it.
+                let translation = try Self.currentGloss(of: item, in: db) ?? item.translation
                 try db.execute(sql: """
                     INSERT OR IGNORE INTO learn_word(lang, word, term, endings, pos, translation, translation_lang,
                                                      source, headword, list_id)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, arguments: [item.key.lang, item.key.word, item.term, item.endings, item.partOfSpeech,
-                                      item.translation, item.translationLang, entry?.source, entry?.word,
+                                      translation, item.translationLang, entry?.source, entry?.word,
                                       item.listID.rawValue])
                 try db.execute(sql: LearningSQL.createWordCards,
                                arguments: [item.key.lang, item.key.word, today.rawValue])
@@ -2979,6 +2981,27 @@ actor DatabaseService {
             if hasVerb { try Self.fillVerbForms(db) }
             return skipped
         }
+        #if DEBUG
+        await introducedGate?()
+        #endif
+        return skipped
+    }
+
+    /// The translation that the built-in list of `item` has now, in the lists
+    /// attached to this connection, as `refreshListGlosses` reads it; nil for
+    /// My words, an imported list or a list that is not attached.
+    private nonisolated static func currentGloss(of item: WordListItem, in db: Database) throws -> String? {
+        guard item.listID.kind == .builtIn else { return nil }
+        for schema in listsSchemas {
+            if let gloss = try String.fetchOne(db, sql: """
+                SELECT i.translation FROM \(schema).wordlist l
+                JOIN \(schema).wordlist_item i ON i.series = l.series AND i.term = ?
+                WHERE l.id = ? AND l.translation_lang = ?
+                """, arguments: [item.term, item.listID.rawValue, item.translationLang]) {
+                return gloss
+            }
+        }
+        return nil
     }
 
     /// Whether the attached English lists hold `term` in the `cefr-eng` series.
@@ -2996,6 +3019,14 @@ actor DatabaseService {
     /// an update that ends between a pick and its write does.
     func setIntroduceGate(_ gate: (@Sendable () async -> Void)?) {
         introduceGate = gate
+    }
+
+    private var introducedGate: (@Sendable () async -> Void)?
+
+    /// Unit-test seam (#430): `introduce` awaits `gate` after its write, as
+    /// an update that ends right after it does.
+    func setIntroducedGate(_ gate: (@Sendable () async -> Void)?) {
+        introducedGate = gate
     }
     #endif
 

@@ -20502,6 +20502,24 @@ extension LearningStoreTests {
         XCTAssertEqual(meanings[item.key], Self.svinoNewGloss, "rule 1: the list translation")
     }
 
+    /// #430: the pick read σβήνω's old gloss, and the new Greek pack attached
+    /// before `introduce` wrote. The row takes the list's gloss as it is now.
+    @MainActor
+    func testIntroduceTakesTheCurrentListGloss() async throws {
+        try await openShipped()
+        let items = try await db.wordListItems("ky-ell-a1")
+        let item = try XCTUnwrap(items.first { $0.term == "σβήνω" })
+        XCTAssertEqual(item.translation, Self.svinoNewGloss)
+        let stale = listItem("σβήνω", headword: item.headword, translation: "to rub, to erase", translationLang: "eng")
+        let greek = try await greekViaEnglish()
+
+        try await db.introduce([stale], sourceOrder: greek.order, today: today)
+
+        let picked = try await state(item.key)
+        XCTAssertEqual(picked.word.translation, Self.svinoNewGloss, "not the gloss of the pick")
+        XCTAssertEqual(picked.word.translationLang, "eng")
+    }
+
     /// #386 (kyukhin, 2026-12-07, Open question 10): σβήνω, picked from
     /// Greek A1 with the old gloss, takes the new gloss when the new Greek
     /// pack attaches; its cards and its log stay. A My words word and a word
@@ -43221,6 +43239,30 @@ final class VerbFormFoldTests: ExerciseTestCase {
         XCTAssertEqual(words, ["be", "cat", "do", "have", "house"])
         let cards = try await rows("SELECT word, count(*) FROM learn_card WHERE lang = 'eng' GROUP BY word")
         XCTAssertEqual(Set(cards.map { String($0.split(separator: "|")[1]) }), ["2"], "each word has two cards")
+    }
+
+    /// #430, match the pairs: the folded lists attach right after `introduce`
+    /// wrote was, did and had, so the step deletes their cards before the round
+    /// shows. The round picks again: five words, none a form, each with its
+    /// recognition card.
+    func testMatchRoundPicksAgainWhenACardIsGoneAfterIntroduce() async throws {
+        let old = try listsPack(folded: false, keep: ["was", "did", "had", "house", "cat"], tag: "-430a")
+        let folded = try listsPack(folded: true, keep: ["be", "do", "have", "house", "cat"], tag: "-430a")
+        try await openWithMeanings(lists: old)
+        settings.learningListIDs = [WordListID(rawValue: a1)]
+        settings.learningNewPerDay = 5
+        let service = db
+        await service.setIntroducedGate { try? await service.attachPacks([.engLists: folded]) }
+        let vm = matchPairs(lang: "eng", meaningsLang: "eng")
+        await vm.start()
+        await service.setIntroducedGate(nil)
+
+        XCTAssertNil(vm.errorMessage)
+        XCTAssertEqual(vm.phase, .playing)
+        let round = try XCTUnwrap(vm.round?.words)
+        XCTAssertEqual(Set(round.map(\.term)), ["be", "do", "have", "house", "cat"], "no word without a card")
+        let cards = try await rows("SELECT word FROM learn_card WHERE lang = 'eng' AND kind = 'recognition' ORDER BY word")
+        XCTAssertEqual(cards, ["be", "cat", "do", "have", "house"])
     }
 
     /// An answer to a card of was after the step goes to be's: `recordAnswer`
