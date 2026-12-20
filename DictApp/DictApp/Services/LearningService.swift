@@ -545,7 +545,8 @@ final class FeedbackPlayer {
 /// and `stop()` stops it when a run closes. The audio session is
 /// `.ambient`, set once it succeeds: the silent switch mutes them and the
 /// user's music keeps playing. After a failure a sound plays nothing, its
-/// `whenDone` comes at once, and the next sound tries again (#361). The players work on `queue`, never the main thread:
+/// `whenDone` comes at once (none when `stop()` cancelled the request), and
+/// the next sound tries again (#361, #440). The players work on `queue`, never the main thread:
 /// acquiring the audio output blocks until it runs, 15 s at a time when a
 /// simulator's audio stalls, and the run must not freeze meanwhile.
 @MainActor

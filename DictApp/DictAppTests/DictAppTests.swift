@@ -29942,6 +29942,83 @@ final class AnswerCheckerTests: XCTestCase {
         }
     }
 
+    /// #440: "καλός (πολύ)", -ή, -ό takes the feminine with and without the
+    /// optional part after the word.
+    func testOptionalPartAfterTheWordInTheOtherForms() {
+        let term = "καλός (πολύ)"
+        let forms = GenderForms.forms(of: term, endings: "-ή, -ό", lang: "ell", tables: [])
+        XCTAssertEqual(forms.first, term, "the term first")
+        XCTAssertFalse(forms.dropFirst().isEmpty, "the other genders are built")
+        for answer in ["καλή", "καλή πολύ", "καλό", "καλό πολύ"] {
+            let grade = AnswerChecker.grade(answer, expected: term, otherForms: forms, lang: "ell", mode: .strict)
+            XCTAssertEqual(grade, TypedGrade(outcome: .right, mindTheAccent: false, isOtherForm: true), answer)
+        }
+        for answer in ["καλός", "καλός πολύ"] {
+            let grade = AnswerChecker.grade(answer, expected: term, otherForms: forms, lang: "ell", mode: .strict)
+            XCTAssertEqual(grade, TypedGrade(outcome: .right, mindTheAccent: false, isOtherForm: false), answer)
+        }
+    }
+
+    /// #440 (QA): a part before the term, after it, both, and none grade the
+    /// same way: another gender is right, its accent slip is another form's
+    /// `.accent` (Lenient) or wrong (Strict), and a plural stays wrong.
+    func testOptionalPartPlacementsGradeAlike() {
+        let shapes: [(term: String, withPart: [String], bare: [String])] = [
+            ("καλός", [], ["καλή", "καλό"]),
+            ("(πολύ) καλός", ["πολύ καλή", "πολύ καλό"], ["καλή", "καλό"]),
+            ("καλός (πολύ)", ["καλή πολύ", "καλό πολύ"], ["καλή", "καλό"]),
+            ("(πολύ) καλός (πολύ)", ["πολύ καλή πολύ", "πολύ καλό πολύ"], ["καλή", "καλό"]),
+        ]
+        for shape in shapes {
+            let forms = GenderForms.forms(of: shape.term, endings: "-ή, -ό", lang: "ell", tables: [])
+            XCTAssertEqual(forms.first, shape.term, "\(shape.term): the term first")
+            for answer in shape.withPart + shape.bare {
+                for mode in [AnswerMode.strict, .lenient] {
+                    XCTAssertEqual(AnswerChecker.grade(answer, expected: shape.term, otherForms: forms, lang: "ell", mode: mode),
+                                   TypedGrade(outcome: .right, mindTheAccent: false, isOtherForm: true),
+                                   "\(shape.term): \(answer) \(mode)")
+                }
+            }
+            for answer in ["καλη", "καλο"] + shape.withPart.map({ $0.replacingOccurrences(of: "ή", with: "η").replacingOccurrences(of: "ό", with: "ο") }) {
+                XCTAssertEqual(AnswerChecker.grade(answer, expected: shape.term, otherForms: forms, lang: "ell", mode: .lenient),
+                               TypedGrade(outcome: .accent, mindTheAccent: true, isOtherForm: true), "\(shape.term): \(answer) Lenient")
+                XCTAssertEqual(AnswerChecker.grade(answer, expected: shape.term, otherForms: forms, lang: "ell", mode: .strict),
+                               TypedGrade(outcome: .wrong, mindTheAccent: true, isOtherForm: true), "\(shape.term): \(answer) Strict")
+            }
+            // The term's own accent slip is not another form's; a plural stays wrong.
+            XCTAssertEqual(AnswerChecker.grade("καλος", expected: shape.term, otherForms: forms, lang: "ell", mode: .lenient),
+                           TypedGrade(outcome: .accent, mindTheAccent: true, isOtherForm: false), shape.term)
+            XCTAssertEqual(AnswerChecker.grade("καλές", expected: shape.term, otherForms: forms, lang: "ell", mode: .lenient),
+                           TypedGrade(outcome: .wrong, mindTheAccent: false), shape.term)
+        }
+    }
+
+    /// #440: `expectedForms` makes four parts optional and keeps the fifth as
+    /// text, so the bare form of a term with five parts is no form.
+    func testExpectedFormsStopAfterFourParts() {
+        func forms(_ term: String) -> Set<String> {
+            Set(AnswerChecker.expectedForms(term).map { AnswerChecker.normalize($0, lang: "eng") })
+        }
+        XCTAssertEqual(forms("x (b) (c) (d) (e)").count, 16)
+        XCTAssertTrue(forms("x (b) (c) (d) (e)").contains("x"), "four parts: the bare form")
+        XCTAssertEqual(forms("x (b) (c) (d) (e) (f)").count, 16)
+        XCTAssertFalse(forms("x (b) (c) (d) (e) (f)").contains("x"), "five parts: no bare form")
+        XCTAssertTrue(forms("x (b) (c) (d) (e) (f)").contains("x (f)"), "the fifth stays as text")
+    }
+
+    /// #440: an accent slip is another form's only when it matches no own
+    /// form folded: it keeps `.accent` and `mindTheAccent`.
+    func testAccentSlipOnAnotherFormIsAnotherForm() {
+        let forms = ["αυτός", "αυτή", "αυτό"]
+        func grade(_ typed: String, _ mode: AnswerMode) -> TypedGrade {
+            AnswerChecker.grade(typed, expected: "αυτός", otherForms: forms, lang: "ell", mode: mode)
+        }
+        XCTAssertEqual(grade("αυτη", .lenient), TypedGrade(outcome: .accent, mindTheAccent: true, isOtherForm: true))
+        XCTAssertEqual(grade("αυτη", .strict), TypedGrade(outcome: .wrong, mindTheAccent: true, isOtherForm: true))
+        XCTAssertEqual(grade("αυτος", .lenient), TypedGrade(outcome: .accent, mindTheAccent: true, isOtherForm: false),
+                       "the word's own slip")
+    }
+
     /// Arabic: harakat and the tatweel fold away, like Greek accents.
     func testArabicHarakatFold() {
         let vocalised = "كِتَاب", bare = "كتاب"
@@ -30013,9 +30090,14 @@ final class AnswerCheckerTests: XCTestCase {
             XCTAssertEqual(grade("αυτούς", mode), wrongGrade, "\(mode): a plural stays wrong")
             XCTAssertEqual(grade("αυτοί", mode), wrongGrade, "\(mode): a plural stays wrong")
         }
-        XCTAssertEqual(grade("αυτο", .lenient), accentRight, "Lenient: right, Mind the accent")
-        XCTAssertEqual(grade("αυτο", .strict), accentWrong, "Strict: wrong, Mind the accent")
-        XCTAssertEqual(grade("αυτη", .strict), accentWrong)
+        // #440: an accent slip on another gender is another form's, not the word's own.
+        XCTAssertEqual(grade("αυτο", .lenient), TypedGrade(outcome: .accent, mindTheAccent: true, isOtherForm: true),
+                       "Lenient: right, Mind the accent")
+        XCTAssertEqual(grade("αυτο", .strict), TypedGrade(outcome: .wrong, mindTheAccent: true, isOtherForm: true),
+                       "Strict: wrong, Mind the accent")
+        XCTAssertEqual(grade("αυτη", .strict), TypedGrade(outcome: .wrong, mindTheAccent: true, isOtherForm: true))
+        XCTAssertEqual(grade("αυτος", .lenient), accentRight, "an accent slip on the word itself: not another form")
+        XCTAssertEqual(grade("αυτος", .strict), accentWrong)
         XCTAssertEqual(AnswerChecker.check("καλή", expected: "καλός", otherForms: ["καλός", "καλή", "καλό"],
                                            lang: "ell", mode: .strict), .right, "καλή for good")
         XCTAssertEqual(AnswerChecker.check("καλή", expected: "καλός", lang: "ell", mode: .lenient), .wrong,
@@ -30092,6 +30174,14 @@ final class GenderFormsTests: XCTestCase {
         for (term, endings, forms) in built {
             XCTAssertEqual(GenderForms.fromEndings(term, endings: endings), forms, term)
         }
+        // #440: parts in parentheses after the word stay after each form.
+        XCTAssertEqual(GenderForms.fromEndings("καλός (πολύ)", endings: ["ή", "ό"]), ["καλή (πολύ)", "καλό (πολύ)"])
+        XCTAssertEqual(GenderForms.fromEndings("καλός(πολύ)", endings: ["ή", "ό"]), ["καλή(πολύ)", "καλό(πολύ)"])
+        XCTAssertEqual(GenderForms.fromEndings("καλός (πολύ) (πολύ)", endings: ["ή", "ό"]),
+                       ["καλή (πολύ) (πολύ)", "καλό (πολύ) (πολύ)"], "two parts")
+        XCTAssertEqual(GenderForms.fromEndings("καλός (πολύ", endings: ["ή", "ό"]), [], "an unclosed parenthesis is text")
+        XCTAssertEqual(GenderForms.fromEndings("(πολύ)", endings: ["ή", "ό"]), [], "a part alone")
+        XCTAssertEqual(GenderForms.fromEndings("σπίτι (πολύ)", endings: ["ή", "ό"]), [], "no masculine ending")
         XCTAssertEqual(GenderForms.fromEndings("σπίτι", endings: ["ή", "ό"]), [], "no masculine ending")
         XCTAssertEqual(GenderForms.fromEndings("ος", endings: ["η", "ο"]), [], "an ending alone")
     }
