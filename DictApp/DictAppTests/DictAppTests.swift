@@ -7092,7 +7092,9 @@ final class QuestionWordTests: XCTestCase {
         for exercise in [ExerciseKind.productionChoice, .productionTyped, .match] {
             XCTAssertNil(word("γράφω", exercise), "\(exercise)")
         }
-        XCTAssertEqual(Set(ExerciseKind.allCases.filter { word("γράφω", $0) != nil }), [.recognition, .conjugation])
+        // 0408: a gap question speaks its verb too.
+        XCTAssertEqual(Set(ExerciseKind.allCases.filter { word("γράφω", $0) != nil }),
+                       [.recognition, .conjugation, .conjugationGap])
     }
 
     /// Speak words off, VoiceOver running, no voice for the language (#202),
@@ -39392,6 +39394,25 @@ final class ConjugationRunViewModelTests: XCTestCase {
         XCTAssertEqual(sink.played, asked.indices.map { $0 == 1 ? .wrong : .right })
     }
 
+    /// 0408, #413: a cell without a sentence is asked as today, whatever
+    /// `-drillGaps` says: four options, no gap, no example, the classic row.
+    func testNoSentenceNoGap() async throws {
+        let grafo = try await Fixture.verb("γράφω")
+        let vm = ConjugationRunViewModel(mode: .verb(grafo, level: .b2), db: db, settings: settings,
+                                         clock: TestClock("2026-11-04T12:00:00Z").clock,
+                                         player: FeedbackPlayer(settings: settings, sink: RecordingFeedbackSink()),
+                                         seed: 168, answerHints: true, length: 1,
+                                         debugPlan: ["γράφω|futurePerfect.passive|1sg"], forcesGaps: true)
+        await vm.start()
+        let question = try XCTUnwrap(vm.question)
+        XCTAssertNil(question.gap)
+        XCTAssertNil(vm.example)
+        XCTAssertEqual(question.options.count, 4)
+        await vm.choose(question.rightIndex)
+        let log = try await rows("SELECT exercise FROM learn_review")
+        XCTAssertEqual(log, ["conjugation"])
+    }
+
     /// Closing keeps what was answered: two answers, then the cover goes.
     func testClosingKeepsAnswers() async throws {
         var vm: ConjugationRunViewModel? = run(.verb(try await Fixture.verb("γράφω"), level: .a1), length: 5)
@@ -42900,6 +42921,546 @@ extension ConjugationRunViewModelTests {
         XCTAssertNotNil(vm.question)
         XCTAssertEqual(vm.spokenWord, "")
         XCTAssertEqual(off.spoken, [], "Speak words off")
+    }
+}
+
+// MARK: - 0408, #413: the form in a sentence
+
+/// The gap of a sentence (0408, "The gap"): a drill cell's and a word
+/// example's. Pure.
+final class SentenceGapTests: XCTestCase {
+    private func sentence(_ text: String, _ form: Range<Int>, lang: String = "ell") -> ExampleSentence {
+        ExampleSentence(id: 1, lang: lang, text: text, author: "A", form: form, translations: [])
+    }
+
+    /// #413: a variant (βαριόμουνα) blanks as the sentence spells it; the
+    /// characters next to it stay.
+    func testCellGap() throws {
+        let text = "Κι είπα να πάω για μπάσκετ αλλά βαριόμουνα."
+        let start = text.unicodeScalars.count - "βαριόμουνα.".unicodeScalars.count
+        let gap = try XCTUnwrap(SentenceGap.cell(sentence(text, start..<start + 10), shownForm: "βαριόμουνα"))
+        XCTAssertEqual(gap.before, "Κι είπα να πάω για μπάσκετ αλλά ")
+        XCTAssertEqual(gap.after, ".")
+        XCTAssertEqual(gap.answer, "βαριόμουνα")
+        XCTAssertEqual(gap.lang, "ell")
+        // A capital at the start: the answer keeps it, case is ignored when matching.
+        let capital = try XCTUnwrap(SentenceGap.cell(sentence("Έγραψα ένα τραγούδι για σένα.", 0..<6),
+                                                     shownForm: "έγραψα"))
+        XCTAssertEqual(capital.before, "")
+        XCTAssertEqual(capital.answer, "Έγραψα")
+        // The words of a compound form (θα γράψω) are all in the span.
+        XCTAssertEqual(SentenceGap.cell(sentence("Θα σου γράψω.", 0..<12), shownForm: "θα γράψω"), nil,
+                       "a clitic between the words")
+    }
+
+    /// #413: a clitic between the words, a clitic glued to the form, no
+    /// shown form, an empty span and a span outside the text give no gap.
+    func testCellWithoutAGap() {
+        XCTAssertNil(SentenceGap.cell(sentence("Θα σ' αγαπούμε.", 0..<14), shownForm: "θα αγαπούμε"),
+                     "a clitic between the words")
+        XCTAssertNil(SentenceGap.cell(sentence("Σ'αγαπούμε.", 0..<10), shownForm: "αγαπούμε"), "a clitic glued to the form")
+        XCTAssertNil(SentenceGap.cell(sentence("Θα αγαπούμε.", 0..<12), shownForm: nil), "no shown form")
+        XCTAssertNil(SentenceGap.cell(sentence("Θα αγαπούμε.", 3..<3), shownForm: "αγαπούμε"), "an empty span")
+        XCTAssertNil(SentenceGap.cell(sentence("Θα αγαπούμε.", 3..<40), shownForm: "αγαπούμε"), "outside the text")
+        XCTAssertNil(SentenceGap.cell(sentence("Θα αγαπούμε.", 3..<8), shownForm: "αγαπούμε"), "part of the form")
+        XCTAssertNotNil(SentenceGap.cell(sentence("Θα αγαπούμε.", 3..<11), shownForm: "αγαπούμε"))
+        // The form twice: the second one would show the answer (QA, #413).
+        XCTAssertNil(SentenceGap.cell(sentence("Θα αγαπούμε, θα αγαπούμε.", 0..<11), shownForm: "θα αγαπούμε"),
+                     "a run of words twice")
+        XCTAssertNil(SentenceGap.cell(sentence("Αγαπούμε, αγαπούμε.", 0..<8), shownForm: "αγαπούμε"), "a word twice")
+        XCTAssertNotNil(SentenceGap.cell(sentence("Θα αγαπούμε, θα αγαπώ.", 0..<11), shownForm: "θα αγαπούμε"),
+                        "another form of the verb is no repeat")
+    }
+
+    /// 0408, "The gap": a word example needs the four conditions.
+    func testWordGap() throws {
+        func english(_ text: String, _ form: Range<Int>) -> ExampleSentence { sentence(text, form, lang: "eng") }
+        let gap = try XCTUnwrap(SentenceGap.word(english("Who owns this house?", 14..<19)))
+        XCTAssertEqual([gap.before, gap.answer, gap.after, gap.lang], ["Who owns this ", "house", "?", "eng"])
+        // The span is not empty and is inside the text.
+        XCTAssertNil(SentenceGap.word(english("Who owns this house?", 14..<14)))
+        XCTAssertNil(SentenceGap.word(english("Who owns this house?", 14..<40)))
+        XCTAssertNil(SentenceGap.word(english("Who owns this house?", -1..<5)))
+        // No apostrophe follows the span: an elided form.
+        XCTAssertNil(SentenceGap.word(sentence("Θ' αγοράσω μία.", 0..<1)))
+        XCTAssertNil(SentenceGap.word(english("I'm happy.", 0..<1)))
+        XCTAssertNil(SentenceGap.word(english("I\u{2019}m happy.", 0..<1)))
+        // No hyphen touches the span: a part of a word.
+        XCTAssertNil(SentenceGap.word(english("An eight-acre farm.", 3..<8)))
+        XCTAssertNil(SentenceGap.word(english("An eight-acre farm.", 9..<13)))
+        XCTAssertNotNil(SentenceGap.word(english("An eight - acre farm.", 3..<8)), "a hyphen with spaces does not touch")
+        // The form does not occur again, case and accents ignored.
+        XCTAssertNil(SentenceGap.word(english("The house is the best house.", 4..<9)))
+        XCTAssertNil(SentenceGap.word(english("House by house.", 0..<5)))
+        XCTAssertNil(SentenceGap.word(english("She ate a café; the cafe was nice.", 10..<14)))
+        XCTAssertNotNil(SentenceGap.word(english("The housekeeper sold the house.", 25..<30)), "a word that holds the form is no repeat")
+        // A form of two words, once or twice.
+        XCTAssertNotNil(SentenceGap.word(english("I love ice cream.", 7..<16)))
+        XCTAssertNil(SentenceGap.word(english("Ice cream and ice cream.", 0..<9)))
+        // A Greek sentence: final sigma ignored.
+        XCTAssertNotNil(SentenceGap.word(sentence("Έγραψα ένα τραγούδι για σένα.", 0..<6)))
+    }
+
+    /// 0408: an option shows the answer with a lowercase first letter,
+    /// unless the word in learning starts with a capital.
+    func testOptionText() throws {
+        let gap = try XCTUnwrap(SentenceGap.cell(sentence("Έγραψα ένα τραγούδι.", 0..<6), shownForm: "έγραψα"))
+        XCTAssertEqual(gap.optionText(word: "γράφω"), "έγραψα")
+        XCTAssertEqual(gap.optionText(word: "Αθήνα"), "Έγραψα")
+        let mid = try XCTUnwrap(SentenceGap.word(sentence("Who owns this house?", 14..<19, lang: "eng")))
+        XCTAssertEqual(mid.optionText(word: "house"), "house")
+        let capital = try XCTUnwrap(SentenceGap.word(sentence("Paris is big.", 0..<5, lang: "eng")))
+        XCTAssertEqual(capital.optionText(word: "Paris"), "Paris")
+        XCTAssertEqual(capital.optionText(word: "city"), "paris")
+    }
+
+    /// 0408: VoiceOver reads "blank" at the gap, then the citation; the
+    /// sentence and the citation keep the Greek voice, "blank" the UI's.
+    func testAccessibilityLabel() throws {
+        let gap = try XCTUnwrap(SentenceGap.cell(sentence("Έγραψα ένα τραγούδι.", 0..<6), shownForm: "έγραψα"))
+        let label = gap.accessibilityLabel(blank: "blank", citation: "γράφω", locale: Locale(identifier: "en"))
+        XCTAssertEqual(String(label.characters), "blank ένα τραγούδι., γράφω")
+        var voices: [String: String] = [:]
+        for run in label.runs {
+            voices[String(label[run.range].characters)] = run.languageIdentifier
+        }
+        XCTAssertEqual(voices["blank"], nil, "the UI language's voice")
+        XCTAssertEqual(voices[" ένα τραγούδι."], "el")
+        XCTAssertEqual(voices["γράφω"], "el")
+        let middle = try XCTUnwrap(SentenceGap.word(sentence("Who owns this house?", 14..<19, lang: "eng")))
+        XCTAssertEqual(String(middle.accessibilityLabel(blank: "blank", citation: nil, locale: Locale(identifier: "en")).characters),
+                       "Who owns this blank?")
+        // No space before punctuation, one between words.
+        let inside = try XCTUnwrap(SentenceGap.word(sentence("If you go, stay home.", 3..<6, lang: "eng")))
+        XCTAssertEqual(String(inside.accessibilityLabel(blank: "blank", citation: nil, locale: Locale(identifier: "en")).characters),
+                       "If blank go, stay home.")
+        let end = try XCTUnwrap(SentenceGap.word(sentence("Stay at home.", 8..<12, lang: "eng")))
+        XCTAssertEqual(String(end.accessibilityLabel(blank: "blank", citation: "stay", locale: Locale(identifier: "en")).characters),
+                       "Stay at blank., stay")
+        let arabic = middle.accessibilityLabel(blank: "فراغ", citation: nil, locale: Locale(identifier: "ar"))
+        XCTAssertTrue(String(arabic.characters).hasPrefix("\u{200F}"), "a composed Arabic line starts with U+200F")
+    }
+
+    /// Every cell row of the Greek pack: key, sentence text, and the span.
+    private func packCellRows() throws -> [(key: String, text: String, start: Int, length: Int)] {
+        try BundledDictionary(url: try PackFixtures.file(.ell)).read { db in
+            try GRDB.Row.fetchAll(db, sql: """
+                SELECT w.word, w.form_start, w.form_length, s.text FROM example_word w
+                JOIN example_sentence s ON s.id = w.sentence_id WHERE w.lang = 'ell' AND instr(w.word, '|') > 0
+                """).map { (key: $0["word"] as String, text: $0["text"] as String, start: $0["form_start"] as Int,
+                         length: $0["form_length"] as Int) }
+        }
+    }
+
+    /// The drill's gap rule against the Greek pack (0408, "The gap"): the
+    /// cells that give no gap. Measured on master `803efcf`: 1,811 of 27,470.
+    @MainActor
+    func testCellGapsOfThePack() async throws {
+        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        try await DrillFixture.open(in: tempDir)
+        let verbs = try await DatabaseService.shared.drillVerbs(lists: DrillScope.lists.map(\.id), meaningsLang: "eng")
+        var forms: [String: [String]] = [:]
+        for verb in verbs {
+            for (facet, persons) in ConjugationQuestionBuilder.questions(verb: verb, level: .b2) {
+                for person in persons {
+                    forms[DrillExampleKey.word(verb: verb, facet: facet, person: person)] = verb.forms(facet, person)
+                }
+            }
+        }
+        let rows = try packCellRows()
+        var rowCount = 0, blocked = 0
+        for row in rows {
+            guard let cell = forms[row.key] else { continue }
+            rowCount += 1
+            let example = ExampleSentence(id: 1, lang: "ell", text: row.text, author: "",
+                                          form: row.start..<row.start + row.length, translations: [])
+            let shown = ConjugationQuestion.shownForm(in: example, among: cell)
+            if SentenceGap.cell(example, shownForm: shown) == nil { blocked += 1 }
+        }
+        XCTAssertEqual(rowCount, 27_470, "the cell rows of the drill")
+        XCTAssertEqual(blocked, 1_811, "the cell rows that give no gap")
+    }
+}
+
+/// The drill's gap question (0408, "#413"): the twin cells, the rung rule,
+/// the options without the forms that also fit, the card's rung in the plan.
+final class ConjugationGapTests: XCTestCase {
+    private typealias Fixture = PlannerFixture
+    private typealias Slot = ConjugationQuestion.Slot
+
+    /// The twin is the other aspect of the tense, both ways (`TWIN_TENSES`).
+    func testTwinTenses() {
+        XCTAssertEqual(ConjugationTense.futureContinuous.twin, .future)
+        XCTAssertEqual(ConjugationTense.future.twin, .futureContinuous)
+        XCTAssertEqual(ConjugationTense.subjunctiveContinuous.twin, .subjunctiveSimple)
+        XCTAssertEqual(ConjugationTense.subjunctiveSimple.twin, .subjunctiveContinuous)
+        XCTAssertEqual(ConjugationTense.imperativeContinuous.twin, .imperativeSimple)
+        XCTAssertEqual(ConjugationTense.imperativeSimple.twin, .imperativeContinuous)
+        XCTAssertEqual(ConjugationTense.imperfect.twin, .aorist)
+        XCTAssertEqual(ConjugationTense.aorist.twin, .imperfect)
+        for tense in [ConjugationTense.present, .perfect, .pluperfect, .futurePerfect] {
+            XCTAssertNil(tense.twin, "\(tense)")
+        }
+        for tense in ConjugationTense.allCases {
+            if let twin = tense.twin { XCTAssertEqual(twin.twin, tense, "\(tense)") }
+        }
+    }
+
+    /// The rule of "When": a gap, a translation and rung 1 or higher;
+    /// `-drillGaps` asks it on any rung.
+    func testRungRule() throws {
+        let gap = SentenceGap(lang: "ell", before: "", after: "", answer: "x")
+        XCTAssertFalse(DrillGapRule.asksGap(step: 0, gap: gap, hasTranslation: true), "a new card, rung 0")
+        XCTAssertTrue(DrillGapRule.asksGap(step: 1, gap: gap, hasTranslation: true))
+        XCTAssertTrue(DrillGapRule.asksGap(step: 6, gap: gap, hasTranslation: true))
+        XCTAssertFalse(DrillGapRule.asksGap(step: 3, gap: nil, hasTranslation: true), "the cell gives no gap")
+        XCTAssertFalse(DrillGapRule.asksGap(step: 3, gap: gap, hasTranslation: false), "no translation")
+        XCTAssertTrue(DrillGapRule.asksGap(step: 0, gap: gap, hasTranslation: true, forced: true))
+        XCTAssertFalse(DrillGapRule.asksGap(step: 0, gap: nil, hasTranslation: true, forced: true))
+        XCTAssertFalse(DrillGapRule.asksGap(step: 0, gap: gap, hasTranslation: false, forced: true))
+    }
+
+    /// The cells the options leave out: the twin cell, and with an English
+    /// translation the other "you".
+    func testLeftOutCells() {
+        let aorist = ConjugationFacet(.aorist, .active)
+        XCTAssertEqual(DrillGapRule.leftOut(facet: aorist, person: .firstSingular, translationLang: "eng"),
+                       [Slot(facet: ConjugationFacet(.imperfect, .active), person: .firstSingular)])
+        XCTAssertEqual(DrillGapRule.leftOut(facet: aorist, person: .secondSingular, translationLang: "eng"),
+                       [Slot(facet: ConjugationFacet(.imperfect, .active), person: .secondSingular),
+                        Slot(facet: aorist, person: .secondPlural)])
+        XCTAssertEqual(DrillGapRule.leftOut(facet: aorist, person: .secondPlural, translationLang: "eng"),
+                       [Slot(facet: ConjugationFacet(.imperfect, .active), person: .secondPlural),
+                        Slot(facet: aorist, person: .secondSingular)])
+        XCTAssertEqual(DrillGapRule.leftOut(facet: aorist, person: .secondSingular, translationLang: "rus"),
+                       [Slot(facet: ConjugationFacet(.imperfect, .active), person: .secondSingular)],
+                       "only an English translation hides the number of you")
+        XCTAssertEqual(DrillGapRule.leftOut(facet: aorist, person: .secondSingular, translationLang: nil).count, 1)
+        let present = ConjugationFacet(.present, .passive)
+        XCTAssertEqual(DrillGapRule.leftOut(facet: present, person: .thirdSingular, translationLang: "eng"), [],
+                       "no twin, no other you")
+        XCTAssertEqual(DrillGapRule.leftOut(facet: present, person: .secondSingular, translationLang: "eng"),
+                       [Slot(facet: present, person: .secondPlural)])
+        XCTAssertEqual(DrillGapRule.leftOut(facet: ConjugationFacet(.futureContinuous, .passive), person: .firstPlural,
+                                            translationLang: "eng"),
+                       [Slot(facet: ConjugationFacet(.future, .passive), person: .firstPlural)], "the voice stays")
+    }
+
+    /// The options leave out the forms of the given cells, and no other
+    /// form of the question changes: four distinct options, the right one.
+    func testLeftOutOptions() throws {
+        let grafo = try Fixture.verb("γράφω")
+        let aorist = ConjugationFacet(.aorist, .active)
+        let twin = Slot(facet: ConjugationFacet(.imperfect, .active), person: .secondSingular)
+        let other = Slot(facet: aorist, person: .secondPlural)
+        let leftOut = Set((grafo.cell(twin.facet, twin.person)?.forms ?? [])
+                          + (grafo.cell(other.facet, other.person)?.forms ?? []))
+        XCTAssertFalse(leftOut.isEmpty)
+        var shownWithout = Set<String>()
+        for seed in UInt64(0)..<60 {
+            var plain = Fixture.rng(seed)
+            let built = try XCTUnwrap(ConjugationQuestionBuilder.build(verb: grafo, facet: aorist, person: .secondSingular,
+                                                                       level: .b1, rng: &plain))
+            shownWithout.formUnion(built.options)
+            var generator = Fixture.rng(seed)
+            let question = try XCTUnwrap(ConjugationQuestionBuilder.build(verb: grafo, facet: aorist,
+                                                                          person: .secondSingular, level: .b1,
+                                                                          excluding: [twin, other], rng: &generator))
+            XCTAssertTrue(Set(question.options).isDisjoint(with: leftOut), "seed \(seed): \(question.options)")
+            XCTAssertEqual(Set(question.options.map(ConjugationQuestionBuilder.fold)).count, 4, "\(question.options)")
+            XCTAssertEqual(question.options[question.rightIndex], built.options[built.rightIndex])
+            XCTAssertEqual(question.rightForms, built.rightForms)
+        }
+        XCTAssertFalse(shownWithout.isDisjoint(with: leftOut), "without the rule the forms come up")
+        // Nothing left out: the question as before.
+        var one = Fixture.rng(3), two = Fixture.rng(3)
+        XCTAssertEqual(try XCTUnwrap(ConjugationQuestionBuilder.build(verb: grafo, facet: aorist, person: .secondSingular,
+                                                                      level: .b1, rng: &one)).options,
+                       try XCTUnwrap(ConjugationQuestionBuilder.build(verb: grafo, facet: aorist, person: .secondSingular,
+                                                                      level: .b1, excluding: [], rng: &two)).options)
+    }
+
+    /// The item carries the card's rung at planning: 0 for a card with no
+    /// answer, the rung for an answered one, and 0 for the retry.
+    func testItemsCarryTheCardsRung() throws {
+        let pool = [try Fixture.verb("γράφω")]
+        let today = Fixture.today
+        let cards = [Fixture.card("γράφω", "aorist.active", step: 3, due: today.adding(days: -1)),
+                     Fixture.card("γράφω", "present.active", step: 1, due: today.adding(days: 5))]
+        let plan = Fixture.session(pool, cards: cards)
+        XCTAssertEqual(plan.count, 5)
+        for item in plan {
+            XCTAssertEqual(item.step, ["aorist.active": 3, "present.active": 1][item.facet.rawValue] ?? 0,
+                           item.facet.rawValue)
+        }
+        XCTAssertEqual(plan.first?.origin, .due)
+        let run = Fixture.verbRun(pool[0], cards: cards)
+        XCTAssertEqual(Set(run.filter { $0.facet.rawValue == "aorist.active" }.map(\.step)), [3])
+        XCTAssertEqual(Set(run.filter { $0.facet.rawValue == "future.active" }.map(\.step)), [0])
+        let retry = Fixture.afterWrong(plan, at: 0)
+        XCTAssertEqual(retry.last?.origin, .retry)
+        XCTAssertEqual(retry.last?.step, 0)
+    }
+
+    /// A gap question is logged as `conjugation_gap`; the others as before.
+    func testAnswerRecordExercise() throws {
+        let item = DrillItem(verb: try Fixture.verb("γράφω"), facet: ConjugationFacet(.aorist, .active),
+                             person: .firstSingular, level: .a1, origin: .new)
+        XCTAssertEqual(item.answer(.right, runID: UUID(), durationMs: 5).exercise, .conjugation)
+        XCTAssertEqual(item.answer(.right, runID: UUID(), durationMs: 5, exercise: .conjugationGap).exercise,
+                       .conjugationGap)
+        XCTAssertEqual(ExerciseKind.conjugationGap.rawValue, "conjugation_gap")
+    }
+}
+
+/// The drill run with the gap question (0408, "#413"), on made-up sentences
+/// for γράφω's aorist (the form, then " is the form.", one per person) so
+/// that every person's cell gives a gap.
+@MainActor
+final class ConjugationGapRunTests: XCTestCase {
+    private typealias Fixture = DrillFixture
+    private var tempDir: URL!
+    private var db: DatabaseService { .shared }
+    private var settings: SettingsService!
+    private let today = LearningFixture.today
+    private var grafo: DrillVerb!
+    private let aorist = ConjugationFacet(.aorist, .active)
+
+    override func setUp() async throws {
+        try await super.setUp()
+        tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try await Fixture.open(in: tempDir)
+        settings = SettingsService(store: InMemoryKeyValueStore())
+        grafo = try await Fixture.verb("γράφω")
+        // The made-up sentences are the aorist's six cells; no real cell has one.
+        var examples: [TestDictionary.Example] = []
+        for (index, person) in ParadigmLayout.Person.allCases.enumerated() {
+            let form = try XCTUnwrap(grafo.cell(aorist, person)?.forms.first)
+            examples.append(.init(word: DrillExampleKey.word(verb: grafo, facet: aorist, person: person), ord: 1,
+                                  id: Int64(900 + index), text: "\(form) is the form.",
+                                  form: 0..<form.unicodeScalars.count,
+                                  translations: [.init(lang: "eng", text: "It is the form.", author: "T")]))
+        }
+        let pack = try TestDictionary.make(rows: [], limitedPairs: [], examples: examples,
+                                           at: tempDir.appendingPathComponent("gap-ell.sqlite"))
+        try await db.setup(userPath: tempDir.appendingPathComponent("user.sqlite").path,
+                           dictionaryURL: try TestDictionary.bundledURL(), packFiles: [.ell: pack])
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: tempDir)
+        try await super.tearDown()
+    }
+
+    private func run(_ mode: ConjugationRunViewModel.Mode, length: Int = 6, plan: [String]? = nil,
+                     forcesGaps: Bool = false, seed: UInt64 = 168) -> ConjugationRunViewModel {
+        ConjugationRunViewModel(mode: mode, db: db, settings: settings, clock: TestClock("2026-11-04T12:00:00Z").clock,
+                                player: FeedbackPlayer(settings: settings, sink: RecordingFeedbackSink()),
+                                seed: seed, answerHints: true, length: length, debugPlan: plan, forcesGaps: forcesGaps)
+    }
+
+    private func key(_ person: ParadigmLayout.Person) -> String {
+        DrillExampleKey.word(verb: grafo, facet: aorist, person: person)
+    }
+
+    private func rows(_ sql: String) async throws -> [String] {
+        try await db.writeForTesting { conn in
+            try Row.fetchAll(conn, sql: sql).map { row in
+                row.databaseValues.map { value -> String in
+                    switch value.storage {
+                    case .null: return "∅"
+                    case .int64(let int): return String(int)
+                    case .double(let double): return String(double)
+                    case .string(let string): return string
+                    case .blob(let data): return data.base64EncodedString()
+                    }
+                }.joined(separator: "|")
+            }
+        }
+    }
+
+    /// `-drillGaps`: the cell's sentence with the form as a gap, the right
+    /// option the form the sentence shows, the twin's and the other "you"'s
+    /// forms out of the options, the answer logged as `conjugation_gap`.
+    func testGapQuestion() async throws {
+        let vm = run(.verb(grafo, level: .a1), length: 1, plan: [key(.secondSingular)], forcesGaps: true)
+        await vm.start()
+        let question = try XCTUnwrap(vm.question)
+        let form = try XCTUnwrap(grafo.cell(aorist, .secondSingular)?.forms.first)
+        let gap = try XCTUnwrap(question.gap)
+        XCTAssertEqual(gap.answer, form)
+        XCTAssertEqual(gap.before, "")
+        XCTAssertEqual(gap.after, " is the form.")
+        XCTAssertEqual(question.options[question.rightIndex], form)
+        XCTAssertEqual(vm.example?.translation?.text, "It is the form.")
+        let leftOut = Set((grafo.cell(ConjugationFacet(.imperfect, .active), .secondSingular)?.forms ?? [])
+                          + (grafo.cell(aorist, .secondPlural)?.forms ?? []))
+        XCTAssertFalse(leftOut.isEmpty)
+        XCTAssertTrue(Set(question.options).isDisjoint(with: leftOut), "\(question.options)")
+        await vm.choose(question.rightIndex)
+        XCTAssertEqual(vm.feedback?.outcome, .right)
+        let log = try await rows("SELECT word, facet, exercise, mode, detail, outcome FROM learn_review")
+        XCTAssertEqual(log, ["γράφω|aorist.active|conjugation_gap|drill|2sg|right"])
+    }
+
+    /// The run passes the left-out cells to the builder (QA, break-to-verify):
+    /// over 40 seeds no option of the aorist εσύ's gap question is a form of
+    /// the imperfect εσύ (its twin) or of the aorist εσείς (the other "you"),
+    /// and without the rule those forms do come up (`testLeftOutOptions`).
+    func testGapOptionsLeaveOutTheTwinAndTheOtherYou() async throws {
+        let leftOut = Set((grafo.cell(ConjugationFacet(.imperfect, .active), .secondSingular)?.forms ?? [])
+                          + (grafo.cell(aorist, .secondPlural)?.forms ?? []))
+        XCTAssertFalse(leftOut.isEmpty)
+        for seed in UInt64(0)..<40 {
+            let vm = run(.verb(grafo, level: .a1), length: 1, plan: [key(.secondSingular)], forcesGaps: true, seed: seed)
+            await vm.start()
+            let question = try XCTUnwrap(vm.question)
+            XCTAssertNotNil(question.gap, "seed \(seed)")
+            XCTAssertTrue(Set(question.options).isDisjoint(with: leftOut), "seed \(seed): \(question.options)")
+            XCTAssertEqual(Set(question.options.map(ConjugationQuestionBuilder.fold)).count, 4, "seed \(seed)")
+        }
+    }
+
+    /// A new card (rung 0) is asked as before, even though its cell gives a
+    /// gap: the gap comes after the learner met the form.
+    func testNewCardGetsNoGap() async throws {
+        let vm = run(.verb(grafo, level: .a1), length: 1, plan: [key(.firstSingular)])
+        await vm.start()
+        let question = try XCTUnwrap(vm.question)
+        XCTAssertNil(question.gap)
+        XCTAssertNotNil(vm.example, "the example still waits for the answer")
+        await vm.choose(question.rightIndex)
+        let log = try await rows("SELECT exercise FROM learn_review")
+        XCTAssertEqual(log, ["conjugation"])
+    }
+
+    /// A card on rung 1 or higher gets the gap question, a new one does not:
+    /// the aorist card is on rung 3, the other facets have no answer.
+    func testAnsweredCardGetsAGap() async throws {
+        try await db.writeForTesting { conn in
+            try conn.execute(sql: """
+                INSERT INTO learn_card(lang, word, kind, facet, step, due_day, last_day)
+                VALUES ('ell', 'γράφω', 'conjugation', 'aorist.active', 3, '2026-11-20', '2026-11-03')
+                """)
+        }
+        let vm = run(.verb(grafo, level: .a1), length: 5)
+        await vm.start()
+        var gapped = 0
+        var plain = 0
+        while vm.phase == .question, let question = vm.question {
+            if question.facet == aorist {
+                gapped += question.gap == nil ? 0 : 1
+                XCTAssertNotNil(question.gap, "rung 3")
+                XCTAssertEqual(question.options[question.rightIndex], question.gap?.answer.lowercased())
+            } else {
+                plain += 1
+                XCTAssertNil(question.gap, "\(question.facet.rawValue) has no answer")
+            }
+            await vm.choose(question.rightIndex)
+            await vm.next()
+        }
+        XCTAssertEqual(gapped, 1)
+        XCTAssertEqual(plain, 4)
+        let log = try await rows("SELECT facet, exercise FROM learn_review ORDER BY id")
+        XCTAssertEqual(log.filter { $0.hasSuffix("|conjugation_gap") }, ["aorist.active|conjugation_gap"])
+    }
+
+    /// A wrong gap answer is wrong as before: it comes back once, and the
+    /// card goes back to learning.
+    func testWrongGapAnswer() async throws {
+        let vm = run(.verb(grafo, level: .a1), length: 2, plan: [key(.thirdSingular), key(.thirdPlural)],
+                     forcesGaps: true)
+        await vm.start()
+        let question = try XCTUnwrap(vm.question)
+        XCTAssertNotNil(question.gap)
+        await vm.choose((question.rightIndex + 1) % 4)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        XCTAssertEqual(vm.feedback?.rightAnswer, question.options[question.rightIndex])
+        XCTAssertNotNil(vm.feedback?.chosen, "You chose …, as for any option")
+        let log = try await rows("SELECT exercise, outcome FROM learn_review")
+        XCTAssertEqual(log, ["conjugation_gap|wrong"])
+    }
+}
+
+/// The gap question against every cell sentence of the Greek pack (0408,
+/// "#413"): the gap hides exactly the form the sentence shows, and nothing
+/// else leaks it or its options. Measured on master `803efcf`: 27,470 cell
+/// rows, 1,811 with no gap, 25,659 gap questions, each with a translation
+/// and four options.
+final class ConjugationGapPackTests: XCTestCase {
+    /// The words of a text, accents kept (`ConjugationTense.exampleWord`).
+    private func words(_ text: String) -> [String] {
+        text.split(whereSeparator: { $0.isWhitespace || ",.;!?:…«»\"()".contains($0) })
+            .map { ConjugationTense.exampleWord(String($0)) }.filter { !$0.isEmpty }
+    }
+
+    /// Whether the run of words `run` occurs in `text`.
+    private func occurs(_ run: [String], in text: [String]) -> Bool {
+        guard !run.isEmpty, text.count >= run.count else { return false }
+        return (0...(text.count - run.count)).contains { Array(text[$0..<$0 + run.count]) == run }
+    }
+
+    @MainActor
+    func testEveryPackGapHidesExactlyTheShownForm() async throws {
+        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        try await DrillFixture.open(in: tempDir)
+        let verbs = try await DatabaseService.shared.drillVerbs(lists: DrillScope.lists.map(\.id), meaningsLang: "eng")
+        let byWord = Dictionary(verbs.map { ($0.word, $0) }, uniquingKeysWith: { first, _ in first })
+        let rows: [(key: String, text: String, start: Int, length: Int, translated: Bool)] =
+            try await BundledDictionary(url: try PackFixtures.file(.ell)).read { db in
+                try GRDB.Row.fetchAll(db, sql: """
+                    SELECT w.word, w.form_start, w.form_length, s.text,
+                           EXISTS (SELECT 1 FROM example_translation t WHERE t.sentence_id = s.id AND t.lang = 'eng') AS tr
+                    FROM example_word w JOIN example_sentence s ON s.id = w.sentence_id
+                    WHERE w.lang = 'ell' AND instr(w.word, '|') > 0 ORDER BY w.word
+                    """).map { (key: $0["word"] as String, text: $0["text"] as String, start: $0["form_start"] as Int,
+                               length: $0["form_length"] as Int, translated: ($0["tr"] as Int) == 1) }
+            }
+        var cells = 0, withoutGap = 0, questions = 0
+        var problems: [String] = []
+        for row in rows {
+            guard let cell = DrillExampleKey.parse(row.key), let verb = byWord[cell.word] else { continue }
+            cells += 1
+            let forms = verb.forms(cell.facet, cell.person)
+            let example = ExampleSentence(id: 1, lang: "ell", text: row.text, author: "",
+                                          form: row.start..<row.start + row.length, translations: [])
+            let shown = ConjugationQuestion.shownForm(in: example, among: forms)
+            guard let gap = SentenceGap.cell(example, shownForm: shown), let shownForm = shown else {
+                withoutGap += 1
+                continue
+            }
+            // The gap leaves the sentence whole, and its answer is the form the sentence shows.
+            if gap.before + gap.answer + gap.after != row.text { problems.append("rebuild \(row.key)") }
+            if words(gap.answer) != words(shownForm) { problems.append("answer \(row.key)") }
+            // No form of the cell stays in the rest of the sentence.
+            let outside = [words(gap.before), words(gap.after)]
+            for form in forms where outside.contains(where: { occurs(words(form), in: $0) }) {
+                problems.append("leak \(row.key) \(form)")
+            }
+            guard row.translated else { continue }
+            let left = DrillGapRule.leftOut(facet: cell.facet, person: cell.person, translationLang: "eng")
+            var rng = LearningOrder.SplitMix64(seed: 413)
+            guard let built = ConjugationQuestionBuilder.build(verb: verb, facet: cell.facet, person: cell.person,
+                                                               level: .b2, excluding: left, rng: &rng) else {
+                problems.append("no options \(row.key)")
+                continue
+            }
+            questions += 1
+            let question = built.following(example)
+            let folded = Set(question.options.map(ConjugationQuestionBuilder.fold))
+            let mine = Set(forms.map(ConjugationQuestionBuilder.fold))
+            let hidden = Set(left.flatMap { verb.cell($0.facet, $0.person)?.forms ?? [] }
+                .map(ConjugationQuestionBuilder.fold)).subtracting(mine)
+            if folded.count != 4 { problems.append("options \(row.key)") }
+            if !folded.isDisjoint(with: hidden) { problems.append("left-out option \(row.key)") }
+            if words(question.options[question.rightIndex]) != words(shownForm) { problems.append("right \(row.key)") }
+        }
+        XCTAssertEqual(problems, [], "no cell of the pack shows its answer again, and every gap question is sound")
+        XCTAssertEqual(cells, 27_470, "the cell rows of the drill")
+        XCTAssertEqual(withoutGap, 1_811, "the cell rows that give no gap")
+        XCTAssertEqual(questions, 25_659, "every other row has a translation and four options")
     }
 }
 

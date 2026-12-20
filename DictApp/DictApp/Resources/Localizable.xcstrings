@@ -10177,6 +10177,78 @@
         }
       }
     },
+    "exercise.gap.title": {
+      "comment": "Exercise: the title of a question that asks the form for a gap in a sentence.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill the gap"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заполните пропуск"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rellena el hueco"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "املأ الفراغ"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Συμπληρώστε το κενό"
+          }
+        }
+      }
+    },
+    "exercise.gap.blank": {
+      "comment": "Exercise: VoiceOver reads the gap in a sentence as this word.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "blank"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "пропуск"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hueco"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فراغ"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "κενό"
+          }
+        }
+      }
+    },
     "run.summary.title": {
       "comment": "Run summary: the title at the end of a run.",
       "extractionState": "manual",

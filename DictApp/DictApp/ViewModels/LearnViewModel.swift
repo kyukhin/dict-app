@@ -1289,15 +1289,19 @@ final class ConjugationRunViewModel: ObservableObject {
     private var via: String?
     /// DEBUG `-drillPlan` (#364).
     private let debugPlan: [String]?
+    /// DEBUG `-drillGaps` (0408, #413): a gap question on any rung.
+    private let forcesGaps: Bool
 
     init(mode: Mode, meaningsLang: String = "eng", db: DatabaseService = .shared, settings: SettingsService = .shared,
          languages: LearningLanguageService? = nil, clock: LearningClock = LearningClock(),
          player: FeedbackPlayer? = nil, reminder: LearningReminder? = nil, speaker: QuestionSpeaker? = nil,
          seed: UInt64? = LearningLaunchOptions.seed, answerHints: Bool = LearningLaunchOptions.answerHints,
-         length: Int? = LearningLaunchOptions.drillLength, debugPlan: [String]? = LearningLaunchOptions.drillPlan) {
+         length: Int? = LearningLaunchOptions.drillLength, debugPlan: [String]? = LearningLaunchOptions.drillPlan,
+         forcesGaps: Bool = LearningLaunchOptions.drillGaps) {
         self.mode = mode
         self.meaningsLang = meaningsLang
         self.debugPlan = debugPlan
+        self.forcesGaps = forcesGaps
         self.db = db
         self.settings = settings
         self.languages = languages ?? .shared
@@ -1359,9 +1363,9 @@ final class ConjugationRunViewModel: ObservableObject {
 
     /// The asked cell's first sentence with its translation in Greek's via
     /// (0132, #364). Examples are extra: a failed read, or none, gives nil.
-    private func loadExample(of question: ConjugationQuestion) async -> ShownExample? {
+    private func loadExample(of item: DrillItem) async -> ShownExample? {
         // Not through `WordKey`, which lowercases A-Z: the key has capitals.
-        let key = DrillExampleKey.word(verb: question.verb, facet: question.facet, person: question.person)
+        let key = DrillExampleKey.word(verb: item.verb, facet: item.facet, person: item.person)
         guard let sentence = (try? await db.examples(lang: ConjugationPlanner.lang, word: key, limit: 1))?.first else {
             return nil
         }
@@ -1409,7 +1413,8 @@ final class ConjugationRunViewModel: ObservableObject {
         answered += 1
         tenseInfo(isOpen: false)
         let seconds = min(max(clock.now().timeIntervalSince(shownAt), 0), 3_600)
-        let record = plan[index].answer(outcome, runID: runID, durationMs: Int(seconds * 1000))
+        let record = plan[index].answer(outcome, runID: runID, durationMs: Int(seconds * 1000),
+                                        exercise: question.gap == nil ? .conjugation : .conjugationGap)
         if !outcome.isRight {
             plan = ConjugationPlanner.afterWrong(plan, at: index, length: length, rng: &rng)
             total = plan.count
@@ -1469,16 +1474,19 @@ final class ConjugationRunViewModel: ObservableObject {
         if !isLeft { speaker.stop() }
         spokenWord = ""
         while index < plan.count {
-            if let built = plan[index].question(rng: &rng) {
-                // #364: read before the question is published. After the
-                // first question the phase stays `.question`, so a question
-                // set before this await would show without its example.
-                let shown = await loadExample(of: built)
+            let item = plan[index]
+            // #364: read before the question is published. After the first
+            // question the phase stays `.question`, so a question set before
+            // this await would show without its example. 0408, #413: the
+            // example comes first, so the gap rule can choose the question.
+            let shown = await loadExample(of: item)
+            if let (built, gap) = buildQuestion(of: item, example: shown) {
                 var shownQuestion = built.following(shown?.sentence)
                 shownQuestion.showsIrregularNote = GrammarLinks.marksIrregular(
                     verb: built.verb, facet: built.facet, links: grammarLinks)
+                shownQuestion.gap = gap
                 question = shownQuestion
-                if !isLeft { spokenWord = speaker.speak(built)?.text ?? "" }
+                if !isLeft { spokenWord = speaker.speak(shownQuestion)?.text ?? "" }
                 ruleTopic = GrammarLinks.ruleTopic(verb: built.verb, facet: built.facet, topics: grammarTopics,
                                                    links: grammarLinks)
                 example = shown
@@ -1498,6 +1506,25 @@ final class ConjugationRunViewModel: ObservableObject {
         }
         await loadSummary()
         phase = .summary
+    }
+
+    /// The question of `item`: a gap question when `DrillGapRule` says so
+    /// (the cell's sentence blanked, the options without the forms that also
+    /// fit the translation), else the cell as before; the gap is nil then. A
+    /// gap question that builds no options falls back to the cell as before.
+    /// nil when the item builds no question at all.
+    private func buildQuestion(of item: DrillItem, example: ShownExample?) -> (ConjugationQuestion, SentenceGap?)? {
+        if let sentence = example?.sentence {
+            let forms = item.verb.forms(item.facet, item.person)
+            let gap = SentenceGap.cell(sentence, shownForm: ConjugationQuestion.shownForm(in: sentence, among: forms))
+            if DrillGapRule.asksGap(step: item.step, gap: gap, hasTranslation: example?.translation != nil,
+                                    forced: forcesGaps) {
+                let left = DrillGapRule.leftOut(facet: item.facet, person: item.person,
+                                                translationLang: example?.translation?.lang)
+                if let built = item.question(excluding: left, rng: &rng) { return (built, gap) }
+            }
+        }
+        return item.question(rng: &rng).map { ($0, nil) }
     }
 
     /// E4's summary from this run's log rows, the run by tense

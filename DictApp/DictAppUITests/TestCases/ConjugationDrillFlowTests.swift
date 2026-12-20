@@ -36,6 +36,15 @@ final class ConjugationDrillFlowTests: XCTestCase {
         if name.contains("testDrillSpeaksItsVerb") { return greekA1 + ["-drillLength", "2"] }
         if name.contains("testTenseInfoExplainsTheForm") { return greekA1 + ["-drillLength", "2"] }
         if name.contains("testSessionOfFifteen") { return greekA1 }
+        // 0408, #413: the gap question (before testGapQuestion, whose name this one contains) at the largest accessibility text size.
+        if name.contains("testGapQuestionAtTheLargestTextSize") {
+            return greekA1 + ["-drillLength", "1", "-drillPlan", "κάνω|imperativeSimple.active|2sg", "-drillGaps",
+                              "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        }
+        // 0408, #413: κάνω's imperative εσύ as a gap question on a new card (`-drillGaps`).
+        if name.contains("testGapQuestion") {
+            return greekA1 + ["-drillLength", "1", "-drillPlan", "κάνω|imperativeSimple.active|2sg", "-drillGaps"]
+        }
         // #386: σβήνω's present εγώ, from Greek A1, under its new gloss.
         if name.contains("testDrillShowsTheNewGloss") {
             return greekA1 + ["-drillLength", "1", "-drillPlan", "σβήνω|present.active|1sg"]
@@ -600,6 +609,70 @@ final class ConjugationDrillFlowTests: XCTestCase {
             XCTAssertGreaterThan(byline.frame.minY, sentence.frame.minY, "the provenance under the sentence")
         }
         attachScreenshot("drill example, corpus")
+    }
+
+    /// 0408, #413 (`-drillGaps`): κάνω's imperative εσύ shows its sentence with
+    /// a gap, "blank" for VoiceOver, the verb in brackets and the translation
+    /// under it. The tense line, ⓘ and person wait for the answer; then they
+    /// show with the whole tense and the full sentence, as today.
+    func testGapQuestion() throws {
+        let drill = openConjugation()
+        drill.start()
+        XCTAssertTrue(drill.waitForGapQuestion(), "a gap question")
+        let label = drill.gapSentence.label
+        XCTAssertTrue(label.contains("blank"), label)
+        XCTAssertTrue(label.hasSuffix("κάνω"), "the citation last: \(label)")
+        XCTAssertFalse(label.contains("Κάνε"), "the form is left out: \(label)")
+        XCTAssertTrue(drill.gapHint.exists, "the translation")
+        XCTAssertNotNil(drill.gapHint.label.range(of: "[A-Za-z]{3}", options: .regularExpression), drill.gapHint.label)
+        XCTAssertGreaterThan(drill.gapHint.frame.minY, drill.gapSentence.frame.minY, "under the sentence")
+        XCTAssertEqual(drill.run.options.count, 4, "the options as today")
+        for hidden in [drill.promptTense, drill.promptPerson, drill.tenseInfoButton, drill.promptVerb, drill.passiveNote] {
+            XCTAssertFalse(hidden.exists, "\(hidden.identifier) waits for the answer")
+        }
+        attachScreenshot("gap question")
+        XCTAssertEqual(drill.answer(right: true), "right")
+        XCTAssertTrue(drill.promptTense.waitForExistence(timeout: TestData.Timeouts.medium), "the tense line")
+        XCTAssertEqual(drill.promptTense.label, "Imperative: simple form")
+        XCTAssertTrue(drill.promptPerson.exists, "the person")
+        XCTAssertEqual(drill.askedPerson, "2sg")
+        XCTAssertTrue(drill.tenseInfoButton.exists, "ⓘ")
+        XCTAssertTrue(drill.tenseTable.waitForExistence(timeout: TestData.Timeouts.medium), "the whole tense")
+        XCTAssertTrue(drill.example.waitForExistence(timeout: TestData.Timeouts.medium), "the full sentence")
+        XCTAssertTrue(drill.example.label.contains("Κάνε"), drill.example.label)
+        XCTAssertGreaterThan(drill.promptTense.frame.minY, drill.gapSentence.frame.maxY - 2, "under the sentence")
+        attachScreenshot("gap question, answered")
+    }
+
+    /// 0408, #413: at the largest accessibility text size the gap question
+    /// shows its whole sentence (it wraps inside the window, the gap mark and
+    /// the citation in it) with the translation under it, and every option
+    /// scrolls into reach; the tense line still waits for the answer.
+    func testGapQuestionAtTheLargestTextSize() throws {
+        let drill = openConjugation()
+        drill.start()
+        XCTAssertTrue(drill.waitForGapQuestion(), "a gap question")
+        let window = app.windows.firstMatch.frame
+        XCTAssertTrue(drill.gapTitle.exists, "Fill the gap")
+        XCTAssertGreaterThanOrEqual(drill.gapSentence.frame.minX, window.minX - 0.5, "the sentence is not cut on the left")
+        XCTAssertLessThanOrEqual(drill.gapSentence.frame.maxX, window.maxX + 0.5, "the sentence wraps inside the window")
+        let label = drill.gapSentence.label
+        XCTAssertTrue(label.contains("blank") && label.hasSuffix("κάνω"), label)
+        XCTAssertTrue(drill.gapHint.exists, "the translation")
+        XCTAssertLessThanOrEqual(drill.gapHint.frame.maxX, window.maxX + 0.5, "the translation wraps inside the window")
+        XCTAssertGreaterThan(drill.gapHint.frame.minY, drill.gapSentence.frame.minY, "under the sentence")
+        XCTAssertFalse(drill.promptTense.exists, "the tense waits for the answer")
+        attachScreenshot("gap question, largest text size")
+        let options = drill.run.options
+        XCTAssertEqual(options.count, 4, "the four options")
+        for option in options {
+            XCTAssertTrue(app.scrollToElement(option), "option \(option.label) scrolls into reach")
+            XCTAssertLessThanOrEqual(option.frame.maxX, window.maxX + 0.5, "the option wraps inside the window")
+        }
+        XCTAssertEqual(drill.answer(right: true), "right")
+        XCTAssertTrue(drill.promptTense.waitForExistence(timeout: TestData.Timeouts.medium), "the tense line")
+        XCTAssertTrue(drill.example.waitForExistence(timeout: TestData.Timeouts.medium), "the full sentence")
+        attachScreenshot("gap question, answered, largest text size")
     }
 
     /// #364: a cell without a sentence (a B2 tense) shows the panel as before.

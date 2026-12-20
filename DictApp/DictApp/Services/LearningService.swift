@@ -1116,6 +1116,16 @@ enum LearningLaunchOptions {
 }
 
 extension LearningLaunchOptions {
+    /// `-drillGaps` (0408, #413): the drill asks a gap question for every
+    /// item whose cell gives one, on any rung.
+    static var drillGaps: Bool {
+        #if DEBUG
+        return CommandLine.arguments.contains("-drillGaps")
+        #else
+        return false
+        #endif
+    }
+
     /// `-drillPlan "<cell key>;<cell key>…"` (0132, #364): the drill asks
     /// exactly these cells, in this order, instead of the planner's plan.
     static var drillPlan: [String]? {

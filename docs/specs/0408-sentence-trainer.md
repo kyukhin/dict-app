@@ -23,7 +23,11 @@ The v2.2.0 goal (kyukhin, 2026-12-19): "a trainer that teaches with real sentenc
   | No hyphen touches the span (a part of a word: "eight-acre") | 14 | 205 |
   | The form does not occur again in the sentence, case and accents ignored | 55 | 98 |
 
-- A drill cell gives a gap only when its span holds exactly the words of the form that the sentence shows (#389), case ignored. A clitic or μη(ν) between the words (θα σ' αγαπούμε) blocks the gap, and the drill asks the cell as today. Measured: 1,810 of the 27,470 cell rows.
+- A drill cell gives a gap only when:
+  - its span holds exactly the words of the form that the sentence shows (#389), case ignored
+  - the form occurs once in the sentence.
+
+  A clitic or μη(ν) between the words (θα σ' αγαπούμε) blocks the gap. Then the drill asks the cell as today. Measured: 1,811 of the 27,470 cell rows.
 - The answer is the form as the sentence spells it. An option shows it with a lowercase first letter, unless the word in learning starts with a capital.
 - VoiceOver reads the sentence as one element, with the word "blank" at the gap. The Greek or English words keep their own voice.
 
@@ -75,8 +79,10 @@ The checker grades a typed answer in the steps below. Accepted forms: the term a
 - **Options**: as today (0132). With the tense hidden, two kinds of forms can also fit the translation. The options leave them out (kyukhin, 2026-12-19, Open question 1):
   - the form of the twin cell: the same verb, voice and person in the other aspect of the tense (0134, #390). The twins are the imperfect and the aorist, and the two forms of the future, the subjunctive and the imperative.
   - with an English translation, the other "you": εσύ for εσείς, and the reverse.
+
+  With fewer than three other forms, the drill asks the cell as today.
 - The field replaces the options per #408.
-- **After the answer**: the tense line with ⓘ, the person and the notes show under the sentence. The bar shows the tense table and the full sentence with the form highlighted, its translation and its byline (#364). Rule stays.
+- **After the answer**: the sentence stays with its gap, and the tense line with ⓘ, the person and the notes show under it. The bar shows the tense table and the full sentence with the form highlighted, its translation and its byline (#364). Rule stays.
 - The run speaks the verb as today. VoiceOver reads the sentence with "blank", then the citation.
 - Cards and the log stay as today, with the exercise `conjugation_gap` or `conjugation_gap_typed`.
 
@@ -92,7 +98,7 @@ The checker grades a typed answer in the steps below. Accepted forms: the term a
 - **The hint line** under the sentence is its translation by learning's rule (0134). In a pair whose via is the sentence's language (English via English), it is the word's meaning, as Production shows it. The trainer never uses a sentence without a hint line (kyukhin, 2026-12-10).
 - **The answer** follows Production's rule (0131). A card on rung 0 gets options. A card on rung 1 or higher gets a field, unless the mode is Multiple choice.
   - The options are the right form and three forms from the first examples of other words in learning. Forms of words with the same part of speech come first.
-  - No two options fold alike. No option is a form from the asked word's examples.
+  - No two options fold alike. No other option is a form from the asked word's examples.
   - With fewer than three forms, the question shows what there is. With none, it shows a field.
 - **After the answer**, the bar shows the result and the full sentence with the form highlighted, its translation and its byline.
 - **The card**: each answer goes into the log on the word's production card and counts toward the daily goal. The card does not move, right or wrong (kyukhin, 2026-12-19, Open question 2). The run does not ask a wrong word again.
@@ -220,13 +226,13 @@ The runs read examples with `examples(for keys:limit:)`, in pages of 50 words, u
 | Element | Identifier |
 |---|---|
 | Learn home | `learn_trainer_sentences`, `learn_trainer_dictation` |
-| Gap | `gap_sentence` (label: the sentence with "blank"), `gap_hint` |
+| Gap | `gap_sentence` (label: the sentence with "blank", then the citation. Value: the verb spoken), `gap_hint` |
 | Typed | `exercise_answer_field`, `exercise_check`, `exercise_dont_know` (also in the drill and Dictation), `exercise_almost`, `exercise_typed_diff`, `exercise_retype_field` |
 | Dictation | `dictation_replay`, `dictation_slower`, `dictation_result` (value: the number of words to check), `dictation_translation` |
 | Settings | `settings_learning_retype` |
 | DEBUG | `exercise_expected` (label: the expected answer, only with `-learningAnswerHints`) |
 
-DEBUG `-drillGaps` asks a gap for every drill item whose cell gives one, on any rung.
+DEBUG `-drillGaps` asks a gap for every drill item whose cell gives one and has a translation, on any rung.
 
 ### Strings
 
@@ -306,15 +312,14 @@ Sizes are pipeline days: development, QA on the four simulators, review and the 
 | #432 | The row, the run, the order, the rotation, the options, the hint line | #413's gap, #442's held answer | L, 2.5 |
 | #443 | The row, the run, the grader, the rate, the error reads, the sound hint | #442's held answer and slip | L, 3 |
 
-- In all: 11.25 stream-days.
 - Order: #442 and #413 start in parallel. #408 follows #442, and #432 follows #413. #443 starts when #442 merges, on the first free stream. #408 and #443 both change `ExerciseView.swift`, so the second one rebases.
-- **Timing against 2027-01-15.** Two streams from 2026-12-22: A (#442, #408, #443) 6.75 days, B (#413, #432) 4.25. Code complete about 2027-01-02 with no day off, about 2027-01-08 with the holidays. A week stays for the regression and the archive. The 26 other open tickets of the milestone share the streams. No ticket depends on #443, so it can move last.
+- **Timing.** Two streams from 2026-12-22: A (#442, #408, #443) 6.75 days, B (#413, #432) 4.25. Code complete about 2027-01-08 with the holidays, a week before 2027-01-15. #443 can move last.
 
 ## Open questions
 
-1. **The gap fits another tense or person (#413).** English does not reliably mark the aspect, or the number of "you". Resolved 2026-12-19 (kyukhin), as recommended. The tense stays hidden, and the options leave out the twin cell's form and, with an English translation, the other "you".
-2. **The card of a Sentences answer (#432).** Resolved 2026-12-19 (kyukhin), as recommended. The log row goes on the production card, and the card does not move.
-3. **Dictation and the silent switch (#443).** Resolved 2026-12-19 (kyukhin), as recommended. The session stays `.ambient`, so the silent switch mutes Dictation, and the screen shows the sound hint.
+1. **The gap fits another tense or person (#413).** English does not reliably mark the aspect, or the number of "you". Resolved 2026-12-19 (kyukhin): see Decisions.
+2. **The card of a Sentences answer (#432).** Resolved 2026-12-19 (kyukhin): see Decisions.
+3. **Dictation and the silent switch (#443).** Resolved 2026-12-19 (kyukhin): see Decisions.
 
 ## History
 
@@ -322,3 +327,5 @@ Sizes are pipeline days: development, QA on the four simulators, review and the 
 - 2026-12-19 (kyukhin): Open questions 1 to 3 resolved as recommended. Spec approved.
 - 2026-12-19 (#442, QA): large text shows "Almost" under the field.
 - 2026-12-19: #442 as built. The slip is `TypedGrade.slip`.
+- 2026-12-19: #413 as built. The question replaces the large citation and gloss.
+- 2026-12-19 (#413, QA): A form that repeats gives no gap. 1,811 cells give none.

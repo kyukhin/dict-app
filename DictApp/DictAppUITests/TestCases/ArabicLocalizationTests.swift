@@ -916,6 +916,34 @@ final class ArabicLocalizationTests: XCTestCase {
         attachScreenshot("drill example (ar)")
     }
 
+    /// 0408, #413: a gap question in Arabic, mirrored: its lines start on the
+    /// right, the sentence reads "فراغ" at the gap and starts with U+200F, and
+    /// the Greek sentence stays left to right inside it.
+    func testGapRightToLeft() throws {
+        app.terminate()
+        app.launchArguments += ["-learningLanguages", "ell", "-learningLists", "ky-ell-a1", "-drillLength", "1",
+                                "-learningAnswerHints", "-learningSeed", "168", "-drillGaps",
+                                "-drillPlan", "κάνω|imperativeSimple.active|2sg"]
+        app.launch()
+        XCTAssertTrue(app.waitForDictionariesReady(), "Search screen after launch")
+        tapTab(ArabicTab.learn)
+        let learnPage = LearnPage(app: app)
+        XCTAssertTrue(learnPage.waitForHome(timeout: TestData.Timeouts.long), "the Learn home")
+        let drill = learnPage.openConjugation()
+        drill.start()
+        XCTAssertTrue(drill.waitForGapQuestion(), "a gap question")
+        let label = drill.gapSentence.label
+        XCTAssertEqual(label.unicodeScalars.first, "\u{200F}", "a composed Arabic line starts with U+200F: \(label)")
+        XCTAssertTrue(label.contains("فراغ"), label)
+        XCTAssertTrue(label.contains("κάνω"), label)
+        let window = app.windows.firstMatch.frame
+        XCTAssertGreaterThan(drill.gapSentence.frame.maxX, window.maxX - 40, "RTL: the sentence starts on the right")
+        XCTAssertGreaterThan(drill.gapHint.frame.maxX, window.maxX - 40, "RTL: the translation starts on the right")
+        attachScreenshot("gap question (ar)")
+        XCTAssertEqual(drill.answer(right: true), "right")
+        XCTAssertTrue(drill.promptTense.waitForExistence(timeout: TestData.Timeouts.medium), "the tense line")
+    }
+
     /// 0132, #363: πήρα's question carries the note "صيغة غير قياسية", and the
     /// note sits in the question's column, not off screen.
     func testDrillIrregularNoteInArabic() throws {

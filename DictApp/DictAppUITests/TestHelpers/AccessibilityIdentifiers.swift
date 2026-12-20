@@ -399,6 +399,18 @@ struct AccessibilityIdentifiers {
         static let practiseButton = "drill_practise_button"
     }
 
+    // MARK: - Sentence gaps (0408, #413)
+    struct Gap {
+        /// A sentence with a gap: one element whose label has "blank" at the
+        /// gap and, in the drill, the verb's citation last; its value is the
+        /// verb the question spoke.
+        static let sentence = "gap_sentence"
+        /// The sentence's translation under it.
+        static let hint = "gap_hint"
+        /// "Fill the gap" over the sentence.
+        static let title = "gap_title"
+    }
+
     // MARK: - Match the pairs (0131, #160)
     struct Match {
         static let view = "match_view"

@@ -151,7 +151,7 @@ final class SpeechService {
                              voiceOverRunning: Bool, hasVoice: (String) -> Bool) -> SpeechTarget? {
         guard speakWords, !voiceOverRunning, !word.isEmpty else { return nil }
         switch exercise {
-        case .recognition, .conjugation:
+        case .recognition, .conjugation, .conjugationGap:
             guard let voice = voiceLanguages[lang], hasVoice(voice) else { return nil }
             return SpeechTarget(text: word, language: voice)
         case .productionChoice, .productionTyped, .match:
@@ -230,7 +230,8 @@ final class QuestionSpeaker {
     /// A drill question appeared: speaks its verb as the prompt cites it.
     @discardableResult
     func speak(_ question: ConjugationQuestion) -> SpeechTarget? {
-        speak(SpeechService.questionWord(question.verb.citation, lang: ConjugationPlanner.lang, exercise: .conjugation,
+        speak(SpeechService.questionWord(question.verb.citation, lang: ConjugationPlanner.lang,
+                                         exercise: question.gap == nil ? .conjugation : .conjugationGap,
                                          speakWords: settings.learningSpeakWords,
                                          voiceOverRunning: voiceOverRunning(), hasVoice: hasVoice))
     }
