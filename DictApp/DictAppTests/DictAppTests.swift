@@ -39921,6 +39921,36 @@ final class HeadwordFormsTests: XCTestCase {
     }
 }
 
+/// A read that waits at a gate: the first caller is held until `release()`,
+/// later callers pass (#422).
+private actor ReadGate {
+    private var calls = 0
+    private var released = false
+    private var held: CheckedContinuation<Void, Never>?
+    private var holdWaiter: CheckedContinuation<Void, Never>?
+
+    func pass() async {
+        calls += 1
+        guard calls == 1 else { return }
+        holdWaiter?.resume()
+        holdWaiter = nil
+        if released { return }
+        await withCheckedContinuation { held = $0 }
+    }
+
+    func waitUntilHeld() async {
+        if calls > 0 { return }
+        await withCheckedContinuation { holdWaiter = $0 }
+    }
+
+    func release() {
+        released = true
+        held?.resume()
+        held = nil
+    }
+}
+
+
 /// The Definition screen reads the examples of the entry's `WordKey`, in
 /// the example language (#417).
 final class DefinitionViewModelExampleTests: ExerciseTestCase {
@@ -40029,6 +40059,118 @@ final class DefinitionViewModelExampleTests: ExerciseTestCase {
         let own = try await db.examples(for: WordKey(lang: "ell", word: "γράφω"))
         XCTAssertEqual(vm.examples.map(\.sentence), own, "Greek learned: γράφω's own examples, without reopening")
         XCTAssertTrue(vm.examples.allSatisfy { $0.translation?.lang == "eng" }, "a Greek sentence in a Greek UI: English")
+    }
+
+    override func tearDown() async throws {
+        await db.setExampleReadHook(nil)
+        try await super.tearDown()
+    }
+
+    /// The Definition screen of `wait` (En–El · FD) in an English UI, with Greek learned and its
+    /// Greek examples on screen.
+    private func waitWithGreekShown() async throws -> DefinitionViewModel {
+        try await attachCommittedPacks()
+        settings.learningLanguages = ["ell"]
+        let entry = try await db.entry(for: EntryKey(source: enEl, word: "wait"))
+        let vm = DefinitionViewModel(entry: try XCTUnwrap(entry), languages: languages, hasVoice: { _ in false })
+        await vm.loadExamples(uiLanguage: "eng")
+        XCTAssertTrue(vm.examples.allSatisfy { $0.sentence.lang == "ell" })
+        XCTAssertFalse(vm.examples.isEmpty, "Greek examples on screen")
+        return vm
+    }
+
+    private struct ReadFailure: Error {}
+
+    /// #422: Greek examples are on screen, then English is selected and the
+    /// reload fails. The screen shows no examples, not the Greek ones. The same
+    /// reload with the same language and a failed read keeps what it has.
+    func testFailedReloadInAnotherLanguageClearsTheExamples() async throws {
+        let vm = try await waitWithGreekShown()
+        let greek = vm.examples
+        await db.setExampleReadHook { throw ReadFailure() }
+
+        await vm.loadExamples(uiLanguage: "eng")
+        XCTAssertEqual(vm.examples, greek, "the same language: a failed read keeps the examples")
+
+        settings.learningLanguages = ["ell", "eng"]
+        settings.learningLanguage = "eng"
+        await vm.loadExamples(uiLanguage: "eng")
+        XCTAssertEqual(vm.examples, [], "English is the example language now: no Greek examples")
+
+        await db.setExampleReadHook(nil)
+        await vm.loadExamples(uiLanguage: "eng")
+        XCTAssertFalse(vm.examples.isEmpty, "a later reload shows the English examples")
+        XCTAssertTrue(vm.examples.allSatisfy { $0.sentence.lang == "eng" })
+    }
+
+    /// #422: Practise on γράφω with nothing learned and a Greek UI shows
+    /// English examples. Yes learns Greek, then the read of the examples fails.
+    /// The English examples do not stay.
+    func testPractiseTakesTheSamePath() async throws {
+        try await attachCommittedPacks()
+        let entry = try await db.entry(for: EntryKey(source: fd, word: "γράφω"))
+        let vm = DefinitionViewModel(entry: try XCTUnwrap(entry), db: db, settings: settings, languages: languages,
+                                     hasVoice: { _ in false })
+        await vm.loadInflection(locale: Locale(identifier: "en"))
+        XCTAssertNotNil(vm.drillVerb, "γράφω gives Practise")
+        await vm.loadExamples(uiLanguage: "ell")
+        XCTAssertFalse(vm.examples.isEmpty, "English examples on screen")
+        XCTAssertTrue(vm.examples.allSatisfy { $0.sentence.lang == "eng" })
+        await db.setExampleReadHook { throw ReadFailure() }
+
+        await vm.answerPractise(yes: true)
+
+        XCTAssertEqual(settings.learningLanguages, ["ell"])
+        XCTAssertEqual(vm.examples, [], "no examples in the old language")
+    }
+
+    /// #422: as `testPractiseTakesTheSamePath`, but `refreshLearning` fails after
+    /// Greek is learned (an unreadable `learn_word` row of γράφω). Greek is
+    /// learned already, so the examples reload and the English ones go. No
+    /// drill starts, and the error shows.
+    func testPractiseReloadsWhenTheRefreshFails() async throws {
+        try await attachCommittedPacks()
+        let entry = try await db.entry(for: EntryKey(source: fd, word: "γράφω"))
+        let vm = DefinitionViewModel(entry: try XCTUnwrap(entry), db: db, settings: settings, languages: languages,
+                                     hasVoice: { _ in false })
+        await vm.loadInflection(locale: Locale(identifier: "en"))
+        XCTAssertNotNil(vm.drillVerb, "γράφω gives Practise")
+        await vm.loadExamples(uiLanguage: "ell")
+        XCTAssertFalse(vm.examples.isEmpty, "English examples on screen")
+        XCTAssertTrue(vm.examples.allSatisfy { $0.sentence.lang == "eng" })
+        try await execute("INSERT INTO learn_word(lang, word, term, introduced_day) VALUES ('ell', 'γράφω', 'γράφω', 'not a day')")
+        await db.setExampleReadHook { throw ReadFailure() }
+
+        await vm.answerPractise(yes: true)
+
+        XCTAssertEqual(settings.learningLanguages, ["ell"], "Greek is learned before the refresh fails")
+        XCTAssertNotNil(vm.errorMessage, "the failed refresh shows its error")
+        XCTAssertNil(vm.practiseRun, "no drill after a failed refresh")
+        XCTAssertEqual(vm.examples, [], "the catch path reloads: no English examples stay")
+    }
+
+    /// #422: the first load is slow, a newer one finishes first. The older
+    /// result never replaces the newer one.
+    func testOlderLoadNeverReplacesANewerOne() async throws {
+        try await attachCommittedPacks()
+        settings.learningLanguages = ["ell", "eng"]
+        settings.learningLanguage = "ell"
+        let entry = try await db.entry(for: EntryKey(source: enEl, word: "wait"))
+        let vm = DefinitionViewModel(entry: try XCTUnwrap(entry), languages: languages, hasVoice: { _ in false })
+        let gate = ReadGate()
+        await db.setExampleReadHook { await gate.pass() }
+        let first = Task { await vm.loadExamples(uiLanguage: "eng") }
+        await gate.waitUntilHeld()
+
+        settings.learningLanguage = "eng"
+        await vm.loadExamples(uiLanguage: "eng")
+        let english = vm.examples
+        XCTAssertFalse(english.isEmpty)
+        XCTAssertTrue(english.allSatisfy { $0.sentence.lang == "eng" })
+
+        await gate.release()
+        await first.value
+        XCTAssertEqual(vm.examples, english, "the Greek result of the older load is dropped")
     }
 
     /// Greek and English learned, both committed packs: with Greek selected

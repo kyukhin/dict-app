@@ -1785,6 +1785,14 @@ actor DatabaseService {
     /// Unit-test seam: how many times `examples(for:limit:)` read a file. It
     /// only grows.
     private(set) var exampleReadCount = 0
+
+    /// Unit-test seam (#422): both example reads await it before they read.
+    /// A test makes it throw, as a failed read does, or suspend.
+    private var exampleReadHook: (@Sendable () async throws -> Void)?
+
+    func setExampleReadHook(_ hook: (@Sendable () async throws -> Void)?) {
+        exampleReadHook = hook
+    }
     #endif
 
     /// The examples of `key` in the build's order, at most `limit`, each with
@@ -1803,6 +1811,7 @@ actor DatabaseService {
         guard let pool = dbPool else { throw DBError.notConnected }
         #if DEBUG
         exampleReadCount += 1
+        try await exampleReadHook?()
         #endif
         let word = word.precomposedStringWithCanonicalMapping
         return try await read(pool) { db in
@@ -1881,6 +1890,7 @@ actor DatabaseService {
         guard let pool = dbPool else { throw DBError.notConnected }
         #if DEBUG
         exampleReadCount += 1
+        try await exampleReadHook?()
         #endif
         return try await read(pool) { db in
             var found: [WordKey: [ExampleSentence]] = [:]
