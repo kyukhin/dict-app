@@ -117,6 +117,10 @@ struct AnswerRecord: Hashable, Sendable {
     var durationMs = 0
     /// Per exercise; E5: the person asked.
     var detail: String?
+    /// 0408, #442: a held answer. The card keeps its step and due day; only
+    /// its last day moves, and the row's `step_after` is its `step_before`.
+    /// A right second try after a slip is one.
+    var holdsCard = false
 }
 
 /// Typed answers (`learning_answer_mode`): strict accents, lenient, or
@@ -2054,6 +2058,156 @@ enum Gloss {
     }
 }
 
+// MARK: - Typed answers: the marks and the slip (0408, #442)
+
+/// Where a typed answer differs from an accepted form, letter by letter: an
+/// optimal string alignment (Damerau–Levenshtein where no part is edited
+/// twice), so a swap of two neighbour letters is one change. Pure.
+enum TypedDiff {
+    /// One place of the typed line.
+    struct Mark: Hashable, Sendable {
+        enum Kind: String, Sendable {
+            /// The letter is right.
+            case same
+            /// Underlined: the letter stands in the place of another.
+            case changed
+            /// Struck through: the form has no letter here.
+            case extra
+            /// A low line: the form has a letter here, which the answer lacks.
+            case missing
+        }
+
+        let kind: Kind
+        /// The typed letter; empty for a missing one: the marks show the
+        /// place, never the right letter.
+        let letter: String
+    }
+
+    /// The typed answer with its marks: what "You typed: …" shows.
+    struct Line: Hashable, Sendable {
+        /// The answer after `AnswerChecker.normalize`.
+        let typed: String
+        let marks: [Mark]
+
+        /// The places that differ: what VoiceOver counts.
+        var differing: Int { marks.filter { $0.kind != .same }.count }
+    }
+
+    /// The marks of `typed` against `expected`, in reading order (both
+    /// after `normalize`; letters are characters, so a letter with its
+    /// accent is one).
+    static func marks(typed: String, expected: String) -> [Mark] {
+        let a = Array(typed), b = Array(expected)
+        let d = table(a, b)
+        var reversed: [Mark] = []
+        var i = a.count, j = b.count
+        while i > 0 || j > 0 {
+            if i > 0, j > 0 {
+                let same = a[i - 1] == b[j - 1]
+                if d[i][j] == d[i - 1][j - 1] + (same ? 0 : 1) {
+                    reversed.append(Mark(kind: same ? .same : .changed, letter: String(a[i - 1])))
+                    i -= 1
+                    j -= 1
+                    continue
+                }
+                if i > 1, j > 1, a[i - 1] == b[j - 2], a[i - 2] == b[j - 1], d[i][j] == d[i - 2][j - 2] + 1 {
+                    reversed.append(Mark(kind: .changed, letter: String(a[i - 1])))
+                    reversed.append(Mark(kind: .changed, letter: String(a[i - 2])))
+                    i -= 2
+                    j -= 2
+                    continue
+                }
+            }
+            if i > 0, d[i][j] == d[i - 1][j] + 1 {
+                reversed.append(Mark(kind: .extra, letter: String(a[i - 1])))
+                i -= 1
+            } else {
+                reversed.append(Mark(kind: .missing, letter: ""))
+                j -= 1
+            }
+        }
+        return reversed.reversed()
+    }
+
+    /// The number of changes: letters changed, added or missing, a swap of
+    /// two neighbours counted once.
+    static func distance(_ typed: String, _ expected: String) -> Int {
+        let a = Array(typed), b = Array(expected)
+        return table(a, b)[a.count][b.count]
+    }
+
+    /// The form with the fewest changes from `typed`; the first of equals.
+    static func nearest(_ typed: String, among forms: [String]) -> String? {
+        var best: (form: String, distance: Int)?
+        for form in forms {
+            let d = distance(typed, form)
+            if best == nil || d < best!.distance { best = (form, d) }
+        }
+        return best?.form
+    }
+
+    /// The typed line of `typed` against the nearest of the accepted `forms`
+    /// (after `normalize`, so an accent counts as a letter); nil for an
+    /// empty answer or no form.
+    static func line(typed: String, forms: [String], lang: String) -> Line? {
+        let answer = AnswerChecker.normalize(typed, lang: lang)
+        guard !answer.isEmpty, let form = nearest(answer, among: forms) else { return nil }
+        return Line(typed: answer, marks: marks(typed: answer, expected: form))
+    }
+
+    private static func table(_ a: [Character], _ b: [Character]) -> [[Int]] {
+        var d = Array(repeating: Array(repeating: 0, count: b.count + 1), count: a.count + 1)
+        for i in 0...a.count { d[i][0] = i }
+        for j in 0...b.count { d[0][j] = j }
+        for i in stride(from: 1, through: a.count, by: 1) {
+            for j in stride(from: 1, through: b.count, by: 1) {
+                var best = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1))
+                if i > 1, j > 1, a[i - 1] == b[j - 2], a[i - 2] == b[j - 1] {
+                    best = min(best, d[i - 2][j - 2] + 1)
+                }
+                d[i][j] = best
+            }
+        }
+        return d
+    }
+}
+
+/// A first try that may be a slip: step 4 of the checker without the read of
+/// the store (0408, "Typed answers").
+struct SlipCandidate: Hashable, Sendable {
+    /// The nearest accepted form, after `normalize`.
+    let form: String
+    /// The words of the answer that are not words of `form`, after `normalize`:
+    /// the answer is a slip only when the store knows none of them.
+    let words: [String]
+}
+
+/// Step 4 of the checker: a slip is one letter changed, missing or extra, or
+/// two neighbour letters swapped, after accents are removed, in a form of
+/// 5 letters or more. Pure.
+enum SlipRule {
+    static let minimumLetters = 5
+
+    /// The first of `forms` (all after `normalize`) that `answer` is a slip
+    /// of, with the answer's words to check; nil when it is none.
+    static func candidate(_ answer: String, forms: [String], lang: String) -> SlipCandidate? {
+        let folded = AnswerChecker.foldNormalized(answer)
+        for form in forms {
+            let foldedForm = AnswerChecker.foldNormalized(form)
+            guard foldedForm.filter(\.isLetter).count >= minimumLetters,
+                  TypedDiff.distance(folded, foldedForm) == 1,
+                  // CR #452: the edit is a letter. Digits, signs and spaces stay as the form has them.
+                  folded.filter({ !$0.isLetter }) == foldedForm.filter({ !$0.isLetter }) else { continue }
+            let formWords = Set(foldedForm.split(separator: " ").map(String.init))
+            let words = answer.split(separator: " ").map(String.init)
+                .filter { !formWords.contains(AnswerChecker.foldNormalized($0)) }
+            guard !words.isEmpty else { continue }
+            return SlipCandidate(form: form, words: words)
+        }
+        return nil
+    }
+}
+
 /// A typed answer, graded.
 struct TypedGrade: Hashable, Sendable {
     let outcome: Outcome
@@ -2063,6 +2217,10 @@ struct TypedGrade: Hashable, Sendable {
     /// #337: right as one of the other forms (another gender), not as the
     /// word itself: the feedback then shows the word with its endings.
     var isOtherForm = false
+    /// 0408, #442: a first try that may be a slip (step 4 of the checker).
+    /// The outcome is `wrong` until the store has said that none of the
+    /// differing words is a real word (`DatabaseService.knownWords`).
+    var slip: SlipCandidate?
 }
 
 /// Grades typed answers (0131, "Questions and answers"). Case, extra
@@ -2088,8 +2246,13 @@ enum AnswerChecker {
 
     /// `otherForms` (#337) are right too, by the same rules: the other
     /// genders of a Greek word listed with its endings (`GenderForms`).
+    ///
+    /// 0408, #442: `isFirstTry` lets step 4 mark a one-letter slip: the grade
+    /// is `wrong` with a `slip` candidate, for the caller to check against
+    /// the store. The second try, and every caller that does not give a
+    /// second try, passes false.
     static func grade(_ typed: String, expected: String, otherForms: [String] = [], lang: String,
-                      mode: AnswerMode) -> TypedGrade {
+                      mode: AnswerMode, isFirstTry: Bool = false) -> TypedGrade {
         let answer = normalize(typed, lang: lang)
         let own = Set(expectedForms(expected).map { normalize($0, lang: lang) }).subtracting([""])
         guard !answer.isEmpty, !own.isEmpty else { return TypedGrade(outcome: .wrong, mindTheAccent: false) }
@@ -2101,9 +2264,19 @@ enum AnswerChecker {
         let folded = foldNormalized(answer)
         let isOwn = own.contains { foldNormalized($0) == folded }
         guard isOwn || others.contains(where: { foldNormalized($0) == folded }) else {
-            return TypedGrade(outcome: .wrong, mindTheAccent: false)
+            var wrong = TypedGrade(outcome: .wrong, mindTheAccent: false)
+            if isFirstTry { wrong.slip = SlipRule.candidate(answer, forms: own.union(others).sorted(), lang: lang) }
+            return wrong
         }
         return TypedGrade(outcome: mode == .strict ? .wrong : .accent, mindTheAccent: true, isOtherForm: !isOwn)
+    }
+
+    /// 0408, #442: every form that is right, after `normalize`, in a fixed
+    /// order: the term with and without its optional parts, and the other
+    /// forms.
+    static func acceptedForms(expected: String, otherForms: [String] = [], lang: String) -> [String] {
+        let forms = (expectedForms(expected) + otherForms.flatMap(expectedForms)).map { normalize($0, lang: lang) }
+        return Array(Set(forms).subtracting([""])).sorted()
     }
 
     /// NFC, trimmed, inner spaces collapsed, lowercased; trailing `. ! ? ;`
@@ -2134,7 +2307,7 @@ enum AnswerChecker {
         foldNormalized(normalize(text, lang: lang))
     }
 
-    private static func foldNormalized(_ text: String) -> String {
+    static func foldNormalized(_ text: String) -> String {
         let scalars = text.decomposedStringWithCanonicalMapping.unicodeScalars.filter { scalar in
             switch scalar.properties.generalCategory {
             case .nonspacingMark, .enclosingMark: return false

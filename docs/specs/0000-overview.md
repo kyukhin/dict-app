@@ -188,6 +188,7 @@ Both write `imported_entries` in one transaction with `INSERT OR IGNORE` and `wo
 | `dictionary_order` | A JSON array of source IDs. It stays absent until the pair list first loads (Search, at launch, since #145), then defaults to entry count descending with the UI language's dictionaries first (#74) |
 | `result_sort_mode` | `relevance` (default) or `preferredDictionary` |
 | `review_*` | The review-prompt counters, owned by `ReviewRequestService` |
+| `learning_retype` | `1` or `0`. Absent means off. "Type the right answer after a mistake" in Settings → Learning (0408, #442) |
 
 Pair invariants (#92):
 - all sources of a pair share one enabled state (enabled if any member is);

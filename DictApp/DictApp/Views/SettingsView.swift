@@ -284,6 +284,11 @@ struct LearningSettingsSection: View {
                 Text("settings.learning.answerMode.choice").tag(AnswerMode.choice)
             }
             .accessibilityIdentifier("settings_learning_answer_mode")
+            // 0408, #442: a typed answer is needed for the step.
+            if vm.answerMode != .choice {
+                Toggle("settings.learning.retype", isOn: $vm.retype)
+                    .accessibilityIdentifier("settings_learning_retype")
+            }
 
             Toggle("settings.learning.sounds", isOn: $vm.sounds)
                 .accessibilityIdentifier("settings_learning_sounds")

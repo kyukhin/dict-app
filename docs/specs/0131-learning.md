@@ -194,6 +194,7 @@ The bookmark star becomes a Learn button in the same place.
 | αυτούς | wrong | wrong |
 
 - **Spelling variants** (#355, kyukhin 2026-11-20): a list word whose endings hold another spelling of it takes it as a form too: Greek εννέα, εννιά; επτά, εφτά; οκτώ, οχτώ; ξαφνικά, ξάφνου; χωριστά, χώρια; κοιτώ, κοιτάζω; English a.m., "A.M., am, AM". A variant is a whole word: not an article (ο, η, το, οι, τα, ο/η), not gender endings, nothing with a dash or after "&" (κοιτάω, "& -ώ / κοιτάζω" has none). Graded as the other genders are (`isOtherForm`); gender endings win when a word has them. A merged English row splits at " / " too (#361). So check-in takes "check-in counter" and "check-in desk". A variant that is only part of the term counts: "modal" is right for "modal verb" (Open question 15).
+- **A one-letter slip** (#442): a typed answer with one letter off gets one more try, and a wrong answer shows where its letters differ. The rules are in [0408](0408-sentence-trainer.md).
 - **Forms of be, do and have** (#418, kyukhin 2026-12-05): Recognition shows the verb with its forms line and asks its meaning. Production asks the verb for its meaning. A typed answer is the verb: be, or to be (the checker drops the leading to). A form is wrong, as γράφεις is for γράφω: am, I am, was or he's for be. A forms line is no list of spellings: English endings that hold a semicolon give no variant.
 
 ### Instant feedback (#159; #299)
@@ -389,7 +390,7 @@ A change applies from the next question. Words already started keep their cards.
 
 ### Out of scope
 
-The 2.1.0 tickets above. Russian meanings for Greek (no Greek–Russian dictionary in 2.0; Greek via Russian is limited), other limited pairs, and meanings translated from another pair. FSRS or another algorithm (the scheduler is a protocol, so it can replace the ladder later). A configurable ladder or learned threshold. Typo tolerance in typed answers. Editing a word's meaning. A badge on the Learn tab. Resetting a language's progress (a later release, kyukhin 2026-11-10). Two vias of one language as two tabs. iCloud sync of learning data (#73 syncs preferences only). List export (#156).
+The 2.1.0 tickets above. Russian meanings for Greek (no Greek–Russian dictionary in 2.0, so Greek via Russian is limited), other limited pairs, and meanings translated from another pair. FSRS or another algorithm (the scheduler is a protocol, so it can replace the ladder later). A configurable ladder or learned threshold. Editing a word's meaning. A badge on the Learn tab. Resetting a language's progress (a later release, kyukhin 2026-11-10). Two vias of one language as two tabs. iCloud sync of learning data (#73 syncs preferences only). List export (#156).
 
 ## Design
 

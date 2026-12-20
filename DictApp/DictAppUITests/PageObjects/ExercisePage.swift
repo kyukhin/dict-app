@@ -21,6 +21,10 @@ class ExercisePage: BasePage {
     var dontKnowButton: XCUIElement { app.buttons[IDs.dontKnow].firstMatch }
     var feedback: XCUIElement { element(IDs.feedback) }
     var youChose: XCUIElement { element(IDs.youChose) }
+    /// 0408, #442: the bar of a slip, the typed line and the retype field.
+    var almost: XCUIElement { element(IDs.almost) }
+    var typedDiff: XCUIElement { element(IDs.typedDiff) }
+    var retypeField: XCUIElement { app.textFields[IDs.retypeField].firstMatch }
     var continueButton: XCUIElement { app.buttons[IDs.continueButton].firstMatch }
     var summary: XCUIElement { element(IDs.summary) }
     var summaryDone: XCUIElement { app.buttons[IDs.summaryDone].firstMatch }
@@ -101,6 +105,13 @@ class ExercisePage: BasePage {
         answerField.typeText(text)
         XCTAssertTrue(checkButton.waitForExistence(timeout: TestData.Timeouts.short), "Check")
         checkButton.tap()
+    }
+
+    /// Replaces the text of the answer field by `text`, without Check (0408, #442: the second try).
+    func replaceAnswer(with text: String, current: String) {
+        XCTAssertTrue(answerField.waitForExistence(timeout: TestData.Timeouts.medium), "the answer field")
+        if !answerField.hasKeyboardFocus { answerField.tap() }
+        answerField.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count) + text)
     }
 
     /// Waits for the feedback bar and returns its outcome: `right`, `accent` or `wrong`.
