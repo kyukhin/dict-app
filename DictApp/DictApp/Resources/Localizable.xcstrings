@@ -9757,6 +9757,246 @@
         }
       }
     },
+    "exercise.almost": {
+      "comment": "Exercise: the first typed answer was a slip. One more try. No colour alone marks the letters.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almost. Check the marked letters and try once more."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Почти. Проверьте отмеченные буквы и попробуйте ещё раз."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casi. Revisa las letras marcadas e inténtalo otra vez."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقريبًا. تحقق من الحروف المحددة وحاول مرة أخرى."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σχεδόν. Ελέγξτε τα σημειωμένα γράμματα και δοκιμάστε ξανά."
+          }
+        }
+      }
+    },
+    "exercise.youTyped %@": {
+      "comment": "Exercise feedback bar: the typed answer, with its differing letters marked; the argument is the answer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You typed: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы ввели: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribiste: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كتبت: %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γράψατε: %@"
+          }
+        }
+      }
+    },
+    "exercise.diff.count %lld": {
+      "comment": "VoiceOver: how many letters of the typed answer differ from the right form.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld letter differs"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld letters differ"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld буква отличается"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld буквы отличаются"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld букв отличаются"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld буквы отличаются"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld letra es distinta"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld letras son distintas"
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld حرف مختلف"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld حرف مختلف"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld حرفان مختلفان"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld حروف مختلفة"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld حرفًا مختلفًا"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld حرف مختلف"
+                }
+              }
+            }
+          }
+        },
+        "el": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld γράμμα διαφέρει"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld γράμματα διαφέρουν"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "exercise.retype": {
+      "comment": "Exercise feedback bar: after a wrong answer, the learner types the right answer once (Settings: Type the right answer after a mistake).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type the right answer once to go on."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите правильный ответ один раз, чтобы продолжить."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe la respuesta correcta una vez para continuar."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتب الإجابة الصحيحة مرة واحدة للمتابعة."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γράψτε τη σωστή απάντηση μία φορά για να συνεχίσετε."
+          }
+        }
+      }
+    },
     "exercise.continue": {
       "comment": "Exercise feedback bar: the next question.",
       "extractionState": "manual",
@@ -12633,6 +12873,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Πολλαπλή επιλογή"
+          }
+        }
+      }
+    },
+    "settings.learning.retype": {
+      "comment": "Settings, Learning: after a wrong typed answer, type the right answer once before Continue.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type the right answer after a mistake"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вводить правильный ответ после ошибки"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribir la respuesta correcta tras un error"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كتابة الإجابة الصحيحة بعد الخطأ"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γραφή της σωστής απάντησης μετά από λάθος"
           }
         }
       }

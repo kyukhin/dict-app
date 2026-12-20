@@ -537,6 +537,12 @@ final class FeedbackPlayer {
         guard settings.learningHaptics else { return nil }
         return outcome.isRight ? .success : .error
     }
+
+    /// 0408, #442: the haptic of "Almost" (a slip); nil when Haptics is off.
+    /// No sound plays.
+    func slipHaptic() -> SensoryFeedback? {
+        settings.learningHaptics ? .warning : nil
+    }
 }
 
 /// Plays the learning sounds: generated in code as WAV data (`ToneSynth`),

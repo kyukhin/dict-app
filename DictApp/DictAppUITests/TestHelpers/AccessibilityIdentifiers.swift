@@ -325,6 +325,11 @@ struct AccessibilityIdentifiers {
         static let feedback = "exercise_feedback"
         /// "You chose: …" under the right answer after a wrong choice (#299).
         static let youChose = "exercise_you_chose"
+        /// 0408, #442: "Almost" after a slip, "You typed: …" with its marks (label: with the
+        /// number of letters that differ), and the field of the retype step.
+        static let almost = "exercise_almost"
+        static let typedDiff = "exercise_typed_diff"
+        static let retypeField = "exercise_retype_field"
         static let continueButton = "exercise_continue"
         static let summary = "run_summary"
         static let summaryDone = "run_summary_done"

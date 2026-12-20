@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- [#442] A typed answer that is one letter off, such as "beautifull" for beautiful, reads "Almost" and gets one more try. A right second try keeps the card on its rung. After a wrong answer, the bar shows what you typed, with the differing letters underlined, struck through or marked by a low line. Settings → Learning has "Type the right answer after a mistake", off by default.
 - [#388] The Greek conjugation drill shows a sentence in 237 more passive cells. In these cells the passive has an everyday sense that the gloss of the word list does not name.
 - [#385] The Greek conjugation drill shows sentences written by people, from openly licensed Greek texts (books from openbook.gr, CLARIN:EL textbook and conversation corpora, Global Storybooks, Vikidia), in about 1,840 cells that showed a generated sentence or none. Each names its document, collection and licence in small print under it, "adapted" where LibreDict changed its punctuation, and Credits lists the collections. 1,364 cells skipped for want of a natural sentence get a checked one.
 - [#294] The libredict.app website shows a GitHub link in its header and "Made by Kirill Yukhin" in its footer, in all five languages.

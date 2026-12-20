@@ -300,6 +300,8 @@ final class SettingsService {
         static let dailyGoal = "learning_daily_goal"
         static let newOrder = "learning_new_order"
         static let answerMode = "learning_answer_mode"
+        /// 0408, #442: Type the right answer after a mistake.
+        static let retype = "learning_retype"
         static let sounds = "learning_sounds"
         /// #291: the sounds' theme.
         static let soundTheme = "learning_sound_theme"
@@ -314,7 +316,7 @@ final class SettingsService {
         static let lists = "learning_lists"
         /// E5's "Tenses up to" (0132).
         static let drillTenses = "learning_drill_tenses"
-        static let all = [newPerDay, dailyGoal, newOrder, answerMode, sounds, soundTheme, haptics, speakWords,
+        static let all = [newPerDay, dailyGoal, newOrder, answerMode, retype, sounds, soundTheme, haptics, speakWords,
                           reminder, languages, language, via, lists, drillTenses]
     }
 
@@ -338,6 +340,13 @@ final class SettingsService {
     var learningAnswerMode: AnswerMode {
         get { AnswerMode(rawValue: store.string(forKey: LearningKey.answerMode) ?? "") ?? .lenient }
         set { store.set(newValue.rawValue, forKey: LearningKey.answerMode) }
+    }
+
+    /// 0408, #442: after a wrong typed answer or "Don't know", the learner types
+    /// the right answer once before Continue. Off by default (`1` is on).
+    var learningRetype: Bool {
+        get { store.string(forKey: LearningKey.retype) == "1" }
+        set { store.set(newValue ? "1" : "0", forKey: LearningKey.retype) }
     }
 
     var learningSounds: Bool {

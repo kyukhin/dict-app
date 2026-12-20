@@ -430,6 +430,9 @@ struct AnswerFeedback: Equatable {
     /// #337: a right answer in another gender also shows the word with its
     /// endings under "Right!".
     var showsRightAnswer = false
+    /// 0408, #442: "You typed: …" with the places that differ from the nearest
+    /// right form; nil for a right answer, "Don't know" and a choice.
+    var typedLine: TypedDiff.Line?
 }
 
 /// The option a wrong answer chose and what it stands for (#299).
@@ -515,6 +518,14 @@ final class ExerciseRunViewModel: ObservableObject {
     /// #331: the word the question spoke as it appeared; empty for none.
     /// The prompt's accessibility value, for UI tests.
     @Published private(set) var spokenWord = ""
+    /// 0408, #442: "Almost": the first try was a slip. The typed answer with
+    /// the places that differ; the question waits for a second try.
+    @Published private(set) var almost: TypedDiff.Line?
+    /// 0408, #442: the text of "Type the right answer once to go on."
+    @Published var retyped = ""
+    /// 0408, #442: the answer was wrong and the setting asks the right word
+    /// once; Continue waits for it (`canContinue`).
+    @Published private(set) var requiresRetype = false
 
     let run: Run
     /// The chosen language: a run never mixes languages.
@@ -552,6 +563,12 @@ final class ExerciseRunViewModel: ObservableObject {
     private var index = 0
     /// The answer mode the current question was built with.
     private var questionMode = AnswerMode.lenient
+    /// A slip gave the question its second try (0408, #442).
+    private var isSecondTry = false
+    /// A typed answer is being graded or written (CR #452): a second Check or "Don't know" waits out.
+    private var isSubmitting = false
+    /// The read of the real words of a slip; tests replace it to hold the lookup.
+    var knownWords: (([String], String) async throws -> Set<String>)?
     private var shownAt = Date()
     /// The words of `lang` in learning: the questions' words and the first options.
     private var enrolled: [WordChoice] = []
@@ -702,17 +719,62 @@ final class ExerciseRunViewModel: ObservableObject {
         await answer(option == right ? .right : .wrong, chosen: option, mindTheAccent: false)
     }
 
-    /// Check: grades the typed answer by the answer mode.
+    /// Check: grades the typed answer by the answer mode (0408, #442). A first
+    /// try that is a slip gives "Almost" and one more try: no sound, no log
+    /// row. A right second try is a held answer: the card stays on its rung.
     func check() async {
-        guard feedback == nil, let question, question.input == .typed else { return }
-        let grade = AnswerChecker.grade(typed, expected: question.word.term, otherForms: question.otherForms,
-                                        lang: question.word.key.lang, mode: questionMode)
-        await answer(grade.outcome, chosen: nil, mindTheAccent: grade.mindTheAccent, otherForm: grade.isOtherForm)
+        // CR #452: one submission at a time. The flag is set before the first await (the slip
+        // lookup) and stays set until the answer is written; an Almost result releases it.
+        guard feedback == nil, !isSubmitting, let question, question.input == .typed else { return }
+        isSubmitting = true
+        defer { isSubmitting = false }
+        // The text as submitted: the field can change during the lookup.
+        let submitted = typed
+        let lang = question.word.key.lang
+        let grade = AnswerChecker.grade(submitted, expected: question.word.term, otherForms: question.otherForms,
+                                        lang: lang, mode: questionMode, isFirstTry: !isSecondTry)
+        let forms = AnswerChecker.acceptedForms(expected: question.word.term, otherForms: question.otherForms,
+                                                lang: lang)
+        let line = TypedDiff.line(typed: submitted, forms: forms, lang: lang)
+        if let slip = grade.slip, await isSlip(slip, lang: lang) {
+            // CR #452: marked against the nearest accepted form, as the wrong-answer line.
+            isSecondTry = true
+            almost = line
+            return
+        }
+        await answer(grade.outcome, chosen: nil, mindTheAccent: grade.mindTheAccent, otherForm: grade.isOtherForm,
+                     typedLine: grade.outcome == .right ? nil : line,
+                     holdsCard: isSecondTry && grade.outcome.isRight)
     }
+
+    /// A slip when the store knows none of the differing words; a failed
+    /// read counts them as real, so the answer is wrong.
+    private func isSlip(_ slip: SlipCandidate, lang: String) async -> Bool {
+        let known: Set<String>?
+        if let knownWords {
+            known = try? await knownWords(slip.words, lang)
+        } else {
+            known = try? await db.knownWords(slip.words, lang: lang)
+        }
+        return known?.isEmpty ?? false
+    }
+
+    /// 0408, #442: the retyped text is right by the answer mode.
+    var retypeIsRight: Bool {
+        guard let question else { return false }
+        return AnswerChecker.grade(retyped, expected: question.word.term, otherForms: question.otherForms,
+                                   lang: question.word.key.lang, mode: questionMode).outcome.isRight
+    }
+
+    /// Continue shows (0408, #442): always, unless the answer asks the right
+    /// word once and it is not typed yet.
+    var canContinue: Bool { !requiresRetype || retypeIsRight }
 
     /// "Don't know" counts as wrong.
     func dontKnow() async {
-        guard feedback == nil, question != nil else { return }
+        guard feedback == nil, !isSubmitting, question != nil else { return }
+        isSubmitting = true
+        defer { isSubmitting = false }
         await answer(.wrong, chosen: nil, mindTheAccent: false)
     }
 
@@ -721,7 +783,7 @@ final class ExerciseRunViewModel: ObservableObject {
     func next() async {
         // Set before the first await: a second Continue during the write
         // would move `index` on again (#368, as #367).
-        guard feedback != nil, !isAdvancing else { return }
+        guard feedback != nil, canContinue, !isAdvancing else { return }
         isAdvancing = true
         defer { isAdvancing = false }
         showsExampleSheet = false
@@ -733,6 +795,11 @@ final class ExerciseRunViewModel: ObservableObject {
     /// The haptic of an answer; nil when Haptics is off.
     func haptic(for outcome: Outcome) -> SensoryFeedback? {
         player.haptic(for: outcome)
+    }
+
+    /// The haptic of "Almost" (0408, #442); nil when Haptics is off.
+    func slipHaptic() -> SensoryFeedback? {
+        player.slipHaptic()
     }
 
     /// #331: the run is closed or its screen went: the word stops, and no
@@ -764,6 +831,10 @@ final class ExerciseRunViewModel: ObservableObject {
         feedback = nil
         showsExampleSheet = false
         typed = ""
+        retyped = ""
+        requiresRetype = false
+        almost = nil
+        isSecondTry = false
         // A departed run never stops the word of the run after it;
         // `leave()` stopped its own.
         if !isLeft { speaker.stop() }
@@ -926,8 +997,10 @@ final class ExerciseRunViewModel: ObservableObject {
     /// haptic), then writes the answer, on the learning day of this moment,
     /// and requeues a wrong card. A run across 4 AM writes each answer on
     /// its own day; its plan stays.
-    private func answer(_ outcome: Outcome, chosen: Int?, mindTheAccent: Bool, otherForm: Bool = false) async {
+    private func answer(_ outcome: Outcome, chosen: Int?, mindTheAccent: Bool, otherForm: Bool = false,
+                        typedLine: TypedDiff.Line? = nil, holdsCard: Bool = false) async {
         guard let question else { return }
+        almost = nil
         let today = clock.today
         var chosenOption: ChosenOption?
         if !outcome.isRight, let chosen, question.options.indices.contains(chosen) {
@@ -936,7 +1009,11 @@ final class ExerciseRunViewModel: ObservableObject {
         }
         feedback = AnswerFeedback(outcome: outcome, chosenIndex: chosen, mindTheAccent: mindTheAccent,
                                   rightAnswer: question.rightAnswer, chosen: chosenOption,
-                                  rightEndings: question.rightEndings, showsRightAnswer: otherForm)
+                                  rightEndings: question.rightEndings, showsRightAnswer: otherForm,
+                                  typedLine: typedLine)
+        // 0408, #442: after a wrong typed answer or "Don't know", the setting asks the right word once.
+        requiresRetype = !outcome.isRight && question.input == .typed && questionMode != .choice
+            && settings.learningRetype
         player.play(outcome)
         // 0134, #178: a new word's first question opens its examples.
         if question.isNew, introducedWords.insert(question.word.key).inserted {
@@ -944,8 +1021,9 @@ final class ExerciseRunViewModel: ObservableObject {
         }
         let durationMs = min(max(Int(clock.now().timeIntervalSince(shownAt) * 1000), 0), ReviewSummary.durationCapMs)
         answered += 1
-        let record = AnswerRecord(card: question.card.key, exercise: question.exercise, mode: run.mode,
+        var record = AnswerRecord(card: question.card.key, exercise: question.exercise, mode: run.mode,
                                   runID: runID, outcome: outcome, durationMs: durationMs)
+        record.holdsCard = holdsCard
         let at = index
         // #296: the items left after this answer, as the plan will hold them.
         var left = plan

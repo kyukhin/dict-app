@@ -573,6 +573,10 @@ final class LearningSettingsViewModel: ObservableObject {
     @Published var answerMode: AnswerMode {
         didSet { if answerMode != oldValue { settings.learningAnswerMode = answerMode } }
     }
+    /// 0408, #442: Type the right answer after a mistake.
+    @Published var retype: Bool {
+        didSet { if retype != oldValue { settings.learningRetype = retype } }
+    }
     @Published var sounds: Bool {
         didSet { if sounds != oldValue { settings.learningSounds = sounds } }
     }
@@ -620,6 +624,7 @@ final class LearningSettingsViewModel: ObservableObject {
         dailyGoal = settings.learningDailyGoal
         newOrder = settings.learningNewOrder
         answerMode = settings.learningAnswerMode
+        retype = settings.learningRetype
         sounds = settings.learningSounds
         soundTheme = settings.learningSoundTheme
         haptics = settings.learningHaptics
@@ -638,6 +643,7 @@ final class LearningSettingsViewModel: ObservableObject {
         newPerDay = settings.learningNewPerDay
         newOrder = settings.learningNewOrder
         answerMode = settings.learningAnswerMode
+        retype = settings.learningRetype
         sounds = settings.learningSounds
         soundTheme = settings.learningSoundTheme
         haptics = settings.learningHaptics

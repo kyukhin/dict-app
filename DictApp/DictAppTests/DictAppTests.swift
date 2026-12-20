@@ -19412,6 +19412,26 @@ final class LearningSettingsTests: XCTestCase {
         XCTAssertEqual(settings.learningSoundTheme, .classic)
     }
 
+    /// 0408, #442: `learning_retype`, off when absent or unknown, `1` and `0`
+    /// stored, cleared by `-resetData`.
+    func testRetypeKey() {
+        let (settings, store) = service()
+        XCTAssertFalse(settings.learningRetype, "off by default")
+        XCTAssertEqual(store.writeLog, [], "reading the default writes nothing")
+        settings.learningRetype = true
+        XCTAssertEqual(store.string(forKey: "learning_retype"), "1")
+        XCTAssertTrue(settings.learningRetype)
+        settings.learningRetype = false
+        XCTAssertEqual(store.string(forKey: "learning_retype"), "0")
+        XCTAssertFalse(settings.learningRetype)
+        store.set("yes", forKey: "learning_retype")
+        XCTAssertFalse(settings.learningRetype, "an unknown value is off")
+        settings.learningRetype = true
+        settings.resetLearning()
+        XCTAssertFalse(store.keys.contains("learning_retype"), "-resetData clears it")
+        XCTAssertFalse(settings.learningRetype)
+    }
+
     /// `learning_via`: a JSON object, learned language → via, kept when the
     /// language is stopped.
     func testViaIsStoredPerLearnedLanguage() {
@@ -30963,6 +30983,382 @@ final class DistractorPickerTests: XCTestCase {
     }
 }
 
+/// 0408, #442: `TypedDiff`, the marks of a typed answer (pure).
+final class TypedDiffTests: XCTestCase {
+    private func kinds(_ typed: String, _ expected: String) -> [TypedDiff.Mark.Kind] {
+        TypedDiff.marks(typed: typed, expected: expected).map(\.kind)
+    }
+
+    /// A changed, an extra and a missing letter each have their own mark;
+    /// a missing one carries no letter.
+    func testEachMark() {
+        XCTAssertEqual(kinds("beautiful", "beautiful"), Array(repeating: .same, count: 9))
+        let extraKinds = kinds("beautifull", "beautiful")
+        XCTAssertEqual(extraKinds.filter { $0 == .extra }.count, 1)
+        XCTAssertEqual(extraKinds.filter { $0 == .same }.count, 9)
+        let changed = TypedDiff.marks(typed: "beautiful", expected: "beautifal")
+        XCTAssertEqual(changed.map(\.kind), Array(repeating: .same, count: 7) + [.changed, .same])
+        XCTAssertEqual(changed[7].letter, "u", "the typed letter, never the right one")
+        let missing = TypedDiff.marks(typed: "beautful", expected: "beautiful")
+        XCTAssertEqual(missing.map(\.kind), Array(repeating: .same, count: 5) + [.missing] + Array(repeating: .same, count: 3))
+        XCTAssertEqual(missing[5].letter, "", "a missing letter is a place")
+        let extra = TypedDiff.marks(typed: "beautifull", expected: "beautiful")
+        XCTAssertEqual(extra.first { $0.kind == .extra }?.letter, "l")
+    }
+
+    /// Two neighbour letters swapped are two changed places and one change.
+    func testSwapIsOneChange() {
+        XCTAssertEqual(kinds("recieve", "receive"), [.same, .same, .same, .changed, .changed, .same, .same])
+        XCTAssertEqual(TypedDiff.distance("recieve", "receive"), 1)
+        XCTAssertEqual(TypedDiff.distance("abc", "xyz"), 3)
+        XCTAssertEqual(TypedDiff.distance("", "abc"), 3)
+        XCTAssertEqual(TypedDiff.distance("abc", ""), 3)
+        XCTAssertEqual(TypedDiff.marks(typed: "", expected: "ab").map(\.kind), [.missing, .missing])
+        XCTAssertEqual(TypedDiff.marks(typed: "ab", expected: "").map(\.kind), [.extra, .extra])
+    }
+
+    /// An accent is a letter: the line compares after `normalize`, not `fold`.
+    func testAnAccentCountsAsALetter() {
+        let line = TypedDiff.line(typed: "γραφω", forms: ["γράφω"], lang: "ell")
+        XCTAssertEqual(line?.marks.map(\.kind), [.same, .same, .changed, .same, .same])
+        XCTAssertEqual(line?.differing, 1)
+        XCTAssertEqual(line?.typed, "γραφω")
+        XCTAssertEqual(TypedDiff.line(typed: "Γράφω", forms: ["γράφω"], lang: "ell")?.differing, 0, "case never counts")
+    }
+
+    /// The nearest of several accepted forms; the first of equals; none for
+    /// an empty answer.
+    func testNearestForm() {
+        XCTAssertEqual(TypedDiff.nearest("γραφτηκα", among: ["γράφηκα", "γράφτηκα"]), "γράφτηκα")
+        XCTAssertEqual(TypedDiff.nearest("aaa", among: ["aab", "aac"]), "aab", "the first of equals")
+        XCTAssertNil(TypedDiff.nearest("a", among: []))
+        XCTAssertNil(TypedDiff.line(typed: "  ", forms: ["abc"], lang: "eng"), "empty: no line")
+        let line = TypedDiff.line(typed: "colour", forms: ["color", "colour"], lang: "eng")
+        XCTAssertEqual(line?.differing, 0, "the nearest form: colour")
+    }
+
+    /// Marks line up with the letters: the typed answer is the kept and the
+    /// changed and extra marks' letters in order.
+    func testMarksSpellTheTypedAnswer() {
+        for (typed, expected) in [("beautifull", "beautiful"), ("recieve", "receive"), ("wrtie", "write"),
+                                  ("ice creem", "ice cream"), ("ab", "ba"), ("kitten", "sitting")] {
+            let marks = TypedDiff.marks(typed: typed, expected: expected)
+            XCTAssertEqual(marks.filter { $0.kind != .missing }.map(\.letter).joined(), typed, "\(typed) → \(expected)")
+            XCTAssertEqual(marks.filter { $0.kind != .extra }.count, expected.count, "a place for each letter of \(expected)")
+        }
+    }
+}
+
+/// 0408, #442: `TypedLineText`, the typed line as the bar shows and
+/// VoiceOver reads it.
+final class TypedLineTextTests: XCTestCase {
+    private let line = TypedDiff.Line(typed: "beautifull", marks: TypedDiff.marks(typed: "beautifull", expected: "beautiful"))
+
+    func testTheLineNamesTheTypedAnswer() {
+        let text = TypedLineText.attributed(line, locale: Locale(identifier: "en"))
+        XCTAssertEqual(String(text.characters), "You typed: \u{2068}beautifull\u{2069}")
+        XCTAssertEqual(TypedLineText.spoken(line, locale: Locale(identifier: "en")),
+                       "You typed: \u{2068}beautifull\u{2069}. 1 letter differs.")
+    }
+
+    /// A mark is never colour alone: an extra letter is struck through, a
+    /// changed one underlined, a missing one a low line.
+    func testMarksAreNotColourAlone() {
+        func runs(_ typed: String, _ expected: String) -> [(String, Bool, Bool)] {
+            let line = TypedDiff.Line(typed: typed, marks: TypedDiff.marks(typed: typed, expected: expected))
+            return TypedLineText.attributed(line, locale: Locale(identifier: "en")).runs.map {
+                (String(TypedLineText.attributed(line, locale: Locale(identifier: "en")).characters[$0.range]),
+                 $0.underlineStyle != nil, $0.strikethroughStyle != nil)
+            }
+        }
+        XCTAssertTrue(runs("beautifull", "beautiful").contains { $0.0 == "l" && $0.2 }, "extra: struck through")
+        XCTAssertTrue(runs("beautifal", "beautiful").contains { $0.0 == "a" && $0.1 }, "changed: underlined")
+        let missing = TypedLineText.attributed(TypedDiff.Line(typed: "beautful", marks: TypedDiff.marks(typed: "beautful", expected: "beautiful")),
+                                               locale: Locale(identifier: "en"))
+        XCTAssertTrue(String(missing.characters).contains("beaut_ful"), "missing: a low line at its place")
+    }
+
+    /// Arabic: a composed line starts with U+200F, and the count is plural.
+    func testArabicStartsWithTheMarkAndEveryUILanguageHasPlurals() {
+        let arabic = String(TypedLineText.attributed(line, locale: Locale(identifier: "ar")).characters)
+        XCTAssertTrue(arabic.hasPrefix("\u{200F}"), arabic)
+        XCTAssertTrue(TypedLineText.spoken(line, locale: Locale(identifier: "ar")).hasPrefix("\u{200F}"))
+        let two = TypedDiff.Line(typed: "ab", marks: TypedDiff.marks(typed: "ba", expected: "ab"))
+        XCTAssertEqual(two.differing, 2)
+        XCTAssertTrue(TypedLineText.spoken(two, locale: Locale(identifier: "en")).hasSuffix("2 letters differ."))
+        XCTAssertTrue(TypedLineText.spoken(two, locale: Locale(identifier: "ru")).contains("2 буквы отличаются"))
+    }
+}
+
+/// 0408, #442: `SlipRule` (step 4 of the checker) and the store's read of real
+/// words, on a test dictionary attached as the bundle and as the Greek and
+/// English lists packs: one word of English through morphy, one form of a
+/// Greek lemma in `form_lookup`, one headword, one list term.
+@MainActor
+final class SlipRuleTests: XCTestCase {
+    private var tempDir: URL!
+    private var db: DatabaseService { .shared }
+    private let grafo = "γράφω"
+
+    override func setUp() async throws {
+        try await super.setUp()
+        await DictAppTests.waitForHostAppLaunch()
+        tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        let url = try TestDictionary.make(
+            rows: [TestDictionary.Row(word: "ice cream", definition: "1. dessert", pos: "noun", source: "en-test"),
+                   TestDictionary.Row(word: "cream", definition: "1. dairy", pos: "noun", source: "en-test"),
+                   TestDictionary.Row(word: "Beautiful", definition: "1. fine", pos: "adj", source: "en-test"),
+                   TestDictionary.Row(word: "σπίτι", normalized: "σπιτι", definition: "1. house", pos: "noun", source: "el-test"),
+                   TestDictionary.Row(word: "casa", definition: "1. house", pos: "noun", source: "es-test"),
+                   TestDictionary.Row(word: "camión", definition: "1. lorry", pos: "noun", source: "es-test"),
+                   TestDictionary.Row(word: "лёгкий", definition: "1. light", pos: "adj", source: "ru-test"),
+                   TestDictionary.Row(word: "مكتب", definition: "1. desk", pos: "noun", source: "ar-test")],
+            metadata: [TestDictionary.Metadata(source: "en-test", displayName: "En", fromLang: "eng", toLang: "eng"),
+                       TestDictionary.Metadata(source: "el-test", displayName: "El", fromLang: "ell", toLang: "eng"),
+                       TestDictionary.Metadata(source: "es-test", displayName: "Es", fromLang: "spa", toLang: "eng"),
+                       TestDictionary.Metadata(source: "ru-test", displayName: "Ru", fromLang: "rus", toLang: "eng"),
+                       TestDictionary.Metadata(source: "ar-test", displayName: "Ar", fromLang: "ara", toLang: "eng")],
+            at: tempDir.appendingPathComponent("forms.sqlite"))
+        try await DatabaseQueue(path: url.path).write { db in
+            try db.execute(sql: """
+                INSERT INTO morphy_exception(form, pos, base) VALUES ('went', 'v', 'go');
+                INSERT INTO morphy_lemma(word, pos_mask) VALUES ('write', 3), ('go', 3), ('wait', 3), ('beautiful', 4);
+                INSERT INTO lemma(id, lang, word, word_normalized, pos) VALUES (1, 'ell', 'γράφω', 'γραφω', 'verb');
+                INSERT INTO form_lookup(form_norm, lemma_id, tagset_id) VALUES ('γραφε', 1, 1), ('γραφω', 1, 1);
+                INSERT INTO wordlist(id, lang, series, level, level_ord, word_count, data_source)
+                    VALUES ('ky-ell-a1', 'ell', 'ky-ell', 'A1', 1, 1, 'x'), ('cefr-eng-a1', 'eng', 'cefr-eng', 'A1', 1, 1, 'x');
+                INSERT INTO wordlist_item(series, term, level, level_ord, seq, sort_key)
+                    VALUES ('ky-ell', 'βιβλίο', 'A1', 1, 1, 'a'), ('cefr-eng', 'house', 'A1', 1, 1, 'a'),
+                           ('cefr-eng', 'mouse', 'A1', 1, 2, 'b');
+                """)
+        }
+        try await db.setup(userPath: tempDir.appendingPathComponent("user.sqlite").path, dictionaryURL: url,
+                           packFiles: [.ell: url, .engLists: url])
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: tempDir)
+        try await super.tearDown()
+    }
+
+    /// The whole of step 4: the rule, then the read of the store.
+    private func isSlip(_ typed: String, expected: String, lang: String, mode: AnswerMode = .lenient,
+                        isFirstTry: Bool = true) async throws -> Bool {
+        let grade = AnswerChecker.grade(typed, expected: expected, lang: lang, mode: mode, isFirstTry: isFirstTry)
+        guard let slip = grade.slip else { return false }
+        return try await db.knownWords(slip.words, lang: lang).isEmpty
+    }
+
+    /// "beautifull" for beautiful gets one more try. Changed, missing and
+    /// swapped letters are slips too; a form of fewer than 5 letters is no
+    /// slip; neither is a second try.
+    func testSlips() async throws {
+        let isBeautifulSlip = try await isSlip("beautifull", expected: "beautiful", lang: "eng")
+        XCTAssertTrue(isBeautifulSlip)
+        for typed in ["beautifal", "beautful", "baeutiful", "Beautifull", " beautifull "] {
+            let slip = try await isSlip(typed, expected: "beautiful", lang: "eng")
+            XCTAssertTrue(slip, typed)
+        }
+        let short = try await isSlip("wiat", expected: "wait", lang: "eng")
+        XCTAssertFalse(short, "4 letters: never a slip")
+        let two = try await isSlip("beautifulll", expected: "beautiful", lang: "eng")
+        XCTAssertFalse(two, "two letters off")
+        let second = try await isSlip("beautifull", expected: "beautiful", lang: "eng", isFirstTry: false)
+        XCTAssertFalse(second, "the second try has no step 4")
+        let right = try await isSlip("beautiful", expected: "beautiful", lang: "eng")
+        XCTAssertFalse(right)
+        XCTAssertEqual(AnswerChecker.grade("", expected: "beautiful", lang: "eng", mode: .lenient, isFirstTry: true).slip, nil)
+        XCTAssertNil(AnswerChecker.grade("beautifull", expected: "beautiful", lang: "eng", mode: .lenient).slip,
+                     "a caller that gives no second try never gets a candidate")
+    }
+
+    /// A slip never accepts another real form of the word: writes for write
+    /// (morphy), γράφε for γράφω (`form_lookup`), a headword, a list term.
+    func testRealWordIsWrong() async throws {
+        let writes = try await isSlip("writes", expected: "write", lang: "eng")
+        XCTAssertFalse(writes, "writes is a form of write")
+        let cream = try await isSlip("ice creams", expected: "ice cream", lang: "eng")
+        XCTAssertTrue(cream, "creams is no word here")
+        let grafe = try await isSlip("γράφε", expected: grafo, lang: "ell")
+        XCTAssertFalse(grafe, "γράφε is a form: wrong")
+        let missingLast = try await isSlip(String(grafo.dropLast()), expected: grafo, lang: "ell")
+        XCTAssertTrue(missingLast, "a Greek word with one letter off that the store does not know")
+        let mouse = try await isSlip("mouse", expected: "house", lang: "eng")
+        XCTAssertFalse(mouse, "mouse is a list term: wrong")
+        let hause = try await isSlip("hause", expected: "house", lang: "eng")
+        XCTAssertTrue(hause, "hause is no word")
+    }
+
+    /// Greek: accents, case and the final sigma are not letters of a slip.
+    func testGreekAccentsAndFinalSigma() async throws {
+        let strict = try await isSlip(String(grafo.dropLast()), expected: grafo, lang: "ell", mode: .strict)
+        XCTAssertTrue(strict, "Strict: the same")
+        let swappedWord = String(grafo.dropLast(2)) + String(grafo.suffix(2).reversed())
+        let swapped = try await isSlip(swappedWord, expected: grafo, lang: "ell", mode: .lenient)
+        XCTAssertTrue(swapped, "a swap")
+        let accentOnly = AnswerChecker.grade("γραφω", expected: grafo, lang: "ell", mode: .strict, isFirstTry: true)
+        XCTAssertNil(accentOnly.slip, "an accent only is step 3, never step 4")
+        XCTAssertTrue(accentOnly.mindTheAccent)
+        let sigma = AnswerChecker.grade("καλοσ", expected: "καλός", lang: "ell", mode: .lenient, isFirstTry: true)
+        XCTAssertEqual(sigma.outcome, .accent, "a final σ typed as σ")
+        XCTAssertNil(sigma.slip)
+    }
+
+    /// `knownWords`: a form of a Greek lemma, a headword of the language (not
+    /// another language's), a list term, English by morphy; folded.
+    func testKnownWords() async throws {
+        let greek = try await db.knownWords(["γράφε", "σπίτι", "σπιτι", "βιβλιο", "zzzz", "casa"], lang: "ell")
+        XCTAssertEqual(greek, ["γράφε", "σπίτι", "σπιτι", "βιβλιο"], "a form, a headword, a list term; casa is Spanish")
+        let english = try await db.knownWords(["writes", "went", "cream", "Beautiful", "beautifull", "house", "xyzzy", "σπίτι"],
+                                              lang: "eng")
+        XCTAssertEqual(english, ["writes", "went", "cream", "Beautiful", "house"])
+        let spanish = try await db.knownWords(["casa", "cream"], lang: "spa")
+        XCTAssertEqual(spanish, ["casa"], "headwords of the language only")
+        let none = try await db.knownWords([], lang: "eng")
+        XCTAssertEqual(none, [])
+    }
+
+    /// CR #452: a slip edits a letter. A digit, a sign or a space added, missing or changed is no slip.
+    func testOnlyLettersAreEdited() {
+        XCTAssertNil(SlipRule.candidate("beautiful1", forms: ["beautiful"], lang: "eng"), "a digit added")
+        XCTAssertNil(SlipRule.candidate("beautiful-", forms: ["beautiful"], lang: "eng"), "a sign added")
+        XCTAssertNil(SlipRule.candidate("beauti ful", forms: ["beautiful"], lang: "eng"), "a space added")
+        XCTAssertNil(SlipRule.candidate("icecream", forms: ["ice cream"], lang: "eng"), "a space missing")
+        XCTAssertNil(SlipRule.candidate("ice-cream", forms: ["ice cream"], lang: "eng"), "a space changed")
+        XCTAssertNotNil(SlipRule.candidate("beautifull", forms: ["beautiful"], lang: "eng"), "a letter added")
+        XCTAssertNotNil(SlipRule.candidate("ice creem", forms: ["ice cream"], lang: "eng"), "a letter changed, the space kept")
+        XCTAssertNotNil(SlipRule.candidate("ουσίαα1", forms: ["ουσία1"], lang: "ell"), "a letter added, the form's digit kept")
+        XCTAssertNil(SlipRule.candidate("ουσία2", forms: ["ουσία1"], lang: "ell"), "the form's digit changed")
+    }
+
+    /// CR #452: the real-word read compares the headword with the fold of the answer's word: Spanish
+    /// keeps the accent in its key, so camion finds camión, and so does the accented spelling.
+    func testHeadwordIsFoldedLikeTheAnswer() async throws {
+        let plain = try await db.knownWords(["camion"], lang: "spa")
+        XCTAssertEqual(plain, ["camion"], "camión is a headword")
+        let accented = try await db.knownWords(["camión"], lang: "spa")
+        XCTAssertEqual(accented, ["camión"])
+        let none = try await db.knownWords(["camiom"], lang: "spa")
+        XCTAssertEqual(none, [], "camiom is no word")
+    }
+
+    /// CR #452 round 2: Russian keeps ё in the headword (лёгкий) and the fold of the answer drops it: the
+    /// read still finds it, and finds no other word.
+    func testRussianYoHeadwordIsFound() async throws {
+        let plain = try await db.knownWords(["легкий"], lang: "rus")
+        XCTAssertEqual(plain, ["легкий"], "лёгкий is a headword")
+        let spelled = try await db.knownWords(["лёгкий"], lang: "rus")
+        XCTAssertEqual(spelled, ["лёгкий"])
+        let none = try await db.knownWords(["легкой"], lang: "rus")
+        XCTAssertEqual(none, [], "легкой is no headword")
+    }
+
+    /// CR #452 round 2: the fold shortens an Arabic answer (the tatweel), so the length of the raw text
+    /// must not bound the read: مــكتب (6 characters) is مكتب (4).
+    func testArabicTatweelHeadwordIsFound() async throws {
+        let stretched = try await db.knownWords(["مــكتب"], lang: "ara")
+        XCTAssertEqual(stretched, ["مــكتب"], "the same word as مكتب")
+        let plain = try await db.knownWords(["مكتب"], lang: "ara")
+        XCTAssertEqual(plain, ["مكتب"])
+        let none = try await db.knownWords(["مكتف"], lang: "ara")
+        XCTAssertEqual(none, [])
+    }
+
+    /// QA: the 5-letter boundary (4, 5 and 6 letters), the words to check, and the
+    /// rule in the other UI languages' letters (Cyrillic, Spanish accent, Arabic).
+    func testLengthBoundaryWordsAndOtherScripts() {
+        XCTAssertNil(SlipRule.candidate("wiat", forms: ["wait"], lang: "eng"), "4 letters, a swap")
+        XCTAssertNil(SlipRule.candidate("caza", forms: ["casa"], lang: "spa"), "4 letters, a change")
+        XCTAssertNil(SlipRule.candidate("ceas", forms: ["casa"], lang: "spa"), "4 letters, a swap")
+        XCTAssertEqual(SlipRule.candidate("hause", forms: ["house"], lang: "eng"),
+                       SlipCandidate(form: "house", words: ["hause"]), "5 letters")
+        XCTAssertEqual(SlipRule.candidate("planot", forms: ["planet"], lang: "eng"),
+                       SlipCandidate(form: "planet", words: ["planot"]), "6 letters")
+        XCTAssertNil(SlipRule.candidate("hause", forms: ["hous"], lang: "eng"), "the accepted form has 4 letters")
+        XCTAssertNil(SlipRule.candidate("hausee", forms: ["house"], lang: "eng"), "two letters off")
+        XCTAssertNil(SlipRule.candidate("house", forms: ["house"], lang: "eng"), "equal is no slip")
+        XCTAssertEqual(SlipRule.candidate("ice creams", forms: ["ice cream"], lang: "eng"),
+                       SlipCandidate(form: "ice cream", words: ["creams"]), "only the differing word")
+        XCTAssertNil(SlipRule.candidate("ise creem", forms: ["ice cream"], lang: "eng"), "two letters off")
+        XCTAssertEqual(SlipRule.candidate("привте", forms: ["привет"], lang: "rus"),
+                       SlipCandidate(form: "привет", words: ["привте"]), "Russian swap")
+        XCTAssertEqual(SlipRule.candidate("прибет", forms: ["привет"], lang: "rus"),
+                       SlipCandidate(form: "привет", words: ["прибет"]), "Russian change")
+        XCTAssertEqual(SlipRule.candidate("telefno", forms: ["teléfono"], lang: "spa"),
+                       SlipCandidate(form: "teléfono", words: ["telefno"]), "Spanish: the accent folds away first")
+        XCTAssertNil(SlipRule.candidate("telefono", forms: ["teléfono"], lang: "spa"), "an accent only is step 3")
+        XCTAssertEqual(SlipRule.candidate("مكتة", forms: ["مكتبة"], lang: "arb"),
+                       SlipCandidate(form: "مكتبة", words: ["مكتة"]), "Arabic: a missing letter")
+        XCTAssertNil(SlipRule.candidate("كتب", forms: ["كتاب"], lang: "arb"), "4 Arabic letters")
+        XCTAssertNil(SlipRule.candidate("καλημερα", forms: ["καλημέρα"], lang: "ell"), "Greek: an accent only")
+        XCTAssertEqual(SlipRule.candidate("καλημέρο", forms: ["καλημέρα"], lang: "ell"),
+                       SlipCandidate(form: "καλημέρα", words: ["καλημέρο"]), "Greek: a changed letter")
+    }
+}
+
+/// 0408, #442: without the packs their stubs' tables are empty: no word is
+/// known there, and the read does not fail.
+@MainActor
+final class KnownWordsNoPackTests: XCTestCase {
+    func testNoPackKnowsNothingOfItsOwn() async throws {
+        await DictAppTests.waitForHostAppLaunch()
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = try TestDictionary.make(rows: [], at: dir.appendingPathComponent("empty.sqlite"))
+        try await DatabaseService.shared.setup(userPath: dir.appendingPathComponent("user.sqlite").path, dictionaryURL: url,
+                                               packFiles: [:])
+        let greek = try await DatabaseService.shared.knownWords(["γράφε"], lang: "ell")
+        XCTAssertEqual(greek, [])
+        let english = try await DatabaseService.shared.knownWords(["house"], lang: "eng")
+        XCTAssertEqual(english, [])
+    }
+}
+
+/// 0408, #442: `AnswerRecord.holdsCard`, a held answer.
+final class HeldAnswerTests: ExerciseTestCase {
+    /// The card keeps its step and due day; only its last day moves, and the
+    /// row says step_after = step_before. A normal right answer climbs.
+    func testAHeldAnswerKeepsTheCard() async throws {
+        _ = try await db.writeLearningFixture("due", today: today)
+        let key = CardKey(word: WordKey(lang: "ell", word: "νερό"), kind: .production)
+        let before = try await rows("SELECT step, due_day, last_day FROM learn_card WHERE word = 'νερό' AND kind = 'production'")
+        XCTAssertEqual(before, ["3|\(today.rawValue)|\(today.adding(days: -7).rawValue)"], "precondition: rung 3, due today")
+        let runID = UUID()
+        let record = AnswerRecord(card: key, exercise: .productionTyped, mode: .trainer, runID: runID, outcome: .right,
+                                  durationMs: 4200, holdsCard: true)
+        let card = try await db.recordAnswer(record, today: today, goal: 20)
+        XCTAssertEqual(card.step, 3)
+        XCTAssertEqual(card.dueDay, today)
+        XCTAssertEqual(card.lastDay, today)
+        let after = try await rows("SELECT step, due_day, last_day FROM learn_card WHERE word = 'νερό' AND kind = 'production'")
+        XCTAssertEqual(after, ["3|\(today.rawValue)|\(today.rawValue)"], "only last_day moved")
+        let log = try await rows("SELECT exercise, outcome, step_before, step_after, duration_ms FROM learn_review")
+        XCTAssertEqual(log, ["production_typed|right|3|3|4200"])
+        let day = try await rows("SELECT day, goal FROM learn_day")
+        XCTAssertEqual(day, ["\(today.rawValue)|20"], "it counts toward the daily goal")
+
+        var normal = record
+        normal.holdsCard = false
+        let climbed = try await db.recordAnswer(normal, today: today, goal: 20)
+        XCTAssertEqual(climbed.step, 4, "a normal right answer moves the card up")
+    }
+
+    /// A held wrong answer is not asked for, but it also keeps the card.
+    func testHoldKeepsTheCardWhateverTheOutcome() async throws {
+        _ = try await db.writeLearningFixture("due", today: today)
+        let key = CardKey(word: WordKey(lang: "ell", word: "γράφω"), kind: .production)
+        let record = AnswerRecord(card: key, exercise: .productionTyped, mode: .trainer, runID: UUID(), outcome: .accent,
+                                  holdsCard: true)
+        let card = try await db.recordAnswer(record, today: today, goal: 20)
+        XCTAssertEqual(card.step, 1)
+        XCTAssertEqual(card.dueDay, today)
+        let log = try await rows("SELECT outcome, step_before, step_after FROM learn_review")
+        XCTAssertEqual(log, ["accent|1|1"])
+    }
+}
+
 /// `QuestionBuilder`: choice or typed by rung and answer mode.
 final class QuestionBuilderTests: XCTestCase {
     private let today = LearningFixture.today
@@ -33177,7 +33573,10 @@ final class ExerciseRunViewModelTests: ExerciseTestCase {
         XCTAssertNotEqual(vm.typed, second.word.term)
         await vm.check()
         XCTAssertEqual(vm.feedback, AnswerFeedback(outcome: .accent, chosenIndex: nil, mindTheAccent: true,
-                                                   rightAnswer: second.word.term), "Lenient: right, Mind the accent")
+                                                   rightAnswer: second.word.term,
+                                                   typedLine: TypedDiff.line(typed: vm.typed, forms: [second.word.term],
+                                                                             lang: "ell")),
+                       "Lenient: right, Mind the accent, and the typed line")
 
         settings.learningAnswerMode = .strict
         await vm.next()
@@ -33276,6 +33675,322 @@ final class ExerciseRunViewModelTests: ExerciseTestCase {
         XCTAssertEqual(words, ["γράφω|2026-11-03", "σπίτι|2026-11-05"])
         let cards = try await rows("SELECT word, step, due_day, last_day FROM learn_card WHERE kind = 'recognition' AND word IN ('γράφω', 'σπίτι') ORDER BY word")
         XCTAssertEqual(cards, ["γράφω|2|2026-11-07|2026-11-04", "σπίτι|1|2026-11-06|2026-11-05"])
+    }
+
+    // MARK: 0408, #442: Almost, the typed line, the retype step
+
+    /// The word with its last two letters swapped: a slip, which no word of
+    /// the fixture dictionary is.
+    private func swappedEnd(_ term: String) -> String {
+        String(term.dropLast(2)) + String(term.suffix(2).reversed())
+    }
+
+    /// Answers right until the question's word has 5 letters or more.
+    private func askLongWord(_ vm: ExerciseRunViewModel) async throws -> Question {
+        while let question = vm.question, question.word.term.count < 5 {
+            vm.typed = question.word.term
+            await vm.check()
+            await vm.next()
+        }
+        return try XCTUnwrap(vm.question)
+    }
+
+    /// A slip gives "Almost": no sound, no log row, the field keeps its text
+    /// and the question is still open. A right second try writes one row for
+    /// the question, held: the card keeps its rung and its due day, and the
+    /// time runs to the final answer. Nothing is asked again.
+    func testSlipLogsOneRow() async throws {
+        _ = try await db.writeLearningFixture("due", today: today)
+        let sink = RecordingFeedbackSink()
+        let clock = TestClock("2026-11-04T12:00:00Z")
+        let vm = run(.production, clock: clock, sink: sink)
+        await vm.start()
+        let question = try await askLongWord(vm)
+        let word = question.word.key.word
+        let total = vm.total
+        let played = sink.played
+        let before = try await rows("SELECT step, due_day, last_day FROM learn_card WHERE word = '\(word)' AND kind = 'production'")
+
+        clock.advance(2)
+        let slip = swappedEnd(question.word.term)
+        vm.typed = slip
+        await vm.check()
+        XCTAssertNil(vm.feedback, "the question waits")
+        XCTAssertEqual(vm.typed, slip, "the field keeps the text")
+        XCTAssertEqual(vm.almost?.typed, AnswerChecker.normalize(slip, lang: "ell"))
+        XCTAssertEqual(vm.almost?.differing, 2, "a swap marks two places")
+        XCTAssertEqual(sink.played, played, "no sound")
+        let none = try await rows("SELECT COUNT(*) FROM learn_review WHERE word = '\(word)'")
+        XCTAssertEqual(none, ["0"], "no log row")
+
+        clock.advance(3)
+        vm.typed = question.word.term
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.outcome, .right)
+        XCTAssertNil(vm.feedback?.typedLine, "a right answer has no typed line")
+        XCTAssertNil(vm.almost)
+        let log = try await rows("SELECT exercise, outcome, step_before, step_after, duration_ms FROM learn_review WHERE word = '\(word)'")
+        XCTAssertEqual(log, ["production_typed|right|\(question.card.step)|\(question.card.step)|5000"],
+                       "one row, held, the time to the final answer")
+        let after = try await rows("SELECT step, due_day, last_day FROM learn_card WHERE word = '\(word)' AND kind = 'production'")
+        XCTAssertEqual(after.count, 1)
+        let parts = after[0].split(separator: "|").map(String.init)
+        let held = before[0].split(separator: "|").map(String.init)
+        XCTAssertEqual(Array(parts.prefix(2)), Array(held.prefix(2)), "step and due day as before")
+        XCTAssertEqual(parts[2], today.rawValue, "the last day moved")
+        XCTAssertEqual(vm.total, total, "a held right answer is not asked again")
+        XCTAssertEqual(sink.played, played + [.right])
+    }
+
+    /// A wrong second try is wrong as before: the typed line, the card back
+    /// to learning, asked again. "Don't know" after "Almost" is wrong too.
+    func testSlipThenWrongIsWrong() async throws {
+        _ = try await db.writeLearningFixture("due", today: today)
+        let vm = run(.production)
+        await vm.start()
+        let question = try await askLongWord(vm)
+        let word = question.word.key.word
+        let total = vm.total
+        vm.typed = swappedEnd(question.word.term)
+        await vm.check()
+        XCTAssertNotNil(vm.almost)
+        vm.typed = "xyz"
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.outcome, .wrong, "step 4 is for the first try only")
+        XCTAssertEqual(vm.feedback?.typedLine?.typed, "xyz")
+        XCTAssertNil(vm.almost)
+        let log = try await rows("SELECT outcome, step_after FROM learn_review WHERE word = '\(word)'")
+        XCTAssertEqual(log, ["wrong|0"])
+        XCTAssertEqual(vm.total, total + 1, "asked again")
+
+        await vm.next()
+        let second = try await askLongWord(vm)
+        vm.typed = swappedEnd(second.word.term)
+        await vm.check()
+        XCTAssertNotNil(vm.almost)
+        await vm.dontKnow()
+        XCTAssertEqual(vm.feedback?.outcome, .wrong, "Don't know")
+        XCTAssertNil(vm.feedback?.typedLine, "nothing was typed as an answer")
+        XCTAssertNil(vm.almost)
+    }
+
+    /// The same typed answer in Strict mode: an accent only is "Mind the
+    /// accent", never a slip.
+    func testAnAccentOnlyIsNotASlip() async throws {
+        _ = try await db.writeLearningFixture("due", today: today)
+        settings.learningAnswerMode = .strict
+        let vm = run(.production)
+        await vm.start()
+        let question = try await askLongWord(vm)
+        vm.typed = unaccented(question.word.term)
+        await vm.check()
+        XCTAssertNil(vm.almost)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        XCTAssertEqual(vm.feedback?.mindTheAccent, true)
+        XCTAssertEqual(vm.feedback?.typedLine?.differing, 1, "the accent counts as a letter")
+    }
+
+    /// A slip never accepts another real word: the store knows the typed word
+    /// (a headword of the dictionary), so the answer is wrong at once.
+    func testRealWordIsNotASlip() async throws {
+        _ = try await db.writeLearningFixture("due", today: today)
+        let word = WordKey(lang: "ell", word: "σπίτια")
+        try await insertListWord(word.word, translation: "noun one", translationLang: "eng")
+        try await setCard(word, .production, step: 1, due: today, last: today.adding(days: -1))
+        let vm = run(.production)
+        await vm.start()
+        while let question = vm.question, question.word.key != word {
+            vm.typed = question.word.term
+            await vm.check()
+            await vm.next()
+        }
+        XCTAssertEqual(vm.question?.word.key, word)
+        vm.typed = "σπίτι"
+        await vm.check()
+        XCTAssertNil(vm.almost, "σπίτι is a word of the dictionary")
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        XCTAssertEqual(vm.feedback?.typedLine?.differing, 1)
+        let log = try await rows("SELECT outcome FROM learn_review WHERE word = '\(word.word)'")
+        XCTAssertEqual(log, ["wrong"])
+    }
+
+    /// A run on the list word σπίτια. σπίτι, one letter off, is a headword of the fixture dictionary: a real word.
+    private func realWordRun() async throws -> ExerciseRunViewModel {
+        _ = try await db.writeLearningFixture("due", today: today)
+        let word = WordKey(lang: "ell", word: "σπίτια")
+        try await insertListWord(word.word, translation: "houses", translationLang: "eng")
+        try await setCard(word, .production, step: 1, due: today, last: today.adding(days: -1))
+        let vm = run(.production)
+        await vm.start()
+        while let question = vm.question, question.word.key != word {
+            vm.typed = question.word.term
+            await vm.check()
+            await vm.next()
+        }
+        XCTAssertEqual(vm.question?.word.key, word)
+        return vm
+    }
+
+    /// CR #452: Check twice, and "Don't know", while the slip lookup runs: one answer, one log row.
+    func testOverlappingSubmissionsWriteOneRow() async throws {
+        let vm = try await realWordRun()
+        vm.typed = "σπίτι"
+        async let first: Void = vm.check()
+        async let second: Void = vm.check()
+        async let third: Void = vm.dontKnow()
+        _ = await (first, second, third)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong, "σπίτι is a real word: wrong, no Almost")
+        XCTAssertNil(vm.almost)
+        let log = try await rows("SELECT exercise, outcome FROM learn_review WHERE word = 'σπίτια'")
+        XCTAssertEqual(log, ["production_typed|wrong"], "one row for the question")
+    }
+
+    /// CR #452: after "Almost" the second try is still open: the lock is released.
+    func testASlipReleasesTheSubmission() async throws {
+        let vm = try await realWordRun()
+        vm.typed = "σπίτιβ"
+        await vm.check()
+        XCTAssertNotNil(vm.almost, "a letter changed to no word")
+        vm.typed = "σπίτια"
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.outcome, .right, "the second try is graded")
+    }
+
+    /// CR #452: the typed line is the text that was submitted, not the field's text after an edit
+    /// made during the lookup. A gate holds the lookup: the edit is made while it waits.
+    func testTheTypedLineIsTheSubmittedText() async throws {
+        let vm = try await realWordRun()
+        let (entered, enteredIn) = AsyncStream.makeStream(of: Void.self)
+        let (gate, open) = AsyncStream.makeStream(of: Void.self)
+        let db = self.db
+        vm.knownWords = { words, lang in
+            enteredIn.yield()
+            for await _ in gate { break }
+            return try await db.knownWords(words, lang: lang)
+        }
+        vm.typed = "σπίτι"
+        let check = Task { await vm.check() }
+        for await _ in entered { break }
+        vm.typed = "σπίτια"
+        open.yield()
+        await check.value
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        XCTAssertEqual(vm.feedback?.typedLine?.typed, "σπίτι", "the submitted text")
+        XCTAssertEqual(vm.feedback?.typedLine?.differing, 1)
+    }
+
+    /// A failed read counts the word as real: σπίτιβ is no word, but the answer is wrong, not Almost.
+    func testAFailedReadIsWrong() async throws {
+        let vm = try await realWordRun()
+        struct ReadFailed: Error {}
+        vm.knownWords = { _, _ in throw ReadFailed() }
+        vm.typed = "σπίτιβ"
+        await vm.check()
+        XCTAssertNil(vm.almost)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+    }
+
+    /// CR #452 round 2: Almost marks the typed answer against the nearest accepted form, as the wrong-answer
+    /// line. κακόη is one letter from κακός (η for ς) and from κακό (an extra η, the nearest); only the
+    /// 5-letter κακός makes the slip, so the mark must still be the extra η.
+    func testAlmostMarksTheNearestForm() async throws {
+        _ = try await db.writeLearningFixture("due", today: today)
+        let word = WordKey(lang: "ell", word: "κακός")
+        try await insertListWord(word.word, endings: "-ή, -ό", pos: "adj", translation: "bad", translationLang: "eng")
+        try await setCard(word, .production, step: 1, due: today, last: today.adding(days: -1))
+        let vm = run(.production)
+        await vm.start()
+        while let question = vm.question, question.word.key != word {
+            vm.typed = question.word.term
+            await vm.check()
+            await vm.next()
+        }
+        XCTAssertEqual(vm.question?.otherForms.sorted(), ["κακή", "κακό", "κακός"].sorted())
+        vm.typed = "κακόη"
+        await vm.check()
+        let almost = try XCTUnwrap(vm.almost, "one letter from κακός: a slip")
+        XCTAssertEqual(almost.marks.map(\.kind), [.same, .same, .same, .same, .extra], "an extra η against κακό")
+    }
+
+    /// After a wrong or accent answer the bar has the typed line; after a
+    /// right one, and after a choice, none.
+    func testTypedLineShowsAfterWrongAndAccent() async throws {
+        _ = try await db.writeLearningFixture("due", today: today)
+        let vm = run(.production)
+        await vm.start()
+        var question = try XCTUnwrap(vm.question)
+        vm.typed = question.word.term
+        await vm.check()
+        XCTAssertNil(vm.feedback?.typedLine)
+        await vm.next()
+        question = try XCTUnwrap(vm.question)
+        vm.typed = unaccented(question.word.term)
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.outcome, .accent)
+        XCTAssertEqual(vm.feedback?.typedLine?.differing, 1, "Lenient: right, and the accent marked")
+        await vm.next()
+        question = try XCTUnwrap(vm.question)
+        vm.typed = "xyz"
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.typedLine?.typed, "xyz")
+        XCTAssertGreaterThan(vm.feedback?.typedLine?.differing ?? 0, 0)
+    }
+
+    /// With the setting on, a wrong typed answer or "Don't know" asks the
+    /// right word once: Continue waits, by the answer mode; no log row, no
+    /// sound. With it off, nothing waits.
+    func testRetypeBeforeContinue() async throws {
+        _ = try await db.writeLearningFixture("due", today: today)
+        settings.learningRetype = true
+        settings.learningAnswerMode = .strict
+        let sink = RecordingFeedbackSink()
+        let vm = run(.production, sink: sink)
+        await vm.start()
+        let question = try XCTUnwrap(vm.question)
+        vm.typed = "xyz"
+        await vm.check()
+        XCTAssertTrue(vm.requiresRetype)
+        XCTAssertFalse(vm.canContinue)
+        let position = vm.position
+        await vm.next()
+        XCTAssertEqual(vm.position, position, "Continue does nothing yet")
+        XCTAssertNotNil(vm.feedback)
+        vm.retyped = "xyz"
+        XCTAssertFalse(vm.canContinue)
+        vm.retyped = unaccented(question.word.term)
+        XCTAssertFalse(vm.canContinue, "Strict: the accent counts")
+        vm.retyped = question.word.term.uppercased()
+        XCTAssertTrue(vm.canContinue, "case never counts")
+        let rowsNow = try await rows("SELECT COUNT(*) FROM learn_review")
+        XCTAssertEqual(rowsNow, ["1"], "the retyped word writes no row")
+        XCTAssertEqual(sink.played, [.wrong], "and plays no sound")
+        await vm.next()
+        XCTAssertNotEqual(vm.question?.card.key, question.card.key)
+        XCTAssertFalse(vm.requiresRetype, "the next question starts clean")
+        XCTAssertEqual(vm.retyped, "")
+
+        await vm.dontKnow()
+        XCTAssertTrue(vm.requiresRetype, "Don't know too")
+        await vm.next()
+        XCTAssertNotNil(vm.feedback)
+
+        settings.learningRetype = false
+        vm.retyped = try XCTUnwrap(vm.question).word.term
+        await vm.next()
+        let third = try XCTUnwrap(vm.question)
+        vm.typed = "xyz"
+        await vm.check()
+        XCTAssertFalse(vm.requiresRetype, "off: nothing to retype")
+        XCTAssertTrue(vm.canContinue)
+        XCTAssertEqual(third.input, .typed)
+    }
+
+    /// The slip's haptic: a warning, and none when Haptics is off.
+    func testSlipHapticFollowsTheSetting() {
+        let vm = run(.production)
+        XCTAssertEqual(vm.slipHaptic(), .warning)
+        settings.learningHaptics = false
+        XCTAssertNil(vm.slipHaptic())
     }
 }
 
@@ -33413,8 +34128,14 @@ extension ExerciseRunViewModelTests {
                 XCTAssertEqual(question.otherForms, [], "a noun")
                 vm.typed = "σπίτια"
                 await vm.check()
+                // 0408, #442: the fixture has no forms tables, so σπίτια is a slip: Almost, one more try.
+                XCTAssertNotNil(vm.almost)
+                await vm.check()
                 XCTAssertEqual(vm.feedback, AnswerFeedback(outcome: .wrong, chosenIndex: nil, mindTheAccent: false,
-                                                           rightAnswer: "σπίτι"), "as before: no article shown")
+                                                           rightAnswer: "σπίτι",
+                                                           typedLine: TypedDiff.line(typed: "σπίτια", forms: ["σπίτι"],
+                                                                                     lang: "ell")),
+                               "as before: no article shown")
             }
             await vm.next()
         }

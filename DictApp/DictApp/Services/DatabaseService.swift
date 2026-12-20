@@ -1990,6 +1990,97 @@ actor DatabaseService {
         return forms
     }
 
+    // MARK: - Real words (0408, #442)
+
+    /// The words among `words` (lowercased, NFC, as `AnswerChecker.normalize`
+    /// gives them) that are real words of `lang`: what a slip must not be.
+    /// A word is real when it is
+    /// - a key of `ell.form_lookup` (Greek: a form of some lemma),
+    /// - a headword of a dictionary of the bundle or the packs whose
+    ///   `from_lang` is `lang`, by the folded key, an accent, a case or a
+    ///   final sigma apart,
+    /// - a term of the language's built-in lists,
+    /// - or an English word with a WordNet lemma: itself one, or a form of
+    ///   one by `Morphy`.
+    /// One read. The caller treats a failed read as "real" (the answer is
+    /// wrong, as before the slip rule).
+    func knownWords(_ words: [String], lang: String) async throws -> Set<String> {
+        guard !words.isEmpty else { return [] }
+        let pool = try await userPool()
+        return try await read(pool) { db in
+            func key(_ word: String) -> String { AnswerChecker.fold(word, lang: lang) }
+            let wanted = Dictionary(grouping: words, by: key)
+            var known = Set<String>()
+            func found(_ candidate: String) {
+                if wanted[key(candidate)] != nil { known.insert(key(candidate)) }
+            }
+            // CR #452: Russian keeps ё in the headword and the fold drops it (and the й): ask for each ё
+            // in the word as typed.
+            func yo(_ word: String) -> [String] {
+                guard lang == "rus" else { return [] }
+                let letters = Array(word)
+                return letters.indices.filter { letters[$0] == "е" }.map { index in
+                    var variant = letters
+                    variant[index] = "ё"
+                    return String(variant)
+                }
+            }
+            let spellings = Array(Set(words.flatMap { [$0, key($0), Search.foldGreek($0)] + yo($0) }))
+            if lang == "ell" {
+                let folded = Array(Set(words.map(Search.foldGreek)))
+                for form in try String.fetchAll(db, sql: """
+                    SELECT form_norm FROM \(PackID.ell.schema).form_lookup
+                    WHERE form_norm IN (\(Self.placeholders(folded.count)))
+                    """, arguments: StatementArguments(folded)) {
+                    found(form)
+                }
+            }
+            let match = "word_normalized : (" + spellings.map(Search.ftsString).joined(separator: " OR ") + ")"
+            // CR #452: the headword is compared by `found`, with the fold of the answer's words (a Spanish
+            // key keeps its accent: camión for camion); the SQL only bounds the length, an accent apart.
+            // The fold can shorten a word (the Arabic tatweel), so both lengths bound it.
+            let lengths = Array(Set(words.flatMap { [$0.count, key($0).count] }))
+            let shortest = lengths.min() ?? 0, longest = lengths.max() ?? 0
+            for schema in DictionarySchemas.all {
+                for headword in try String.fetchAll(db, sql: """
+                    SELECT e.word_normalized FROM \(schema).entries_fts fts JOIN \(schema).entries e ON e.id = fts.rowid
+                    WHERE entries_fts MATCH ? AND length(e.word_normalized) BETWEEN ? AND ?
+                      AND e.source IN (SELECT source FROM \(schema).dict_metadata WHERE from_lang = ?)
+                    """, arguments: StatementArguments([match] + [shortest - 1, longest + 1] + [lang])) {
+                    found(headword)
+                }
+            }
+            if let lists = DictionarySchemas.listsSchema(for: lang) {
+                // Only the terms as long as a word: the fold of the others is not worth its time.
+                for term in try String.fetchAll(db, sql: """
+                    SELECT term FROM \(lists).wordlist_item WHERE length(term) IN (\(Self.placeholders(lengths.count)))
+                    """, arguments: StatementArguments(lengths)) {
+                    found(term)
+                }
+            }
+            if lang == "eng" {
+                for word in words where !known.contains(key(word)) {
+                    if try Self.hasEnglishLemma(word.lowercased(), in: db) { known.insert(key(word)) }
+                }
+            }
+            return Set(words.filter { known.contains(key($0)) })
+        }
+    }
+
+    /// Whether the lowercased `word` is a WordNet lemma or a form of one.
+    private static func hasEnglishLemma(_ word: String, in db: Database) throws -> Bool {
+        let exceptions = try Row.fetchAll(db, sql: morphyExceptionSQL, arguments: [word]).compactMap { row in
+            Morphy.PartOfSpeech(rawValue: row["pos"]).map { Morphy.Exception(pos: $0, base: row["base"]) }
+        }
+        let asked = [word] + Morphy.ruleBases(of: word)
+        var lemmas: [String: Int] = [:]
+        for row in try Row.fetchAll(db, sql: morphyLemmaSQL(count: asked.count), arguments: StatementArguments(asked)) {
+            let base: String = row["word"], mask: Int = row["pos_mask"]
+            lemmas[base] = mask
+        }
+        return lemmas[word] != nil || !Morphy.analyses(of: word, exceptions: exceptions, lemmas: lemmas).isEmpty
+    }
+
     // MARK: - Conjugation drill (0132, #167)
     //
     // The drill's verbs: the verbs of the checked Greek lists that have a
@@ -3279,6 +3370,8 @@ actor DatabaseService {
     /// with `goal`, the current daily goal, unless the day has one (0166).
     /// A conjugation card (E5, 0132) starts on its first answer: it is
     /// inserted new, due today, when missing. A word card must exist.
+    /// A held answer (`AnswerRecord.holdsCard`, 0408) keeps the card's step
+    /// and due day and sets its last day to `today`.
     @discardableResult
     func recordAnswer(_ answer: AnswerRecord, today: LearnDay, goal: Int,
                       scheduler: any Scheduler = FixedLadder(), lesson: KeptLesson? = nil) async throws -> CardState {
@@ -3307,7 +3400,12 @@ actor DatabaseService {
             }
             guard let row = found else { throw DBError.cardMissing }
             let card = try Self.cardState(row)
-            let next = scheduler.next(card, outcome: answer.outcome, today: today)
+            var next = scheduler.next(card, outcome: answer.outcome, today: today)
+            if answer.holdsCard {
+                // 0408, #442: a held answer: the card stays on its rung and keeps its due day.
+                next = card
+                next.lastDay = today
+            }
             try db.execute(sql: """
                 UPDATE learn_card SET step = ?, due_day = ?, last_day = ?
                 WHERE lang = ? AND word = ? AND kind = ? AND facet = ?

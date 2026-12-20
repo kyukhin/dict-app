@@ -18,6 +18,13 @@ struct ExerciseRunView: View {
     @StateObject private var vm: ExerciseRunViewModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
+    /// The screen's height: the bar's text scrolls past half of it (0408, #442).
+    @State private var height: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// QA #442: at accessibility sizes "Almost" is no bar above the keyboard but part of the
+    /// scrolling content, under the field: a bar would hide the field on a small screen.
+    private var almostInline: Bool { dynamicTypeSize.isAccessibilitySize }
 
     init(run: ExerciseRunViewModel.Run, lang: String, meaningsLang: String?) {
         _vm = StateObject(wrappedValue: ExerciseRunViewModel(run: run, lang: lang, meaningsLang: meaningsLang))
@@ -35,17 +42,27 @@ struct ExerciseRunView: View {
             VStack {
                 if let feedback = vm.feedback {
                     // 0134, #178: Example beside Continue when the word has examples.
-                    FeedbackBar(feedback: feedback, onExample: vm.sheetExamples.isEmpty ? nil : { vm.showExamples() }) {
+                    // 0408, #442: the retype field, and no Continue before it is right.
+                    FeedbackBar(feedback: feedback, detailMaxHeight: height / 2,
+                                onExample: vm.sheetExamples.isEmpty ? nil : { vm.showExamples() },
+                                retyped: vm.requiresRetype ? $vm.retyped : nil, retypeIsRight: vm.retypeIsRight,
+                                retypeLanguage: vm.question?.word.key.lang,
+                                showsContinue: vm.canContinue) {
                         Task { await vm.next() }
                     }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
+                } else if let almost = vm.almost, !almostInline {
+                    AlmostBar(line: almost, maxHeight: height / 2)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
             .animation(.easeOut(duration: 0.2), value: vm.feedback)
+            .animation(.easeOut(duration: 0.2), value: vm.almost)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         .sheet(isPresented: $vm.showsExampleSheet) {
             if let content = vm.exampleSheet {
-                ExampleSheet(content: content) {
+                ExampleSheet(content: content, showsContinue: vm.canContinue) {
                     Task { await vm.next() }
                 }
             }
@@ -54,11 +71,18 @@ struct ExerciseRunView: View {
         .sensoryFeedback(trigger: vm.feedback) { _, feedback in
             feedback.flatMap { vm.haptic(for: $0.outcome) }
         }
+        .sensoryFeedback(trigger: vm.almost) { _, almost in
+            almost == nil ? nil : vm.slipHaptic()
+        }
         .onChange(of: vm.feedback) { _, feedback in
             guard let feedback else { return }
             let lines = FeedbackBar.lines(feedback, locale: locale)
             AccessibilityNotification.Announcement([lines.title, lines.detail, lines.chosen].compactMap { $0 }
                 .joined(separator: ". ")).post()
+        }
+        .onChange(of: vm.almost) { _, almost in
+            guard let almost else { return }
+            AccessibilityNotification.Announcement(AlmostBar.spoken(almost, locale: locale)).post()
         }
         .task {
             await vm.start()
@@ -78,22 +102,29 @@ struct ExerciseRunView: View {
             ProgressView()
         case .question:
             if let question = vm.question {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
-                        questionView(question)
-                        if let error = vm.errorMessage {
-                            Text(error)
-                                .font(.footnote)
-                                .foregroundStyle(.red)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 24) {
+                            questionView(question)
+                            if let error = vm.errorMessage {
+                                Text(error)
+                                    .font(.footnote)
+                                    .foregroundStyle(.red)
+                            }
                         }
+                        .padding()
+                        .frame(maxWidth: Self.maxWidth, alignment: .leading)
+                        .frame(maxWidth: .infinity)
                     }
-                    .padding()
-                    .frame(maxWidth: Self.maxWidth, alignment: .leading)
-                    .frame(maxWidth: .infinity)
+                    .scrollDismissesKeyboard(.interactively)
+                    // A new question starts at the top, with a fresh field.
+                    .id(question)
+                    // The typed line ends at the foot of the view, with the field above it.
+                    .onChange(of: vm.almost) { _, almost in
+                        guard almost != nil, almostInline else { return }
+                        withAnimation { proxy.scrollTo(AlmostInline.typedLineID, anchor: .bottom) }
+                    }
                 }
-                .scrollDismissesKeyboard(.interactively)
-                // A new question starts at the top, with a fresh field.
-                .id(question)
             } else {
                 ProgressView()
             }
@@ -125,7 +156,8 @@ struct ExerciseRunView: View {
                 Task { await vm.choose(option) }
             }
         } else {
-            ProductionTypedQuestion(question: question, feedback: vm.feedback, typed: $vm.typed,
+            ProductionTypedQuestion(question: question, feedback: vm.feedback,
+                                    almost: almostInline ? vm.almost : nil, typed: $vm.typed,
                                     onCheck: { Task { await vm.check() } },
                                     onDontKnow: { Task { await vm.dontKnow() } })
         }
@@ -238,6 +270,8 @@ struct ProductionChoiceQuestion: View {
 struct ProductionTypedQuestion: View {
     let question: Question
     let feedback: AnswerFeedback?
+    /// 0408, #442: "Almost" under the field (accessibility sizes only).
+    var almost: TypedDiff.Line?
     @Binding var typed: String
     let onCheck: () -> Void
     let onDontKnow: () -> Void
@@ -264,6 +298,10 @@ struct ProductionTypedQuestion: View {
             .background(RoundedRectangle(cornerRadius: 12).strokeBorder(borderColor, lineWidth: 2))
             .disabled(feedback != nil)
             .accessibilityIdentifier("exercise_answer_field")
+
+            if let almost {
+                AlmostInline(line: almost)
+            }
 
             if feedback == nil {
                 VStack(spacing: 12) {
@@ -533,17 +571,32 @@ struct FeedbackBar: View {
     let onExample: (() -> Void)?
     /// Opens the grammar topic; nil: no Rule button.
     let rule: Rule?
+    /// 0408, #442: the text of "Type the right answer once to go on."; nil:
+    /// no such field.
+    let retyped: Binding<String>?
+    /// The retyped text is right: the field's border turns green.
+    let retypeIsRight: Bool
+    /// The retyped word's language, for the field's prompt.
+    let retypeLanguage: String?
+    /// Continue shows; false while the retyped answer is not right.
+    let showsContinue: Bool
     let onContinue: () -> Void
     /// The result's and `detail`'s height, to fit the scroll to them.
     @State private var resultHeight: CGFloat = 0
 
     init(feedback: AnswerFeedback, detail: AnyView? = nil, detailMaxHeight: CGFloat? = nil,
-         onExample: (() -> Void)? = nil, rule: Rule? = nil, onContinue: @escaping () -> Void) {
+         onExample: (() -> Void)? = nil, rule: Rule? = nil, retyped: Binding<String>? = nil,
+         retypeIsRight: Bool = false, retypeLanguage: String? = nil, showsContinue: Bool = true,
+         onContinue: @escaping () -> Void) {
         self.feedback = feedback
         self.detail = detail
         self.detailMaxHeight = detailMaxHeight
         self.onExample = onExample
         self.rule = rule
+        self.retyped = retyped
+        self.retypeIsRight = retypeIsRight
+        self.retypeLanguage = retypeLanguage
+        self.showsContinue = showsContinue
         self.onContinue = onContinue
     }
 
@@ -551,9 +604,19 @@ struct FeedbackBar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            let result = VStack(alignment: .leading, spacing: 12) {
+                FeedbackResultLine(feedback: feedback)
+                // 0408, #442: after a wrong or accent answer, where the letters differ.
+                if let line = feedback.typedLine {
+                    TypedDiffLine(line: line)
+                }
+                if let retyped {
+                    RetypeField(text: retyped, isRight: retypeIsRight, lang: retypeLanguage)
+                }
+            }
             if let detail {
                 let content = VStack(alignment: .leading, spacing: 12) {
-                    FeedbackResultLine(feedback: feedback)
+                    result
                     detail
                 }
                 if let detailMaxHeight, detailMaxHeight > 0 {
@@ -567,10 +630,26 @@ struct FeedbackBar: View {
                 } else {
                     content
                 }
+            } else if let detailMaxHeight, detailMaxHeight > 0, feedback.typedLine != nil || retyped != nil {
+                // 0408, #442: the typed line and the retype field scroll when a large text does not fit.
+                ScrollView {
+                    result
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { resultHeight = $0 }
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(height: min(resultHeight, detailMaxHeight))
             } else {
-                FeedbackResultLine(feedback: feedback)
+                result
             }
-            if onExample != nil || rule != nil {
+            if !showsContinue {
+                // 0408, #442: Continue waits for the retyped answer.
+                if onExample != nil || rule != nil {
+                    HStack(spacing: 12) {
+                        sideButtons(fill: false)
+                    }
+                }
+            } else if onExample != nil || rule != nil {
                 // Side by side; stacked when the text is too large for that.
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) {
@@ -740,6 +819,176 @@ private struct FeedbackResultLine: View {
     }
 }
 
+// MARK: - Typed answers: Almost, the typed line, the retype field (0408, #442)
+
+/// The typed line's text. Pure.
+enum TypedLineText {
+    /// "You typed: beautifull", the answer isolated (FSI…PDI), with the places
+    /// that differ marked, never by colour alone: a changed letter underlined,
+    /// an extra one struck through, a missing one a low line. All in red.
+    static func attributed(_ line: TypedDiff.Line, locale: Locale) -> AttributedString {
+        let bundle = SettingsViewModel.localizedBundle(for: locale)
+        let format = bundle.localizedString(forKey: "exercise.youTyped %@", value: "exercise.youTyped %@", table: nil)
+        let parts = format.components(separatedBy: "%@")
+        let mark = locale.language.characterDirection == .rightToLeft ? "\u{200F}" : ""
+        var text = AttributedString(mark + (parts.first ?? ""))
+        text += AttributedString("\u{2068}")
+        for place in line.marks {
+            var piece = AttributedString(place.kind == .missing ? "_" : place.letter)
+            switch place.kind {
+            case .same:
+                break
+            case .changed:
+                piece.underlineStyle = .single
+                piece.foregroundColor = .red
+            case .extra:
+                piece.strikethroughStyle = .single
+                piece.foregroundColor = .red
+            case .missing:
+                piece.foregroundColor = .red
+            }
+            text += piece
+        }
+        text += AttributedString("\u{2069}" + (parts.count > 1 ? parts[1...].joined(separator: "%@") : ""))
+        return text
+    }
+
+    /// What VoiceOver reads: "You typed: beautifull. 1 letter differs."
+    static func spoken(_ line: TypedDiff.Line, locale: Locale) -> String {
+        let bundle = SettingsViewModel.localizedBundle(for: locale)
+        let format = bundle.localizedString(forKey: "exercise.youTyped %@", value: "exercise.youTyped %@", table: nil)
+        let mark = locale.language.characterDirection == .rightToLeft ? "\u{200F}" : ""
+        let typed = mark + String(format: format, locale: locale, "\u{2068}\(line.typed)\u{2069}")
+        let count = String(localized: "exercise.diff.count \(line.differing)", bundle: bundle, locale: locale)
+        return typed + ". " + mark + count + "."
+    }
+}
+
+/// "You typed: …" under the result. One element for VoiceOver.
+struct TypedDiffLine: View {
+    let line: TypedDiff.Line
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        Text(TypedLineText.attributed(line, locale: locale))
+            .font(.subheadline)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(Text(verbatim: TypedLineText.spoken(line, locale: locale)))
+            .accessibilityIdentifier("exercise_typed_diff")
+    }
+}
+
+/// "Almost": the first try was a slip. Its bar has no Continue: the field
+/// stays above it, with Check and "Don't know".
+struct AlmostBar: View {
+    let line: TypedDiff.Line
+    let maxHeight: CGFloat
+    @State private var contentHeight: CGFloat = 0
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Image(systemName: "exclamationmark.circle.fill")
+                        .font(.title2)
+                        .foregroundStyle(Color.orange)
+                        .accessibilityHidden(true)
+                    Text("exercise.almost")
+                        .font(.headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                TypedDiffLine(line: line)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: maxHeight > 0 ? min(contentHeight, maxHeight) : nil)
+        .padding()
+        .frame(maxWidth: ExerciseRunView.maxWidth, alignment: .leading)
+        .frame(maxWidth: .infinity)
+        .background {
+            Rectangle()
+                .fill(Color.orange.opacity(0.12))
+                .background(.bar)
+                .ignoresSafeArea(edges: .bottom)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("exercise_almost")
+    }
+
+    /// What VoiceOver announces: the line, then the typed answer and the count.
+    static func spoken(_ line: TypedDiff.Line, locale: Locale) -> String {
+        let bundle = SettingsViewModel.localizedBundle(for: locale)
+        let almost = bundle.localizedString(forKey: "exercise.almost", value: "exercise.almost", table: nil)
+        return almost + " " + TypedLineText.spoken(line, locale: locale)
+    }
+}
+
+/// "Almost" inside the scrolling content, under the answer field: the typed line first, so
+/// it stays in view with the field above it, then the headline (accessibility sizes).
+struct AlmostInline: View {
+    static let typedLineID = "almost_typed_line"
+    let line: TypedDiff.Line
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TypedDiffLine(line: line)
+                .id(Self.typedLineID)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Image(systemName: "exclamationmark.circle.fill")
+                    .font(.title2)
+                    .foregroundStyle(Color.orange)
+                    .accessibilityHidden(true)
+                Text("exercise.almost")
+                    .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("exercise_almost")
+    }
+}
+
+/// "Type the right answer once to go on." (the setting): a field under the
+/// right answer. The border is green once the text is right by the answer
+/// mode. No log row, no sound.
+struct RetypeField: View {
+    @Binding var text: String
+    let isRight: Bool
+    let lang: String?
+    @FocusState private var isFocused: Bool
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("exercise.retype")
+                .font(.subheadline)
+            TextField(text: $text, prompt: placeholder) {
+                placeholder
+            }
+            .font(.title3)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .submitLabel(.done)
+            .focused($isFocused)
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(isRight ? Color.green : Color(.separator), lineWidth: 2))
+            .accessibilityIdentifier("exercise_retype_field")
+        }
+        .onAppear {
+            isFocused = true
+        }
+    }
+
+    private var placeholder: Text {
+        guard let lang, lang != "und" else { return Text("exercise.typeWord") }
+        return Text("exercise.typeIn \(LearnViewModel.languageNameInSentence(lang, locale: locale))")
+    }
+}
+
 // MARK: - The example sheet (0134, #178)
 
 /// After a new word's first answer, or from the bar's Example button: the
@@ -750,6 +999,8 @@ private struct FeedbackResultLine: View {
 /// while the examples scroll.
 struct ExampleSheet: View {
     let content: ExampleSheetContent
+    /// 0408, #442: false while the answer asks the right word once.
+    var showsContinue = true
     let onContinue: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -780,16 +1031,18 @@ struct ExampleSheet: View {
                 .padding()
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Button(action: onContinue) {
-                Text("exercise.continue")
-                    .frame(maxWidth: .infinity)
+            if showsContinue {
+                Button(action: onContinue) {
+                    Text("exercise.continue")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .tint(content.feedback.outcome.isRight ? .green : .red)
+                .accessibilityIdentifier("example_sheet_continue")
+                .padding()
+                .background(.bar)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .tint(content.feedback.outcome.isRight ? .green : .red)
-            .accessibilityIdentifier("example_sheet_continue")
-            .padding()
-            .background(.bar)
         }
         .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
         .presentationDragIndicator(.visible)
