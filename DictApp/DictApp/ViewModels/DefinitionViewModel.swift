@@ -72,6 +72,11 @@ final class DefinitionViewModel: ObservableObject {
     /// The UI language the examples were loaded for: learning a language
     /// here loads them again, as the example language may change (#417).
     private var examplesUILanguage: String?
+    /// The language of the examples on screen; nil while there are none (#422).
+    private var examplesLanguage: String?
+    /// The number of the latest `loadExamples` call: an older call publishes
+    /// nothing (#422).
+    private var examplesRequest = 0
 
     let entry: DictionaryEntry
     /// Issue #325: what the speaker reads, the search target
@@ -296,6 +301,8 @@ final class DefinitionViewModel: ObservableObject {
             try await refreshLearning()
         } catch {
             errorMessage = error.localizedDescription
+            // #422: the language may be learned already, as in `answer`.
+            await reloadExamples()
             return
         }
         await reloadExamples()
@@ -318,10 +325,18 @@ final class DefinitionViewModel: ObservableObject {
     /// in that language shows its own `WordKey`'s examples (γράφω from El–En
     /// · FD and from El–En · WN the same ones); a headword in the other
     /// language those of its translations (`examplesOfTranslations`).
-    /// Examples are extra: a failed read leaves the screen without them.
+    /// Examples are extra: a failed read leaves the screen without them, or
+    /// with the examples it had when the example language is the same (#422).
+    /// Only the latest call publishes: a call that a newer one overtook
+    /// changes nothing (#422).
     func loadExamples(uiLanguage: String) async {
+        examplesRequest += 1
+        let request = examplesRequest
         examplesUILanguage = uiLanguage
-        guard let key = try? await db.wordKey(for: EntryKey(entry)) else { return }
+        guard let key = try? await db.wordKey(for: EntryKey(entry)) else {
+            publish(nil, language: nil, request: request)
+            return
+        }
         let translationLang = SpeechService.translationLanguage(forSource: entry.source).flatMap { $0 == key.lang ? nil : $0 }
         let lang = ExampleText.exampleLanguage(headword: key.lang, translation: translationLang, learned: languages.learned,
                                                selected: languages.chosen, uiLanguage: uiLanguage)
@@ -333,11 +348,26 @@ final class DefinitionViewModel: ObservableObject {
                 found = try await examplesOfTranslations(of: key, in: lang)
             }
         } catch {
+            publish(nil, language: lang, request: request)
             return
         }
         let other = [key.lang, translationLang].compactMap { $0 }.first { $0 != lang }
-        examples = found.map {
+        publish(found.map {
             ShownExample(sentence: $0, translation: ExampleText.translation(for: $0, uiLanguage: uiLanguage, other: other))
+        }, language: lang, request: request)
+    }
+
+    /// Shows the result of call `request` unless a newer call began. A failed
+    /// read (`shown` nil) clears the examples, unless they are already in
+    /// `language` (#422).
+    private func publish(_ shown: [ShownExample]?, language: String?, request: Int) {
+        guard request == examplesRequest else { return }
+        if let shown {
+            examples = shown
+            examplesLanguage = language
+        } else if language == nil || language != examplesLanguage {
+            examples = []
+            examplesLanguage = nil
         }
     }
 
