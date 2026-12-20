@@ -83,8 +83,13 @@ struct TestData {
         static let short: TimeInterval = 2.0
         static let medium: TimeInterval = 5.0
         static let long: TimeInterval = 10.0
-        /// Launch to the Search screen, cold or warm (Issue #138: every
-        /// dictionary is searchable at once; the target is under 2 s).
-        static let launch: TimeInterval = 30.0
+        /// Ceiling for a launch to the Search screen, cold or warm (Issue
+        /// #138: every dictionary is searchable at once; the target is under
+        /// 2 s, timed in `FreshInstallTests`). The first launch on a fresh
+        /// simulator took 16 s and 19 s on a busy host, so 30 s failed at
+        /// random (Issue #446). Waits end at once when the screen is up.
+        static let launch: TimeInterval = 120.0
+        /// A launch longer than this is logged as slow, though it passes.
+        static let slowLaunch: TimeInterval = 30.0
     }
 }
