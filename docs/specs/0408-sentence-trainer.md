@@ -1,6 +1,6 @@
 # Trainer by sentences
 
-> Status: Approved by kyukhin on 2026-12-19, with Open questions 1 to 3 resolved · Epic: none (milestone v2.2.0). The file takes the number of its first ticket · Tickets: #408, #413, #432, #442, #443 · Updated: 2026-12-19
+> Status: Approved by kyukhin on 2026-12-19, with Open questions 1 to 3 resolved · Epic: none (milestone v2.2.0). The file takes the number of its first ticket · Tickets: #408, #413, #432, #442, #443 · Updated: 2026-12-21
 
 Read [0000](0000-overview.md), [0131](0131-learning.md), [0132](0132-conjugation-drill.md), [0130](0130-word-lists.md) and the example sections of [0134](0134-example-sentences.md) first. "Measured" numbers come from the packs `ell-9c720f2666bb` and `eng-lists-3a7a91d8cc9d` of master `803efcf` (2026-12-19).
 
@@ -329,3 +329,4 @@ Sizes are pipeline days: development, QA on the four simulators, review and the 
 - 2026-12-19: #442 as built. The slip is `TypedGrade.slip`.
 - 2026-12-19: #413 as built. The question replaces the large citation and gloss.
 - 2026-12-19 (#413, QA): A form that repeats gives no gap. 1,811 cells give none.
+- 2026-12-21: #408 as built. The field moved from `ProductionTypedQuestion` into `TypedAnswerField`. `ExerciseKind` gains `conjugation_typed` and `conjugation_gap_typed`.

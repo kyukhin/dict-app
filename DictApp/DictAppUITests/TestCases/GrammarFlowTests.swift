@@ -24,7 +24,7 @@ final class GrammarFlowTests: XCTestCase {
         if name.contains("testCreditsListsGrammar") || name.contains("testPractiseAsksLearnGreekFirst") { return [] }
         if name.contains("testPractiseOpensTheDrillForThatTense") {
             return ["-learningLanguages", "ell", "-learningLists", "ky-ell-a1", "-drillLength", "3",
-                    "-learningSeed", "1", "-learningAnswerHints"]
+                    "-learningSeed", "1", "-learningAnswerHints", "-learning_answer_mode", "choice"]
         }
         return ["-learningLanguages", "ell"]
     }

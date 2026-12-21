@@ -157,7 +157,8 @@ struct ExerciseRunView: View {
             }
         } else {
             ProductionTypedQuestion(question: question, feedback: vm.feedback,
-                                    almost: almostInline ? vm.almost : nil, typed: $vm.typed,
+                                    almost: almostInline ? vm.almost : nil,
+                                    expected: vm.answerHints ? question.word.term : nil, typed: $vm.typed,
                                     onCheck: { Task { await vm.check() } },
                                     onDontKnow: { Task { await vm.dontKnow() } })
         }
@@ -272,19 +273,50 @@ struct ProductionTypedQuestion: View {
     let feedback: AnswerFeedback?
     /// 0408, #442: "Almost" under the field (accessibility sizes only).
     var almost: TypedDiff.Line?
+    /// `-learningAnswerHints`: the right word, for UI tests.
+    var expected: String?
     @Binding var typed: String
     let onCheck: () -> Void
     let onDontKnow: () -> Void
-    @FocusState private var isFocused: Bool
     @Environment(\.locale) private var locale
-
-    private var isEmpty: Bool { typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             MeaningPrompt(question: question)
-            TextField(text: $typed, prompt: placeholder) {
-                placeholder
+            TypedAnswerField(text: $typed, prompt: placeholder, feedback: feedback, almost: almost,
+                             expected: expected, onCheck: onCheck, onDontKnow: onDontKnow)
+        }
+    }
+
+    /// "Type the word in Greek"; without a language name for `und`.
+    private var placeholder: Text {
+        let lang = question.word.key.lang
+        guard lang != "und" else { return Text("exercise.typeWord") }
+        return Text("exercise.typeIn \(LearnViewModel.languageNameInSentence(lang, locale: locale))")
+    }
+}
+
+/// The typed answer's field with Check and "Don't know" (0131; 0408, #442, #408), shared by
+/// Production and the conjugation drill. It takes the focus when it appears. After the answer it
+/// stays, disabled, with the outcome's border, and Check and "Don't know" go.
+struct TypedAnswerField: View {
+    @Binding var text: String
+    let prompt: Text
+    let feedback: AnswerFeedback?
+    /// "Almost" under the field (accessibility sizes only).
+    var almost: TypedDiff.Line?
+    /// `-learningAnswerHints`: the right answer as a hidden element `exercise_expected`.
+    var expected: String?
+    let onCheck: () -> Void
+    let onDontKnow: () -> Void
+    @FocusState private var isFocused: Bool
+
+    private var isEmpty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            TextField(text: $text, prompt: prompt) {
+                prompt
             }
             .font(.title3)
             .textInputAutocapitalization(.never)
@@ -324,16 +356,19 @@ struct ProductionTypedQuestion: View {
                 }
             }
         }
+        // No room of its own: the hidden element must not move the field.
+        .overlay(alignment: .topLeading) {
+            if let expected {
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(verbatim: expected))
+                    .accessibilityIdentifier("exercise_expected")
+            }
+        }
         .onAppear {
             isFocused = true
         }
-    }
-
-    /// "Type the word in Greek"; without a language name for `und`.
-    private var placeholder: Text {
-        let lang = question.word.key.lang
-        guard lang != "und" else { return Text("exercise.typeWord") }
-        return Text("exercise.typeIn \(LearnViewModel.languageNameInSentence(lang, locale: locale))")
     }
 
     private var borderColor: Color {
@@ -1181,6 +1216,11 @@ struct ConjugationRunView: View {
     /// The topic Rule shows in a sheet; nil when none. The run waits on the
     /// same answer's feedback meanwhile.
     @State private var ruleSheet: GrammarTopicSummary?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// As in `ExerciseRunView` (0408, #442, #408): at accessibility sizes "Almost" is part of the
+    /// scrolling content, under the field, so a bar does not hide the field.
+    private var almostInline: Bool { dynamicTypeSize.isAccessibilitySize }
 
     init(mode: ConjugationRunViewModel.Mode, meaningsLang: String) {
         _vm = StateObject(wrappedValue: ConjugationRunViewModel(mode: mode, meaningsLang: meaningsLang))
@@ -1210,24 +1250,38 @@ struct ConjugationRunView: View {
                                                                                             locale: locale)) {
                                         ruleSheet = topic
                                     }
-                                }) {
+                                },
+                                // 0408, #408: the retype field, and no Continue before it is right.
+                                retyped: vm.requiresRetype ? $vm.retyped : nil, retypeIsRight: vm.retypeIsRight,
+                                retypeLanguage: ConjugationPlanner.lang, showsContinue: vm.canContinue) {
                         Task { await vm.next() }
                     }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
+                } else if let almost = vm.almost, !almostInline {
+                    AlmostBar(line: almost, maxHeight: height / 2)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
             .animation(.easeOut(duration: 0.2), value: vm.feedback)
+            .animation(.easeOut(duration: 0.2), value: vm.almost)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         .background(Color(.systemBackground))
         .sensoryFeedback(trigger: vm.feedback) { _, feedback in
             feedback.flatMap { vm.haptic(for: $0.outcome) }
         }
+        .sensoryFeedback(trigger: vm.almost) { _, almost in
+            almost == nil ? nil : vm.slipHaptic()
+        }
         .onChange(of: vm.feedback) { _, feedback in
             guard let feedback else { return }
             let lines = FeedbackBar.lines(feedback, locale: locale)
             AccessibilityNotification.Announcement([lines.title, lines.detail, lines.chosen].compactMap { $0 }
                 .joined(separator: ". ")).post()
+        }
+        .onChange(of: vm.almost) { _, almost in
+            guard let almost else { return }
+            AccessibilityNotification.Announcement(AlmostBar.spoken(almost, locale: locale)).post()
         }
         .task {
             await vm.start()
@@ -1252,26 +1306,37 @@ struct ConjugationRunView: View {
             ProgressView()
         case .question:
             if let question = vm.question {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
-                        ConjugationQuestionView(question: question, meaningsLang: vm.meaningsLang,
-                                                feedback: vm.feedback, answerHints: vm.answerHints,
-                                                spokenWord: vm.spokenWord, hint: vm.example?.translation,
-                                                onTenseInfo: { vm.tenseInfo(isOpen: $0) }) { option in
-                            Task { await vm.choose(option) }
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 24) {
+                            ConjugationQuestionView(question: question, meaningsLang: vm.meaningsLang,
+                                                    feedback: vm.feedback, answerHints: vm.answerHints,
+                                                    spokenWord: vm.spokenWord, hint: vm.example?.translation,
+                                                    typed: $vm.typed, almost: almostInline ? vm.almost : nil,
+                                                    onCheck: { Task { await vm.check() } },
+                                                    onDontKnow: { Task { await vm.dontKnow() } },
+                                                    onTenseInfo: { vm.tenseInfo(isOpen: $0) }) { option in
+                                Task { await vm.choose(option) }
+                            }
+                            if let error = vm.errorMessage {
+                                Text(error)
+                                    .font(.footnote)
+                                    .foregroundStyle(.red)
+                            }
                         }
-                        if let error = vm.errorMessage {
-                            Text(error)
-                                .font(.footnote)
-                                .foregroundStyle(.red)
-                        }
+                        .padding()
+                        .frame(maxWidth: ExerciseRunView.maxWidth, alignment: .leading)
+                        .frame(maxWidth: .infinity)
                     }
-                    .padding()
-                    .frame(maxWidth: ExerciseRunView.maxWidth, alignment: .leading)
-                    .frame(maxWidth: .infinity)
+                    .scrollDismissesKeyboard(.interactively)
+                    // A new question starts at the top.
+                    .id(vm.position)
+                    // The typed line ends at the foot of the view, with the field above it.
+                    .onChange(of: vm.almost) { _, almost in
+                        guard almost != nil, almostInline else { return }
+                        withAnimation { proxy.scrollTo(AlmostInline.typedLineID, anchor: .bottom) }
+                    }
                 }
-                // A new question starts at the top.
-                .id(vm.position)
             } else {
                 ProgressView()
             }
@@ -1332,7 +1397,8 @@ struct GrammarRuleSheet: View {
 /// A gap question (0408, #413) shows the cell's sentence with the form as a
 /// gap and the verb in brackets (`GapSentenceView`), with its translation
 /// under it; the tense line, ⓘ, person and notes wait for the answer and
-/// then show under the sentence. The options are the same.
+/// then show under the sentence. The options are the same, or the field in a typed answer mode
+/// (0408, #408).
 struct ConjugationQuestionView: View {
     let question: ConjugationQuestion
     let meaningsLang: String
@@ -1343,6 +1409,12 @@ struct ConjugationQuestionView: View {
     var spokenWord = ""
     /// A gap question's translation, under the sentence.
     var hint: ExampleTranslation?
+    /// 0408, #408: the typed answer of a typed question (`question.input`), with "Almost" under
+    /// the field at accessibility sizes. A choice question ignores them.
+    var typed: Binding<String> = .constant("")
+    var almost: TypedDiff.Line?
+    var onCheck: () -> Void = {}
+    var onDontKnow: () -> Void = {}
     /// The ⓘ popover opened (true) or closed: its time is not the answer's.
     var onTenseInfo: (Bool) -> Void = { _ in }
     let onChoose: (Int) -> Void
@@ -1388,9 +1460,15 @@ struct ConjugationQuestionView: View {
                 // the person.
                 .accessibilityElement(children: .contain)
             }
-            ChoiceOptions(options: question.options.map { Question.Option(text: $0) }, lang: ConjugationPlanner.lang,
-                          rightIndex: question.rightIndex, feedback: feedback, answerHints: answerHints,
-                          onChoose: onChoose)
+            if question.input == .typed {
+                TypedAnswerField(text: typed, prompt: Text("exercise.typeForm"), feedback: feedback, almost: almost,
+                                 expected: answerHints ? question.rightAnswer : nil,
+                                 onCheck: onCheck, onDontKnow: onDontKnow)
+            } else {
+                ChoiceOptions(options: question.options.map { Question.Option(text: $0) },
+                              lang: ConjugationPlanner.lang, rightIndex: question.rightIndex, feedback: feedback,
+                              answerHints: answerHints, onChoose: onChoose)
+            }
         }
         .onChange(of: showsTenseInfo) { _, isOpen in
             onTenseInfo(isOpen)

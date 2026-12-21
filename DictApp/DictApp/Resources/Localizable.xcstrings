@@ -9577,6 +9577,42 @@
         }
       }
     },
+    "exercise.typeForm": {
+      "comment": "Conjugation drill, typed answer: the field placeholder; the learner types the asked form of the verb.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type the form"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите форму"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe la forma"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتب الصيغة"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γράψτε τη μορφή"
+          }
+        }
+      }
+    },
     "exercise.check": {
       "comment": "Exercise, typed answer: grades the typed word.",
       "extractionState": "manual",

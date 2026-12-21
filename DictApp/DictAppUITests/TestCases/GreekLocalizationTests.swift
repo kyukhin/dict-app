@@ -97,12 +97,12 @@ final class GreekLocalizationTests: XCTestCase {
         // 0132, #168: Greek A1's verbs, a two-question drill.
         if name.contains("testConjugationDrillInGreek") {
             app.launchArguments += ["-learningLanguages", "ell", "-learningLists", "ky-ell-a1", "-drillLength", "2",
-                                    "-learningAnswerHints", "-learningSeed", "168"]
+                                    "-learningAnswerHints", "-learningSeed", "168", "-learning_answer_mode", "choice"]
         }
         // 0132, #364: the drill example in Greek.
         if name.contains("testDrillExampleInGreek") {
             app.launchArguments += ["-learningLanguages", "ell", "-learningLists", "ky-ell-a1", "-drillLength", "2",
-                                    "-learningAnswerHints", "-learningSeed", "168",
+                                    "-learningAnswerHints", "-learningSeed", "168", "-learning_answer_mode", "choice",
                                     "-drillPlan", "κάνω|imperativeSimple.active|2sg;κάνω|imperativeSimple.active|2sg"]
         }
         // 0131, #181: words due, typed answers.
