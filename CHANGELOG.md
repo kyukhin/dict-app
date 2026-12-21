@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#371] The Greek conjugation drill shows example sentences for the verbs and tenses up to B1 (about 17,300 new ones), and twelve verb tables Wiktionary had wrong are fixed (απελπίζομαι, συναντάω, καίω, προσθέτω, απασχολούμαι, εμφανίζομαι, κλίνω, παράγω, πετάω, συνθέτω, μελετάω, προτιμάω). The Irregular aorists topic also lists καταστρέφομαι, πλένομαι and συμπεριλαμβάνομαι.
 
 ### Changed
+- [#456] Repository checks (`check_repo.py`, `check_release_assets.py --local`) and a committed `Package.resolved` prepare CI, and the test build has no compiler warning.
 - [#382] The app builds with Xcode 27.2 and the iOS 27.2 SDK, and the tests run on iOS 27.2.
 - [#373] The Greek conjugation drill no longer asks a continuous passive imperative, or the simple one of most verbs with both voices, such as πιωθείτε. It still asks the simple one for 37 verbs, such as κρατήσου. The tables keep every form.
 - [#388] The Greek tables show the everyday form first in 37 cells of eight verbs. For example, άκου comes before άκουγε, and ήλπισα comes before έλπισα. The drill gets a new first form in 76 cells. 34 cells show it in their sentence and 41 have no sentence. One cell, κλέβω's aorist passive αυτοί, still asks κλέφτηκαν, because its sentence shows that form. The gloss of παρακαλώ is now `to ask, to beg; please`, and the gloss of σχεδιάζω is `to plan; to draw, to design`.
