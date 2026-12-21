@@ -896,7 +896,7 @@ final class ArabicLocalizationTests: XCTestCase {
     func testDrillExampleRightToLeft() throws {
         app.terminate()
         app.launchArguments += ["-learningLanguages", "ell", "-learningLists", "ky-ell-a1", "-drillLength", "2",
-                                "-learningAnswerHints", "-learningSeed", "168",
+                                "-learningAnswerHints", "-learningSeed", "168", "-learning_answer_mode", "choice",
                                 "-drillPlan", "κάνω|imperativeSimple.active|2sg;κάνω|imperativeSimple.active|2sg"]
         app.launch()
         XCTAssertTrue(app.waitForDictionariesReady(), "Search screen after launch")
@@ -922,7 +922,7 @@ final class ArabicLocalizationTests: XCTestCase {
     func testGapRightToLeft() throws {
         app.terminate()
         app.launchArguments += ["-learningLanguages", "ell", "-learningLists", "ky-ell-a1", "-drillLength", "1",
-                                "-learningAnswerHints", "-learningSeed", "168", "-drillGaps",
+                                "-learningAnswerHints", "-learningSeed", "168", "-drillGaps", "-learning_answer_mode", "choice",
                                 "-drillPlan", "κάνω|imperativeSimple.active|2sg"]
         app.launch()
         XCTAssertTrue(app.waitForDictionariesReady(), "Search screen after launch")
@@ -949,7 +949,7 @@ final class ArabicLocalizationTests: XCTestCase {
     func testDrillIrregularNoteInArabic() throws {
         app.terminate()
         app.launchArguments += ["-learningLanguages", "ell", "-learningLists", "ky-ell-a1", "-drillLength", "2",
-                                "-learningAnswerHints", "-learningSeed", "168",
+                                "-learningAnswerHints", "-learningSeed", "168", "-learning_answer_mode", "choice",
                                 "-drillPlan", "παίρνω|aorist.active|1sg;παίρνω|present.active|1sg"]
         app.launch()
         XCTAssertTrue(app.waitForDictionariesReady(), "Search screen after launch")
@@ -981,7 +981,7 @@ final class ArabicLocalizationTests: XCTestCase {
     func testConjugationDrillRightToLeft() throws {
         app.terminate()
         app.launchArguments += ["-learningLanguages", "ell", "-learningLists", "ky-ell-a1", "-drillLength", "2",
-                                "-learningAnswerHints", "-learningSeed", "168"]
+                                "-learningAnswerHints", "-learningSeed", "168", "-learning_answer_mode", "choice"]
         app.launch()
         XCTAssertTrue(app.waitForDictionariesReady(), "Search screen after launch")
         tapTab(ArabicTab.learn)

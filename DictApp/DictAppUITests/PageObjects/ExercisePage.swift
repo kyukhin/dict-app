@@ -25,6 +25,11 @@ class ExercisePage: BasePage {
     var almost: XCUIElement { element(IDs.almost) }
     var typedDiff: XCUIElement { element(IDs.typedDiff) }
     var retypeField: XCUIElement { app.textFields[IDs.retypeField].firstMatch }
+    /// 0408, #408: the right answer of a typed question (`-learningAnswerHints`); "" before it shows.
+    var expectedAnswer: String {
+        let element = element(IDs.expected)
+        return element.exists ? element.label : ""
+    }
     var continueButton: XCUIElement { app.buttons[IDs.continueButton].firstMatch }
     var summary: XCUIElement { element(IDs.summary) }
     var summaryDone: XCUIElement { app.buttons[IDs.summaryDone].firstMatch }
@@ -105,6 +110,16 @@ class ExercisePage: BasePage {
         answerField.typeText(text)
         XCTAssertTrue(checkButton.waitForExistence(timeout: TestData.Timeouts.short), "Check")
         checkButton.tap()
+    }
+
+    /// 0408, #408: types the right answer of the typed question shown (`-learningAnswerHints`)
+    /// and taps Check; returns it.
+    @discardableResult
+    func typeExpected() -> String {
+        XCTAssertTrue(element(IDs.expected).waitForExistence(timeout: TestData.Timeouts.medium), "the expected answer")
+        let answer = expectedAnswer
+        type(answer)
+        return answer
     }
 
     /// Replaces the text of the answer field by `text`, without Check (0408, #442: the second try).

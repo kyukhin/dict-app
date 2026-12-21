@@ -67,7 +67,7 @@ final class iPadSpecificTests: XCTestCase {
         // 0132, #168: a three-question drill on Greek A1's verbs.
         if name.contains("testConjugationDrillOnIPad") {
             app.launchArguments += ["-learningLanguages", "ell", "-learningLists", "ky-ell-a1", "-drillLength", "3",
-                                    "-learningAnswerHints", "-learningSeed", "168",
+                                    "-learningAnswerHints", "-learningSeed", "168", "-learning_answer_mode", "choice",
                                     "-drillPlan", "κάνω|imperativeSimple.active|2sg;κάνω|imperativeSimple.active|2sg;κάνω|imperativeSimple.active|2sg"] + UITestHelpers.packArguments("ell")
             app.launchEnvironment["OS_ACTIVITY_MODE"] = "disable"
         }

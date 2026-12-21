@@ -99,6 +99,10 @@ enum ExerciseKind: String, CaseIterable, Sendable {
     case match
     case conjugation
     case conjugationGap = "conjugation_gap"
+    /// 0408, #408: a drill question answered in a text field.
+    case conjugationTyped = "conjugation_typed"
+    /// 0408, #408: a gap question answered in a text field.
+    case conjugationGapTyped = "conjugation_gap_typed"
 }
 
 /// The run an answer came from (`learn_review.mode`).
@@ -1657,6 +1661,39 @@ struct ConjugationQuestion: Sendable {
     var gap: SentenceGap?
     /// The passive of a verb with both voices: "passive" in the tense line.
     var showsVoice: Bool { facet.voice == .passive && verb.mainVoice == .active }
+    /// 0408, #408: the options (`choice`), or a text field (`typed`), by the answer
+    /// mode. Set by the run when it publishes the question.
+    var input = Question.Input.choice
+}
+
+// MARK: - Conjugation drill: typed answers (0408, #408)
+
+extension ConjugationQuestion {
+    /// What the feedback shows as the right answer: the form the example shows (#389),
+    /// else the cell's first form.
+    var rightAnswer: String { options[rightIndex] }
+
+    /// The log's exercise: `conjugation`, `conjugation_gap`, and the same with `_typed` for a typed question.
+    var exercise: ExerciseKind {
+        switch (gap != nil, input) {
+        case (false, .choice): return .conjugation
+        case (false, .typed): return .conjugationTyped
+        case (true, .choice): return .conjugationGap
+        case (true, .typed): return .conjugationGapTyped
+        }
+    }
+
+    /// Grades a typed answer by 0131's checker. Every form of the asked cell is right
+    /// (two spellings of one form, say); another form than `rightAnswer` is `isOtherForm`.
+    func grade(_ typed: String, mode: AnswerMode, isFirstTry: Bool = false) -> TypedGrade {
+        AnswerChecker.grade(typed, expected: rightAnswer, otherForms: rightForms, lang: ConjugationPlanner.lang,
+                            mode: mode, isFirstTry: isFirstTry)
+    }
+
+    /// Every right form after `normalize`: the nearest of them is the typed line's.
+    var acceptedForms: [String] {
+        AnswerChecker.acceptedForms(expected: rightAnswer, otherForms: rightForms, lang: ConjugationPlanner.lang)
+    }
 }
 
 extension ConjugationQuestion {
@@ -1700,6 +1737,7 @@ extension ConjugationQuestion {
                                            tenseRows: tenseRows, optionSlots: optionSlots)
         question.showsIrregularNote = showsIrregularNote
         question.gap = gap
+        question.input = input
         return question
     }
 }
@@ -2213,6 +2251,26 @@ struct SlipCandidate: Hashable, Sendable {
     /// The words of the answer that are not words of `form`, after `normalize`:
     /// the answer is a slip only when the store knows none of them.
     let words: [String]
+}
+
+/// What one typed submission came to (0408, #442, #408): "Almost" with one more try, or the
+/// answer to show and write. Production and the conjugation drill share it.
+enum TypedVerdict: Equatable {
+    case almost(TypedDiff.Line)
+    case answer(TypedGrade, typedLine: TypedDiff.Line?)
+
+    /// The slip lookup and the typed line of `grade`. The line is built from `submitted`, the text
+    /// as it was when the user submitted it (the field can change during the lookup), against the
+    /// nearest of `forms`. A slip is a candidate none of whose differing words `knownWords` knows;
+    /// a failed read counts them as real.
+    static func of(_ grade: TypedGrade, submitted: String, forms: [String], lang: String,
+                   knownWords: ([String], String) async throws -> Set<String>) async -> TypedVerdict {
+        let line = TypedDiff.line(typed: submitted, forms: forms, lang: lang)
+        if let slip = grade.slip, let line, let known = try? await knownWords(slip.words, lang), known.isEmpty {
+            return .almost(line)
+        }
+        return .answer(grade, typedLine: grade.outcome == .right ? nil : line)
+    }
 }
 
 /// Step 4 of the checker: a slip is one letter changed, missing or extra, or
@@ -3076,10 +3134,14 @@ struct DrillItem: Equatable, Sendable {
     /// cards"): exercise `conjugation` (`conjugation_gap` for a gap question,
     /// 0408), mode `drill`, the person as
     /// `detail`, the time capped at 60 s (`ReviewSummary.durationCapMs`).
-    func answer(_ outcome: Outcome, runID: UUID, durationMs: Int,
-                exercise: ExerciseKind = .conjugation) -> AnswerRecord {
+    ///
+    /// 0408, #408: a typed answer is exercise `conjugation_typed` (`conjugation_gap_typed` for a gap
+    /// question); a right second try after a slip holds the card (`holdsCard`).
+    func answer(_ outcome: Outcome, runID: UUID, durationMs: Int, exercise: ExerciseKind = .conjugation,
+                holdsCard: Bool = false) -> AnswerRecord {
         AnswerRecord(card: card, exercise: exercise, mode: .drill, runID: runID, outcome: outcome,
-                     durationMs: min(max(durationMs, 0), ReviewSummary.durationCapMs), detail: person.rawValue)
+                     durationMs: min(max(durationMs, 0), ReviewSummary.durationCapMs), detail: person.rawValue,
+                     holdsCard: holdsCard)
     }
 }
 

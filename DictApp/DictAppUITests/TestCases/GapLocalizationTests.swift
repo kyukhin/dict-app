@@ -16,7 +16,7 @@ final class GapLocalizationTests: XCTestCase {
         app = LibreDictApp()
         app.launchArguments = ["-disableReviewPrompt", "-resetData", "-learningAnswerHints", "-learningSeed", "168",
                                "-learningLanguages", "ell", "-learningLists", "ky-ell-a1", "-drillLength", "1",
-                               "-drillPlan", "κάνω|imperativeSimple.active|2sg", "-drillGaps",
+                               "-drillPlan", "κάνω|imperativeSimple.active|2sg", "-drillGaps", "-learning_answer_mode", "choice",
                                "-AppleLanguages", "(\(language))", "-AppleLocale", language]
             + UITestHelpers.packArguments("ell")
         app.launchEnvironment["OS_ACTIVITY_MODE"] = "disable"

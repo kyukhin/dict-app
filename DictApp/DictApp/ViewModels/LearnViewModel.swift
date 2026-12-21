@@ -735,28 +735,19 @@ final class ExerciseRunViewModel: ObservableObject {
                                         lang: lang, mode: questionMode, isFirstTry: !isSecondTry)
         let forms = AnswerChecker.acceptedForms(expected: question.word.term, otherForms: question.otherForms,
                                                 lang: lang)
-        let line = TypedDiff.line(typed: submitted, forms: forms, lang: lang)
-        if let slip = grade.slip, await isSlip(slip, lang: lang) {
+        let verdict = await TypedVerdict.of(grade, submitted: submitted, forms: forms, lang: lang) { words, lang in
+            if let knownWords = self.knownWords { return try await knownWords(words, lang) }
+            return try await self.db.knownWords(words, lang: lang)
+        }
+        switch verdict {
+        case .almost(let line):
             // CR #452: marked against the nearest accepted form, as the wrong-answer line.
             isSecondTry = true
             almost = line
-            return
+        case .answer(let grade, let typedLine):
+            await answer(grade.outcome, chosen: nil, mindTheAccent: grade.mindTheAccent, otherForm: grade.isOtherForm,
+                         typedLine: typedLine, holdsCard: isSecondTry && grade.outcome.isRight)
         }
-        await answer(grade.outcome, chosen: nil, mindTheAccent: grade.mindTheAccent, otherForm: grade.isOtherForm,
-                     typedLine: grade.outcome == .right ? nil : line,
-                     holdsCard: isSecondTry && grade.outcome.isRight)
-    }
-
-    /// A slip when the store knows none of the differing words; a failed
-    /// read counts them as real, so the answer is wrong.
-    private func isSlip(_ slip: SlipCandidate, lang: String) async -> Bool {
-        let known: Set<String>?
-        if let knownWords {
-            known = try? await knownWords(slip.words, lang)
-        } else {
-            known = try? await db.knownWords(slip.words, lang: lang)
-        }
-        return known?.isEmpty ?? false
     }
 
     /// 0408, #442: the retyped text is right by the answer mode.
@@ -1244,6 +1235,15 @@ final class ConjugationRunViewModel: ObservableObject {
     /// question shows and the same after a right and a wrong choice; nil for
     /// a cell without one.
     @Published private(set) var example: ShownExample?
+    /// 0408, #408: the typed answer of a typed question.
+    @Published var typed = ""
+    /// 0408, #408 (as #442): "Almost": the first try was a slip. The typed answer with the
+    /// places that differ; the question waits for a second try.
+    @Published private(set) var almost: TypedDiff.Line?
+    /// The text of "Type the right answer once to go on."
+    @Published var retyped = ""
+    /// The answer was wrong and the setting asks the right form once; Continue waits (`canContinue`).
+    @Published private(set) var requiresRetype = false
 
     let mode: Mode
     /// The meanings language of Greek's pair: the translation's voice.
@@ -1282,6 +1282,14 @@ final class ConjugationRunViewModel: ObservableObject {
     private var isAdvancing = false
     private var isStarted = false
     private var answeredBefore = 0
+    /// The answer mode the current question was built with (0408, #408).
+    private var questionMode = AnswerMode.lenient
+    /// A slip gave the question its second try.
+    private var isSecondTry = false
+    /// A typed answer is being graded or written (as CR #452): a second Check or "Don't know" waits out.
+    private var isSubmitting = false
+    /// The read of the real words of a slip; tests replace it to hold the lookup.
+    var knownWords: (([String], String) async throws -> Set<String>)?
     /// Greek's grammar topics and links, read once per run (#174).
     private var grammarTopics: [GrammarTopicSummary] = []
     private var grammarLinks: [GrammarLink] = []
@@ -1397,24 +1405,82 @@ final class ConjugationRunViewModel: ObservableObject {
     /// run's length): in a full run in place of a later new or practice
     /// item, in a shorter one at the end.
     func choose(_ option: Int) async {
-        guard feedback == nil, let question, question.options.indices.contains(option),
+        guard feedback == nil, let question, question.input == .choice, question.options.indices.contains(option),
               plan.indices.contains(index) else { return }
         let outcome: Outcome = option == question.rightIndex ? .right : .wrong
-        let today = clock.today
         var chosenOption: ChosenOption?
         if !outcome.isRight, question.optionSlots.indices.contains(option) {
             let slot = question.optionSlots[option]
             chosenOption = ChosenOption(text: question.options[option], counterpart: "", slot: slot,
                                         showsVoice: question.showsVoice(of: slot))
         }
-        feedback = AnswerFeedback(outcome: outcome, chosenIndex: option, mindTheAccent: false,
-                                  rightAnswer: question.options[question.rightIndex], chosen: chosenOption)
-        player.play(outcome)
+        await answer(AnswerFeedback(outcome: outcome, chosenIndex: option, mindTheAccent: false,
+                                    rightAnswer: question.rightAnswer, chosen: chosenOption))
+    }
+
+    /// Check (0408, #408): grades the typed answer by the answer mode, against every form of
+    /// the asked cell. A first try that is a slip gives "Almost" and one more try: no sound, no
+    /// log row. A right second try is a held answer: the card stays on its rung. As in
+    /// Production, one submission at a time, and the typed line comes from the submitted text.
+    func check() async {
+        guard feedback == nil, !isSubmitting, let question, question.input == .typed,
+              plan.indices.contains(index) else { return }
+        isSubmitting = true
+        defer { isSubmitting = false }
+        let submitted = typed
+        let grade = question.grade(submitted, mode: questionMode, isFirstTry: !isSecondTry)
+        let lang = ConjugationPlanner.lang
+        switch await TypedVerdict.of(grade, submitted: submitted, forms: question.acceptedForms, lang: lang,
+                                     knownWords: { words, lang in
+                                        if let knownWords = self.knownWords { return try await knownWords(words, lang) }
+                                        return try await self.db.knownWords(words, lang: lang)
+                                     }) {
+        case .almost(let line):
+            isSecondTry = true
+            almost = line
+        case .answer(let grade, let typedLine):
+            await answer(AnswerFeedback(outcome: grade.outcome, chosenIndex: nil, mindTheAccent: grade.mindTheAccent,
+                                        rightAnswer: question.rightAnswer, showsRightAnswer: grade.isOtherForm,
+                                        typedLine: typedLine),
+                         holdsCard: isSecondTry && grade.outcome.isRight)
+        }
+    }
+
+    /// "Don't know" counts as wrong: no typed line.
+    func dontKnow() async {
+        guard feedback == nil, !isSubmitting, let question, question.input == .typed,
+              plan.indices.contains(index) else { return }
+        isSubmitting = true
+        defer { isSubmitting = false }
+        await answer(AnswerFeedback(outcome: .wrong, chosenIndex: nil, mindTheAccent: false,
+                                    rightAnswer: question.rightAnswer))
+    }
+
+    /// The retyped text is right by the answer mode.
+    var retypeIsRight: Bool {
+        guard let question else { return false }
+        return question.grade(retyped, mode: questionMode).outcome.isRight
+    }
+
+    /// Continue shows: always, unless the answer asks the right form once and it is not typed yet.
+    var canContinue: Bool { !requiresRetype || retypeIsRight }
+
+    /// Shows `graded` at once, plays its sound, then writes the answer on the learning day of
+    /// this moment and plans the retry of a wrong one.
+    private func answer(_ graded: AnswerFeedback, holdsCard: Bool = false) async {
+        guard let question else { return }
+        let outcome = graded.outcome
+        let today = clock.today
+        almost = nil
+        feedback = graded
+        requiresRetype = !outcome.isRight && question.input == .typed && settings.learningRetype
+        // The drill closed during a slip lookup: the answer is still written, but it makes no sound.
+        if !isLeft { player.play(outcome) }
         answered += 1
         tenseInfo(isOpen: false)
         let seconds = min(max(clock.now().timeIntervalSince(shownAt), 0), 3_600)
         let record = plan[index].answer(outcome, runID: runID, durationMs: Int(seconds * 1000),
-                                        exercise: question.gap == nil ? .conjugation : .conjugationGap)
+                                        exercise: question.exercise, holdsCard: holdsCard)
         if !outcome.isRight {
             plan = ConjugationPlanner.afterWrong(plan, at: index, length: length, rng: &rng)
             total = plan.count
@@ -1428,7 +1494,7 @@ final class ConjugationRunViewModel: ObservableObject {
     func next() async {
         // Set before the first await: a second Continue during the write or
         // the example's read would move `index` on again (CodeRabbit, #367).
-        guard feedback != nil, !isAdvancing else { return }
+        guard feedback != nil, canContinue, !isAdvancing else { return }
         isAdvancing = true
         defer { isAdvancing = false }
         await pendingWrite?.value
@@ -1439,6 +1505,11 @@ final class ConjugationRunViewModel: ObservableObject {
     /// The haptic of an answer; nil when Haptics is off.
     func haptic(for outcome: Outcome) -> SensoryFeedback? {
         player.haptic(for: outcome)
+    }
+
+    /// The haptic of "Almost" (0408, #408); nil when Haptics is off.
+    func slipHaptic() -> SensoryFeedback? {
+        player.slipHaptic()
     }
 
     /// #331: the run is closed or its screen went: the verb stops, and no
@@ -1469,6 +1540,11 @@ final class ConjugationRunViewModel: ObservableObject {
         feedback = nil
         ruleTopic = nil
         example = nil
+        typed = ""
+        retyped = ""
+        requiresRetype = false
+        almost = nil
+        isSecondTry = false
         // A departed run never stops the verb of the run after it;
         // `leave()` stopped its own.
         if !isLeft { speaker.stop() }
@@ -1485,6 +1561,9 @@ final class ConjugationRunViewModel: ObservableObject {
                 shownQuestion.showsIrregularNote = GrammarLinks.marksIrregular(
                     verb: built.verb, facet: built.facet, links: grammarLinks)
                 shownQuestion.gap = gap
+                // 0408, #408: the answer mode, as the question is built: a field, or the options.
+                questionMode = settings.learningAnswerMode
+                shownQuestion.input = questionMode == .choice ? .choice : .typed
                 question = shownQuestion
                 if !isLeft { spokenWord = speaker.speak(shownQuestion)?.text ?? "" }
                 ruleTopic = GrammarLinks.ruleTopic(verb: built.verb, facet: built.facet, topics: grammarTopics,

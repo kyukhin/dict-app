@@ -29,7 +29,7 @@ final class StatisticsFlowTests: XCTestCase {
 
     /// 0132, #168: a short drill on Greek A1's verbs.
     private var drillArguments: [String] {
-        name.contains("testConjugationBlockAfterADrill") ? ["-learningLists", "ky-ell-a1", "-drillLength", "3"] : []
+        name.contains("testConjugationBlockAfterADrill") ? ["-learningLists", "ky-ell-a1", "-drillLength", "3", "-learning_answer_mode", "choice"] : []
     }
 
     override func setUpWithError() throws {

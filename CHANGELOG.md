@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- [#408] The Greek conjugation drill follows the answer mode: with Strict accents or Lenient it shows a field instead of the four options. Every form of the asked cell is right, and a missing accent follows the mode. A one-letter slip gets "Almost" and a second try, as in Production. Multiple choice keeps the options.
 - [#442] A typed answer that is one letter off, such as "beautifull" for beautiful, reads "Almost" and gets one more try. A right second try keeps the card on its rung. After a wrong answer, the bar shows what you typed, with the differing letters underlined, struck through or marked by a low line. Settings → Learning has "Type the right answer after a mistake", off by default.
 - [#413] The Greek conjugation drill asks some forms inside a sentence. For a card you answered before, it shows the example with a gap, the verb in brackets and the translation under it. The tense and the person show after your answer.
 - [#388] The Greek conjugation drill shows a sentence in 237 more passive cells. In these cells the passive has an everyday sense that the gloss of the word list does not name.

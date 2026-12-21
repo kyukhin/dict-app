@@ -330,6 +330,9 @@ struct AccessibilityIdentifiers {
         static let almost = "exercise_almost"
         static let typedDiff = "exercise_typed_diff"
         static let retypeField = "exercise_retype_field"
+        /// 0408, #408: with `-learningAnswerHints`, a hidden element whose label is the right
+        /// answer of a typed question.
+        static let expected = "exercise_expected"
         static let continueButton = "exercise_continue"
         static let summary = "run_summary"
         static let summaryDone = "run_summary_done"

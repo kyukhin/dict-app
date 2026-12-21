@@ -7092,15 +7092,15 @@ final class QuestionWordTests: XCTestCase {
         for exercise in [ExerciseKind.productionChoice, .productionTyped, .match] {
             XCTAssertNil(word("γράφω", exercise), "\(exercise)")
         }
-        // 0408: a gap question speaks its verb too.
+        // 0408: a gap question and a typed question speak their verb too.
         XCTAssertEqual(Set(ExerciseKind.allCases.filter { word("γράφω", $0) != nil }),
-                       [.recognition, .conjugation, .conjugationGap])
+                       [.recognition, .conjugation, .conjugationGap, .conjugationTyped, .conjugationGapTyped])
     }
 
     /// Speak words off, VoiceOver running, no voice for the language (#202),
     /// a language without a voice code and an empty word: silence.
     func testNothingWhenOffWithVoiceOverOrWithoutAVoice() {
-        for exercise in [ExerciseKind.recognition, .conjugation] {
+        for exercise in [ExerciseKind.recognition, .conjugation, .conjugationGap, .conjugationTyped, .conjugationGapTyped] {
             XCTAssertNil(word("γράφω", exercise, speakWords: false), "Speak words off")
             XCTAssertNil(word("γράφω", exercise, voiceOver: true), "VoiceOver reads the question itself")
             XCTAssertNil(word("γράφω", exercise, hasVoice: { $0 != "el-GR" }), "no Greek voice")
@@ -24177,6 +24177,8 @@ final class GrammarTopicViewModelTests: GrammarTestCase {
     func testTenseRunAsksOnlyTheTopicsTense() async throws {
         settings.learningLanguages = ["ell"]
         settings.learningListIDs = ["ky-ell-a1"]
+        // 0408, #408: the drill follows the answer mode; this test chooses options.
+        settings.learningAnswerMode = .choice
         let future = await topic("ell-future")
         XCTAssertEqual(future.practiseTenses, [.future])
         await future.practise()
@@ -24844,6 +24846,8 @@ final class ConjugationRunRuleTests: XCTestCase {
         tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try await DrillFixture.open(in: tempDir)
         settings = SettingsService(store: InMemoryKeyValueStore())
+        // 0408, #408: the drill follows the answer mode; these tests choose options.
+        settings.learningAnswerMode = .choice
     }
 
     override func tearDown() async throws {
@@ -31577,7 +31581,7 @@ final class FeedbackPlayerTests: XCTestCase {
     }
 
     /// An `AVAudioPlayer` whose `play()` gives a set answer and logs its variant.
-    private final class ScriptedPlayer: AVAudioPlayer {
+    private final class ScriptedPlayer: AVAudioPlayer, @unchecked Sendable {
         nonisolated(unsafe) var variant = 0
         nonisolated(unsafe) var plays: OSAllocatedUnfairLock<[Int]>?
         nonisolated(unsafe) var succeeds = true
@@ -31785,10 +31789,10 @@ final class FeedbackPlayerTests: XCTestCase {
             var all: [String] { lock.withLock { calls } }
         }
         let made = Made()
-        let tones = TonePlayer(queue: DispatchQueue(label: "FeedbackPlayerTests.themes")) { sound, theme, variant in
+        let tones = TonePlayer(queue: DispatchQueue(label: "FeedbackPlayerTests.themes"), makePlayer: { sound, theme, variant in
             made.append("\(theme.rawValue)-\(sound.rawValue)")
             return Self.mutedPlayer(sound, theme, variant)
-        }
+        })
         tones.play(.right, theme: .classic)
         tones.play(.right, theme: .retro)
         tones.play(.right, theme: .retro)
@@ -31819,11 +31823,11 @@ final class FeedbackPlayerTests: XCTestCase {
         let key = DispatchSpecificKey<Bool>()
         queue.setSpecific(key: key, value: true)
         let made = Made()
-        let tones = TonePlayer(queue: queue) { sound, theme, variant in
+        let tones = TonePlayer(queue: queue, makePlayer: { sound, theme, variant in
             made.append((sound, Thread.isMainThread, DispatchQueue.getSpecific(key: key) == true))
             // Right has no player, as when its data fails; wrong has one.
             return sound == .right ? nil : Self.mutedPlayer(sound, theme, variant)
-        }
+        })
 
         queue.suspend()
         tones.play(.right, theme: .classic)
@@ -39289,6 +39293,8 @@ final class ConjugationRunViewModelTests: XCTestCase {
         tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try await Fixture.open(in: tempDir)
         settings = SettingsService(store: InMemoryKeyValueStore())
+        // 0408, #408: the drill follows the answer mode; these tests choose options.
+        settings.learningAnswerMode = .choice
     }
 
     override func tearDown() async throws {
@@ -43232,6 +43238,7 @@ final class ConjugationGapRunTests: XCTestCase {
         tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try await Fixture.open(in: tempDir)
         settings = SettingsService(store: InMemoryKeyValueStore())
+        settings.learningAnswerMode = .choice
         grafo = try await Fixture.verb("γράφω")
         // The made-up sentences are the aorist's six cells; no real cell has one.
         var examples: [TestDictionary.Example] = []
@@ -43302,6 +43309,34 @@ final class ConjugationGapRunTests: XCTestCase {
         XCTAssertEqual(vm.feedback?.outcome, .right)
         let log = try await rows("SELECT word, facet, exercise, mode, detail, outcome FROM learn_review")
         XCTAssertEqual(log, ["γράφω|aorist.active|conjugation_gap|drill|2sg|right"])
+    }
+
+    /// 0408, #408: in a typed answer mode the gap question shows a field. The form is right and
+    /// the answer is logged as `conjugation_gap_typed`; a wrong text is wrong with a typed line.
+    func testTypedGapQuestion() async throws {
+        settings.learningAnswerMode = .strict
+        let vm = run(.verb(grafo, level: .a1), length: 1, plan: [key(.secondSingular)], forcesGaps: true)
+        await vm.start()
+        let question = try XCTUnwrap(vm.question)
+        XCTAssertNotNil(question.gap)
+        XCTAssertEqual(question.input, .typed)
+        XCTAssertEqual(question.exercise, .conjugationGapTyped)
+        await vm.choose(question.rightIndex)
+        XCTAssertNil(vm.feedback, "a typed question ignores the options")
+        vm.typed = "xyz"
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        XCTAssertNotNil(vm.feedback?.typedLine)
+        let wrong = try await rows("SELECT exercise, outcome FROM learn_review")
+        XCTAssertEqual(wrong, ["conjugation_gap_typed|wrong"])
+
+        let right = run(.verb(grafo, level: .a1), length: 1, plan: [key(.secondSingular)], forcesGaps: true)
+        await right.start()
+        right.typed = try XCTUnwrap(grafo.cell(aorist, .secondSingular)?.forms.first)
+        await right.check()
+        XCTAssertEqual(right.feedback?.outcome, .right)
+        let log = try await rows("SELECT exercise, outcome FROM learn_review ORDER BY id")
+        XCTAssertEqual(log, ["conjugation_gap_typed|wrong", "conjugation_gap_typed|right"])
     }
 
     /// The run passes the left-out cells to the builder (QA, break-to-verify):
@@ -44850,5 +44885,503 @@ final class ListsUpdateRowTests: XCTestCase {
         status.set(.updateAvailable, for: .ell)
         XCTAssertNil(ListsUpdateRow.pack(englishViaGreek, status: status, catalog: catalog), "Greek's pack")
         XCTAssertNil(ListsUpdateRow.pack([.ell], status: status, catalog: catalog), "Greek's tab")
+    }
+}
+
+// MARK: - 0408, #408: typed answers in the conjugation drill
+
+/// The drill's typed question, pure: every form of the asked cell is right, an accent follows the
+/// answer mode, the exercise follows the input.
+final class ConjugationTypedTests: XCTestCase {
+    private typealias Fixture = DrillFixture
+    private var tempDir: URL!
+
+    override func setUp() async throws {
+        try await super.setUp()
+        tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try await Fixture.open(in: tempDir)
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: tempDir)
+        try await super.tearDown()
+    }
+
+    private func plain(_ form: String) -> String { form.folding(options: .diacriticInsensitive, locale: nil) }
+
+    /// A cell of two forms (γράφω's aorist passive, εγώ): each form is right, with and without its
+    /// accents, in Strict (the accent hint) and Lenient (`accent`, which counts as right).
+    func testACellOfTwoFormsInBothTypedModes() async throws {
+        let verb = try await Fixture.verb("γράφω")
+        let question = try XCTUnwrap(Fixture.build(verb, .aorist, .firstSingular, voice: .passive, level: .b2))
+        XCTAssertEqual(question.rightForms.count, 2)
+        XCTAssertEqual(question.rightAnswer, question.rightForms[0])
+        for form in question.rightForms {
+            let isOther = form != question.rightAnswer
+            for mode in [AnswerMode.strict, .lenient] {
+                let exact = question.grade(form, mode: mode)
+                XCTAssertEqual(exact.outcome, .right, "\(form), \(mode)")
+                XCTAssertEqual(exact.isOtherForm, isOther, "\(form): the other form shows the right answer")
+                XCTAssertFalse(exact.mindTheAccent)
+                let bare = question.grade(plain(form), mode: mode)
+                XCTAssertEqual(bare.outcome, mode == .strict ? .wrong : .accent, "\(plain(form)), \(mode)")
+                XCTAssertTrue(bare.mindTheAccent, "\(plain(form)), \(mode)")
+            }
+            // Case and spaces around do not count (0131).
+            XCTAssertEqual(question.grade("  " + form.uppercased() + " ", mode: .strict).outcome, .right)
+        }
+        XCTAssertEqual(question.grade("", mode: .lenient).outcome, .wrong)
+        XCTAssertEqual(question.grade("xyz", mode: .lenient).outcome, .wrong)
+        let accepted = question.acceptedForms
+        XCTAssertEqual(Set(accepted), Set(question.rightForms.map { AnswerChecker.normalize($0, lang: "ell") }))
+    }
+
+    /// No form of a drill verb has a part in parentheses, which the checker would read as optional.
+    func testNoFormHasOptionalParts() async throws {
+        let verb = try await Fixture.verb("γράφω")
+        XCTAssertTrue(Fixture.everyForm(of: verb).allSatisfy { !$0.contains("(") && !$0.contains(")") })
+    }
+
+    /// The first try of a form one letter off is a slip candidate; the second try never is.
+    func testSlipOnlyOnTheFirstTry() async throws {
+        let verb = try await Fixture.verb("γράφω")
+        let question = try XCTUnwrap(Fixture.build(verb, .aorist, .firstSingular, voice: .passive, level: .b2))
+        let form = question.rightAnswer
+        let slipped = String(form.dropLast(2)) + String(form.suffix(2).reversed())
+        XCTAssertNotNil(question.grade(slipped, mode: .strict, isFirstTry: true).slip)
+        XCTAssertNil(question.grade(slipped, mode: .strict, isFirstTry: false).slip)
+        XCTAssertNil(question.grade(slipped, mode: .strict).slip, "off by default")
+    }
+
+    /// The exercise follows the input, and `following` keeps it.
+    func testExerciseFollowsTheInput() async throws {
+        let verb = try await Fixture.verb("γράφω")
+        var question = try XCTUnwrap(Fixture.build(verb, .aorist, .firstSingular, voice: .passive, level: .b2))
+        XCTAssertEqual(question.input, .choice, "Multiple choice is the default of a built question")
+        XCTAssertEqual(question.exercise, .conjugation)
+        question.input = .typed
+        XCTAssertEqual(question.exercise, .conjugationTyped)
+        XCTAssertEqual(ExerciseKind.conjugationTyped.rawValue, "conjugation_typed")
+        // A gap question logs `conjugation_gap`, typed `conjugation_gap_typed`.
+        question.gap = SentenceGap(lang: "ell", before: "a ", after: ".", answer: question.rightAnswer)
+        XCTAssertEqual(question.exercise, .conjugationGapTyped)
+        XCTAssertEqual(ExerciseKind.conjugationGapTyped.rawValue, "conjugation_gap_typed")
+        question.input = .choice
+        XCTAssertEqual(question.exercise, .conjugationGap)
+        question.gap = nil
+        question.input = .typed
+        // A sentence that shows the cell's other form: the right answer is that form, the input stays.
+        let other = question.rightForms[1]
+        let sentence = ExampleSentence(id: 1, lang: "ell", text: other + ".", author: "a",
+                                       form: 0..<other.unicodeScalars.count, translations: [])
+        XCTAssertEqual(question.following(sentence).input, .typed)
+        XCTAssertEqual(question.following(sentence).rightAnswer, other)
+    }
+
+    /// The log row of a drill answer: the exercise and the held flag pass through.
+    func testDrillItemAnswerCarriesTheExerciseAndTheHold() async throws {
+        let verb = try await Fixture.verb("γράφω")
+        let item = DrillItem(verb: verb, facet: ConjugationFacet(.aorist, .active), person: .firstSingular, level: .a1,
+                             origin: .new)
+        let runID = UUID()
+        let plainRecord = item.answer(.right, runID: runID, durationMs: 1200)
+        XCTAssertEqual(plainRecord.exercise, .conjugation)
+        XCTAssertFalse(plainRecord.holdsCard)
+        let typed = item.answer(.right, runID: runID, durationMs: 1200, exercise: .conjugationTyped, holdsCard: true)
+        XCTAssertEqual(typed.exercise, .conjugationTyped)
+        XCTAssertTrue(typed.holdsCard)
+        XCTAssertEqual(typed.detail, "1sg")
+        XCTAssertEqual(typed.mode, .drill)
+    }
+
+    /// A typed drill question speaks its verb like a choice one (#331).
+    @MainActor
+    func testTypedQuestionSpeaksItsVerb() async throws {
+        let verb = try await Fixture.verb("γράφω")
+        var question = try XCTUnwrap(Fixture.build(verb, .aorist, .firstSingular, level: .a1))
+        question.input = .typed
+        let sink = RecordingWordSpeechSink()
+        let speaker = QuestionSpeaker(settings: SettingsService(store: InMemoryKeyValueStore()), sink: sink,
+                                      voiceOverRunning: { false }, hasVoice: { _ in true })
+        XCTAssertEqual(speaker.speak(question)?.text, verb.citation)
+        XCTAssertEqual(sink.spoken.map(\.text), [verb.citation])
+        let target = SpeechService.questionWord("x", lang: "ell", exercise: .conjugationTyped, speakWords: true,
+                                                voiceOverRunning: false, hasVoice: { _ in true })
+        XCTAssertEqual(target, SpeechTarget(text: "x", language: "el-GR"))
+    }
+}
+
+extension ConjugationRunViewModelTests {
+    /// A run of `plan`'s cells in the answer mode `mode`.
+    private func typedRun(_ plan: [String], verb: DrillVerb, mode: AnswerMode = .strict,
+                          sink: RecordingFeedbackSink? = nil) -> ConjugationRunViewModel {
+        settings.learningAnswerMode = mode
+        return ConjugationRunViewModel(
+            mode: .verb(verb, level: .b2), db: db, settings: settings,
+            languages: LearningLanguageService(db: db, settings: settings),
+            clock: TestClock("2026-11-04T12:00:00Z").clock,
+            player: FeedbackPlayer(settings: settings, sink: sink ?? RecordingFeedbackSink()),
+            seed: 408, answerHints: true, length: plan.count, debugPlan: plan)
+    }
+
+    private static let twoFormCell = "γράφω|aorist.passive|1sg"
+
+    private func plain(_ form: String) -> String { form.folding(options: .diacriticInsensitive, locale: nil) }
+
+    /// Strict: the question is typed, with its options still built. A right form, then the other
+    /// form of the cell: "Right!" with the right answer under it. Two `conjugation_typed` rows.
+    func testTypedAnswerEveryFormIsRight() async throws {
+        let verb = try await Fixture.verb("γράφω")
+        let vm = typedRun([Self.twoFormCell, Self.twoFormCell], verb: verb)
+        await vm.start()
+        var question = try XCTUnwrap(vm.question)
+        XCTAssertEqual(question.input, .typed)
+        XCTAssertEqual(question.rightForms.count, 2)
+        vm.typed = question.rightAnswer
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.outcome, .right)
+        XCTAssertEqual(vm.feedback?.showsRightAnswer, false)
+        XCTAssertNil(vm.feedback?.chosen, "a typed answer has no You chose line")
+        XCTAssertNil(vm.feedback?.typedLine)
+        await vm.next()
+        question = try XCTUnwrap(vm.question)
+        let other = try XCTUnwrap(question.rightForms.first { $0 != question.rightAnswer })
+        vm.typed = other
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.outcome, .right)
+        XCTAssertEqual(vm.feedback?.showsRightAnswer, true, "another form: Right! and the right answer")
+        XCTAssertEqual(vm.feedback?.rightAnswer, question.rightAnswer)
+        await vm.next()
+        XCTAssertEqual(vm.phase, .summary)
+        let log = try await rows("SELECT exercise, mode, outcome, detail FROM learn_review ORDER BY id")
+        XCTAssertEqual(log, ["conjugation_typed|drill|right|1sg", "conjugation_typed|drill|right|1sg"])
+    }
+
+    /// Strict: the form without its accents is wrong with the accent hint and a typed line; Lenient:
+    /// `accent`, which counts as right. "Don't know" is wrong, with no typed line.
+    func testTypedAccentFollowsTheMode() async throws {
+        let verb = try await Fixture.verb("γράφω")
+        for (mode, outcome) in [(AnswerMode.strict, Outcome.wrong), (.lenient, .accent)] {
+            let vm = typedRun([Self.twoFormCell], verb: verb, mode: mode)
+            await vm.start()
+            let question = try XCTUnwrap(vm.question)
+            vm.typed = plain(question.rightAnswer)
+            await vm.check()
+            XCTAssertEqual(vm.feedback?.outcome, outcome, "\(mode)")
+            XCTAssertEqual(vm.feedback?.mindTheAccent, true)
+            XCTAssertEqual(vm.feedback?.typedLine?.typed, AnswerChecker.normalize(plain(question.rightAnswer), lang: "ell"))
+            XCTAssertEqual(vm.feedback?.typedLine?.differing, 1, "the accent is one place")
+        }
+        let vm = typedRun([Self.twoFormCell], verb: verb)
+        await vm.start()
+        await vm.dontKnow()
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        XCTAssertNil(vm.feedback?.typedLine)
+        XCTAssertNil(vm.feedback?.chosen)
+        XCTAssertEqual(vm.feedback?.rightAnswer, vm.question?.rightAnswer)
+        let log = try await rows("SELECT exercise, outcome FROM learn_review ORDER BY id")
+        XCTAssertEqual(log, ["conjugation_typed|wrong", "conjugation_typed|accent", "conjugation_typed|wrong"],
+                       "Strict, Lenient, Don't know: one row each")
+    }
+
+    /// A wrong typed answer comes back once, like a wrong choice.
+    func testWrongTypedAnswerIsRetried() async throws {
+        let verb = try await Fixture.verb("γράφω")
+        let vm = typedRun([Self.twoFormCell, Self.twoFormCell], verb: verb)
+        await vm.start()
+        XCTAssertEqual(vm.total, 2)
+        vm.typed = "xyz"
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        XCTAssertNotNil(vm.feedback?.typedLine, "the typed line of a wrong answer")
+        XCTAssertEqual(vm.total, 2, "a full run keeps its length")
+        XCTAssertEqual(vm.plan.last?.origin, .retry, "the retry takes the last place")
+    }
+
+    /// A slip (a form with two neighbour letters swapped) gives "Almost" and a second try: no log
+    /// row yet; a right second try is one row, held: the card stays on its rung. A slip of the
+    /// second try is wrong.
+    func testSlipGivesASecondTryAndAHeldAnswer() async throws {
+        let verb = try await Fixture.verb("γράφω")
+        let vm = typedRun([Self.twoFormCell], verb: verb)
+        await vm.start()
+        let question = try XCTUnwrap(vm.question)
+        let form = question.rightAnswer
+        vm.typed = String(form.dropLast(2)) + String(form.suffix(2).reversed())
+        await vm.check()
+        XCTAssertNil(vm.feedback, "no answer yet")
+        XCTAssertNotNil(vm.almost, "Almost")
+        XCTAssertEqual(vm.almost?.differing, 2)
+        let none = try await rows("SELECT COUNT(*) FROM learn_review")
+        XCTAssertEqual(none, ["0"], "no log row for the slip")
+        vm.typed = form
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.outcome, .right)
+        XCTAssertNil(vm.almost)
+        let log = try await rows("SELECT exercise, outcome, step_before, step_after FROM learn_review")
+        XCTAssertEqual(log, ["conjugation_typed|right|0|0"], "held: the card does not move")
+
+        let again = typedRun([Self.twoFormCell], verb: verb)
+        await again.start()
+        let asked = try XCTUnwrap(again.question)
+        again.typed = String(asked.rightAnswer.dropLast(2)) + String(asked.rightAnswer.suffix(2).reversed())
+        await again.check()
+        XCTAssertNotNil(again.almost)
+        again.typed = "xyz"
+        await again.check()
+        XCTAssertEqual(again.feedback?.outcome, .wrong, "a wrong second try")
+        again.typed = ""
+    }
+
+    /// A form of the asked cell with two neighbour letters swapped: a slip candidate, as no word.
+    private func slipText(of form: String) -> String { String(form.dropLast(2)) + String(form.suffix(2).reversed()) }
+
+    /// Holds the slip lookup of `vm` at its entry: returns once a check has reached it, and the
+    /// function that lets it go on. `known` is what the lookup then returns.
+    private func holdLookup(of vm: ConjugationRunViewModel, known: Set<String> = [])
+        -> (entered: AsyncStream<Void>, release: () -> Void) {
+        let (entered, enteredIn) = AsyncStream.makeStream(of: Void.self)
+        let (gate, open) = AsyncStream.makeStream(of: Void.self)
+        vm.knownWords = { _, _ in
+            enteredIn.yield()
+            for await _ in gate { break }
+            return known
+        }
+        return (entered, { open.yield() })
+    }
+
+    /// As Production (CR #452): while the first Check waits in the slip lookup, a second Check and
+    /// "Don't know" are one submission too. The slip gives "Almost", no answer and no log row.
+    func testOverlappingSubmissionsAreOne() async throws {
+        let verb = try await Fixture.verb("γράφω")
+        let vm = typedRun([Self.twoFormCell], verb: verb)
+        await vm.start()
+        let question = try XCTUnwrap(vm.question)
+        let (entered, release) = holdLookup(of: vm)
+        vm.typed = slipText(of: question.rightAnswer)
+        let first = Task { await vm.check() }
+        for await _ in entered { break }
+        await vm.check()
+        await vm.dontKnow()
+        XCTAssertNil(vm.feedback, "the competing submissions did not answer")
+        release()
+        await first.value
+        XCTAssertNotNil(vm.almost)
+        XCTAssertNil(vm.feedback, "Don't know did not answer during the lookup")
+        let none = try await rows("SELECT COUNT(*) FROM learn_review")
+        XCTAssertEqual(none, ["0"])
+    }
+
+    /// CR #461: the drill closed while the slip lookup ran. The answer is written, with no sound.
+    func testNoSoundAfterTheDrillIsLeft() async throws {
+        let verb = try await Fixture.verb("γράφω")
+        let sink = RecordingFeedbackSink()
+        let vm = typedRun([Self.twoFormCell], verb: verb, sink: sink)
+        await vm.start()
+        let question = try XCTUnwrap(vm.question)
+        let (entered, release) = holdLookup(of: vm, known: [AnswerChecker.normalize(slipText(of: question.rightAnswer),
+                                                                                    lang: "ell")])
+        vm.typed = slipText(of: question.rightAnswer)
+        let check = Task { await vm.check() }
+        for await _ in entered { break }
+        vm.leave()
+        release()
+        await check.value
+        XCTAssertEqual(vm.feedback?.outcome, .wrong, "the slip's word is known: a wrong answer")
+        XCTAssertTrue(sink.played.isEmpty, "no sound after leave")
+        let log = try await rows("SELECT exercise, outcome FROM learn_review")
+        XCTAssertEqual(log, ["conjugation_typed|wrong"], "the answer is still written")
+    }
+
+    /// As Production (CR #452): after "Almost" the second try and "Don't know" are open again.
+    func testASlipReleasesTheSubmission() async throws {
+        let verb = try await Fixture.verb("γράφω")
+        let vm = typedRun([Self.twoFormCell], verb: verb)
+        await vm.start()
+        let question = try XCTUnwrap(vm.question)
+        vm.typed = slipText(of: question.rightAnswer)
+        await vm.check()
+        XCTAssertNotNil(vm.almost)
+        await vm.dontKnow()
+        XCTAssertEqual(vm.feedback?.outcome, .wrong, "the lock is released")
+        let log = try await rows("SELECT exercise, outcome FROM learn_review")
+        XCTAssertEqual(log, ["conjugation_typed|wrong"])
+    }
+
+    /// As Production (CR #452): the "Almost" line comes from the text that was submitted, not
+    /// from the field after an edit made during the lookup.
+    func testTheAlmostLineIsTheSubmittedText() async throws {
+        let verb = try await Fixture.verb("γράφω")
+        let vm = typedRun([Self.twoFormCell], verb: verb)
+        await vm.start()
+        let question = try XCTUnwrap(vm.question)
+        let slip = slipText(of: question.rightAnswer)
+        let (entered, release) = holdLookup(of: vm)
+        vm.typed = slip
+        let check = Task { await vm.check() }
+        for await _ in entered { break }
+        vm.typed = question.rightAnswer
+        release()
+        await check.value
+        XCTAssertEqual(vm.almost?.typed, AnswerChecker.normalize(slip, lang: "ell"), "the submitted text")
+    }
+
+    /// The setting: after a wrong typed answer Continue waits for the right form (by the answer mode).
+    func testRetypeBeforeContinue() async throws {
+        settings.learningRetype = true
+        let verb = try await Fixture.verb("γράφω")
+        let vm = typedRun([Self.twoFormCell, Self.twoFormCell], verb: verb)
+        await vm.start()
+        vm.typed = "xyz"
+        await vm.check()
+        XCTAssertTrue(vm.requiresRetype)
+        XCTAssertFalse(vm.canContinue)
+        await vm.next()
+        XCTAssertNotNil(vm.feedback, "Continue waits")
+        vm.retyped = "xyz"
+        XCTAssertFalse(vm.retypeIsRight)
+        let question = try XCTUnwrap(vm.question)
+        vm.retyped = question.rightForms[1]
+        XCTAssertTrue(vm.retypeIsRight, "any form of the cell")
+        XCTAssertTrue(vm.canContinue)
+        await vm.next()
+        XCTAssertNil(vm.feedback)
+        XCTAssertFalse(vm.requiresRetype)
+        XCTAssertEqual(vm.retyped, "")
+    }
+
+    /// Multiple choice: the options as before; a field's calls do nothing, and a typed question
+    /// takes no tap on an option.
+    func testChoiceModeKeepsOptionsAndTypedIgnoresTaps() async throws {
+        let verb = try await Fixture.verb("γράφω")
+        let choice = typedRun([Self.twoFormCell], verb: verb, mode: .choice)
+        await choice.start()
+        let asked = try XCTUnwrap(choice.question)
+        XCTAssertEqual(asked.input, .choice)
+        XCTAssertEqual(asked.options.count, 4)
+        choice.typed = asked.rightAnswer
+        await choice.check()
+        await choice.dontKnow()
+        XCTAssertNil(choice.feedback, "no field in Multiple choice")
+        await choice.choose(asked.rightIndex)
+        XCTAssertEqual(choice.feedback?.outcome, .right)
+        let rows = try await rows("SELECT exercise FROM learn_review")
+        XCTAssertEqual(rows, ["conjugation"])
+
+        let typed = typedRun([Self.twoFormCell], verb: verb, mode: .lenient)
+        await typed.start()
+        await typed.choose(0)
+        XCTAssertNil(typed.feedback, "a typed question takes no option")
+    }
+}
+
+// MARK: - QA #408: real verbs and overlapping submissions
+
+extension ConjugationRunViewModelTests {
+    /// One typed answer to the run of a cell of the real Greek pack, through `check()`.
+    private func typedAnswer(_ text: String, verb: DrillVerb, facet: ConjugationFacet, person: ParadigmLayout.Person,
+                             mode: AnswerMode) async throws -> (almost: Bool, outcome: Outcome?, accent: Bool, other: Bool) {
+        let vm = typedRun(["\(verb.word)|\(facet.rawValue)|\(person.rawValue)"], verb: verb, mode: mode)
+        await vm.start()
+        XCTAssertEqual(vm.question?.input, .typed, "\(verb.word) \(facet.rawValue) \(person.rawValue)")
+        vm.typed = text
+        await vm.check()
+        return (vm.almost != nil, vm.feedback?.outcome, vm.feedback?.mindTheAccent ?? false,
+                vm.feedback?.showsRightAnswer ?? false)
+    }
+
+    /// 0408, #408, check 2: typed answers on real verbs of the Greek pack. A fixed seed picks the
+    /// cells. For each cell: the right form (and every other form of the cell), the form without its
+    /// accents, a form with one letter changed, another person's form of the tense, and a form of
+    /// another tense. The grade follows the spec: right; wrong ("Mind the accent") in Strict and
+    /// `accent` in Lenient; "Almost" (a slip, no real word); and for another form of the verb wrong,
+    /// never "Almost" (a slip never accepts another real form).
+    func testTypedAnswersOnRealVerbsFollowTheSpec() async throws {
+        typealias Person = ParadigmLayout.Person
+        var verbs: [DrillVerb] = []
+        for paradigm in try Fixture.everyVerbOfTheFile() {
+            if let verb = DrillVerb.make(word: paradigm.word, paradigm: paradigm, translation: ""), !verb.isImpersonal {
+                verbs.append(verb)
+            }
+        }
+        var rng = LearningOrder.SplitMix64(seed: 408)
+        var failures: [String] = []
+        var cells = 0
+        var answers = 0
+        var tried = Set<String>()
+        while cells < 12 {
+            let verb = verbs[Int(rng.next() % UInt64(verbs.count))]
+            guard let asked = ConjugationQuestionBuilder.questions(verb: verb, level: .b2).randomElement(using: &rng),
+                  let person = asked.persons.randomElement(using: &rng),
+                  let cell = verb.cell(asked.facet, person), let form = cell.forms.first,
+                  tried.insert("\(verb.word)|\(asked.facet.rawValue)|\(person.rawValue)").inserted else { continue }
+            let label = "\(verb.word)|\(asked.facet.rawValue)|\(person.rawValue)"
+            let letters = Array(form)
+            let plain = form.folding(options: .diacriticInsensitive, locale: nil)
+            // The cases need a form with an accent, one word of 6 letters or more, and a cell whose
+            // forms do not fold alike.
+            guard plain != form, letters.filter(\.isLetter).count >= 6, !form.contains(" "),
+                  Set(cell.keys).count == cell.forms.count else { continue }
+            let own = Set(cell.forms.map { ConjugationQuestionBuilder.fold($0) })
+            // Another person's form and a form of another tense, neither folding like a form of the cell.
+            let otherPerson = (verb.cells[asked.facet] ?? [:]).filter { $0.key != person }
+                .sorted { $0.key.rawValue < $1.key.rawValue }.compactMap { $0.value.forms.first }
+                .first { !own.contains(ConjugationQuestionBuilder.fold($0)) }
+            let otherTense = verb.cells.filter { $0.key.voice == asked.facet.voice && $0.key != asked.facet }
+                .sorted { $0.key.rawValue < $1.key.rawValue }.compactMap { $0.value[person]?.forms.first }
+                .first { !own.contains(ConjugationQuestionBuilder.fold($0)) && !$0.contains(" ") }
+            guard let otherPerson, let otherTense else { continue }
+            // One letter changed in the middle: ζ, or ξ when the letter is ζ.
+            let middle = letters.count / 2
+            var changed = letters
+            changed[middle] = changed[middle] == "ζ" ? "ξ" : "ζ"
+            let slip = String(changed)
+            cells += 1
+            print("QA408 cell \(label): \(form) | \(plain) | \(slip) | \(otherPerson) | \(otherTense)")
+
+            func expect(_ kind: String, _ typed: String, _ mode: AnswerMode, almost: Bool = false, outcome: Outcome?,
+                        accent: Bool = false) async throws {
+                let got = try await typedAnswer(typed, verb: verb, facet: asked.facet, person: person, mode: mode)
+                answers += 1
+                if got.almost != almost || got.outcome != outcome || got.accent != accent {
+                    failures.append("\(label) \(kind) [\(typed)] \(mode): almost \(got.almost) outcome \(String(describing: got.outcome)) accent \(got.accent); expected almost \(almost) outcome \(String(describing: outcome)) accent \(accent)")
+                }
+            }
+            for mode in [AnswerMode.strict, .lenient] {
+                try await expect("right form", form, mode, outcome: .right)
+                try await expect("accent slip", plain, mode, outcome: mode == .strict ? .wrong : .accent, accent: true)
+                try await expect("one letter", slip, mode, almost: true, outcome: nil)
+                try await expect("another person", otherPerson, mode, outcome: .wrong)
+                try await expect("another tense", otherTense, mode, outcome: .wrong)
+            }
+        }
+        XCTAssertEqual(answers, 120)
+        XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))
+    }
+
+    /// 0408, #408: a fast double tap on Check or on "Don't know" writes one answer row, and a second
+    /// Check after the answer does nothing.
+    func testDoubleTapWritesOneRow() async throws {
+        let verb = try await Fixture.verb("γράφω")
+        let right = typedRun([Self.twoFormCell], verb: verb)
+        await right.start()
+        right.typed = try XCTUnwrap(right.question).rightAnswer
+        async let first: Void = right.check()
+        async let second: Void = right.check()
+        _ = await (first, second)
+        await right.check()
+        XCTAssertEqual(right.feedback?.outcome, .right)
+        let rightLog = try await rows("SELECT exercise, outcome FROM learn_review")
+        XCTAssertEqual(rightLog, ["conjugation_typed|right"], "Check twice: one row")
+
+        let unknown = typedRun([Self.twoFormCell], verb: verb)
+        await unknown.start()
+        async let one: Void = unknown.dontKnow()
+        async let two: Void = unknown.dontKnow()
+        _ = await (one, two)
+        await unknown.dontKnow()
+        XCTAssertEqual(unknown.feedback?.outcome, .wrong)
+        let log = try await rows("SELECT exercise, outcome FROM learn_review ORDER BY id")
+        XCTAssertEqual(log, ["conjugation_typed|right", "conjugation_typed|wrong"], "Don't know twice: one more row")
     }
 }

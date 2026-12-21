@@ -142,6 +142,11 @@ final class ConjugationPage: BasePage {
     /// the feedback bar reports (`right`, `wrong`).
     @discardableResult
     func answer(right: Bool) -> String? {
+        // 0408, #408: a typed question: the right form (`-learningAnswerHints`), or one that is no form.
+        if run.isTyped {
+            if right { run.typeExpected() } else { run.type("xyz") }
+            return run.waitForFeedback()
+        }
         XCTAssertNotNil(run.choose(right: right), "an option marked as the answer")
         return run.waitForFeedback()
     }

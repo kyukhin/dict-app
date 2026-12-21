@@ -41,6 +41,10 @@ final class ConjugationDrillFlowTests: XCTestCase {
             return greekA1 + ["-drillLength", "1", "-drillPlan", "κάνω|imperativeSimple.active|2sg", "-drillGaps",
                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         }
+        // 0408, #408: the gap question in a typed answer mode.
+        if name.contains("testTypedGapQuestion") {
+            return greekA1 + ["-drillLength", "1", "-drillPlan", "κάνω|imperativeSimple.active|2sg", "-drillGaps"]
+        }
         // 0408, #413: κάνω's imperative εσύ as a gap question on a new card (`-drillGaps`).
         if name.contains("testGapQuestion") {
             return greekA1 + ["-drillLength", "1", "-drillPlan", "κάνω|imperativeSimple.active|2sg", "-drillGaps"]
@@ -104,7 +108,27 @@ final class ConjugationDrillFlowTests: XCTestCase {
             return ["-learningLanguages", "ell", "-learningLists", "ky-ell-b1", "-drillLength", "15"]
         }
         if name.contains("testRowOnlyForGreek") { return ["-learningFixture", "bilingual"] }
+        // 0408, #408: typed answers (Strict), Multiple choice and Practise (Lenient).
+        if name.contains("testTypedRunUnderStrict") { return greekA1 + ["-drillLength", "6"] }
+        if name.contains("testChoiceModeKeepsOptions") { return greekA1 + ["-drillLength", "2"] }
+        if name.contains("testPractiseTyped") { return ["-learningLanguages", "ell", "-drillLength", "3"] }
+        // Largest text size: έγραψα's cell (an A1 aorist), twice (a slip, then the right form).
+        if name.contains("testTypedFieldAtLargestTextSize") {
+            let cell = "γράφω|aorist.active|1sg"
+            return greekA1 + ["-drillLength", "2", "-drillPlan", "\(cell);\(cell)",
+                              "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        }
         return []
+    }
+
+    /// 0408, #408: the drill follows the answer mode. The tests that tap options run in Multiple choice.
+    private var answerModeArguments: [String] {
+        if name.contains("testTypedRunUnderStrict") || name.contains("testTypedFieldAtLargestTextSize")
+            || name.contains("testTypedGapQuestion") {
+            return ["-learning_answer_mode", "strict"]
+        }
+        if name.contains("testPractiseTyped") { return ["-learning_answer_mode", "lenient"] }
+        return ["-learning_answer_mode", "choice"]
     }
 
     /// `testNeedsTheGreekPack` starts with no pack and downloads Greek from
@@ -121,7 +145,7 @@ final class ConjugationDrillFlowTests: XCTestCase {
         continueAfterFailure = false
         app = LibreDictApp()
         app.launchArguments = ["-disableReviewPrompt", "-resetData", "-learningAnswerHints", "-learningSeed", "168"]
-            + learningArguments + packArguments
+            + answerModeArguments + learningArguments + packArguments
         app.launchEnvironment["OS_ACTIVITY_MODE"] = "disable"
         // iOS 26 "Enable Dictation?" springboard alert on the first search.
         addUIInterruptionMonitor(withDescription: "Enable Dictation alert") { alert in
@@ -644,6 +668,24 @@ final class ConjugationDrillFlowTests: XCTestCase {
         attachScreenshot("gap question, answered")
     }
 
+    /// 0408, #408 (`-drillGaps`, Strict): the gap question shows a field instead of the four
+    /// options; the sentence keeps its gap and the translation. The right form is right, the tense
+    /// line and the full sentence show after it.
+    func testTypedGapQuestion() throws {
+        let drill = openConjugation()
+        drill.start()
+        XCTAssertTrue(drill.waitForGapQuestion(), "a gap question")
+        XCTAssertTrue(drill.run.answerField.waitForExistence(timeout: TestData.Timeouts.medium), "the field")
+        XCTAssertEqual(drill.run.options.count, 0, "no options")
+        XCTAssertTrue(drill.gapHint.exists, "the translation")
+        XCTAssertFalse(drill.promptTense.exists, "the tense waits for the answer")
+        attachScreenshot("typed gap question")
+        XCTAssertEqual(drill.answer(right: true), "right")
+        XCTAssertTrue(drill.promptTense.waitForExistence(timeout: TestData.Timeouts.medium), "the tense line")
+        XCTAssertTrue(drill.example.waitForExistence(timeout: TestData.Timeouts.medium), "the full sentence")
+        XCTAssertTrue(drill.example.label.contains("Κάνε"), drill.example.label)
+    }
+
     /// 0408, #413: at the largest accessibility text size the gap question
     /// shows its whole sentence (it wraps inside the window, the gap mark and
     /// the citation in it) with the translation under it, and every option
@@ -728,6 +770,153 @@ final class ConjugationDrillFlowTests: XCTestCase {
         }
         XCTAssertTrue(drill.run.continueButton.isHittable, "Continue stays hittable")
         attachScreenshot("drill example, corpus provenance, largest text size")
+    }
+
+    // MARK: - Typed answers (0408, #408)
+
+    /// A form without its accents: what Strict calls wrong and Lenient calls right.
+    private func plain(_ form: String) -> String {
+        form.folding(options: .diacriticInsensitive, locale: nil)
+    }
+
+    /// Strict accents: every question shows a field, not the options, and the tense line stays. The
+    /// right form is right, the form without its accents is wrong with "Mind the accent" and the
+    /// typed line, "Don't know" is wrong; none has a "You chose" line. The bar keeps the tense table.
+    func testTypedRunUnderStrict() throws {
+        let drill = openConjugation()
+        drill.start()
+        let run = drill.run
+        XCTAssertTrue(drill.waitForQuestion(), "question 1")
+        XCTAssertTrue(run.answerField.waitForExistence(timeout: TestData.Timeouts.medium), "the field")
+        XCTAssertEqual(run.answerField.placeholderValue, "Type the form")
+        XCTAssertTrue(run.options.isEmpty, "no options")
+        XCTAssertTrue(drill.promptTense.exists && drill.promptPerson.exists, "the tense line stays")
+        XCTAssertTrue(run.checkButton.exists && run.dontKnowButton.exists, "Check and Don't know")
+        XCTAssertEqual(run.typeExpected().isEmpty, false)
+        XCTAssertEqual(run.waitForFeedback(), "right", "the right form")
+        XCTAssertTrue(drill.tenseTable.waitForExistence(timeout: TestData.Timeouts.medium), "the whole tense")
+        XCTAssertFalse(run.youChose.exists, "a typed answer has no You chose line")
+        XCTAssertFalse(run.typedDiff.exists, "a right answer has no typed line")
+        run.tapContinue()
+
+        // The form without its accents, from the first question that has an accent.
+        var sawAccent = false
+        for number in 2...5 where !sawAccent {
+            XCTAssertTrue(drill.waitForQuestion(), "question \(number)")
+            XCTAssertTrue(run.answerField.waitForExistence(timeout: TestData.Timeouts.medium), "the field")
+            let expected = run.expectedAnswer
+            if plain(expected) == expected {
+                run.type(expected)
+                XCTAssertEqual(run.waitForFeedback(), "right", expected)
+            } else {
+                sawAccent = true
+                run.type(plain(expected))
+                XCTAssertEqual(run.waitForFeedback(), "wrong", "Strict: a missing accent is wrong")
+                XCTAssertTrue(run.feedbackText.contains("Mind the accent"), run.feedbackText)
+                XCTAssertTrue(run.typedDiff.waitForExistence(timeout: TestData.Timeouts.short), "the typed line")
+                XCTAssertFalse(run.youChose.exists, "no You chose line")
+            }
+            run.tapContinue()
+        }
+        XCTAssertTrue(sawAccent, "a form with an accent")
+
+        XCTAssertTrue(drill.waitForQuestion(), "the next question")
+        XCTAssertTrue(run.dontKnowButton.waitForExistence(timeout: TestData.Timeouts.medium), "Don't know")
+        run.dontKnowButton.tap()
+        XCTAssertEqual(run.waitForFeedback(), "wrong", "Don't know is wrong")
+        XCTAssertFalse(run.typedDiff.exists, "no typed line for Don't know")
+        XCTAssertFalse(run.youChose.exists, "no You chose line")
+        XCTAssertTrue(drill.tenseTable.exists, "the whole tense")
+    }
+
+    /// Multiple choice: the options show as before and there is no field.
+    func testChoiceModeKeepsOptions() throws {
+        let drill = openConjugation()
+        drill.start()
+        XCTAssertTrue(drill.waitForQuestion(), "a question")
+        XCTAssertEqual(drill.run.options.count, 4, "four options")
+        XCTAssertFalse(drill.run.answerField.exists, "no field")
+        XCTAssertEqual(drill.answer(right: true), "right")
+    }
+
+    /// Practise on γράφω follows the mode: Lenient, a field; the form without its accents counts as
+    /// right (`accent`, "Mind the accent" under "Right!").
+    func testPractiseTyped() throws {
+        let drill = openDefinition("γράφω")
+        drill.practise()
+        let run = drill.run
+        var accents = 0
+        for number in 1...3 {
+            XCTAssertTrue(drill.waitForQuestion(), "question \(number)")
+            XCTAssertTrue(run.answerField.waitForExistence(timeout: TestData.Timeouts.medium), "the field")
+            XCTAssertTrue(run.options.isEmpty, "no options")
+            let expected = run.expectedAnswer
+            if plain(expected) == expected {
+                run.type(expected)
+                XCTAssertEqual(run.waitForFeedback(), "right", expected)
+            } else {
+                accents += 1
+                run.type(plain(expected))
+                XCTAssertEqual(run.waitForFeedback(), "accent", "Lenient: a missing accent counts as right")
+                XCTAssertTrue(run.feedbackText.contains("Mind the accent"), run.feedbackText)
+            }
+            run.tapContinue()
+        }
+        XCTAssertGreaterThan(accents, 0, "a form with an accent")
+        XCTAssertTrue(run.summary.waitForExistence(timeout: TestData.Timeouts.medium), "the summary")
+    }
+
+    /// The largest text size, with the keyboard open: the field is whole, on the screen, above the
+    /// keyboard and under the header. After a slip, "Almost" shows its typed line whole and above the
+    /// keyboard, with the field above it. Run on iPhone SE and iPhone 17.
+    func testTypedFieldAtLargestTextSize() throws {
+        let drill = openConjugation()
+        XCTAssertTrue(app.scrollToElement(drill.startButton), "Start")
+        drill.start()
+        let run = drill.run
+        XCTAssertTrue(drill.waitForQuestion(), "question 1")
+        XCTAssertTrue(run.answerField.waitForExistence(timeout: TestData.Timeouts.medium), "the field")
+        let screen = app.windows.firstMatch.frame
+        let keyboard = app.keyboards.firstMatch
+        let header = app.buttons["exercise_close"].firstMatch
+        _ = keyboard.waitForExistence(timeout: TestData.Timeouts.short)
+        // The view settles: the field scrolls above the keyboard (animated).
+        func settle(_ element: XCUIElement) {
+            let deadline = Date().addingTimeInterval(TestData.Timeouts.short)
+            while Date() < deadline, element.frame.maxY > (keyboard.exists ? keyboard.frame.minY : screen.maxY) {
+                Thread.sleep(forTimeInterval: 0.2)
+            }
+        }
+        settle(run.answerField)
+        var field = run.answerField.frame
+        attachScreenshot("typed drill field, accessibility XXXL")
+        XCTAssertTrue(screen.contains(field), "the field is on the screen: \(field) in \(screen)")
+        XCTAssertGreaterThanOrEqual(field.minY, header.frame.maxY - 1, "the field is not under the header")
+        if keyboard.exists {
+            XCTAssertLessThanOrEqual(field.maxY, keyboard.frame.minY, "the field is above the keyboard: \(field)")
+        }
+
+        let expected = run.expectedAnswer
+        XCTAssertGreaterThanOrEqual(expected.count, 5, "a form of 5 letters or more")
+        let typed = String(expected.dropLast(2)) + String(expected.suffix(2).reversed())
+        run.type(typed)
+        XCTAssertTrue(run.almost.waitForExistence(timeout: TestData.Timeouts.medium), "Almost")
+        XCTAssertTrue(run.typedDiff.waitForExistence(timeout: TestData.Timeouts.short), "the typed line")
+        settle(run.typedDiff)
+        let line = run.typedDiff.frame
+        field = run.answerField.frame
+        attachScreenshot("typed drill, Almost, accessibility XXXL")
+        XCTAssertTrue(screen.contains(line), "the typed line is on the screen: \(line) in \(screen)")
+        XCTAssertGreaterThan(line.height, 20, "the typed line has a height")
+        XCTAssertTrue(run.typedDiff.label.contains(typed), run.typedDiff.label)
+        XCTAssertTrue(screen.contains(field), "the field is on the screen: \(field)")
+        XCTAssertGreaterThanOrEqual(field.minY, header.frame.maxY - 1, "the field is not under the header")
+        XCTAssertLessThanOrEqual(field.maxY, line.minY + 1, "the field is above the typed line")
+        if keyboard.exists {
+            XCTAssertLessThanOrEqual(line.maxY, keyboard.frame.minY, "the typed line is above the keyboard: \(line)")
+            XCTAssertLessThanOrEqual(field.maxY, keyboard.frame.minY, "the field is above the keyboard: \(field)")
+        }
+        XCTAssertEqual(run.answerField.value as? String, typed, "the field keeps the text")
     }
 
     /// No learned language: Practise asks "Learn Greek via English?"; No
