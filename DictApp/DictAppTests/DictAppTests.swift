@@ -32024,7 +32024,7 @@ final class MellstroyThemeTests: XCTestCase {
     /// `plays: false`: their `play()` fails.
     private func silentTones(_ log: SoundLog, queue: DispatchQueue = DispatchQueue(label: "MellstroyThemeTests.tones"),
                              plays: Bool = true) -> TonePlayer {
-        TonePlayer(queue: queue) { sound, theme, variant in
+        TonePlayer(queue: queue, makePlayer: { sound, theme, variant in
             guard let data = theme.data(sound, variant: variant) else { return nil }
             let type = theme == .mellstroy ? AVFileType.m4a : AVFileType.wav
             let player = try? SilentAudioPlayer(data: data, fileTypeHint: type.rawValue)
@@ -32033,7 +32033,7 @@ final class MellstroyThemeTests: XCTestCase {
             player?.plays = plays
             if let player { log.keep(player) }
             return player
-        }
+        })
     }
 
     /// The log without the variants: "play mellstroy-wrong".

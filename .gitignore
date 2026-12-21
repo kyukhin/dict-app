@@ -15,7 +15,7 @@ playground.xcworkspace
 .swiftpm/
 .build/
 Packages/
-Package.resolved
+# Package.resolved is committed: CI and local builds use one GRDB version (docs/specs/0017-ci.md).
 
 # --- CocoaPods (just in case) ---
 Pods/
