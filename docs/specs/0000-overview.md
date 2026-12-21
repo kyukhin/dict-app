@@ -267,7 +267,7 @@ The unit tests do not run in parallel, and test timeouts are on (see [DictApp.xc
 - The matrix is four simulators: iPhone and iPad, each on iOS 17.5 and on iOS 27.2. The full regression runs before a release. A ticket runs the suites of the areas it touches on all four. The 1.4.0 regression (2026-10-22) was green: 236 unit tests, and 93 UI tests on iPhone and 95 on iPad, because `iPadSpecificTests` skips on iPhone.
 - Run one suite per `xcodebuild` run (`-only-testing:DictAppUITests/<Suite>`) and uninstall the app between runs (`xcrun simctl uninstall <device> com.kyukhin.DictApp`). Never run the whole bundle in one go on a warm simulator. Keep one booted simulator per stream, and don't rebuild the dictionary file while streams run.
 - Since #74, `-resetData` also clears the in-app language, so language suites do not need an erased simulator for that.
-- Intel CI (x86_64, iOS 18.5) is described in [REMOTE_CI_SETUP.md](../REMOTE_CI_SETUP.md). Two tests are accepted skips there (#60).
+- CI on the self-hosted runner: [0017-ci.md](0017-ci.md). #453 deleted the Intel CI recipe.
 
 ### Known gotchas
 
@@ -333,4 +333,5 @@ The specs of these epics will replace parts of this overview:
 - 2026-12-11 (#437): the Search field stays under the title after a tab round trip. On iOS 27 it slid out of view until a pull-down. The placement is now `.navigationBarDrawer(displayMode: .always)` on iPhone too (Screens).
 - 2026-12-19 (#446): the UI-test launch wait is 120 s, in place of 30 s. The first launch on a fresh simulator took up to 19 s on a busy host (Test plan).
 - 2026-12-20 (#456): the Bookmarks row links `LearnView` and `LearnViewModel`, the renamed files (found by `check_repo.py`).
+- 2026-12-20 (#453): deleted `docs/REMOTE_CI_SETUP.md`, the Intel CI recipe. The test plan links the CI spec (0017).
 - 2026-12-22 (kyukhin): the North Star, under Why.
