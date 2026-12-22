@@ -1,10 +1,12 @@
 # LibreDict overview
 
-> Status: Approved by kyukhin on 2026-10-27 · Epic: — · Tickets: — · Updated: 2026-12-19
+> Status: Approved by kyukhin on 2026-10-27 · Epic: — · Tickets: — · Updated: 2026-12-22
 
 This spec describes the app as shipped in 1.4.0 (tag `v1.4.0`, master `f0f806e`), plus the v2.0.0 changes merged since (see History). Read it before any design, development, testing or review task, then read the spec of your epic. It describes the code as it is now. The last sections list what v2.0.0 will change. Paths are relative to the repo root. Links work from this folder.
 
 ## Why
+
+North Star (kyukhin, 2026-12-22): "Ad-free, open-source foreign-language learning app with extensive offline capabilities."
 
 LibreDict is a free offline dictionary for iPhone and iPad. It has no account, no ads and no analytics. The app makes no network calls of its own: only the user-initiated mail, App Store and license links leave the device. #237 ([0237](0237-downloads.md), Approved) adds one kind: a language download the user starts, from GitHub Releases. The code is MIT ([LICENSE](../../LICENSE)), and each dictionary keeps its own license.
 
@@ -330,3 +332,4 @@ The specs of these epics will replace parts of this overview:
 - 2026-12-11 (#382): the matrix runs on iOS 27.2 in place of iOS 26.4. The app builds with Xcode 27.2 and the iOS 27.2 SDK. The deployment target stays iOS 17.0.
 - 2026-12-11 (#437): the Search field stays under the title after a tab round trip. On iOS 27 it slid out of view until a pull-down. The placement is now `.navigationBarDrawer(displayMode: .always)` on iPhone too (Screens).
 - 2026-12-19 (#446): the UI-test launch wait is 120 s, in place of 30 s. The first launch on a fresh simulator took up to 19 s on a busy host (Test plan).
+- 2026-12-22 (kyukhin): the North Star, under Why.
