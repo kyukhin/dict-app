@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#362] The Greek conjugation drill no longer asks the imperative of 83 verbs Greeks hardly give orders with (θέλω, μπορώ, πεινάω), and the imperative cells lose the past forms Wiktionary put there; βλέπω shows δες, σερβίρω its regular passive, and έρχομαι's imperative links to its grammar rule.
 
 ### Fixed
+- [#463] A question on φέρνω shows "to bring" or "bring", not "ish", the sense of a suffix. The line under it reads "verb", not "suffix, verb". Other words with no hyphen, such as λάτρης, get the same fix.
 - [#422] The Definition screen shows no examples in the old language when a reload fails after you learn a language. A slow older load never replaces a newer one.
 - [#430] Match the pairs never shows a word whose card a lists update just deleted. A word picked from a list takes the list's gloss, also when a pack update ends right before the save.
 - [#440] A typed answer accepts the other genders of "καλός (πολύ)", and an accent slip on another gender counts as that form.

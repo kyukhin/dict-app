@@ -30117,6 +30117,78 @@ final class GlossTests: XCTestCase {
         }
     }
 
+    /// #463 (0131, "Meanings", rule 2): a headword with no hyphen skips the
+    /// prefix and suffix sections of its entry; one with a hyphen keeps them.
+    /// An entry with only such sections gives none, so the next dictionary
+    /// answers. The pure cases.
+    func testAffixSectionsOfAHeadwordWithoutAHyphen() {
+        let ferno = "**suffix**\n1. ish\n\n**verb**\n1. bring"
+        XCTAssertEqual(Gloss.short(definition: ferno, source: "freedict-ell-eng", partOfSpeech: ""), "ish", "as before")
+        XCTAssertEqual(Gloss.short(definition: ferno, source: "freedict-ell-eng", partOfSpeech: "", headword: "φέρνω"), "bring")
+        XCTAssertEqual(Gloss.short(definition: ferno, source: "freedict-ell-eng", partOfSpeech: "", headword: "-φέρνω"), "ish",
+                       "a headword with a hyphen is the affix")
+        XCTAssertEqual(Gloss.short(definition: ferno, headword: "φέρνω"), "bring")
+        XCTAssertEqual(Gloss.short(definition: "**prefix**\n1. over\n\n**noun**\n1. top", headword: "over"), "top")
+        XCTAssertEqual(Gloss.short(definition: "**suffix**\n1. ism", headword: "ισμός"), "", "only the suffix: none")
+        XCTAssertEqual(Gloss.short(definition: "**suffix**\n1. ly\n\n1. ah", headword: "α"), "ah", "a section without a header")
+        XCTAssertEqual(Gloss.short(definition: "**noun**\n1. cure\n\n**suffix**\n1. iasis", headword: "ίαση"), "cure",
+                       "a suffix after the first section changes nothing")
+        XCTAssertEqual(Gloss.withoutAffixSections("**noun**\n1. a\n2. b", headword: "x"), "**noun**\n1. a\n2. b",
+                       "no affix section: the definition as it is")
+        XCTAssertEqual(PartOfSpeechText.withoutAffixes("suffix, verb", headword: "φέρνω"), "verb")
+        XCTAssertEqual(PartOfSpeechText.withoutAffixes("suffix, verb", headword: "-φέρνω"), "suffix, verb")
+        XCTAssertEqual(PartOfSpeechText.withoutAffixes("prefix, noun", headword: "over"), "noun")
+        XCTAssertEqual(PartOfSpeechText.withoutAffixes("suffix", headword: "ισμός"), "")
+        XCTAssertEqual(PartOfSpeechText.withoutAffixes("noun, verb", headword: "bring"), "noun, verb")
+        XCTAssertTrue(Gloss.startsWithAffixSection("**suffix**\n1. ish\n\n**verb**\n1. bring"))
+        XCTAssertTrue(Gloss.startsWithAffixSection("\n **Prefix** \n1. over"))
+        XCTAssertFalse(Gloss.startsWithAffixSection("**noun**\n1. cure\n\n**suffix**\n1. iasis"), "a later section")
+        XCTAssertFalse(Gloss.startsWithAffixSection("1. ah"), "no header")
+        XCTAssertFalse(Gloss.startsWithAffixSection(""))
+    }
+
+    /// #463: on every entry of every shipped source with a prefix or suffix
+    /// section, the meaning of a headword with no hyphen is the first sense of
+    /// the first other block (the sections are blocks split by a blank line),
+    /// else none; the meaning of one with a hyphen does not change.
+    func testShippedAffixSections() throws {
+        struct Found { var rows: [(word: String, source: String, definition: String)] = [] }
+        let found = try BundledDictionary.shipped().read { db -> Found in
+            var found = Found()
+            let cursor = try Row.fetchCursor(db, sql: """
+                SELECT word, source, definition FROM entries
+                WHERE definition LIKE '%**suffix**%' OR definition LIKE '%**prefix**%'
+                """)
+            while let row = try cursor.next() { found.rows.append((row["word"], row["source"], row["definition"])) }
+            return found
+        }
+        func isAffix(_ block: Substring) -> Bool {
+            block.hasPrefix("**suffix**") || block.hasPrefix("**prefix**")
+        }
+        var plain = 0, hyphenated = 0, other = 0, none = 0
+        for row in found.rows {
+            let blocks = row.definition.components(separatedBy: "\n\n").map { Substring($0) }
+            let meaning = Gloss.short(definition: row.definition, source: row.source, partOfSpeech: "", headword: row.word)
+            if row.word.contains("-") {
+                hyphenated += 1
+                XCTAssertEqual(meaning, Gloss.short(definition: row.definition, source: row.source, partOfSpeech: ""), row.word)
+                continue
+            }
+            plain += 1
+            if let rest = blocks.first(where: { !isAffix($0) }) {
+                other += 1
+                XCTAssertEqual(meaning, Gloss.short(definition: String(rest)), "\(row.word) (\(row.source))")
+            } else {
+                none += 1
+                XCTAssertEqual(meaning, "", "\(row.word) (\(row.source)): only affix sections")
+            }
+        }
+        XCTAssertGreaterThan(plain, 100, "FreeDict ell-eng (50) and eng-spa (395) hold them")
+        XCTAssertGreaterThanOrEqual(other, 10, "the nine Greek words and α")
+        XCTAssertGreaterThan(none, 100)
+        print("#463: \(found.rows.count) entries with an affix section: \(plain) without a hyphen (\(other) with another section, \(none) without), \(hyphenated) with one")
+    }
+
     /// An import's plain-text definitions: the first numbered sense, else
     /// the first non-empty line, as written; nothing at all gives "".
     func testPlainTextImport() {
@@ -30774,6 +30846,49 @@ final class DistractorPickerTests: XCTestCase {
     private func pick(_ word: WordChoice, _ candidates: [WordChoice], count: Int = 3, seed: UInt64) -> [WordChoice] {
         var rng = SplitMix64(seed: seed)
         return DistractorPicker.pick(for: word, candidates: candidates, count: count, rng: &rng)
+    }
+
+    /// #463 (CodeRabbit): an enrolled hyphenated affix, saved from Definition
+    /// (-able, "able, ible"), is no option of a question on another word, in
+    /// any seed. A question on the affix itself keeps its meaning. A hyphenated
+    /// word that is no affix (check-in), or an affix label after another first
+    /// (noun, suffix), stays a candidate.
+    func testEnrolledAffixIsNoOptionOfAnotherWord() throws {
+        let word = choice("σπίτι", "house", pos: "noun")
+        let able = choice("-able", "able, ible", pos: "suffix", lang: "eng")
+        let ish = choice("-ish", "ish", pos: "Suffix, noun")
+        let others = [choice("νερό", "water", pos: "noun"), choice("τρώω", "eat"), choice("πίνω", "drink"),
+                      choice("κρασί", "wine", pos: "noun")]
+        let card = LearningFixture.card(.recognition, word: word.key, step: 0)
+        for seed in UInt64(0)..<40 {
+            XCTAssertFalse(pick(word, [able, ish] + others, count: 5, seed: seed).map(\.term).contains { $0.hasPrefix("-") },
+                           "seed \(seed)")
+            var rng = SplitMix64(seed: seed)
+            let question = try XCTUnwrap(QuestionBuilder.build(card: card, word: word, candidates: [able, ish] + others,
+                                                               mode: .lenient, meaningsLang: "eng", rng: &rng))
+            XCTAssertEqual(question.options.count, 4)
+            XCTAssertFalse(question.options.map(\.text).contains("able, ible"), "seed \(seed)")
+            XCTAssertFalse(question.options.map(\.text).contains("ish"), "seed \(seed)")
+        }
+        // Only affixes besides it: no option at all, so the card is skipped.
+        var rng = SplitMix64(seed: 1)
+        XCTAssertNil(QuestionBuilder.build(card: card, word: word, candidates: [able, ish], mode: .lenient,
+                                           meaningsLang: "eng", rng: &rng))
+        // The affix itself keeps its meaning as the right option.
+        var rng2 = SplitMix64(seed: 2)
+        let own = try XCTUnwrap(QuestionBuilder.build(card: LearningFixture.card(.recognition, word: able.key, step: 0),
+                                                      word: able, candidates: others, mode: .lenient,
+                                                      meaningsLang: "eng", rng: &rng2))
+        XCTAssertEqual(own.options[try XCTUnwrap(own.rightIndex)].text, "able, ible")
+        // Not an affix: a hyphenated word of another kind, or a noun first.
+        let checkIn = choice("check-in", "arrival desk", pos: "noun", lang: "eng")
+        let nounFirst = choice("-ion", "action", pos: "noun, suffix", lang: "eng")
+        XCTAssertFalse(DistractorPicker.isAffix(checkIn))
+        XCTAssertFalse(DistractorPicker.isAffix(nounFirst))
+        XCTAssertFalse(DistractorPicker.isAffix(choice("γράφω", "write", pos: "suffix")), "no hyphen")
+        XCTAssertTrue(DistractorPicker.isAffix(able))
+        XCTAssertTrue(DistractorPicker.isAffix(ish))
+        XCTAssertEqual(Set(pick(word, [checkIn, nounFirst], count: 3, seed: 1).map(\.term)), ["check-in", "-ion"])
     }
 
     /// The word's own list first, then the other enrolled words, then the
@@ -32986,7 +33101,8 @@ extension LearningStoreTests {
     /// and adverbs only, so a list word of none of them takes no WordNet
     /// meaning (he would read "helium", us "North American republic"): in
     /// English via English it has none and is skipped. Via Greek or Spanish
-    /// it keeps its meaning, and a word that is also a noun (it) keeps
+    /// it keeps its meaning (#463: but not I via Spanish, whose En–Es · FD
+    /// entry is a suffix), and a word that is also a noun (it) keeps
     /// WordNet's. On the shipped English A1 list.
     func testWordNetGivesNoMeaningToOtherPartsOfSpeech() async throws {
         XCTAssertFalse(Gloss.gives("wordnet", partOfSpeech: "determiner, pronoun"))
@@ -33010,7 +33126,9 @@ extension LearningStoreTests {
         let greek = try await words(via: "ell", ["freedict-eng-ell", "wordnet-eng-ell"])
         XCTAssertTrue(greek.isSuperset(of: ["he", "i", "us", "me", "or"]), "via Greek: \(greek.sorted())")
         let spanish = try await words(via: "spa", ["freedict-eng-spa"])
-        XCTAssertTrue(spanish.isSuperset(of: ["he", "i", "us", "me", "or", "who"]), "via Spanish: \(spanish.sorted())")
+        XCTAssertTrue(spanish.isSuperset(of: ["he", "us", "me", "or", "who"]), "via Spanish: \(spanish.sorted())")
+        // #463: En–Es · FD's I is only a suffix section ("í"), which a headword with no hyphen never shows.
+        XCTAssertFalse(spanish.contains("i"), "via Spanish: I has no meaning, so no wrong one")
     }
 
     /// #320: in English via English WordNet's first sense is passed over
@@ -33049,6 +33167,112 @@ extension LearningStoreTests {
         let choices = try await db.wordChoices(lang: "eng", meaningsLang: "eng", sourceOrder: ["wordnet"])
         XCTAssertEqual(Dictionary(uniqueKeysWithValues: choices.map { ($0.key.word, $0.meaning) }), expected)
         XCTAssertEqual(choices.first { $0.key.word == "be" }?.entry, EntryKey(source: "wordnet", word: "be"))
+    }
+
+    /// #463: φέρνω is "to bring" from the A1 list (rule 1: the pick stores the
+    /// list's translation, so the cause of "ish" is not in this path) and, as a
+    /// word of My words, "bring" (rule 2), never FreeDict's suffix -φέρνω
+    /// "ish". The line under it reads "verb", not "suffix, verb". On the real
+    /// Greek pack.
+    func testFernoIsToBringNeverIsh() async throws {
+        try await openShipped()
+        let order = ["freedict-ell-eng", "wordnet-ell-eng"]
+        let items = try await db.wordListItems("ky-ell-a1")
+        let item = try XCTUnwrap(items.first { $0.term == "φέρνω" })
+        XCTAssertEqual(item.translation, "to bring")
+        XCTAssertEqual(item.translationLang, "eng")
+        try await db.introduce([item], sourceOrder: order, today: today)
+        let listed = try await db.wordChoices(lang: "ell", meaningsLang: "eng", sourceOrder: order)
+        XCTAssertEqual(listed.map(\.meaning), ["to bring"], "rule 1")
+        XCTAssertEqual(listed.map(\.partOfSpeech), ["verb"], "the entry's, without its suffix")
+    }
+
+    func testFernoOfMyWordsIsBring() async throws {
+        try await openShipped()
+        let order = ["freedict-ell-eng", "wordnet-ell-eng"]
+        try await db.learnWord(EntryKey(source: "freedict-ell-eng", word: "φέρνω"), today: today)
+        let choices = try await db.wordChoices(lang: "ell", meaningsLang: "eng", sourceOrder: order)
+        XCTAssertEqual(choices.map(\.meaning), ["bring"], "rule 2: the verb, not the suffix")
+        XCTAssertEqual(choices.map(\.partOfSpeech), ["verb"])
+        let state = try await state(WordKey(lang: "ell", word: "φέρνω"))
+        XCTAssertEqual(state.word.translation, "", "a word of My words has no list translation")
+    }
+
+    /// #463: the nine FreeDict ell-eng headwords with no hyphen that put a
+    /// suffix first give the sense of their other part of speech, and the line
+    /// under them its label.
+    func testNineSuffixFirstWordsGiveTheirOtherSense() async throws {
+        try await openShipped()
+        let order = ["freedict-ell-eng", "wordnet-ell-eng"]
+        let expected: [String: (meaning: String, pos: String)] = [
+            "ίαση": ("cure", "noun"), "γένεση": ("origin", "noun"), "θεραπεία": ("therapy, treatment", "noun"),
+            "λάτρης": ("worshipper, aficionado, buff", "noun"), "μανία": ("mania, furore, fury", "noun"),
+            "ποιώ": ("create", "verb"), "τόμος": ("volume", "noun"), "φέρνω": ("bring", "verb"),
+            "φοβία": ("phobia", "noun"),
+        ]
+        for word in expected.keys.sorted() {
+            try await db.learnWord(EntryKey(source: "freedict-ell-eng", word: word), today: today)
+        }
+        let choices = try await db.wordChoices(lang: "ell", meaningsLang: "eng", sourceOrder: order)
+        XCTAssertEqual(Set(choices.map(\.key.word)), Set(expected.keys))
+        for choice in choices {
+            let want = try XCTUnwrap(expected[choice.key.word])
+            XCTAssertEqual(choice.meaning, want.meaning, choice.key.word)
+            XCTAssertEqual(choice.partOfSpeech, want.pos, choice.key.word)
+        }
+        // The Definition screen still has every section.
+        let found = try await db.entry(headword: "φέρνω", lang: "ell", sourceOrder: order)
+        let entry = try XCTUnwrap(found)
+        XCTAssertTrue(entry.definition.contains("**suffix**"), entry.definition)
+        XCTAssertTrue(entry.definition.contains("**verb**"), entry.definition)
+    }
+
+    /// #463: a headword with no hyphen whose entry has only a suffix section
+    /// gets no meaning from it: it comes from the next dictionary, and none
+    /// is a word skipped (rule 4). No question shows -ism for ισμός.
+    func testASuffixOnlyEntryIsNotAMeaning() async throws {
+        try await openShipped()
+        for word in ["ισμός", "κρατικός"] {
+            try await db.learnWord(EntryKey(source: "freedict-ell-eng", word: word), today: today)
+        }
+        let order = ["freedict-ell-eng", "wordnet-ell-eng"]
+        let choices = try await db.wordChoices(lang: "ell", meaningsLang: "eng", sourceOrder: order)
+        let byWord = Dictionary(uniqueKeysWithValues: choices.map { ($0.key.word, $0) })
+        XCTAssertEqual(byWord["ισμός"]?.meaning, "", "FreeDict's only section is the suffix -ism, WordNet has no entry: none (rule 4)")
+        XCTAssertEqual(byWord["κρατικός"]?.meaning, "national", "WordNet answers, not FreeDict's suffix -cratic")
+        for choice in choices {
+            XCTAssertFalse(choice.partOfSpeech.contains("suffix"), choice.key.word)
+        }
+        let asked = try await db.wordsWithMeaning([WordKey(lang: "ell", word: "ισμός"), WordKey(lang: "ell", word: "κρατικός")],
+                                                  lang: "ell", meaningsLang: "eng", sourceOrder: order)
+        XCTAssertEqual(asked, [WordKey(lang: "ell", word: "κρατικός")], "ισμός is skipped in this pair, κρατικός is asked")
+    }
+
+    /// #463, QA: the distractors' last resort draws random headwords of the
+    /// dictionary, among them -able and -ish, whose sense is no word's. No
+    /// option shows a prefix or suffix sense. On En-Es FreeDict, with 239 such
+    /// headwords among 58,946; 150 seeds of 30 draws.
+    func testSampleNeverOffersTheSenseOfAnAffix() async throws {
+        try await openShipped()
+        let fd = "freedict-eng-spa"
+        let affixes = try await DatabaseQueue(path: try PackFixtures.file(.spa).path).read { db in
+            Set(try String.fetchAll(db, sql: """
+                SELECT word FROM entries WHERE source = ? AND word LIKE '%-%'
+                  AND (definition LIKE '**suffix**%' OR definition LIKE '**prefix**%')
+                """, arguments: [fd]))
+        }
+        XCTAssertGreaterThan(affixes.count, 200, "the pack holds hyphenated affix headwords")
+        var drawn = 0
+        for seed in UInt64(1)...150 {
+            let sample = try await db.distractorSample(lang: "eng", meaningsLang: "spa", source: fd, sourceOrder: [fd],
+                                                       pos: "", near: "mother", seed: seed)
+            drawn += sample.count
+            for choice in sample {
+                XCTAssertFalse(affixes.contains(choice.term), "\(choice.term): \(choice.meaning)")
+                XCTAssertFalse(choice.partOfSpeech.contains("suffix") || choice.partOfSpeech.contains("prefix"), choice.term)
+            }
+        }
+        XCTAssertGreaterThan(drawn, 3_000, "the samples are not empty")
     }
 
     /// #320, QA: Match the pairs shows the checked lists' words that are not
@@ -45385,3 +45609,4 @@ extension ConjugationRunViewModelTests {
         XCTAssertEqual(log, ["conjugation_typed|right", "conjugation_typed|wrong"], "Don't know twice: one more row")
     }
 }
+

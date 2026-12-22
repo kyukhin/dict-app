@@ -3682,7 +3682,7 @@ actor DatabaseService {
             let meanings = try Self.meanings(of: words.map(MeaningQuery.init), lang: lang, meaningsLang: meaningsLang,
                                              sourceOrder: sourceOrder, schemas: schemas, in: db)
             return zip(rows, words).map { row, word in
-                let entryPOS: String = row["entry_pos"]
+                let entryPOS = PartOfSpeechText.withoutAffixes(row["entry_pos"], headword: word.entry?.word ?? word.term)
                 return WordChoice(key: word.key, term: word.term, endings: word.endings,
                                   meaning: meanings[word.key]?.text ?? "",
                                   partOfSpeech: word.partOfSpeech.isEmpty ? entryPOS : word.partOfSpeech,
@@ -3787,10 +3787,14 @@ actor DatabaseService {
                 let byID = Dictionary(rows.map { row -> (Int64, Row) in (row["id"], row) }, uniquingKeysWith: { a, _ in a })
                 for id in ids {
                     guard sample.count < count, let row = byID[id] else { continue }
-                    let word: String = row["word"], rowPOS: String = row["pos"]
+                    let word: String = row["word"]
+                    let rowPOS = PartOfSpeechText.withoutAffixes(row["pos"], headword: word)
                     guard wanted.isEmpty || DistractorPicker.primaryPOS(rowPOS) == wanted,
                           taken.insert(Self.foldedWord(word)).inserted else { continue }
-                    let meaning = Gloss.short(definition: row["definition"])
+                    let definition: String = row["definition"]
+                    // #463: -ish and -able are headwords too, and their sense is no word's.
+                    guard !(word.contains("-") && Gloss.startsWithAffixSection(definition)) else { continue }
+                    let meaning = Gloss.short(definition: definition, headword: word)
                     guard !meaning.isEmpty else { continue }
                     sample.append(WordChoice(key: WordKey(lang: lang, word: word), term: word, meaning: meaning,
                                              partOfSpeech: rowPOS, entry: EntryKey(source: source, word: word),
@@ -3843,11 +3847,12 @@ actor DatabaseService {
                 rest.append(word)
             }
         }
-        func first(_ definitions: [String: String], in sources: [String],
+        func first(_ definitions: [String: String], in sources: [String], headword: String,
                    partOfSpeech: String = "") -> (text: String, source: String?)? {
             for source in sources where Gloss.gives(source, partOfSpeech: partOfSpeech) {
                 if let definition = definitions[source] {
-                    let text = Gloss.short(definition: definition, source: source, partOfSpeech: partOfSpeech)
+                    let text = Gloss.short(definition: definition, source: source, partOfSpeech: partOfSpeech,
+                                           headword: headword)
                     if !text.isEmpty { return (text, source) }
                 }
             }
@@ -3857,7 +3862,7 @@ actor DatabaseService {
             let sources = try pairSources(lang: lang, meaningsLang: meaningsLang, order: sourceOrder, in: db)
             let byWord = try Self.definitions(of: Set(rest.map(\.lookup)), in: sources, schemas: schemas, db: db)
             for word in rest {
-                found[word.key] = first(byWord[foldedWord(word.lookup)] ?? [:], in: sources,
+                found[word.key] = first(byWord[foldedWord(word.lookup)] ?? [:], in: sources, headword: word.lookup,
                                         partOfSpeech: word.partOfSpeech)
             }
         } else {
@@ -3867,7 +3872,8 @@ actor DatabaseService {
                 let byWord = try Self.definitions(of: Set(group.map { $0.entry.word }), in: [source], schemas: schemas,
                                                   db: db)
                 for word in group {
-                    found[word.key] = first(byWord[foldedWord(word.entry.word)] ?? [:], in: [source])
+                    found[word.key] = first(byWord[foldedWord(word.entry.word)] ?? [:], in: [source],
+                                            headword: word.entry.word)
                 }
             }
         }
