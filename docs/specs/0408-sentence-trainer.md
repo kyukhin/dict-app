@@ -59,7 +59,7 @@ The checker grades a typed answer in the steps below. Accepted forms: the term a
 
 ### #408: typed answers in the drill
 
-- The drill reads the answer mode (0131). With Strict accents or Lenient, every drill question shows a field instead of the four options: the classic question and the gap question. New cards get a field too, as #408 asks. With Multiple choice, the options show as today.
+- The drill reads the answer mode (0131). With Strict accents or Lenient, every drill question shows a field instead of the four options: the classic question and the gap question. New cards get a field too. With Multiple choice, the options show as today.
 - The field reads "Type the form". Every form of the asked cell is right (γράφτηκα and γράφηκα). The bar's right answer is the form that the example shows (#389), else the first form. A right answer in another form of the cell shows "Right!" and "Right answer: …" under it, as another gender does (#337).
 - "Don't know" is wrong. A typed answer has no "You chose" line.
 - The tense table, the example, Rule and the spoken verb stay as today. Cards do not change. The log rows get the exercise `conjugation_typed`.
@@ -185,12 +185,12 @@ No new pack, format, table, column or migration. The app reads:
 | `ConjugationTense.twin` | A port of `TWIN_TENSES` (`build_examples.py`), both ways | #413 |
 | `ConjugationQuestionBuilder.build(…, excluding:)` | Leaves out the forms of the given slots | #413 |
 | `DrillItem.step`, `DrillGapRule.asksGap` | The card's rung at planning, and the rule of "When" | #413 |
-| `GapOptions.pick(answer:word:candidates:rng:)` | The Sentences options | #432 |
+| `GapOptions.pick(answer:word:candidates:forbidden:count:rng:)` | The Sentences options | #432 |
 | `SentenceOrder.order(_:askedRank:ranks:lastShown:)` | The order and the rotation | #432 |
 | `DictationGrader.grade(_:sentence:lang:mode:isFirstTry:)` | The alignment, the marks, the outcome | #443 |
 | `DictationSentence.isUsable(_:lang:)`, `DictationSpeech.rate(slower:)` | The sentence rule. 0.85 or 0.6 times `AVSpeechUtteranceDefaultSpeechRate` | #443 |
 
-`Question` gains `gap: SentenceGap?` and `hint`. `ConjugationQuestion` gains `gap` and `input`.
+`Question` gains `gap: SentenceGap?`, `hint` and `example`. `ConjugationQuestion` gains `gap` and `input`.
 
 ### Store (`Services/DatabaseService.swift`)
 
@@ -198,6 +198,7 @@ No new pack, format, table, column or migration. The app reads:
 |---|---|---|
 | `knownWords(_:lang:) -> Set<String>` | The words that are real words: `form_lookup`, headwords (sources with `from_lang` = the language), list terms, morphy. One read per slip candidate | #442 |
 | `wordRanks(lang:keys:) -> [String: Int]` | `word_rank` by its primary key, one read per page | #432 |
+| `answeredWords(lang:words:) -> Set<WordKey>` | Words with an answer | #432 |
 | `lastSentences(lang:words:exercises:) -> [WordKey: Int64]` | The newest `detail` per word, on `learn_review_word` | #432 |
 | `exampleForms(lang:words:) -> [WordKey: String]` | The form of each word's first example (`ord` 1), one read per run | #432 |
 
@@ -236,7 +237,7 @@ DEBUG `-drillGaps` asks a gap for every drill item whose cell gives one and has 
 
 ### Strings
 
-15 new keys. The implementing agent writes ru, es, ar and el. Composed Arabic values start with U+200F. `exercise.diff.count` has plural variants.
+15 new keys, each in en, ru, es, ar and el. Composed Arabic values start with U+200F. `exercise.diff.count` has plural variants.
 
 | Key | en |
 |---|---|
@@ -288,17 +289,17 @@ Unit classes go in `DictAppTests.swift`, `@MainActor` when async (#229). UI suit
 | #413: a sentence question shows the example with a gap and the verb in brackets, and asks the form the example shows | Unit `SentenceGapTests.testCellGap` (βαριόμουνα, a clitic between), `ConjugationGapTests` (the rung rule, the left-out options). UI `ConjugationDrillFlowTests.testGapQuestion` (`-drillGaps`: "blank" and the citation, no tense line) |
 | #413: after the answer, the full sentence, the tense and the person show, as today | UI `testGapQuestion`: then `drill_prompt_tense`, `drill_prompt_person`, `drill_example` |
 | #413: a cell without a sentence is asked as today | Unit `ConjugationRunViewModelTests.testNoSentenceNoGap`. UI `testCellWithoutSentenceShowsNoExample`, unchanged |
-| #432: a run asks 10 words of the chosen language. Each question is an example with a gap and its translation | Unit `ExerciseRunViewModelTests.testSentencesRunAsksTenWords`. UI `SentenceTrainerFlowTests.testOneRun` |
-| #432: the trainer does not ask a word with no usable example | Unit `SentenceGapTests.testWordGap` (the four conditions), `ExerciseRunViewModelTests.testRunSkipsWordsWithoutExamples` |
+| #432: a run asks 10 words of the chosen language. Each question is an example with a gap and its translation | Unit `SentencesRunTests.testSentencesRunAsksTenWords`, `testRunAsksOnlyAnsweredWords`. UI `SentenceTrainerFlowTests.testOneRun` |
+| #432: the trainer does not ask a word with no usable example | Unit `SentenceGapTests.testWordGap` (the four conditions), `SentencesRunTests.testRunSkipsWordsWithoutExamples` |
 | #432: after each answer, the full sentence, its translation and its byline show | UI `SentenceTrainerFlowTests.testOneRun`: `example_1` in `exercise_feedback` |
-| #432: answers go into the answer log and count toward the daily goal | Unit `ExerciseRunViewModelTests.testSentencesAnswersAreHeld` |
-| #432: Greek and English work. A language without examples shows no Sentences row | Unit `GapOptionsTests`, `SentenceOrderTests`, each with Greek and English cases. UI `LearnTabTests.testSentencesRowOnlyWithExamples` (a Spanish tab has none) |
+| #432: answers go into the answer log and count toward the daily goal | Unit `SentencesRunTests.testSentencesAnswersAreHeld` |
+| #432: Greek and English work. A language without examples shows no Sentences row | Unit `GapOptionsTests`, `SentenceOrderTests`, `SentenceStoreTests`, `SentencesRunTests`, `SentencesRealDataTests` (real packs). UI `LearnTabTests.testSentencesRowOnlyWithExamples` (a Spanish tab has none) |
 | #443: a run speaks 10 sentences in the voice of the chosen language. Replay and Slower work | Unit `DictationRunViewModelTests` (a recording sink: text, voice, both rates, VoiceOver), `DictationSpeechTests`. UI `DictationFlowTests.testOneSentence` |
 | #443: the trainer grades a typed sentence word by word. Case and punctuation do not count. Accents follow the answer mode | Unit `DictationGraderTests`: Greek accents in three modes, final σ, apostrophes, hyphens, missing, extra and slip words |
 | #443: after each answer, the sentence shows with wrong words marked, and its translation | Unit `DictationGraderTests.testMarks`. UI `DictationFlowTests.testOneSentence` |
 | #443: the trainer is hidden when there is no voice for the language. It works offline | Unit `LearnViewModelTests.testDictationNeedsAVoice`. Review: no networking API in the diff |
 | #443: dictation rows stay out of the error statistics | Unit `DictationLogTests` (the four reads) |
-| VoiceOver, Arabic, iPad, large text | UI `ArabicLocalizationTests.testGapRightToLeft`, `iPadSpecificTests.testSentencesOnIPad`, `TypedAnswerFlowTests.testLargestTextSize` |
+| VoiceOver, Arabic, iPad, large text | UI `ArabicLocalizationTests.testGapRightToLeft`, `testSentencesRightToLeft`, `GapLocalizationTests.testSentencesInGreek`, `iPadSpecificTests.testSentencesOnIPad`, `TypedAnswerFlowTests.testLargestTextSize`, `SentenceTrainerFlowTests.testLargestTextSize` |
 
 ## Tickets
 
@@ -312,7 +313,7 @@ Sizes are pipeline days: development, QA on the four simulators, review and the 
 | #432 | The row, the run, the order, the rotation, the options, the hint line | #413's gap, #442's held answer | L, 2.5 |
 | #443 | The row, the run, the grader, the rate, the error reads, the sound hint | #442's held answer and slip | L, 3 |
 
-- Order: #442 and #413 start in parallel. #408 follows #442, and #432 follows #413. #443 starts when #442 merges, on the first free stream. #408 and #443 both change `ExerciseView.swift`, so the second one rebases.
+- Order: #442 and #413 start in parallel. #408 follows #442, and #432 follows #413. #443 starts when #442 merges, on the first free stream.
 - **Timing.** Two streams from 2026-12-22: A (#442, #408, #443) 6.75 days, B (#413, #432) 4.25. Code complete about 2027-01-08 with the holidays, a week before 2027-01-15. #443 can move last.
 
 ## Open questions

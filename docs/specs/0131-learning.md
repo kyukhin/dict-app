@@ -59,7 +59,7 @@ A card's life:
 |---|---|---|
 | Today | The daily goal ring and the streak, the same on every tab (0166). "12 due · 6 new words left today" and **Start** (the daily session), or **Continue lesson · 7 left** (Daily session) | #158 counts, #161 Start, #164 ring and streak, #296 Continue |
 | Practise mistakes | "Practise mistakes · 7 words", hidden at 0 | #161 |
-| Trainers | Recognition, Production, Match the pairs | #159, #160 |
+| Trainers | Recognition, Production, Match the pairs and, for a language with examples, Sentences (0408) | #159, #160, #432 |
 | Grammar | "Topics · 17" (0133) and, for Greek, "Conjugation · A1" (0132, moved here from Trainers). Hidden for a language with neither (English in 2.0) | #172, #168, #295 |
 | Lists | The tab language's checked lists ("Greek A1", "Greek A2") with their progress, "Learning from · Greek A1, A2" (E3's screen of checked lists, "New words from" until #298) and "All lists" (E3's Lists screen, the tab's language only) | E3 #154, #295, #298 |
 | My words | "My words · 23": the tab language's words | #158, #295 |
@@ -278,7 +278,7 @@ Start runs the session in the chosen language:
   - due cards first;
   - then new words, within the daily limit;
   - then practice: the cards on the lowest rungs.
-- Match the pairs is the third trainer. E5's Conjugation is in the Grammar section since #295.
+- Match the pairs is the third trainer. Sentences (0408) is the fourth, for a language with examples. E5's Conjugation is in the Grammar section since #295.
 - With nothing in learning and no list checked, the trainers are disabled with "Learn a few words first".
 
 ### Mistakes practice (#161)
@@ -866,7 +866,7 @@ A word's meaning is in the meanings language of its language's pair (`LearningPa
   - VoiceOver: the strip is `.accessibilityElement(children: .contain)` with the `.isTabBar` trait; a tab has `.isSelected` when selected and the `accessibilityActions` "Move earlier", "Move later" and "Stop learning".
 - **"+"** pushes `Route.addPair`: `LanguagePickerView` with `LearningPairs.pickerRows(… learned: learned …)`, as "Add a language" does. Choosing calls `LearningLanguageService.learn(_:)` (appended, selected, its install started), then pops to the home.
 - **"…"** presents `PairOverflowSheet` (`.sheet`, `.medium` detent): a `List` of the hidden pairs, then "Add a language" (`learn_pair_overflow_add`), which dismisses and pushes `Route.addPair`. A pair selects its tab and dismisses.
-- **The home**, per tab (#295): Today, Practise mistakes, Trainers (the three trainers only, with their "Learn a few words first" footer; E5's row and its extra section go), Grammar (0133's `learn_grammar_row` and, for `ell`, E5's `learn_trainer_conjugation`; hidden when the language has no topic and no drill), Lists, My words, Statistics.
+- **The home**, per tab (#295): Today, Practise mistakes, Trainers (the trainers only, with their "Learn a few words first" footer; E5's row and its extra section go), Grammar (0133's `learn_grammar_row` and, for `ell`, E5's `learn_trainer_conjugation`; hidden when the language has no topic and no drill), Lists, My words, Statistics.
 - **Pushed screens take the tab's language**:
   - `WordListRoute` carries it: `.allLists(lang)`, `.newWordsFrom(lang)`, `.list(WordList, lang)`. `WordListsView(lang:)` and `NewWordsFromView(lang:)` show that language's lists (`WordListsViewModel.sections(… learned: [lang] …)`); Settings pushes `NewWordsFromView(lang: nil)`, every learned language, as today (0130);
   - My words: the row counts the `myWordsEntries()` whose `item.key.lang` (their `WordKey`) is the tab's language, with no extra read, and its list screen keeps the same items (0130);
@@ -884,7 +884,7 @@ A word's meaning is in the meanings language of its language's pair (`LearningPa
 | Argument | Effect |
 |---|---|
 | `-resetData` | Also clears the learning tables, the `learning_*` keys and pending reminders |
-| `-learningFixture <name>` | After the reset, writes a named fixture relative to today. `myWords5` (#158): γράφω, σπίτι, νερό, καλός, είμαι in My words, new. `due` (#159): the same words due on rungs 1–3, plus one learned word. `mistakes` (#161). `bilingual` (#158): γράφω and σπίτι due in Greek, house and water due in English. `stats` (E10, see 0166). Each fixture also sets `learning_languages` to its languages, each with its default via in `learning_via` |
+| `-learningFixture <name>` | After the reset, writes a named fixture relative to today. `myWords5` (#158): γράφω, σπίτι, νερό, καλός, είμαι in My words, new. `due` (#159): the same words due on rungs 1–3, plus one learned word. `sentences` (0408, #432): `due`, each word with an answer in the log. `mistakes` (#161). `bilingual` (#158): γράφω and σπίτι due in Greek, house and water due in English. `stats` (E10, see 0166). Each fixture also sets `learning_languages` to its languages, each with its default via in `learning_via` |
 | `-learningLanguages <lang[:via],…>` | Sets `learning_languages`, and `learning_via` for the items with a via (`ell,eng:spa`), skipping the picker |
 | `-learningSeed <n>` | Fixes the option order and the distractors |
 | `-learningAnswerHints` | The right option or tile gets the accessibility value `answer`, so a UI test can answer right or wrong on purpose |

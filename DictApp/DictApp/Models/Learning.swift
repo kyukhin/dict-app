@@ -103,6 +103,9 @@ enum ExerciseKind: String, CaseIterable, Sendable {
     case conjugationTyped = "conjugation_typed"
     /// 0408, #408: a gap question answered in a text field.
     case conjugationGapTyped = "conjugation_gap_typed"
+    /// 0408, #432: the Sentences trainer's question, with options or typed.
+    case gapChoice = "gap_choice"
+    case gapTyped = "gap_typed"
 }
 
 /// The run an answer came from (`learn_review.mode`).
@@ -2773,6 +2776,15 @@ struct Question: Hashable, Sendable {
     /// word's genders (`GenderForms`), resolved as the question is built, so
     /// Check never reads the database. Empty for other words.
     var otherForms: [String] = []
+    /// 0408, #432: the Sentences trainer's question: an example of the word
+    /// with the form as a gap. The answer is the form as the sentence spells
+    /// it; `hint` is the line under the sentence (its translation by
+    /// learning's rule, or the word's meaning when the sentence is in the
+    /// via language); `example` is the full sentence the bar shows after the
+    /// answer. nil for every other question.
+    var gap: SentenceGap?
+    var hint: ExampleTranslation?
+    var example: ShownExample?
 
     var isRecognition: Bool { card.key.kind == .recognition }
     /// A card's first question carries the "New word" badge.
@@ -2785,17 +2797,25 @@ struct Question: Hashable, Sendable {
     var promptLanguage: String? { isRecognition ? word.key.lang : meaningsLang }
     /// The options' language: meanings for recognition, words for production.
     var optionLanguage: String? { isRecognition ? meaningsLang : word.key.lang }
-    /// The option or the word that answers it.
-    var rightAnswer: String { isRecognition ? word.meaning : word.term }
+    /// The option or the word that answers it. A gap question's is the form,
+    /// as an option shows it (0408, #432).
+    var rightAnswer: String {
+        if let gap { return gap.optionText(word: word.term) }
+        return isRecognition ? word.meaning : word.term
+    }
+    /// What a typed answer is graded against: the word, or a gap question's
+    /// form as the sentence spells it (0408, #432).
+    var expected: String { gap?.answer ?? word.term }
     /// #337: the endings the feedback shows after the word: a production
     /// question's word listed with its gender endings; empty for others,
     /// nouns' articles included.
     var rightEndings: String {
-        !isRecognition && GenderForms.endings(word.endings, lang: word.key.lang) != nil ? word.endings : ""
+        gap == nil && !isRecognition && GenderForms.endings(word.endings, lang: word.key.lang) != nil ? word.endings : ""
     }
 
     var exercise: ExerciseKind {
         if isRecognition { return .recognition }
+        if gap != nil { return input == .typed ? .gapTyped : .gapChoice }
         return input == .typed ? .productionTyped : .productionChoice
     }
 }
@@ -2843,6 +2863,119 @@ enum QuestionBuilder {
             if isRecognition { return nil }
         }
         return Question(card: card, word: word, meaningsLang: meaningsLang, input: .typed, options: [], rightIndex: nil)
+    }
+}
+
+// MARK: - Sentences trainer (0408, #432)
+
+/// The Sentences question and its parts. Pure.
+extension QuestionBuilder {
+    /// The Sentences question for `card`, the production card of `word`, on
+    /// `gap`, the gap of one of its examples. Production's rule decides
+    /// choice or typed (`wantsChoice`): a card on rung 0 gets options, a card
+    /// on rung 1 or higher a field unless the mode is Multiple choice. With
+    /// no option to show, the question is typed. The right option sits at a
+    /// random place among the others.
+    static func buildGap(card: CardState, word: WordChoice, example: ShownExample, gap: SentenceGap,
+                         hint: ExampleTranslation, mode: AnswerMode, meaningsLang: String?,
+                         candidates: [GapOptions.Candidate], forbidden: [String],
+                         rng: inout some RandomNumberGenerator) -> Question {
+        var question = Question(card: card, word: word, meaningsLang: meaningsLang, input: .typed, options: [],
+                                rightIndex: nil)
+        if wantsChoice(card, mode: mode) {
+            let others = GapOptions.pick(answer: gap.answer, word: word, candidates: candidates, forbidden: forbidden,
+                                         rng: &rng)
+            if !others.isEmpty {
+                var options = others.map { Question.Option(text: $0) }
+                let rightIndex = Int.random(in: 0...options.count, using: &rng)
+                options.insert(Question.Option(text: gap.optionText(word: word.term)), at: rightIndex)
+                question = Question(card: card, word: word, meaningsLang: meaningsLang, input: .choice,
+                                    options: options, rightIndex: rightIndex)
+            }
+        }
+        question.gap = gap
+        question.hint = hint
+        question.example = example
+        return question
+    }
+}
+
+/// The options of a Sentences question (0408, "#432: the Sentences trainer").
+enum GapOptions {
+    /// A form of another word in learning: the form of its first example.
+    struct Candidate: Hashable, Sendable {
+        let word: WordChoice
+        let form: String
+    }
+
+    /// Up to 3 forms besides the answer, as options show them (`SentenceGap.optionText`):
+    /// - candidates come from other words in learning, those with the same
+    ///   primary part of speech first, each group shuffled by `rng`;
+    /// - no two options fold alike, the answer included;
+    /// - no option folds like a form of the asked word's own examples
+    ///   (`forbidden`): it could be right too.
+    static func pick(answer: String, word: WordChoice, candidates: [Candidate], forbidden: [String] = [],
+                     count: Int = DistractorPicker.defaultCount, rng: inout some RandomNumberGenerator) -> [String] {
+        let lang = word.key.lang
+        let pos = DistractorPicker.primaryPOS(word.partOfSpeech)
+        func fold(_ text: String) -> String { AnswerChecker.fold(text, lang: lang) }
+        var taken: Set<String> = [fold(SentenceGap.optionText(answer, word: word.term))]
+        let blocked = Set(forbidden.map(fold))
+        let others = candidates.filter { $0.word.key != word.key }
+        let samePOS = !pos.isEmpty ? others.filter { DistractorPicker.primaryPOS($0.word.partOfSpeech) == pos } : []
+        let rest = !pos.isEmpty ? others.filter { DistractorPicker.primaryPOS($0.word.partOfSpeech) != pos } : others
+        var picked: [String] = []
+        for group in [samePOS, rest] {
+            for candidate in group.shuffled(using: &rng) {
+                guard picked.count < count else { return picked }
+                let text = SentenceGap.optionText(candidate.form, word: word.term)
+                let key = fold(text)
+                guard !key.isEmpty, !taken.contains(key), !blocked.contains(key) else { continue }
+                taken.insert(key)
+                picked.append(text)
+            }
+        }
+        return picked
+    }
+}
+
+/// The order of a word's sentences in the Sentences trainer (0408, "#432:
+/// the Sentences trainer"). Pure.
+enum SentenceOrder {
+    /// The `word_rank` key of a word: folded Greek, other words lowercase,
+    /// as the build keys it.
+    static func rankKey(_ word: String, lang: String) -> String {
+        lang == "ell" ? Search.foldGreek(word) : word.lowercased()
+    }
+
+    /// The keys of the words of an example outside the form's span.
+    static func otherKeys(of example: ExampleSentence) -> [String] {
+        guard let gap = SentenceGap.split(example) else { return [] }
+        return (SentenceGap.rawTokens(gap.before) + SentenceGap.rawTokens(gap.after))
+            .map { rankKey($0, lang: example.lang) }
+    }
+
+    /// `examples` (the word's usable ones, in the build's order), with first:
+    /// 1. the sentences whose other words are all more frequent than the
+    ///    asked word (`askedRank`, nil: unranked, so every ranked word is
+    ///    more frequent), in the build's order; a word without a rank
+    ///    in `ranks` is not more frequent than any;
+    /// 2. the others, in the build's order.
+    ///
+    /// The sentence of the word's last Sentences answer (`lastShown`) goes to
+    /// the end, so another sentence is taken while one is usable.
+    static func order(_ examples: [ExampleSentence], askedRank: Int?, ranks: [String: Int],
+                      lastShown: Int64? = nil) -> [ExampleSentence] {
+        let limit = askedRank ?? Int.max
+        func isFrequent(_ example: ExampleSentence) -> Bool {
+            otherKeys(of: example).allSatisfy { key in ranks[key].map { $0 < limit } ?? false }
+        }
+        let frequent = examples.filter(isFrequent)
+        var ordered = frequent + examples.filter { example in !frequent.contains { $0.id == example.id } }
+        if let lastShown, let index = ordered.firstIndex(where: { $0.id == lastShown }) {
+            ordered.append(ordered.remove(at: index))
+        }
+        return ordered
     }
 }
 
@@ -3519,7 +3652,7 @@ enum DrillText {
 /// text before and after the form, and the form as the sentence spells it.
 /// The drill's gap question and the Sentences trainer draw it
 /// (`GapSentenceView`). Pure.
-struct SentenceGap: Equatable, Sendable {
+struct SentenceGap: Hashable, Sendable {
     /// Four low lines: the same width for every answer, so it gives no hint.
     static let mark = "____"
 
@@ -3575,9 +3708,13 @@ struct SentenceGap: Equatable, Sendable {
 
     /// The text of an option that shows the answer (0408): its first letter
     /// lower case, unless `word`, the word in learning, starts with a capital.
-    func optionText(word: String) -> String {
-        guard let first = answer.first, let wordFirst = word.first, !wordFirst.isUppercase else { return answer }
-        return first.lowercased() + answer.dropFirst()
+    func optionText(word: String) -> String { Self.optionText(answer, word: word) }
+
+    /// `optionText` of any form: the Sentences options (0408, #432) show every
+    /// form, the answer's and the other words', in the same way.
+    static func optionText(_ form: String, word: String) -> String {
+        guard let first = form.first, let wordFirst = word.first, !wordFirst.isUppercase else { return form }
+        return first.lowercased() + form.dropFirst()
     }
 
     /// The sentence as VoiceOver reads it: the Greek or English words in
@@ -3606,7 +3743,7 @@ struct SentenceGap: Equatable, Sendable {
     private static let hyphens: Set<Unicode.Scalar> = ["-", "\u{2010}", "\u{2011}"]
 
     /// The example cut at its span, nil for an empty span or one outside the text.
-    private static func split(_ example: ExampleSentence) -> SentenceGap? {
+    static func split(_ example: ExampleSentence) -> SentenceGap? {
         let scalars = Array(example.text.unicodeScalars)
         let span = example.form
         guard span.lowerBound >= 0, span.lowerBound < span.upperBound, span.upperBound <= scalars.count else {
@@ -3624,6 +3761,11 @@ struct SentenceGap: Equatable, Sendable {
     /// The words of a text, folded (`ConjugationQuestionBuilder.fold`): runs
     /// of letters, digits and marks, so "don't" is don and t.
     private static func tokens(_ text: String) -> [String] {
+        rawTokens(text).map(ConjugationQuestionBuilder.fold)
+    }
+
+    /// The words of a text as it spells them: runs of letters, digits and marks.
+    static func rawTokens(_ text: String) -> [String] {
         var result: [String] = []
         var current = String.UnicodeScalarView()
         for scalar in text.unicodeScalars {
@@ -3631,11 +3773,11 @@ struct SentenceGap: Equatable, Sendable {
                 || scalar == "_" {
                 current.append(scalar)
             } else if !current.isEmpty {
-                result.append(ConjugationQuestionBuilder.fold(String(current)))
+                result.append(String(current))
                 current = String.UnicodeScalarView()
             }
         }
-        if !current.isEmpty { result.append(ConjugationQuestionBuilder.fold(String(current))) }
+        if !current.isEmpty { result.append(String(current)) }
         return result
     }
 

@@ -955,8 +955,8 @@ final class ConjugationDrillFlowTests: XCTestCase {
                       "English: no Conjugation row")
         XCTAssertTrue(learnPage.trainerRecognition.exists, "the other trainers stay")
         learnPage.selectLanguage(named: "Greek")
-        XCTAssertTrue(learnPage.trainerConjugation.waitForExistence(timeout: TestData.Timeouts.medium),
-                      "Greek again: the row")
+        // Sentences (0408, #432) pushes the row down: the lazy List builds it once scrolled to.
+        XCTAssertTrue(app.scrollToElement(learnPage.trainerConjugation), "Greek again: the row")
     }
 
     /// The topic Rule opens for γράφω, by the tense line's start (English).
