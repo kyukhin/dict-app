@@ -30,6 +30,8 @@ class LearnPage: BasePage {
     var trainerRecognition: XCUIElement { app.buttons[IDs.trainerRecognition].firstMatch }
     var trainerProduction: XCUIElement { app.buttons[IDs.trainerProduction].firstMatch }
     var trainerMatch: XCUIElement { app.buttons[IDs.trainerMatch].firstMatch }
+    /// 0408, #432: the Sentences row; only a language with examples has it.
+    var trainerSentences: XCUIElement { app.buttons[IDs.trainerSentences].firstMatch }
     var startButton: XCUIElement { app.buttons[IDs.startButton].firstMatch }
     var continueButton: XCUIElement { app.buttons[IDs.continueButton].firstMatch }
     var mistakesRow: XCUIElement { app.buttons[IDs.mistakesRow].firstMatch }
@@ -152,6 +154,17 @@ class LearnPage: BasePage {
         trainerMatch.tap()
         let page = MatchPairsPage(app: app)
         XCTAssertTrue(page.view.waitForExistence(timeout: TestData.Timeouts.medium), "match the pairs")
+        return page
+    }
+
+    /// 0408, #432: Sentences; scrolls to its row, below Match the pairs.
+    @discardableResult
+    func openSentences() -> ExercisePage {
+        XCTAssertTrue(app.scrollToElement(trainerSentences), "the Sentences row")
+        XCTAssertTrue(trainerSentences.isEnabled, "Sentences is enabled")
+        trainerSentences.tap()
+        let page = ExercisePage(app: app)
+        XCTAssertTrue(page.view.waitForExistence(timeout: TestData.Timeouts.medium), "the run")
         return page
     }
 

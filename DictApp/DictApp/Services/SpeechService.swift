@@ -143,7 +143,7 @@ final class SpeechService {
     /// speaks as it appears, in its language's voice; nil for none.
     /// Recognition speaks its word, what its speaker button reads; the
     /// conjugation drill, typed or not (0408, #408), the verb as its prompt cites it (γράφω, πρέπει).
-    /// Production, choice and typed, and match the pairs speak nothing:
+    /// Production, choice and typed, the Sentences trainer (0408, #432) and match the pairs speak nothing:
     /// their words are options or answers. Nothing when Speak words is off,
     /// while VoiceOver runs (it reads the question itself), or without a
     /// voice for the language (#202). `lang` is ISO 639-3; pure.
@@ -154,7 +154,7 @@ final class SpeechService {
         case .recognition, .conjugation, .conjugationGap, .conjugationTyped, .conjugationGapTyped:
             guard let voice = voiceLanguages[lang], hasVoice(voice) else { return nil }
             return SpeechTarget(text: word, language: voice)
-        case .productionChoice, .productionTyped, .match:
+        case .productionChoice, .productionTyped, .match, .gapChoice, .gapTyped:
             return nil
         }
     }

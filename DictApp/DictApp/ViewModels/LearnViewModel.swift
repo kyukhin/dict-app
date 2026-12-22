@@ -103,6 +103,13 @@ final class LearnViewModel: ObservableObject {
         }
     }
 
+    /// 0408, #432: the chosen language has examples (`DictionarySchemas.
+    /// examplesSchema`), so the Trainers section has a Sentences row: Greek
+    /// and English today.
+    var showsSentences: Bool {
+        language.map { DictionarySchemas.examplesSchema(for: $0) != nil } ?? false
+    }
+
     /// My words as a list, for its row (E3's list screen, #154).
     var myWordsList: WordList {
         WordList(id: .myWords, kind: .myWords, lang: WordList.myWordsLanguage, level: "", title: "", count: myWordsCount)
@@ -471,10 +478,13 @@ final class ExerciseRunViewModel: ObservableObject {
         /// Practise mistakes (#161): the cards wrong in the last 7 days and
         /// not right since.
         case mistakes
+        /// The Sentences trainer (0408, #432): 10 words of the language, each
+        /// in an example sentence with its form left out.
+        case sentences
 
         var mode: RunMode {
             switch self {
-            case .trainer: return .trainer
+            case .trainer, .sentences: return .trainer
             case .session: return .session
             case .mistakes: return .mistakes
             }
@@ -598,6 +608,23 @@ final class ExerciseRunViewModel: ObservableObject {
     /// The words whose first question of this run was new: only the first
     /// opens the sheet.
     private var introducedWords: Set<WordKey> = []
+    /// 0408, #432: the sentence each word of a Sentences run is asked in.
+    private var sentences: [WordKey: SentenceChoice] = [:]
+    /// The forms of other words' first examples: a Sentences question's options.
+    private var formCandidates: [GapOptions.Candidate] = []
+
+    /// 0408, #432: the sentence of a word in a Sentences run, with its gap,
+    /// its hint and the forms of the word's own examples.
+    private struct SentenceChoice {
+        let example: ShownExample
+        let gap: SentenceGap
+        let hint: ExampleTranslation
+        /// The form of every example of the word: no option shows one.
+        let forms: [String]
+    }
+
+    /// Sentences read examples in pages of this many words, until 10 words are usable.
+    private static let sentencePage = 50
 
     init(run: Run, lang: String, meaningsLang: String?, db: DatabaseService = .shared,
          settings: SettingsService = .shared, languages: LearningLanguageService? = nil,
@@ -652,6 +679,8 @@ final class ExerciseRunViewModel: ObservableObject {
             case .mistakes:
                 let cards = try await db.mistakeCards(since: SessionPlanner.mistakesSince(today: today), lang: lang)
                 plan = SessionPlanner.mistakes(cards: cards.filter(hasMeaning))
+            case .sentences:
+                try await planSentences(today: today)
             }
         } catch {
             errorMessage = error.localizedDescription
@@ -712,6 +741,84 @@ final class ExerciseRunViewModel: ObservableObject {
         return pick.pool + pick.lists.compactMap { pool[$0.key] }
     }
 
+    /// 0408, #432: the Sentences run's plan. Only words with an answer in the
+    /// log, never a new word: the due production cards first, then practice. Examples
+    /// are read in pages of 50 words until 10 words have a usable sentence:
+    /// one that gives a gap and has a hint line. A word without one is
+    /// skipped. The sentence is the first of `SentenceOrder`.
+    private func planSentences(today: LearnDay) async throws {
+        guard let via else { return }
+        let due = try await db.dueCards(lang: lang, today: today, kinds: [.production])
+        let practice = try await db.practiceCards(lang: lang, kind: .production, limit: .max)
+        let cards = SessionPlanner.trainer(kind: .production, due: due, newWords: [], practice: practice, today: today,
+                                           count: .max)
+        var items: [PlannedItem] = []
+        var start = 0
+        while start < cards.count, items.count < SessionPlanner.trainerLength {
+            let slice = cards[start..<min(start + Self.sentencePage, cards.count)]
+                .filter { words[$0.card.key.word] != nil }
+            start += Self.sentencePage
+            // A gap needs a word the learner met: one with an answer in the log.
+            let answered = try await db.answeredWords(lang: lang, words: slice.map(\.card.key.word.word))
+            let page = slice.filter { answered.contains($0.card.key.word) }
+            let found = try await db.examples(for: page.map(\.card.key.word), limit: 5)
+            var usable: [WordKey: [SentenceChoice]] = [:]
+            for item in page {
+                let key = item.card.key.word
+                if let word = words[key], let examples = found[key] {
+                    let choices = usableSentences(of: word, in: examples, via: via)
+                    if !choices.isEmpty { usable[key] = choices }
+                }
+            }
+            guard !usable.isEmpty else { continue }
+            // Ranks and the last sentences are extras: a failed read keeps the build's order.
+            let rankKeys = Set(usable.flatMap { key, choices in
+                [SentenceOrder.rankKey(key.word, lang: lang)] + choices.flatMap { SentenceOrder.otherKeys(of: $0.example.sentence) }
+            })
+            let ranks = (try? await db.wordRanks(lang: lang, keys: Array(rankKeys))) ?? [:]
+            let last = (try? await db.lastSentences(lang: lang, words: usable.keys.map(\.word),
+                                                    exercises: [.gapChoice, .gapTyped])) ?? [:]
+            for item in page where items.count < SessionPlanner.trainerLength {
+                let key = item.card.key.word
+                guard let choices = usable[key] else { continue }
+                let order = SentenceOrder.order(choices.map(\.example.sentence),
+                                                askedRank: ranks[SentenceOrder.rankKey(key.word, lang: lang)],
+                                                ranks: ranks, lastShown: last[key])
+                guard let first = order.first, let choice = choices.first(where: { $0.example.sentence.id == first.id })
+                else { continue }
+                sentences[key] = choice
+                items.append(item)
+            }
+        }
+        plan = items
+        guard !items.isEmpty else { return }
+        let forms = (try? await db.exampleForms(lang: lang, words: enrolled.map(\.key.word))) ?? [:]
+        formCandidates = enrolled.compactMap { word in forms[word.key].map { GapOptions.Candidate(word: word, form: $0) } }
+    }
+
+    /// The examples of `word` that give a gap and have a hint line, in the
+    /// build's order. The hint is the translation by learning's rule; for a
+    /// sentence in the pair's via language (English via English), the word's
+    /// meaning, as Production shows it. A sentence with neither is not used
+    /// (kyukhin, 2026-12-10).
+    private func usableSentences(of word: WordChoice, in examples: [ExampleSentence], via: String) -> [SentenceChoice] {
+        let forms = examples.compactMap { SentenceGap.split($0)?.answer }
+        return examples.compactMap { example in
+            guard let gap = SentenceGap.word(example) else { return nil }
+            let translation = ExampleText.learningTranslation(for: example, via: via, meanings: meaningsLang)
+            let hint: ExampleTranslation
+            if let translation {
+                hint = translation
+            } else if example.lang == via, !word.meaning.isEmpty {
+                hint = ExampleTranslation(lang: meaningsLang ?? via, text: word.meaning, author: "")
+            } else {
+                return nil
+            }
+            return SentenceChoice(example: ShownExample(sentence: example, translation: translation), gap: gap,
+                                  hint: hint, forms: forms)
+        }
+    }
+
     /// Grades the option tapped.
     func choose(_ option: Int) async {
         guard feedback == nil, let question, let right = question.rightIndex,
@@ -731,9 +838,8 @@ final class ExerciseRunViewModel: ObservableObject {
         // The text as submitted: the field can change during the lookup.
         let submitted = typed
         let lang = question.word.key.lang
-        let grade = AnswerChecker.grade(submitted, expected: question.word.term, otherForms: question.otherForms,
-                                        lang: lang, mode: questionMode, isFirstTry: !isSecondTry)
-        let forms = AnswerChecker.acceptedForms(expected: question.word.term, otherForms: question.otherForms,
+        let grade = gradeTyped(submitted, for: question, isFirstTry: !isSecondTry)
+        let forms = AnswerChecker.acceptedForms(expected: question.expected, otherForms: question.otherForms,
                                                 lang: lang)
         let verdict = await TypedVerdict.of(grade, submitted: submitted, forms: forms, lang: lang) { words, lang in
             if let knownWords = self.knownWords { return try await knownWords(words, lang) }
@@ -753,8 +859,14 @@ final class ExerciseRunViewModel: ObservableObject {
     /// 0408, #442: the retyped text is right by the answer mode.
     var retypeIsRight: Bool {
         guard let question else { return false }
-        return AnswerChecker.grade(retyped, expected: question.word.term, otherForms: question.otherForms,
-                                   lang: question.word.key.lang, mode: questionMode).outcome.isRight
+        return gradeTyped(retyped, for: question).outcome.isRight
+    }
+
+    /// The one place that grades a typed answer: the checker, against the
+    /// question's expected form, in the answer mode the question was built with.
+    private func gradeTyped(_ text: String, for question: Question, isFirstTry: Bool = false) -> TypedGrade {
+        AnswerChecker.grade(text, expected: question.expected, otherForms: question.otherForms,
+                            lang: question.word.key.lang, mode: questionMode, isFirstTry: isFirstTry)
     }
 
     /// Continue shows (0408, #442): always, unless the answer asks the right
@@ -836,7 +948,8 @@ final class ExerciseRunViewModel: ObservableObject {
             // without a meaning. A failed read shows the question as before.
             if let word = words[card.key.word], !(await cardIsGone(card.key)),
                let built = await build(card, word) {
-                sheetExamples = await shownExamples(of: built.word.key)
+                // 0408, #432: Sentences shows the sentence itself, so it has no Example button.
+                sheetExamples = run == .sentences ? [] : await shownExamples(of: built.word.key)
                 question = built
                 if run == .session, answered == 0, !isResumed, !isLeft {
                     // #340: a daily lesson's first question plays Lesson
@@ -878,7 +991,8 @@ final class ExerciseRunViewModel: ObservableObject {
     /// #331: speaks the word of the question shown at `shown`, while it
     /// still waits for its answer and the run is not left.
     private func speakWord(at shown: Int) {
-        guard !isLeft, index == shown, feedback == nil, let question else { return }
+        // 0408, #432: a Sentences question speaks nothing as it appears.
+        guard !isLeft, run != .sentences, index == shown, feedback == nil, let question else { return }
         spokenWord = speaker.speak(question)?.text ?? ""
     }
 
@@ -909,6 +1023,12 @@ final class ExerciseRunViewModel: ObservableObject {
     private func build(_ card: CardState, _ word: WordChoice) async -> Question? {
         let mode = settings.learningAnswerMode
         questionMode = mode
+        if run == .sentences {
+            guard let choice = sentences[card.key.word] else { return nil }
+            return QuestionBuilder.buildGap(card: card, word: word, example: choice.example, gap: choice.gap,
+                                            hint: choice.hint, mode: mode, meaningsLang: meaningsLang,
+                                            candidates: formCandidates, forbidden: choice.forms, rng: &rng)
+        }
         var question = QuestionBuilder.build(card: card, word: word, candidates: enrolled, mode: mode,
                                              meaningsLang: meaningsLang, rng: &rng)
         if QuestionBuilder.wantsChoice(card, mode: mode),
@@ -1007,7 +1127,7 @@ final class ExerciseRunViewModel: ObservableObject {
             && settings.learningRetype
         player.play(outcome)
         // 0134, #178: a new word's first question opens its examples.
-        if question.isNew, introducedWords.insert(question.word.key).inserted {
+        if run != .sentences, question.isNew, introducedWords.insert(question.word.key).inserted {
             showExamples()
         }
         let durationMs = min(max(Int(clock.now().timeIntervalSince(shownAt) * 1000), 0), ReviewSummary.durationCapMs)
@@ -1015,15 +1135,23 @@ final class ExerciseRunViewModel: ObservableObject {
         var record = AnswerRecord(card: question.card.key, exercise: question.exercise, mode: run.mode,
                                   runID: runID, outcome: outcome, durationMs: durationMs)
         record.holdsCard = holdsCard
+        // 0408, #432: a Sentences answer is logged on the production card with the sentence's id; the card
+        // does not move, right or wrong, and a wrong word is not asked again.
+        let isSentence = run == .sentences
+        if isSentence {
+            record.holdsCard = true
+            record.detail = question.example.map { String($0.sentence.id) }
+        }
+        let requeues = !outcome.isRight && !isSentence
         let at = index
         // #296: the items left after this answer, as the plan will hold them.
         var left = plan
-        if !outcome.isRight {
+        if requeues {
             let next = FixedLadder().next(question.card, outcome: outcome, today: today)
             left = SessionPlanner.separatingWords(SessionPlanner.requeue(plan, wrongAt: at, card: next), from: at + 1)
         }
         let kept = lesson(items: left[(at + 1)...], answered: answered)
-        let write = Task { await self.write(record, today: today, wrongAt: outcome.isRight ? nil : at, lesson: kept) }
+        let write = Task { await self.write(record, today: today, wrongAt: requeues ? at : nil, lesson: kept) }
         pendingWrite = write
         await write.value
     }
