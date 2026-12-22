@@ -171,6 +171,7 @@ The bookmark star becomes a Learn button in the same place.
 ### Exercises (#159)
 
 - **Recognition**: the word (large) with its endings, its part of speech, a speaker button when the device has a voice (#202), and 4 meanings in the meanings language.
+  - The part of speech is the list's, else the entry's. It leaves out prefix and suffix for a headword with no hyphen (#463). φέρνω reads "verb", not "suffix, verb".
 - **Production, choice**: the meaning in the meanings language, and 4 words.
 - **Production, typed**: the meaning, a text field ("Type the word in Greek"), Check and "Don't know". "Don't know" counts as wrong.
 - A card's first question shows a "New word" badge.
@@ -703,6 +704,8 @@ A word's meaning is in the meanings language of its language's pair (`LearningPa
 3. Other (`und`) has no pair: rule 1, else `Gloss.short` of its own entry `(source, headword)`, as before pairs;
 4. none: the planners skip the word in this pair. It is never deleted, and comes back when the via changes or the pair's pack is installed.
 
+Rule 2 for a headword with no hyphen (#463): `Gloss.withoutAffixSections` first leaves out the prefix and suffix sections of its entry. FreeDict puts the suffix -φέρνω ("ish") in φέρνω before its verb. The meaning is now "bring". A headword with a hyphen keeps its sections. The rule is strict (kyukhin, 2026-12-22): the sense of a word part is wrong for a whole word. So an entry with no other section gives no meaning. The next dictionary answers. If none answers, rule 4 applies. The sample of distractors skips a hyphenated headword whose first section is a prefix or suffix (-able), and so do the enrolled candidates (`DistractorPicker.isAffix`). A question on the affix itself keeps its meaning. So no option shows such a sense. This affects 27 English list words in English via Spanish, such as I, on, one and like. Their only En–Es · FD entry is a suffix (I gives "í"). The planners skip them in that pair. They come back with another via. The Definition screen still shows every section. Only a word that learning picked from a list has the list's translation. A word learned on Definition, or enrolled from My words, has none (`learnWord`, `enrolMyWords`). It takes rule 2, also when a list holds the same headword.
+
 | Word, pair | Meaning | Rule |
 |---|---|---|
 | γράφω (Greek A1), Greek via English | kyukhin's English translation | 1 |
@@ -712,6 +715,8 @@ A word's meaning is in the meanings language of its language's pair (`LearningPa
 | house (English A1), English via Greek | σπίτι (το χτίριο), οίκος, στεγάζω: a Greek UI's default order puts En–El · FD first (#88). With En–El · WN first it is οικογένεια | 2 |
 | house (English A1), English via English | a dwelling that serves as living quarters for one or more families | 2, WordNet |
 | be (English A1, be-verb), English via English | have the quality of being; (copula, used with an adjective or a predicate noun): the verb, not WordNet's first sense, Be "beryllium" (#320) | 2, WordNet |
+| φέρνω (Greek A1, picked from the list), Greek via English | to bring. It is the list's translation. | 1 |
+| φέρνω (My words), Greek via English | bring. It is FreeDict's verb section, not its suffix section "ish" (#463). | 2, El–En · FD |
 
 - The meaning's text runs carry the meanings language (`languageIdentifier`), so VoiceOver reads σπίτι with the Greek voice in English via Greek; in Arabic it keeps its own direction (FSI…PDI, #119).
 - Changing the via changes the meanings from the next question when the meanings language changes (Greek via English to via Russian does not); cards and the log are untouched.
@@ -1143,6 +1148,11 @@ Unit classes go in `DictAppTests.swift`. Async tests, and classes that are mostl
 | #361: wrong then pairWrong never plays the same clip twice in a row | Unit `MellstroyThemeTests.testPairsShareTheirClipsHistory`: 120 plays alternate wrong and pairWrong, then right and pairRight. The clip names in the log never repeat back to back, and all six wrong clips play. `testClipSet` (pure) |
 | #361: a clean build leaves `Localizable.xcstrings` unchanged | QA: after a clean build, `git status` shows no change to the file. Unit `testChartLabelsAreNotTranslated`, next to the catalog test, reads the catalog source through `#filePath`. Each of the five keys has `shouldTranslate` false and no localization. `testEveryCatalogKeyIsTranslatedInEveryShippedLanguage` stays green unchanged |
 | #361: specs 0130 and 0131 match the code | The review of the PR |
+| #463: a question on φέρνω shows "to bring" (list) or "bring" (My words), never "ish". Its line reads "verb". | Unit `LearningStoreTests.testFernoIsToBringNeverIsh` and `testFernoOfMyWordsIsBring`, on the real Greek pack. |
+| #463: nine FreeDict ell-eng headwords with no hyphen put a suffix first. Each gives the sense and the part of speech of its other section. | Unit `LearningStoreTests.testNineSuffixFirstWordsGiveTheirOtherSense` on ίαση, γένεση, θεραπεία, λάτρης, μανία, ποιώ, τόμος, φέρνω and φοβία. |
+| #463: no question shows a prefix or suffix sense for a headword with no hyphen. A hyphenated headword keeps it. | Unit `GlossTests.testAffixSectionsOfAHeadwordWithoutAHyphen`, `GlossTests.testShippedAffixSections` on every such entry of every shipped source, and `LearningStoreTests.testASuffixOnlyEntryIsNotAMeaning`. |
+| #463: no option of a question shows a prefix or suffix sense. | Unit `LearningStoreTests.testSampleNeverOffersTheSenseOfAnAffix`: 150 seeds of the sample on En–Es · FD, which has 239 hyphenated affix headwords. `DistractorPickerTests.testEnrolledAffixIsNoOptionOfAnotherWord`: an enrolled affix. |
+| #463: the Definition screen still shows each section of the entry. | Unit `LearningStoreTests.testNineSuffixFirstWordsGiveTheirOtherSense`: the entry of φέρνω keeps `**suffix**` and `**verb**`. |
 
 ## Open questions
 
@@ -1247,3 +1257,4 @@ Unit classes go in `DictAppTests.swift`. Async tests, and classes that are mostl
 - 2026-12-11 (#361): As built. `SoundTheme.clipSet(_:)` is an instance method. A script, not Xcode, added the five chart keys in the committed format, with `"extractionState": "automatic"`. Tests: `testVariantIsGradedAsAnotherFormEnglish` is its own test.
 - 2026-12-19 (#440, from the review of #438): `fromEndings` keeps parts in parentheses after the word. An accent slip on another form sets `isOtherForm`. The four-part limit of `expectedForms` stays and the spec now says so, since each part doubles the forms. The `.ambient` session says that a cancelled request gets no `whenDone`.
 - 2026-12-20 (#430, CodeRabbit on PR #428): match the pairs reads the recognition card of each round word after the setup. It picks again if one is gone. `introduce` takes the list gloss in its write (0130).
+- 2026-12-22 (#463, kyukhin's issue): rule 2 skips the prefix and suffix sections of a headword with no hyphen. The line under the word leaves out their labels. The list word φέρνω was always "to bring" (rule 1), and the Greek pack has had it since `packs-20261107`. The "ish" came from a word learned without a list translation.
