@@ -43,7 +43,10 @@ struct ExerciseRunView: View {
                 if let feedback = vm.feedback {
                     // 0134, #178: Example beside Continue when the word has examples.
                     // 0408, #442: the retype field, and no Continue before it is right.
-                    FeedbackBar(feedback: feedback, detailMaxHeight: height / 2,
+                    // 0408, #432: a Sentences answer shows the full sentence, its translation and its byline.
+                    FeedbackBar(feedback: feedback,
+                                detail: vm.question?.example.map { AnyView(ExampleSentenceView(example: $0, number: 1)) },
+                                detailMaxHeight: height / 2,
                                 onExample: vm.sheetExamples.isEmpty ? nil : { vm.showExamples() },
                                 retyped: vm.requiresRetype ? $vm.retyped : nil, retypeIsRight: vm.retypeIsRight,
                                 retypeLanguage: vm.question?.word.key.lang,
@@ -146,7 +149,11 @@ struct ExerciseRunView: View {
 
     @ViewBuilder
     private func questionView(_ question: Question) -> some View {
-        if question.isRecognition {
+        if question.gap != nil, question.input == .choice {
+            GapQuestionView(question: question, feedback: vm.feedback, answerHints: vm.answerHints) { option in
+                Task { await vm.choose(option) }
+            }
+        } else if question.isRecognition {
             RecognitionQuestion(question: question, feedback: vm.feedback, answerHints: vm.answerHints,
                                 spokenWord: vm.spokenWord) { option in
                 Task { await vm.choose(option) }
@@ -266,8 +273,45 @@ struct ProductionChoiceQuestion: View {
     }
 }
 
+/// The Sentences question with options (0408, #432): "Fill the gap", the
+/// sentence with its gap and its hint line, and up to 4 forms.
+struct GapQuestionView: View {
+    let question: Question
+    let feedback: AnswerFeedback?
+    let answerHints: Bool
+    let onChoose: (Int) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            GapPrompt(question: question)
+            OptionList(question: question, feedback: feedback, answerHints: answerHints, onChoose: onChoose)
+        }
+    }
+}
+
+/// "Fill the gap" over the sentence of a Sentences question, with its hint
+/// line under it (`gap_title`, `gap_sentence`, `gap_hint`).
+struct GapPrompt: View {
+    let question: Question
+
+    var body: some View {
+        if let gap = question.gap {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("exercise.gap.title")
+                    .font(.headline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("gap_title")
+                GapSentenceView(gap: gap, hint: question.hint)
+            }
+            .accessibilityElement(children: .contain)
+        }
+    }
+}
+
 /// The meaning, a text field ("Type the word in Greek"), Check and
-/// "Don't know", which counts as wrong.
+/// "Don't know", which counts as wrong. A gap question (0408, #432) shows
+/// its sentence instead of the meaning.
 struct ProductionTypedQuestion: View {
     let question: Question
     let feedback: AnswerFeedback?
@@ -282,14 +326,20 @@ struct ProductionTypedQuestion: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            MeaningPrompt(question: question)
+            if question.gap != nil {
+                GapPrompt(question: question)
+            } else {
+                MeaningPrompt(question: question)
+            }
             TypedAnswerField(text: $typed, prompt: placeholder, feedback: feedback, almost: almost,
                              expected: expected, onCheck: onCheck, onDontKnow: onDontKnow)
         }
     }
 
-    /// "Type the word in Greek"; without a language name for `und`.
+    /// "Type the word in Greek"; without a language name for `und`. A gap
+    /// question asks "Type the form" (0408).
     private var placeholder: Text {
+        if question.gap != nil { return Text("exercise.typeForm") }
         let lang = question.word.key.lang
         guard lang != "und" else { return Text("exercise.typeWord") }
         return Text("exercise.typeIn \(LearnViewModel.languageNameInSentence(lang, locale: locale))")

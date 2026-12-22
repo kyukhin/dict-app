@@ -944,6 +944,35 @@ final class ArabicLocalizationTests: XCTestCase {
         XCTAssertTrue(drill.promptTense.waitForExistence(timeout: TestData.Timeouts.medium), "the tense line")
     }
 
+    /// 0408, #432: the Sentences trainer in Arabic, mirrored: the row reads
+    /// "الجمل", the sentence starts with U+200F and reads "فراغ" at the gap, its
+    /// lines start on the right, and the full sentence shows after the answer.
+    func testSentencesRightToLeft() throws {
+        app.terminate()
+        app.launchArguments += ["-learningFixture", "sentences", "-learningAnswerHints", "-learningSeed", "159",
+                                "-learning_answer_mode", "choice"]
+        app.launch()
+        XCTAssertTrue(app.waitForDictionariesReady(), "Search screen after launch")
+        tapTab(ArabicTab.learn)
+        let learnPage = LearnPage(app: app)
+        XCTAssertTrue(learnPage.waitForHome(timeout: TestData.Timeouts.long), "the Learn home")
+        XCTAssertTrue(app.scrollToElement(learnPage.trainerSentences), "the Sentences row")
+        XCTAssertEqual(learnPage.trainerSentences.label, "الجمل")
+        let run = learnPage.openSentences()
+        XCTAssertTrue(run.waitForGapQuestionOrSummary(), "a question")
+        XCTAssertTrue(run.gapSentence.waitForExistence(timeout: TestData.Timeouts.medium), "a sentence with a gap")
+        let label = run.gapSentence.label
+        XCTAssertEqual(label.unicodeScalars.first, "\u{200F}", "a composed Arabic line starts with U+200F: \(label)")
+        XCTAssertTrue(label.contains("فراغ"), label)
+        let window = app.windows.firstMatch.frame
+        XCTAssertGreaterThan(run.gapSentence.frame.maxX, window.maxX - 40, "RTL: the sentence starts on the right")
+        XCTAssertGreaterThan(run.gapHint.frame.maxX, window.maxX - 40, "RTL: the translation starts on the right")
+        attachScreenshot("sentences question (ar)")
+        run.choose(right: true)
+        XCTAssertEqual(run.waitForFeedback(), "right")
+        XCTAssertTrue(run.example(1).waitForExistence(timeout: TestData.Timeouts.medium), "the full sentence")
+    }
+
     /// 0132, #363: πήρα's question carries the note "صيغة غير قياسية", and the
     /// note sits in the question's column, not off screen.
     func testDrillIrregularNoteInArabic() throws {

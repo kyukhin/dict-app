@@ -59,6 +59,12 @@ final class iPadSpecificTests: XCTestCase {
                 + UITestHelpers.packArguments("ell")
             app.launchEnvironment["OS_ACTIVITY_MODE"] = "disable"
         }
+        // 0408, #432: the Sentences trainer on the due words.
+        if name.contains("testSentencesOnIPad") {
+            app.launchArguments += ["-learningAnswerHints", "-learningSeed", "159", "-learningFixture", "sentences",
+                                    "-learning_answer_mode", "choice"] + UITestHelpers.packArguments("ell")
+            app.launchEnvironment["OS_ACTIVITY_MODE"] = "disable"
+        }
         // 0130, #154: Greek learned, its lists in the Greek pack.
         if name.contains("testWordListsOnIPad") {
             app.launchArguments += ["-learningLanguages", "ell"] + UITestHelpers.packArguments("ell")
@@ -304,6 +310,48 @@ final class iPadSpecificTests: XCTestCase {
             XCTAssertEqual(buttons.midX, window.midX, accuracy: 2)
             run.tapContinue()
             answered += 1
+        }
+    }
+
+    /// 0408, #432: a Sentences question keeps to the centred column of at
+    /// most 600 pt in both orientations: the sentence, its hint and the options.
+    func testSentencesOnIPad() throws {
+        let tabBarPage = TabBarPage(app: app)
+        let learnPage = tabBarPage.tapLearnTab()
+        XCTAssertTrue(learnPage.waitForHome(timeout: TestData.Timeouts.long), "the Learn home")
+        let run = learnPage.openSentences()
+        for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
+            XCUIDevice.shared.orientation = orientation
+            XCTAssertTrue(run.waitForGapQuestionOrSummary(), "a question in \(orientation.rawValue)")
+            XCTAssertTrue(run.gapSentence.waitForExistence(timeout: TestData.Timeouts.medium), "the sentence")
+            let app = self.app!
+            let settled = NSPredicate { _, _ in
+                let window = app.windows.firstMatch.frame
+                return (window.width > window.height) == orientation.isLandscape
+                    && abs(run.option(0).frame.midX - window.midX) <= 2
+            }
+            _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: settled, object: nil)],
+                               timeout: TestData.Timeouts.medium)
+            let window = app.windows.firstMatch.frame
+            XCTAssertLessThanOrEqual(run.gapSentence.frame.width, 600, "the sentence in \(orientation.rawValue)")
+            // The lines start at the column's edge: they sit inside the centred column.
+            let column = CGRect(x: window.midX - 300, y: window.minY, width: 600, height: window.height).insetBy(dx: -2, dy: 0)
+            XCTAssertTrue(column.contains(run.gapSentence.frame),
+                          "the sentence is in the centred column")
+            XCTAssertTrue(run.gapHint.exists, "its translation")
+            XCTAssertLessThanOrEqual(run.gapHint.frame.width, 600)
+            XCTAssertGreaterThanOrEqual(run.gapHint.frame.minX, column.minX, "the translation is in the column")
+            XCTAssertLessThanOrEqual(run.gapHint.frame.maxX, column.maxX, "the translation is in the column")
+            for option in run.options {
+                XCTAssertLessThanOrEqual(option.frame.width, 600, "\(option.identifier) in \(orientation.rawValue)")
+                XCTAssertEqual(option.frame.midX, window.midX, accuracy: 2, "\(option.identifier) is centred")
+            }
+            XCTAssertGreaterThanOrEqual(run.options.count, 2, "options")
+            run.choose(right: true)
+            XCTAssertEqual(run.waitForFeedback(), "right")
+            XCTAssertTrue(run.example(1).waitForExistence(timeout: TestData.Timeouts.medium), "the full sentence")
+            XCTAssertLessThanOrEqual(run.example(1).frame.width, 600, "the full sentence in the column")
+            run.tapContinue()
         }
     }
 

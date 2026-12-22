@@ -22,6 +22,8 @@ final class LearnTabTests: XCTestCase {
         if name.contains("testLanguageTabs") { return ["-learningFixture", "bilingual"] }
         if name.contains("testNoSwitchWithOneLanguage") { return ["-learningFixture", "myWords5"] }
         if name.contains("testChooseListsWhenNothingToLearn") { return ["-learningLanguages", "ell"] }
+        // 0408, #432: Greek (examples) and Spanish (none) side by side.
+        if name.contains("testSentencesRowOnlyWithExamples") { return ["-learningLanguages", "ell,spa"] }
         if name.contains("testConjugationSitsInGrammarWhileTrainersAreOn") {
             return ["-learningLanguages", "ell", "-learningLists", "ky-ell-a1"]
         }
@@ -305,6 +307,21 @@ final class LearnTabTests: XCTestCase {
         learnPage = tabBarPage.tapLearnTab()
         XCTAssertTrue(learnPage.pairTab("eng").waitForExistence(timeout: TestData.Timeouts.medium))
         XCTAssertTrue(learnPage.pairTab("eng").isSelected, "the choice is remembered")
+    }
+
+    /// 0408, #432: Sentences is a trainer of a language with examples. Greek
+    /// has the row (off while nothing is in learning); Spanish has none.
+    func testSentencesRowOnlyWithExamples() throws {
+        let learnPage = tabBarPage.tapLearnTab()
+        XCTAssertTrue(learnPage.waitForHome(timeout: TestData.Timeouts.long))
+        XCTAssertTrue(learnPage.trainerRecognition.waitForExistence(timeout: TestData.Timeouts.medium), "the trainers")
+        XCTAssertTrue(app.scrollToElement(learnPage.trainerSentences), "Greek has the Sentences row")
+        XCTAssertFalse(learnPage.trainerSentences.isEnabled, "off with nothing in learning")
+        XCTAssertEqual(learnPage.trainerSentences.label, "Sentences")
+
+        learnPage.selectLanguage(named: "Spanish")
+        XCTAssertTrue(learnPage.trainerRecognition.waitForExistence(timeout: TestData.Timeouts.medium), "Spanish trainers")
+        XCTAssertFalse(learnPage.trainerSentences.exists, "Spanish has no examples: no Sentences row")
     }
 
     /// `-learningFixture myWords5`: one language, one tab; five new words.

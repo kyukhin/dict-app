@@ -354,7 +354,7 @@ Design choices of this spec, for review:
 
 ### Out of scope
 
-Examples for Russian, Spanish and Arabic words (no lemmatizer for them in the app). Tatoeba audio (each recording has its own license) and speaking a sentence aloud. Searching sentences, or sentences in Search results. Reporting a sentence from the app. Translations through a third language. Exercises built from sentences (cloze, build-a-sentence, 2.1.0 #147–#150). Examples for imported dictionaries without a language. Examples for English words outside the English lists: every English lemma at 3 examples each would take 12.5 MB, over the budget (measured).
+Examples for Russian, Spanish and Arabic words (no lemmatizer for them in the app). Tatoeba audio (each recording has its own license) and speaking a sentence aloud. Searching sentences, or sentences in Search results. Reporting a sentence from the app. Translations through a third language. Exercises built from sentences, except 0408's Sentences trainer (cloze, build-a-sentence, 2.1.0 #147–#150). Examples for imported dictionaries without a language. Examples for English words outside the English lists: every English lemma at 3 examples each would take 12.5 MB, over the budget (measured).
 
 ## Design
 

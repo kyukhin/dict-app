@@ -9001,6 +9001,42 @@
         }
       }
     },
+    "learn.trainer.sentences": {
+      "comment": "Learn home, Trainers: a word in a sentence with a gap to fill.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sentences"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предложения"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frases"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجمل"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προτάσεις"
+          }
+        }
+      }
+    },
     "learn.trainers.disabled": {
       "comment": "Learn home, Trainers footer while nothing is in learning.",
       "extractionState": "manual",
@@ -9578,7 +9614,7 @@
       }
     },
     "exercise.typeForm": {
-      "comment": "Conjugation drill, typed answer: the field placeholder; the learner types the asked form of the verb.",
+      "comment": "Typed answer to a question that asks a form (the conjugation drill, a gap in a sentence): the field placeholder.",
       "extractionState": "manual",
       "localizations": {
         "en": {

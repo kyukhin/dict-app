@@ -39,6 +39,11 @@ class ExercisePage: BasePage {
     var exampleSheetWord: XCUIElement { element(AccessibilityIdentifiers.Examples.sheetWord) }
     var exampleSheetContinue: XCUIElement { app.buttons[AccessibilityIdentifiers.Examples.sheetContinue].firstMatch }
 
+    /// 0408, #432: a Sentences question's sentence with its gap, its hint line and its title.
+    var gapSentence: XCUIElement { element(AccessibilityIdentifiers.Gap.sentence) }
+    var gapHint: XCUIElement { element(AccessibilityIdentifiers.Gap.hint) }
+    var gapTitle: XCUIElement { element(AccessibilityIdentifiers.Gap.title) }
+
     /// Example `n` (from 1) on the sheet.
     func example(_ n: Int) -> XCUIElement {
         element(AccessibilityIdentifiers.Examples.example(n))
@@ -84,6 +89,16 @@ class ExercisePage: BasePage {
             Thread.sleep(forTimeInterval: 0.15)
         } while Date() < deadline
         return summary.exists || prompt.exists
+    }
+
+    /// 0408, #432: a Sentences question (a gap has no `exercise_prompt`) or the summary.
+    func waitForGapQuestionOrSummary(timeout: TimeInterval = TestData.Timeouts.long) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        repeat {
+            if summary.exists || (gapSentence.exists && !feedback.exists) { return true }
+            Thread.sleep(forTimeInterval: 0.15)
+        } while Date() < deadline
+        return summary.exists || gapSentence.exists
     }
 
     var isTyped: Bool { answerField.exists }
