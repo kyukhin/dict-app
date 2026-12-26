@@ -7089,7 +7089,7 @@ final class QuestionWordTests: XCTestCase {
     /// Production, choice and typed, and match the pairs speak nothing:
     /// their words are options or answers.
     func testProductionAndMatchSpeakNothing() {
-        for exercise in [ExerciseKind.productionChoice, .productionTyped, .match] {
+        for exercise in [ExerciseKind.productionChoice, .productionTyped, .match, .gapChoice, .gapTyped] {
             XCTAssertNil(word("γράφω", exercise), "\(exercise)")
         }
         // 0408: a gap question and a typed question speak their verb too.
@@ -45383,5 +45383,781 @@ extension ConjugationRunViewModelTests {
         XCTAssertEqual(unknown.feedback?.outcome, .wrong)
         let log = try await rows("SELECT exercise, outcome FROM learn_review ORDER BY id")
         XCTAssertEqual(log, ["conjugation_typed|right", "conjugation_typed|wrong"], "Don't know twice: one more row")
+    }
+}
+
+// MARK: - 0408, #432: the Sentences trainer
+
+/// The Sentences options (0408, "#432: the Sentences trainer"). Pure.
+final class GapOptionsTests: XCTestCase {
+    private func word(_ term: String, lang: String = "ell", pos: String = "noun") -> WordChoice {
+        WordChoice(key: WordKey(lang: lang, word: term), term: term, meaning: "meaning of \(term)", partOfSpeech: pos)
+    }
+
+    private func candidate(_ term: String, _ form: String, lang: String = "ell", pos: String = "noun")
+        -> GapOptions.Candidate {
+        GapOptions.Candidate(word: word(term, lang: lang, pos: pos), form: form)
+    }
+
+    private func pick(answer: String, asked: WordChoice, _ candidates: [GapOptions.Candidate],
+                      forbidden: [String] = [], seed: UInt64 = 5) -> [String] {
+        var rng = SplitMix64(seed: seed)
+        return GapOptions.pick(answer: answer, word: asked, candidates: candidates, forbidden: forbidden, rng: &rng)
+    }
+
+    /// Greek: three forms of other words, the same part of speech first, each
+    /// with a lowercase first letter; the asked word's own form never.
+    func testGreekOptionsTakeTheSamePartOfSpeechFirst() {
+        let asked = word("σπίτι")
+        let nouns = [candidate("νερό", "Νερό"), candidate("ψωμί", "ψωμιού"), candidate("φίλος", "φίλους"),
+                     candidate("δρόμος", "δρόμο")]
+        let verbs = [candidate("γράφω", "Έγραψα", pos: "verb"), candidate("τρέχω", "τρέχει", pos: "verb")]
+        for seed in UInt64(1)...8 {
+            let options = pick(answer: "σπίτι", asked: asked, verbs + nouns + [candidate("σπίτι", "σπίτια")], seed: seed)
+            XCTAssertEqual(options.count, 3, "seed \(seed)")
+            XCTAssertTrue(Set(options).isSubset(of: ["νερό", "ψωμιού", "φίλους", "δρόμο"]), "\(options): nouns only")
+            XCTAssertFalse(options.contains("σπίτια"), "the asked word's own form")
+        }
+        // Fewer than three of its kind: the others fill the room, a verb's form with a lowercase first letter.
+        let options = pick(answer: "σπίτι", asked: asked, verbs + [nouns[0]])
+        XCTAssertEqual(options.count, 3)
+        XCTAssertEqual(options.first, "νερό", "the same part of speech first")
+        XCTAssertTrue(Set(options.dropFirst()).isSubset(of: ["έγραψα", "τρέχει"]), "\(options)")
+        XCTAssertEqual(pick(answer: "σπίτι", asked: asked, nouns, seed: 3), pick(answer: "σπίτι", asked: asked, nouns, seed: 3),
+                       "the seed fixes the draw")
+    }
+
+    /// No two options fold alike: the answer, an accent, a case or a final
+    /// sigma apart. No option folds like a form of the asked word's examples.
+    func testNoTwoOptionsFoldAlike() {
+        let asked = word("γράφω", pos: "verb")
+        let candidates = [candidate("κάνω", "έκανα", pos: "verb"), candidate("κανω", "εκανα", pos: "verb"),
+                          candidate("τρέχω", "Έτρεξα", pos: "verb"), candidate("δουλεύω", "δούλεψα", pos: "verb"),
+                          candidate("πίνω", "έγραψα", pos: "verb"), candidate("βλέπω", "είδα", pos: "verb"),
+                          candidate("πάω", "γράφεις", pos: "verb")]
+        for seed in UInt64(1)...8 {
+            let options = pick(answer: "Έγραψα", asked: asked, candidates, forbidden: ["γράφεις", "Γράψε"], seed: seed)
+            let folded = options.map { AnswerChecker.fold($0, lang: "ell") }
+            XCTAssertEqual(Set(folded).count, folded.count, "seed \(seed): \(options)")
+            XCTAssertFalse(folded.contains(AnswerChecker.fold("έγραψα", lang: "ell")), "the answer, once")
+            XCTAssertFalse(folded.contains(AnswerChecker.fold("γράφεις", lang: "ell")), "a form of the asked word's example")
+            XCTAssertEqual(options.count, 3, "έκανα, έτρεξα, δούλεψα, είδα are left: \(options)")
+        }
+        // A final sigma and a capital are no difference either.
+        let sigma = pick(answer: "φίλος", asked: word("φίλος"), [candidate("αδελφός", "ΦΙΛΟΣ"), candidate("ήλιος", "ήλιος")])
+        XCTAssertEqual(sigma, ["ήλιος"])
+    }
+
+    /// Fewer than three forms: what there is. None: an empty list, and the
+    /// question is typed.
+    func testFewerThanThreeFormsAndNone() throws {
+        let asked = word("σπίτι")
+        XCTAssertEqual(pick(answer: "σπίτι", asked: asked, [candidate("νερό", "νερό")]), ["νερό"])
+        XCTAssertEqual(pick(answer: "σπίτι", asked: asked, [candidate("σπίτι", "σπίτια"), candidate("νερό", "σπίτι")]), [],
+                       "the word itself, and a form that is the answer")
+        XCTAssertEqual(pick(answer: "σπίτι", asked: asked, []), [])
+        var rng = SplitMix64(seed: 1)
+        let card = LearningFixture.card(.production, word: asked.key, step: 0, last: LearningFixture.today)
+        let sentence = ExampleSentence(id: 1, lang: "ell", text: "Βλέπω σπίτι εδώ.", author: "A", form: 6..<11, translations: [])
+        let gap = try XCTUnwrap(SentenceGap.word(sentence))
+        let shown = ShownExample(sentence: sentence, translation: nil)
+        let hint = ExampleTranslation(lang: "eng", text: "I see a house here.", author: "A")
+        let typed = QuestionBuilder.buildGap(card: card, word: asked, example: shown, gap: gap, hint: hint, mode: .lenient,
+                                             meaningsLang: "eng", candidates: [], forbidden: [], rng: &rng)
+        XCTAssertEqual(typed.input, .typed, "no option: a field, even on rung 0")
+        XCTAssertEqual(typed.exercise, .gapTyped)
+        XCTAssertEqual(typed.expected, "σπίτι")
+        let choice = QuestionBuilder.buildGap(card: card, word: asked, example: shown, gap: gap, hint: hint, mode: .lenient,
+                                              meaningsLang: "eng", candidates: [candidate("νερό", "νερό")], forbidden: [], rng: &rng)
+        XCTAssertEqual(choice.input, .choice)
+        XCTAssertEqual(choice.exercise, .gapChoice)
+        XCTAssertEqual(choice.options.count, 2, "what there is")
+        XCTAssertEqual(choice.options[try XCTUnwrap(choice.rightIndex)].text, "σπίτι")
+    }
+
+    /// English: a form from the first example of another word, lowercase
+    /// unless the asked word has a capital.
+    func testEnglishOptionsAndCapitals() {
+        let asked = word("house", lang: "eng")
+        let candidates = [candidate("water", "Water", lang: "eng"), candidate("bread", "bread", lang: "eng"),
+                          candidate("run", "ran", lang: "eng", pos: "verb"), candidate("city", "Cities", lang: "eng"),
+                          candidate("house", "houses", lang: "eng")]
+        let options = pick(answer: "house", asked: asked, candidates)
+        XCTAssertEqual(options.count, 3)
+        XCTAssertTrue(Set(options).isSubset(of: ["water", "bread", "cities"]), "nouns, lower case: \(options)")
+        let capital = pick(answer: "Paris", asked: word("Paris", lang: "eng"), candidates)
+        XCTAssertTrue(capital.contains("Water") || capital.contains("Cities"), "a capital word keeps the forms as spelt: \(capital)")
+        XCTAssertFalse(capital.contains("water"))
+    }
+}
+
+/// The order of a word's sentences (0408, "#432: the Sentences trainer"). Pure.
+final class SentenceOrderTests: XCTestCase {
+    private func sentence(_ id: Int64, _ text: String, _ form: Range<Int>, lang: String = "ell") -> ExampleSentence {
+        ExampleSentence(id: id, lang: lang, text: text, author: "A", form: form, translations: [])
+    }
+
+    /// The keys of the other words: Greek folded, English lowercase, the form's span left out.
+    func testOtherWordsOfASentence() {
+        XCTAssertEqual(SentenceOrder.otherKeys(of: sentence(1, "Έγραψα το όνομά μου.", 0..<6)), ["το", "ονομα", "μου"])
+        XCTAssertEqual(SentenceOrder.otherKeys(of: sentence(2, "She Went home.", 4..<8, lang: "eng")), ["she", "home"])
+        XCTAssertEqual(SentenceOrder.otherKeys(of: sentence(3, "I'm here.", 4..<8, lang: "eng")), ["i", "m"])
+        XCTAssertEqual(SentenceOrder.otherKeys(of: sentence(4, "Γράφω.", 3..<30)), [], "a span outside the text")
+        XCTAssertEqual(SentenceOrder.rankKey("Ωραία", lang: "ell"), "ωραια")
+        XCTAssertEqual(SentenceOrder.rankKey("Home", lang: "eng"), "home")
+    }
+
+    /// Greek: first the sentences whose other words are all more frequent
+    /// than the asked word, each group in the build's order; a word with no
+    /// rank is not more frequent.
+    func testGreekOrder() {
+        let examples = [sentence(1, "Έγραψα ένα γράμμα.", 0..<6), sentence(2, "Έγραψα το όνομά μου.", 0..<6),
+                        sentence(3, "Έγραψε ένα βιβλίο.", 0..<6), sentence(4, "Έγραψα και ένα.", 0..<6)]
+        let ranks = ["ενα": 20, "γραμμα": 900, "το": 3, "ονομα": 70, "μου": 8, "και": 2]
+        func ids(_ order: [ExampleSentence]) -> [Int64] { order.map(\.id) }
+        XCTAssertEqual(ids(SentenceOrder.order(examples, askedRank: 100, ranks: ranks)), [2, 4, 1, 3],
+                       "2 and 4 hold only more frequent words; 1 has γράμμα (900), 3 an unranked word")
+        XCTAssertEqual(ids(SentenceOrder.order(examples, askedRank: nil, ranks: ranks)), [1, 2, 4, 3],
+                       "an unranked asked word: every ranked word is more frequent")
+        XCTAssertEqual(ids(SentenceOrder.order(examples, askedRank: 100, ranks: [:])), [1, 2, 3, 4], "no ranks: the build's order")
+        XCTAssertEqual(ids(SentenceOrder.order(examples, askedRank: 100, ranks: ranks, lastShown: 2)), [4, 1, 3, 2],
+                       "the last sentence goes to the end")
+        XCTAssertEqual(ids(SentenceOrder.order(examples, askedRank: 100, ranks: ranks, lastShown: 99)), [2, 4, 1, 3],
+                       "a last sentence that is not among them changes nothing")
+        XCTAssertEqual(ids(SentenceOrder.order([examples[0]], askedRank: 100, ranks: ranks, lastShown: 1)), [1],
+                       "the only sentence stays, even when it was the last")
+        XCTAssertEqual(SentenceOrder.order([], askedRank: 1, ranks: [:]), [])
+    }
+
+    /// English: lowercase keys, and a contraction's letter is unranked.
+    func testEnglishOrder() {
+        let examples = [sentence(1, "We went to the market.", 3..<7, lang: "eng"),
+                        sentence(2, "She went home late.", 4..<8, lang: "eng"),
+                        sentence(3, "I can't go there.", 8..<10, lang: "eng"),
+                        sentence(4, "They went home.", 5..<9, lang: "eng")]
+        let ranks = ["we": 12, "to": 5, "the": 1, "market": 2400, "she": 30, "home": 150, "late": 600, "i": 2, "can": 60,
+                     "there": 90, "they": 40, "t": 50_000]
+        XCTAssertEqual(SentenceOrder.order(examples, askedRank: 500, ranks: ranks).map(\.id), [4, 1, 2, 3],
+                       "only 4 (they, home) is all more frequent than 500; the rest keep their order")
+        XCTAssertEqual(SentenceOrder.order(examples, askedRank: 5000, ranks: ranks).map(\.id), [1, 2, 4, 3],
+                       "market (2,400) is more frequent than 5,000; the contraction's t (50,000) is not")
+    }
+}
+
+/// Made-up examples for the Sentences trainer's tests (0408, #432).
+enum SentenceFixture {
+    typealias Example = TestDictionary.Example
+
+    static let greekWords = ["σπίτι", "νερό", "γράφω", "καλός", "είμαι", "βιβλίο", "ψωμί", "φίλος", "ήλιος", "θάλασσα",
+                             "δρόμος", "παιδί"]
+
+    /// "Βλέπω <word> εδώ.", the word as its form, with an English translation unless `translations` says otherwise.
+    static func greek(_ word: String, id: Int64, ord: Int = 1, before: String = "Βλέπω ", after: String = " εδώ.",
+                      translations: [ExampleTranslation]? = nil) -> Example {
+        let start = before.unicodeScalars.count
+        return Example(word: word, ord: ord, id: id, text: before + word + after,
+                       form: start..<start + word.unicodeScalars.count,
+                       translations: translations ?? [ExampleFixture.translation("eng", "I see \(word) here.", "CK")])
+    }
+
+    /// An English example: `before` + `word` + `after`.
+    static func english(_ word: String, id: Int64, ord: Int = 1, before: String = "I like the ", after: String = " a lot.",
+                        translations: [ExampleTranslation] = []) -> Example {
+        let start = before.unicodeScalars.count
+        return Example(lang: "eng", word: word, ord: ord, id: id, text: before + word + after, author: "CK",
+                       form: start..<start + word.unicodeScalars.count, translations: translations)
+    }
+}
+
+extension ExerciseTestCase {
+    /// Reopens the service with `examples` attached as the Greek and English
+    /// lists packs, and `ranks` (language → key → rank) as their `word_rank`
+    /// rows, on the same user database.
+    func attachSentences(_ examples: [TestDictionary.Example], ranks: [String: [String: Int]] = [:]) async throws {
+        var files: [PackID: URL] = [:]
+        for (id, lang) in [(PackID.ell, "ell"), (PackID.engLists, "eng")] {
+            let url = try TestDictionary.make(rows: [], limitedPairs: [], examples: examples.filter { $0.lang == lang },
+                                              at: tempDir.appendingPathComponent("sentences-\(lang).sqlite"))
+            do {
+                let queue = try DatabaseQueue(path: url.path)
+                try await queue.write { db in
+                    for (key, rank) in ranks[lang] ?? [:] {
+                        try db.execute(sql: "INSERT INTO word_rank(lang, key, rank) VALUES (?, ?, ?)",
+                                       arguments: [lang, key, rank])
+                    }
+                }
+            }
+            files[id] = url
+        }
+        try await db.setup(userPath: tempDir.appendingPathComponent("user.sqlite").path,
+                           dictionaryURL: tempDir.appendingPathComponent("dictionary.sqlite"), packFiles: files)
+    }
+
+    /// Starts `words` of `lang`: each has its production card on `step`, due
+    /// today, answered yesterday, and a list translation in English. With
+    /// `answered`, the log has yesterday's answer to its recognition card (the
+    /// Sentences run asks only words with an answer in the log).
+    func startWords(_ words: [String], lang: String = "ell", answered: Bool = true,
+                    step: @escaping (Int) -> Int = { _ in 1 },
+                    meaning: @escaping (String) -> String = { "meaning of \($0)" }) async throws {
+        for (index, word) in words.enumerated() {
+            try await insertListWord(word, lang: lang, pos: "noun", translation: meaning(word), translationLang: "eng")
+            try await setCard(WordKey(lang: lang, word: word), .production, step: step(index), due: today,
+                              last: today.adding(days: -1))
+            if answered {
+                try await execute("""
+                    INSERT INTO learn_review(day, lang, word, kind, exercise, mode, run_id, outcome, step_before, step_after)
+                    VALUES (?, ?, ?, 'recognition', 'recognition', 'session', 'fixture', 'right', 0, 1)
+                    """, [today.adding(days: -1).rawValue, lang, word])
+            }
+        }
+    }
+}
+
+/// The Sentences trainer's reads: `exampleForms`, `wordRanks`, `lastSentences`.
+final class SentenceStoreTests: ExerciseTestCase {
+    /// The form of each word's first example, as its sentence spells it, one
+    /// read for both languages' words; other examples and other words are not read.
+    func testExampleForms() async throws {
+        try await attachSentences([
+            SentenceFixture.greek("σπίτι", id: 1, before: "Το ", after: " είναι μεγάλο."),
+            SentenceFixture.greek("σπίτι", id: 2, ord: 2, before: "Βλέπω το ", after: "."),
+            SentenceFixture.greek("νερό", id: 3, before: "", after: " είναι κρύο."),
+            SentenceFixture.english("house", id: 4, before: "Who owns this ", after: "?"),
+        ])
+        let greek = try await db.exampleForms(lang: "ell", words: ["σπίτι", "νερό", "ψωμί"])
+        XCTAssertEqual(greek, [WordKey(lang: "ell", word: "σπίτι"): "σπίτι", WordKey(lang: "ell", word: "νερό"): "νερό"],
+                       "the first example's form; ψωμί has none")
+        let english = try await db.exampleForms(lang: "eng", words: ["house", "water"])
+        XCTAssertEqual(english, [WordKey(lang: "eng", word: "house"): "house"])
+        let none = try await db.exampleForms(lang: "spa", words: ["casa"])
+        XCTAssertEqual(none, [:], "Spanish has no examples")
+        let empty = try await db.exampleForms(lang: "ell", words: [])
+        XCTAssertEqual(empty, [:])
+    }
+
+    /// The ranks of the keys that have one, in more than one chunk.
+    func testWordRanks() async throws {
+        var ranks: [String: Int] = ["ενα": 7, "σπιτι": 300]
+        for index in 0..<600 { ranks["w\(index)"] = 1000 + index }
+        try await attachSentences([SentenceFixture.greek("σπίτι", id: 1)], ranks: ["ell": ranks, "eng": ["house": 450]])
+        let keys = ["ενα", "σπιτι", "δενυπαρχει", "w0", "w599", "ενα"]
+        let found = try await db.wordRanks(lang: "ell", keys: keys)
+        XCTAssertEqual(found, ["ενα": 7, "σπιτι": 300, "w0": 1000, "w599": 1599])
+        let many = try await db.wordRanks(lang: "ell", keys: (0..<600).map { "w\($0)" } + ["ενα"])
+        XCTAssertEqual(many.count, 601, "more than one chunk of 500")
+        let english = try await db.wordRanks(lang: "eng", keys: ["house", "home"])
+        XCTAssertEqual(english, ["house": 450])
+        let spanish = try await db.wordRanks(lang: "spa", keys: ["casa"])
+        XCTAssertEqual(spanish, [:], "a language without ranks")
+    }
+
+    /// The words with an answer in the log, in one language, in more than one
+    /// chunk: a started word with no answer is not among them, nor is the
+    /// same word of another language.
+    func testAnsweredWords() async throws {
+        try await startWords(["σπίτι", "νερό"], answered: false)
+        try await startWords(["γράφω", "καλός"])
+        try await startWords(["house"], lang: "eng")
+        try await execute("""
+            INSERT INTO learn_review(day, lang, word, kind, exercise, mode, run_id, outcome, step_before, step_after)
+            VALUES ('2026-11-03', 'ell', 'είμαι', 'production', 'gap_typed', 'trainer', 'x', 'wrong', 1, 1)
+            """)
+        let found = try await db.answeredWords(lang: "ell", words: ["σπίτι", "νερό", "γράφω", "καλός", "είμαι", "ψωμί", "house"])
+        XCTAssertEqual(found, Set(["γράφω", "καλός", "είμαι"].map { WordKey(lang: "ell", word: $0) }),
+                       "any exercise counts; σπίτι and νερό are started with no answer; house is English")
+        let english = try await db.answeredWords(lang: "eng", words: ["house", "γράφω"])
+        XCTAssertEqual(english, [WordKey(lang: "eng", word: "house")])
+        let none = try await db.answeredWords(lang: "ell", words: [])
+        XCTAssertEqual(none, [])
+        let many = try await db.answeredWords(lang: "ell", words: (0..<600).map { "w\($0)" } + ["γράφω"])
+        XCTAssertEqual(many, [WordKey(lang: "ell", word: "γράφω")], "more than one chunk of 500")
+    }
+
+    /// The newest sentence of each word's Sentences answers; other exercises
+    /// and other words do not count.
+    func testLastSentences() async throws {
+        try await startWords(["σπίτι", "νερό", "γράφω"])
+        func answer(_ word: String, _ exercise: ExerciseKind, detail: String?) async throws {
+            let record = AnswerRecord(card: CardKey(word: WordKey(lang: "ell", word: word), kind: .production),
+                                      exercise: exercise, mode: .trainer, runID: UUID(), outcome: .right, detail: detail,
+                                      holdsCard: true)
+            try await db.recordAnswer(record, today: today, goal: 20)
+        }
+        try await answer("σπίτι", .gapChoice, detail: "11")
+        try await answer("σπίτι", .gapTyped, detail: "12")
+        try await answer("σπίτι", .productionTyped, detail: "99")
+        try await answer("νερό", .gapChoice, detail: "21")
+        try await answer("γράφω", .productionChoice, detail: nil)
+        let last = try await db.lastSentences(lang: "ell", words: ["σπίτι", "νερό", "γράφω", "καλός"],
+                                              exercises: [.gapChoice, .gapTyped])
+        XCTAssertEqual(last, [WordKey(lang: "ell", word: "σπίτι"): 12, WordKey(lang: "ell", word: "νερό"): 21],
+                       "the newest of the two kinds; γράφω had no Sentences answer")
+        let choiceOnly = try await db.lastSentences(lang: "ell", words: ["σπίτι"], exercises: [.gapChoice])
+        XCTAssertEqual(choiceOnly[WordKey(lang: "ell", word: "σπίτι")], 11)
+        let nothing = try await db.lastSentences(lang: "ell", words: [], exercises: [.gapChoice])
+        XCTAssertEqual(nothing, [:])
+    }
+}
+
+/// The Sentences run (0408, "#432: the Sentences trainer"): the plan, the
+/// questions, the answers.
+final class SentencesRunTests: ExerciseTestCase {
+    private func sentencesRun(lang: String = "ell", meaningsLang: String? = "eng") -> ExerciseRunViewModel {
+        sessionRun(.sentences, lang: lang, meaningsLang: meaningsLang)
+    }
+
+    /// Answers every question right (`wrong` says otherwise) until the
+    /// summary; returns the questions asked.
+    @discardableResult
+    private func answerAll(_ vm: ExerciseRunViewModel, wrong: (Question) -> Bool = { _ in false }) async throws -> [Question] {
+        var asked: [Question] = []
+        while vm.phase == .question, let question = vm.question {
+            guard asked.count < 30 else { XCTFail("the run does not end"); break }
+            asked.append(question)
+            let gap = try XCTUnwrap(question.gap)
+            if question.input == .choice {
+                let right = try XCTUnwrap(question.rightIndex)
+                await vm.choose(wrong(question) ? (right + 1) % question.options.count : right)
+            } else {
+                vm.typed = wrong(question) ? "λάθος" : gap.answer
+                await vm.check()
+            }
+            XCTAssertNotNil(vm.feedback)
+            await vm.next()
+        }
+        return asked
+    }
+
+    private var greekExamples: [TestDictionary.Example] {
+        SentenceFixture.greekWords.enumerated().map { SentenceFixture.greek($1, id: Int64(100 + $0)) }
+    }
+
+    /// 12 words in learning (half on rung 0, half on rung 2) and a 13th that
+    /// was never answered: a run asks 10 of the 12, each once, never the new
+    /// one. Each question is an example with a gap and its translation.
+    func testSentencesRunAsksTenWords() async throws {
+        try await attachSentences(greekExamples + [SentenceFixture.greek("ψάρι", id: 200)])
+        try await startWords(SentenceFixture.greekWords, step: { $0 % 2 == 0 ? 0 : 2 })
+        try await insertListWord("ψάρι", translation: "fish", translationLang: "eng")
+        settings.learningAnswerMode = .lenient
+        let vm = sentencesRun()
+        await vm.start()
+        XCTAssertNil(vm.errorMessage)
+        XCTAssertEqual(vm.total, 10)
+        let asked = try await answerAll(vm)
+        XCTAssertEqual(vm.phase, .summary)
+        XCTAssertEqual(asked.count, 10)
+        XCTAssertEqual(Set(asked.map(\.card.key.word.word)).count, 10, "each word once")
+        XCTAssertFalse(asked.contains { $0.card.key.word.word == "ψάρι" }, "never a new word")
+        XCTAssertTrue(asked.allSatisfy { $0.card.key.kind == .production })
+        for question in asked {
+            let word = question.card.key.word.word
+            let gap = try XCTUnwrap(question.gap, word)
+            XCTAssertEqual(gap.answer, word)
+            XCTAssertEqual(gap.before, "Βλέπω ")
+            XCTAssertEqual(question.hint?.text, "I see \(word) here.", "its translation in the via")
+            XCTAssertEqual(question.hint?.lang, "eng")
+            XCTAssertEqual(question.example?.sentence.text, "Βλέπω \(word) εδώ.")
+            XCTAssertEqual(question.example?.translation, question.hint)
+            // Production's rule: options on rung 0, a field from rung 1 (Lenient).
+            XCTAssertEqual(question.input, question.card.step == 0 ? .choice : .typed, word)
+            XCTAssertEqual(question.exercise, question.input == .choice ? .gapChoice : .gapTyped)
+            if question.input == .choice {
+                XCTAssertEqual(question.options.count, 4, word)
+                let folded = question.options.map { AnswerChecker.fold($0.text, lang: "ell") }
+                XCTAssertEqual(Set(folded).count, 4, "no two options fold alike: \(question.options.map(\.text))")
+                XCTAssertEqual(question.options[try XCTUnwrap(question.rightIndex)].text, word)
+            } else {
+                XCTAssertEqual(question.options, [])
+            }
+        }
+        let log = try await rows("SELECT DISTINCT kind, mode FROM learn_review WHERE exercise LIKE 'gap_%'")
+        XCTAssertEqual(log, ["production|trainer"])
+        let count = try await rows("SELECT COUNT(*) FROM learn_review WHERE exercise LIKE 'gap_%'")
+        XCTAssertEqual(count, ["10"])
+        let goal = try await db.answeredCount(on: today)
+        XCTAssertEqual(goal, 10, "the answers count toward the daily goal")
+    }
+
+    /// A started word with no answer in the log is never asked, though its card
+    /// is due first (the lowest rung, the earliest day); the run reads further.
+    /// With no answered word, it has nothing to ask.
+    func testRunAsksOnlyAnsweredWords() async throws {
+        let unanswered = ["σπίτι", "νερό"]
+        try await attachSentences(greekExamples)
+        try await startWords(unanswered, answered: false, step: { _ in 0 })
+        try await startWords(Array(SentenceFixture.greekWords.dropFirst(2)), step: { _ in 3 })
+        let vm = sentencesRun()
+        await vm.start()
+        XCTAssertEqual(vm.total, 10, "the 10 answered words fill the run")
+        let asked = try await answerAll(vm)
+        let words = Set(asked.map(\.card.key.word.word))
+        XCTAssertEqual(words, Set(SentenceFixture.greekWords.dropFirst(2)))
+        XCTAssertTrue(words.isDisjoint(with: unanswered), "a started word with no answer is not asked")
+
+        try await db.clearLearning()
+        try await startWords(unanswered, answered: false, step: { _ in 0 })
+        let none = sentencesRun()
+        await none.start()
+        XCTAssertEqual(none.phase, .empty, "no word with an answer: Nothing to practise right now")
+        XCTAssertNil(none.question)
+
+        // Two answered words among the unanswered: the run has 2 questions.
+        try await startWords(["βιβλίο", "ψωμί"], step: { _ in 3 })
+        let two = sentencesRun()
+        await two.start()
+        XCTAssertEqual(two.total, 2)
+    }
+
+    /// Multiple choice: every question has options, also on a high rung.
+    func testMultipleChoiceKeepsOptions() async throws {
+        try await attachSentences(greekExamples)
+        try await startWords(SentenceFixture.greekWords, step: { _ in 4 })
+        settings.learningAnswerMode = .choice
+        let vm = sentencesRun()
+        await vm.start()
+        let asked = try await answerAll(vm)
+        XCTAssertEqual(asked.count, 10)
+        XCTAssertTrue(asked.allSatisfy { $0.input == .choice && $0.exercise == .gapChoice })
+    }
+
+    /// No example, an example without a translation in the via, and an example
+    /// that gives no gap (an elided form): the word is skipped and the run
+    /// reads further. With none usable, the run has nothing to ask.
+    func testRunSkipsWordsWithoutExamples() async throws {
+        let words = ["σπίτι", "νερό", "γράφω", "καλός", "είμαι", "βιβλίο", "ψωμί"]
+        try await attachSentences([
+            SentenceFixture.greek("σπίτι", id: 1),
+            // No translation in English (or the pair's other languages).
+            SentenceFixture.greek("νερό", id: 2, translations: [ExampleFixture.translation("rus", "Я вижу воду.", "X")]),
+            // καλός has no example at all.
+            // An elided form: the apostrophe follows the span.
+            SentenceFixture.greek("γράφω", id: 3, before: "Θ", after: "' αγοράσω."),
+            // The form twice.
+            SentenceFixture.greek("είμαι", id: 4, before: "Είμαι εδώ και ", after: " εδώ."),
+            SentenceFixture.greek("βιβλίο", id: 5),
+            SentenceFixture.greek("ψωμί", id: 6),
+        ])
+        try await startWords(words)
+        let vm = sentencesRun()
+        await vm.start()
+        XCTAssertEqual(vm.total, 3, "σπίτι, βιβλίο and ψωμί")
+        let asked = try await answerAll(vm)
+        XCTAssertEqual(Set(asked.map(\.card.key.word.word)), ["σπίτι", "βιβλίο", "ψωμί"])
+        XCTAssertEqual(vm.phase, .summary)
+
+        try await db.clearLearning()
+        try await startWords(["καλός", "νερό"])
+        let none = sentencesRun()
+        await none.start()
+        XCTAssertEqual(none.phase, .empty, "Nothing to practise right now")
+        XCTAssertNil(none.question)
+    }
+
+    /// A sentence in the via language shows the word's meaning as its hint
+    /// (English via English); other examples show their translation.
+    func testHintIsTheMeaningForASentenceInTheViaLanguage() async throws {
+        try await attachSentences([
+            SentenceFixture.english("house", id: 1, before: "Who owns this ", after: "?"),
+            SentenceFixture.english("water", id: 2, before: "Drink some ", after: ".",
+                                    translations: [ExampleFixture.translation("spa", "Bebe agua.", "S")]),
+        ])
+        try await startWords(["house", "water"], lang: "eng", meaning: { $0 == "house" ? "a building" : "agua" })
+        // English via English: the sentences are in the via language, so no translation.
+        let english = sentencesRun(lang: "eng", meaningsLang: "eng")
+        await english.start()
+        let asked = try await answerAll(english)
+        let byWord = Dictionary(uniqueKeysWithValues: asked.map { ($0.card.key.word.word, $0) })
+        XCTAssertEqual(byWord["house"]?.hint, ExampleTranslation(lang: "eng", text: "a building", author: ""))
+        XCTAssertNil(byWord["house"]?.example?.translation, "no translation of an English sentence into English")
+        XCTAssertEqual(byWord["water"]?.hint?.text, "agua", "the meaning: the Spanish translation is not the via's")
+        XCTAssertEqual(asked.count, 2)
+
+        // English via Spanish: the Spanish translation is the hint, a sentence without one is skipped.
+        try await db.clearLearning()
+        try await startWords(["house", "water"], lang: "eng")
+        settings.learningVia = ["eng": "spa"]
+        let spanish = sentencesRun(lang: "eng", meaningsLang: "spa")
+        await spanish.start()
+        let viaSpanish = try await answerAll(spanish)
+        XCTAssertEqual(viaSpanish.map(\.card.key.word.word), ["water"])
+        XCTAssertEqual(viaSpanish.first?.hint, ExampleFixture.translation("spa", "Bebe agua.", "S"))
+        XCTAssertEqual(viaSpanish.first?.example?.translation, viaSpanish.first?.hint)
+    }
+
+    /// Each answer is held: the card keeps its rung and due day, right or
+    /// wrong, and only its last day moves. The row is on the production card
+    /// with the sentence's id, and a wrong word is not asked again.
+    func testSentencesAnswersAreHeld() async throws {
+        try await attachSentences(greekExamples)
+        try await startWords(SentenceFixture.greekWords, step: { $0 % 2 == 0 ? 0 : 3 })
+        try await execute("UPDATE learn_card SET last_day = ? WHERE kind = 'production'", [today.adding(days: -9).rawValue])
+        let before = try await rows("SELECT word, step, due_day FROM learn_card WHERE kind = 'production' ORDER BY word")
+        let vm = sentencesRun()
+        await vm.start()
+        let total = vm.total
+        let asked = try await answerAll(vm, wrong: { $0.card.key.word.word == "νερό" || $0.card.key.word.word == "ήλιος" })
+        XCTAssertEqual(asked.count, 10, "a wrong answer is not requeued")
+        XCTAssertEqual(vm.total, total)
+        XCTAssertEqual(Set(asked.map(\.card.key.word.word)).count, 10, "no word twice")
+        let after = try await rows("SELECT word, step, due_day FROM learn_card WHERE kind = 'production' ORDER BY word")
+        XCTAssertEqual(after, before, "no card moved, right or wrong")
+        let moved = try await rows("SELECT COUNT(*) FROM learn_card WHERE kind = 'production' AND last_day = '\(today.rawValue)'")
+        XCTAssertEqual(moved, ["10"], "only the last day moved, for the 10 words asked")
+        let log = try await rows("""
+            SELECT word, kind, exercise, mode, outcome, step_before = step_after, detail FROM learn_review
+            WHERE exercise LIKE 'gap_%' ORDER BY id
+            """)
+        XCTAssertEqual(log.count, 10)
+        for (question, row) in zip(asked, log) {
+            let parts = row.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+            XCTAssertEqual(parts[0], question.card.key.word.word)
+            XCTAssertEqual(parts[1], "production")
+            XCTAssertEqual(parts[2], question.input == .choice ? "gap_choice" : "gap_typed")
+            XCTAssertEqual(parts[3], "trainer")
+            XCTAssertEqual(parts[4], ["νερό", "ήλιος"].contains(parts[0]) ? "wrong" : "right")
+            XCTAssertEqual(parts[5], "1", "step_after = step_before")
+            XCTAssertEqual(parts[6], String(try XCTUnwrap(question.example?.sentence.id)), "the sentence's id")
+        }
+    }
+
+    /// A typed answer is graded against the form as the sentence spells it,
+    /// by the answer mode: Strict wants the accent, Lenient counts it right.
+    func testTypedAnswerFollowsTheMode() async throws {
+        try await attachSentences([SentenceFixture.greek("φίλος", id: 1, before: "Ο ", after: " μου είναι εδώ."),
+                                   SentenceFixture.greek("ήλιος", id: 2)])
+        try await startWords(["φίλος", "ήλιος"], step: { _ in 2 })
+        func firstQuestion(_ vm: ExerciseRunViewModel) async throws -> Question {
+            await vm.start()
+            return try XCTUnwrap(vm.question)
+        }
+        settings.learningAnswerMode = .strict
+        var vm = sentencesRun()
+        var question = try await firstQuestion(vm)
+        XCTAssertEqual(question.input, .typed)
+        XCTAssertEqual(question.expected, question.card.key.word.word)
+        vm.typed = question.card.key.word.word == "φίλος" ? "φιλος" : "ηλιος"
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.outcome, .wrong, "Strict: the accent is missing")
+        XCTAssertEqual(vm.feedback?.mindTheAccent, true)
+        XCTAssertEqual(vm.feedback?.rightAnswer, question.card.key.word.word)
+
+        try await db.clearLearning()
+        try await startWords(["φίλος", "ήλιος"], step: { _ in 2 })
+        settings.learningAnswerMode = .lenient
+        vm = sentencesRun()
+        question = try await firstQuestion(vm)
+        vm.typed = question.card.key.word.word == "φίλος" ? "ΦΙΛΟΣ" : "ηλιος"
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.outcome, .accent, "Lenient: right, with the accent hint")
+    }
+
+    /// A word with several usable sentences is not asked in the sentence of
+    /// its last Sentences answer, and the order puts the sentence of
+    /// more frequent words first.
+    func testRotationAndOrder() async throws {
+        try await attachSentences([
+            SentenceFixture.greek("σπίτι", id: 1, before: "Βλέπω ένα ", after: " μεγάλο."),
+            SentenceFixture.greek("σπίτι", id: 2, ord: 2, before: "Το ", after: " μου είναι εδώ."),
+            SentenceFixture.greek("σπίτι", id: 3, ord: 3, before: "Έχω ένα ", after: " εδώ."),
+        ], ranks: ["ell": ["σπιτι": 300, "βλεπω": 400, "ενα": 10, "μεγαλο": 900, "το": 2, "μου": 5, "ειναι": 20, "εδω": 30,
+                           "εχω": 25]])
+        try await startWords(["σπίτι"], step: { _ in 0 })
+        func ask() async throws -> Question {
+            let vm = sentencesRun()
+            await vm.start()
+            let question = try XCTUnwrap(vm.question)
+            // Alone in learning, the word has no other form for options: a field.
+            XCTAssertEqual(question.input, .typed)
+            vm.typed = try XCTUnwrap(question.gap).answer
+            await vm.check()
+            await vm.next()
+            return question
+        }
+        // Sentence 1 has βλέπω (400) and μεγάλο (900): not all more frequent than σπίτι (300). 2 and 3 are.
+        let first = try await ask()
+        XCTAssertEqual(first.example?.sentence.id, 2, "the first sentence of frequent words, in the build's order")
+        let second = try await ask()
+        XCTAssertEqual(second.example?.sentence.id, 3, "not the sentence of the last answer")
+        let third = try await ask()
+        XCTAssertEqual(third.example?.sentence.id, 2, "then the first again; the last one goes to the end")
+    }
+
+    /// The run speaks nothing as a question appears, and has no Example button.
+    func testASentencesQuestionSpeaksNothingAndHasNoExampleButton() async throws {
+        try await attachSentences(greekExamples)
+        try await startWords(SentenceFixture.greekWords)
+        let sink = RecordingWordSpeechSink()
+        let vm = ExerciseRunViewModel(run: .sentences, lang: "ell", meaningsLang: "eng", db: db, settings: settings,
+                                      languages: languages, clock: TestClock("2026-11-04T12:00:00Z").clock,
+                                      player: FeedbackPlayer(settings: settings, sink: RecordingFeedbackSink()),
+                                      speaker: QuestionSpeaker(settings: settings, sink: sink, voiceOverRunning: { false },
+                                                               hasVoice: { _ in true }),
+                                      seed: 161, answerHints: true)
+        await vm.start()
+        XCTAssertEqual(sink.spoken, [], "no word is spoken")
+        XCTAssertEqual(vm.spokenWord, "")
+        XCTAssertEqual(vm.sheetExamples, [], "no Example button")
+        await vm.dontKnow()
+        XCTAssertFalse(vm.showsExampleSheet)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+    }
+}
+
+/// The Sentences run on the real packs (0408, "#432: the Sentences trainer"):
+/// 30 questions with fixed seeds in each pair, each checked against its own
+/// example: the gap hides exactly the asked form, shows no second copy of it,
+/// has a hint line, and its options are folded apart and real.
+final class SentencesRealDataTests: ExerciseTestCase {
+    /// `count` items of `lists`, picked by a fixed stride, so a run sees different words.
+    private func sample(_ lists: [WordListID], offset: Int, count: Int) async throws -> (all: [WordListItem], picked: [WordListItem]) {
+        var all: [WordListItem] = []
+        for list in lists { all += try await db.wordListItems(list) }
+        let picked = (0..<count).map { all[(offset + $0 * 37) % all.count] }
+        return (all, picked)
+    }
+
+    /// Enrols the lists' words and starts `picked` on `step`, with an answer in the log.
+    private func start(_ lists: [WordListID], picked: [WordListItem], all: [WordListItem], step: Int,
+                       sourceOrder: [String]) async throws {
+        try await db.introduce(all, sourceOrder: sourceOrder, today: today)
+        for item in picked {
+            try await setCard(item.key, .production, step: step, due: today, last: today.adding(days: -1))
+            try await execute("""
+                INSERT INTO learn_review(day, lang, word, kind, exercise, mode, run_id, outcome, step_before, step_after)
+                VALUES (?, ?, ?, 'recognition', 'recognition', 'session', 'fixture', 'right', 0, 1)
+                """, [today.adding(days: -1).rawValue, item.key.lang, item.key.word])
+        }
+    }
+
+    private func ask(lang: String, via: String, lists: [WordListID], steps: [Int]) async throws -> [Question] {
+        try await db.setup(userPath: tempDir.appendingPathComponent("user.sqlite").path,
+                           dictionaryURL: try TestDictionary.bundledURL(), packFiles: try PackFixtures.all())
+        settings.learningVia = [lang: via]
+        settings.learningAnswerMode = .lenient
+        var asked: [Question] = []
+        for (run, step) in steps.enumerated() {
+            try await db.clearLearning()
+            let order = try await languages.sourceOrder(lang: lang, meaningsLang: via)
+            let (all, picked) = try await sample(lists, offset: 11 * run + 3, count: 40)
+            try await start(lists, picked: picked, all: all, step: step, sourceOrder: order)
+            let vm = ExerciseRunViewModel(run: .sentences, lang: lang, meaningsLang: via, db: db, settings: settings,
+                                          languages: languages, clock: TestClock("2026-11-04T12:00:00Z").clock,
+                                          player: FeedbackPlayer(settings: settings, sink: RecordingFeedbackSink()),
+                                          seed: UInt64(161 + run), answerHints: true)
+            await vm.start()
+            XCTAssertNil(vm.errorMessage)
+            XCTAssertEqual(vm.total, 10, "run \(run + 1) of \(lang) via \(via)")
+            while vm.phase == .question, let question = vm.question, asked.count < 40 {
+                asked.append(question)
+                let gap = try XCTUnwrap(question.gap)
+                if question.input == .choice {
+                    await vm.choose(try XCTUnwrap(question.rightIndex))
+                } else {
+                    vm.typed = gap.answer
+                    await vm.check()
+                }
+                XCTAssertEqual(vm.feedback?.outcome.isRight, true, "\(gap.before)\(gap.answer)\(gap.after)")
+                await vm.next()
+            }
+        }
+        return asked
+    }
+
+    private func check(_ asked: [Question], lang: String, file: StaticString = #filePath, line: UInt = #line) async throws {
+        XCTAssertEqual(asked.count, 30, file: file, line: line)
+        for question in asked {
+            let gap = try XCTUnwrap(question.gap, file: file, line: line)
+            let example = try XCTUnwrap(question.example, file: file, line: line)
+            let shown = "\(gap.before)\(gap.answer)\(gap.after)"
+            XCTAssertEqual(shown, example.sentence.text, "the gap hides exactly the form", file: file, line: line)
+            XCTAssertFalse(gap.answer.isEmpty, file: file, line: line)
+            let seen = SentenceGap.rawTokens(gap.before + " " + gap.after).map(ConjugationQuestionBuilder.fold)
+            XCTAssertFalse(seen.contains(ConjugationQuestionBuilder.fold(gap.answer)), "\(shown): the form shows again",
+                           file: file, line: line)
+            XCTAssertFalse(question.hint?.text.isEmpty ?? true, "\(shown): a hint line", file: file, line: line)
+            XCTAssertEqual(question.example?.sentence.id, example.sentence.id, file: file, line: line)
+            guard question.input == .choice else {
+                XCTAssertEqual(question.options, [], file: file, line: line)
+                continue
+            }
+            let folded = question.options.map { AnswerChecker.fold($0.text, lang: lang) }
+            XCTAssertEqual(Set(folded).count, folded.count, "\(shown): no two options fold alike \(question.options.map(\.text))",
+                           file: file, line: line)
+            XCTAssertTrue((2...4).contains(question.options.count), "\(shown): \(question.options.count) options",
+                          file: file, line: line)
+            XCTAssertEqual(question.options[try XCTUnwrap(question.rightIndex)].text, gap.optionText(word: question.word.term),
+                           file: file, line: line)
+            // No option is a form of the asked word's own examples: it could be right too.
+            let own = try await db.examples(for: [question.card.key.word], limit: 5)[question.card.key.word] ?? []
+            let ownForms = Set(own.compactMap { SentenceGap.split($0)?.answer }
+                .map { AnswerChecker.fold(SentenceGap.optionText($0, word: question.word.term), lang: lang) })
+            for (index, option) in question.options.enumerated() where index != question.rightIndex {
+                XCTAssertFalse(ownForms.contains(AnswerChecker.fold(option.text, lang: lang)),
+                               "\(shown): the option \(option.text) is a form of the word", file: file, line: line)
+            }
+        }
+    }
+
+    func testGreekViaEnglish() async throws {
+        let asked = try await ask(lang: "ell", via: "eng", lists: ["ky-ell-a1", "ky-ell-a2"], steps: [0, 0, 2])
+        try await check(asked, lang: "ell")
+        XCTAssertEqual(asked.filter { $0.input == .typed }.count, 10, "rung 2 is typed in Lenient mode")
+    }
+
+    func testEnglishViaSpanish() async throws {
+        let asked = try await ask(lang: "eng", via: "spa", lists: ["cefr-eng-a1", "cefr-eng-a2"], steps: [0, 0, 2])
+        try await check(asked, lang: "eng")
+        XCTAssertEqual(asked.filter { $0.input == .typed }.count, 10)
+    }
+
+    /// English via English: a Sentences hint is the meaning Production shows for
+    /// the same card (`Question.prompt` of `QuestionBuilder.build`), also where
+    /// the gloss is the wrong sense for the sentence: chess is WordNet's
+    /// weed first, bill a statute. That is the data, the same in both trainers.
+    func testEnglishViaEnglishHintIsProductionsMeaning() async throws {
+        let words = ["chess", "bill", "arm", "care", "bargain", "action", "aged", "cent"]
+        try await db.setup(userPath: tempDir.appendingPathComponent("user.sqlite").path,
+                           dictionaryURL: try TestDictionary.bundledURL(), packFiles: try PackFixtures.all())
+        settings.learningVia = ["eng": "eng"]
+        settings.learningAnswerMode = .lenient
+        let order = try await languages.sourceOrder(lang: "eng", meaningsLang: "eng")
+        let all = try await db.wordListItems("cefr-eng-a1") + db.wordListItems("cefr-eng-a2")
+        let picked = all.filter { words.contains($0.key.word) }
+        XCTAssertEqual(picked.count, words.count)
+        try await start(["cefr-eng-a1", "cefr-eng-a2"], picked: picked, all: all, step: 0, sourceOrder: order)
+        let choices = try await db.wordChoices(lang: "eng", meaningsLang: "eng", sourceOrder: order)
+        let byKey = Dictionary(choices.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+        let vm = ExerciseRunViewModel(run: .sentences, lang: "eng", meaningsLang: "eng", db: db, settings: settings,
+                                      languages: languages, clock: TestClock("2026-11-04T12:00:00Z").clock,
+                                      player: FeedbackPlayer(settings: settings, sink: RecordingFeedbackSink()),
+                                      seed: 161, answerHints: true)
+        await vm.start()
+        var asked: [Question] = []
+        while vm.phase == .question, let question = vm.question, asked.count < 10 {
+            asked.append(question)
+            await vm.dontKnow()
+            await vm.next()
+        }
+        XCTAssertEqual(Set(asked.map(\.card.key.word.word)), Set(words), "each has a usable sentence")
+        var rng = SplitMix64(seed: 1)
+        for question in asked {
+            let word = try XCTUnwrap(byKey[question.card.key.word])
+            let production = try XCTUnwrap(QuestionBuilder.build(card: question.card, word: word, candidates: choices,
+                                                                 mode: .lenient, meaningsLang: "eng", rng: &rng))
+            XCTAssertFalse(production.prompt.isEmpty, word.term)
+            XCTAssertEqual(question.hint?.text, production.prompt, "\(word.term): the same meaning as Production")
+        }
+    }
+
+    func testEnglishViaEnglish() async throws {
+        let asked = try await ask(lang: "eng", via: "eng", lists: ["cefr-eng-a1", "cefr-eng-a2"], steps: [0, 0, 2])
+        try await check(asked, lang: "eng")
+        // The sentence is in the via language: the hint is the word's meaning, never the sentence itself.
+        for question in asked {
+            XCTAssertNil(question.example?.translation, "no translation of an English sentence into English")
+            XCTAssertEqual(question.hint?.text, question.word.meaning)
+        }
     }
 }

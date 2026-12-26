@@ -205,6 +205,8 @@ struct AccessibilityIdentifiers {
         static let trainerProduction = "learn_trainer_production"
         /// Match the pairs (#160); disabled with fewer than 5 words.
         static let trainerMatch = "learn_trainer_match"
+        /// 0408, #432: Sentences, shown only for a language with examples.
+        static let trainerSentences = "learn_trainer_sentences"
         /// Today's Start, the daily session (#161); hidden when all is done.
         static let startButton = "learn_start_button"
         /// "Continue lesson · 7 left" (#296), instead of Start; its value is the items left.

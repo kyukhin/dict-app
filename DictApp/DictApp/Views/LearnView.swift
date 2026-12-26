@@ -219,6 +219,9 @@ struct LearnView: View {
                 trainerRow(.production, title: "learn.trainer.production", symbol: "pencil",
                            id: "learn_trainer_production")
                 matchRow
+                if vm.showsSentences {
+                    sentencesRow
+                }
             } header: {
                 Text("learn.trainers")
             } footer: {
@@ -365,6 +368,19 @@ struct LearnView: View {
         }
         .disabled(!vm.canMatch)
         .accessibilityIdentifier("learn_trainer_match")
+    }
+
+    /// 0408, #432: Sentences, after Match the pairs, for a language with
+    /// examples. Like the other trainers it does not open while nothing is in
+    /// learning.
+    private var sentencesRow: some View {
+        Button {
+            start(.sentences)
+        } label: {
+            Label("learn.trainer.sentences", systemImage: "ellipsis.rectangle")
+        }
+        .disabled(!vm.canTrain)
+        .accessibilityIdentifier("learn_trainer_sentences")
     }
 
     /// 0132, #168: "Conjugation · A2", with the drill's tense level, in

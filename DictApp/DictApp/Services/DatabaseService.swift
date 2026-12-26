@@ -1929,6 +1929,60 @@ actor DatabaseService {
         }
     }
 
+    // MARK: The Sentences trainer's reads (0408, #432)
+
+    /// The form of each word's first example (`ord` 1), as its sentence
+    /// spells it: the options of a Sentences question take their forms
+    /// from other words in learning. One read per chunk of 500 words, by the
+    /// primary key of `example_word`. A word without an example, or of a
+    /// language without examples, has no entry.
+    func exampleForms(lang: String, words: [String]) async throws -> [WordKey: String] {
+        guard let schema = DictionarySchemas.examplesSchema(for: lang), !words.isEmpty else { return [:] }
+        let pool = try await userPool()
+        return try await read(pool) { db in
+            var forms: [WordKey: String] = [:]
+            var spellings: [String: [String]] = [:]
+            for word in words { spellings[word.precomposedStringWithCanonicalMapping, default: []].append(word) }
+            let unique = Array(spellings.keys)
+            for start in stride(from: 0, to: unique.count, by: 500) {
+                let chunk = Array(unique[start..<min(start + 500, unique.count)])
+                // `substr` counts characters, which are the Unicode scalars of the stored NFC text.
+                for row in try Row.fetchAll(db, sql: """
+                    SELECT w.word, substr(s.text, w.form_start + 1, w.form_length) AS form
+                    FROM \(schema).example_word w JOIN \(schema).example_sentence s ON s.id = w.sentence_id
+                    WHERE w.lang = ? AND w.word IN (\(Self.placeholders(chunk.count))) AND w.ord = 1
+                    """, arguments: StatementArguments([lang] + chunk)) {
+                    let form: String = row["form"]
+                    guard !form.isEmpty else { continue }
+                    for word in spellings[row["word"] as String] ?? [] { forms[WordKey(lang: lang, word: word)] = form }
+                }
+            }
+            return forms
+        }
+    }
+
+    /// The `word_rank` rank of each of `keys` that has one (1 = the most
+    /// frequent), by the table's primary key, in chunks of 500. The keys are
+    /// as the build keys them (`SentenceOrder.rankKey`). A language without
+    /// ranks, or whose pack is not installed (the stub's table is empty),
+    /// gives none.
+    func wordRanks(lang: String, keys: [String]) async throws -> [String: Int] {
+        guard let schema = DictionarySchemas.listsSchema(for: lang), !keys.isEmpty else { return [:] }
+        let pool = try await userPool()
+        let unique = Array(Set(keys))
+        return try await read(pool) { db in
+            var ranks: [String: Int] = [:]
+            for start in stride(from: 0, to: unique.count, by: 500) {
+                let chunk = Array(unique[start..<min(start + 500, unique.count)])
+                for row in try Row.fetchAll(db, sql: Self.headRanksSQL(schema: schema, count: chunk.count),
+                                            arguments: StatementArguments([lang] + chunk)) {
+                    ranks[row["key"]] = row["rank"] as Int
+                }
+            }
+            return ranks
+        }
+    }
+
     /// The tokens among `tokens` (lowercased, NFC) that are `word` or one of
     /// its forms in `lang`, for `ExampleLinks.pick`:
     /// - English: WordNet's morphy (`Morphy`, as Search's English form step,
@@ -3592,6 +3646,55 @@ actor DatabaseService {
         }
     }
 
+    /// The words among `words` with at least one answer in the log, of any
+    /// exercise: the Sentences run asks only these (0408, #432), as a gap
+    /// needs a word the learner met. One read per chunk of 500 words, by the
+    /// `(lang, word)` index.
+    func answeredWords(lang: String, words: [String]) async throws -> Set<WordKey> {
+        guard !words.isEmpty else { return [] }
+        let pool = try await userPool()
+        return try await read(pool) { db in
+            var found: Set<WordKey> = []
+            for start in stride(from: 0, to: words.count, by: 500) {
+                let chunk = Array(words[start..<min(start + 500, words.count)])
+                for word in try String.fetchAll(db, sql: """
+                    SELECT DISTINCT word FROM learn_review
+                    WHERE lang = ? AND word IN (\(Self.placeholders(chunk.count)))
+                    """, arguments: StatementArguments([lang] + chunk)) {
+                    found.insert(WordKey(lang: lang, word: word))
+                }
+            }
+            return found
+        }
+    }
+
+    /// The sentence of each word's latest answer in one of `exercises`, from
+    /// the row's `detail` (the sentence id, 0408, #432): the Sentences run
+    /// does not ask it again while another one is usable. One read by the
+    /// `(lang, word)` index; a word with no such answer has no entry.
+    func lastSentences(lang: String, words: [String], exercises: [ExerciseKind]) async throws -> [WordKey: Int64] {
+        guard !words.isEmpty, !exercises.isEmpty else { return [:] }
+        let pool = try await userPool()
+        return try await read(pool) { db in
+            var found: [WordKey: Int64] = [:]
+            for start in stride(from: 0, to: words.count, by: 500) {
+                let chunk = Array(words[start..<min(start + 500, words.count)])
+                let list = Self.placeholders(exercises.count)
+                for row in try Row.fetchAll(db, sql: """
+                    SELECT r.word, r.detail FROM learn_review r
+                    WHERE r.lang = ? AND r.word IN (\(Self.placeholders(chunk.count)))
+                      AND r.id = (SELECT MAX(x.id) FROM learn_review x
+                                  WHERE x.lang = r.lang AND x.word = r.word AND x.exercise IN (\(list)))
+                    """, arguments: StatementArguments([lang] + chunk + exercises.map(\.rawValue))) {
+                    if let detail: String = row["detail"], let id = Int64(detail) {
+                        found[WordKey(lang: lang, word: row["word"])] = id
+                    }
+                }
+            }
+            return found
+        }
+    }
+
     /// Words of `lang` in learning, paused ones left out: none gives the
     /// Learn home's empty state (#158).
     func learningWordCount(lang: String) async throws -> Int {
@@ -3926,7 +4029,7 @@ actor DatabaseService {
     /// καλός, είμαι in My words, new) and `bilingual` (γράφω and σπίτι due in
     /// Greek, house and water in English, all in My words). #159: `due` (the
     /// five words of `myWords5` due today on rungs 1, 2, 3, 1, 2, and βιβλίο
-    /// learned, due in 20 days). #161: `session` (`due`, and the Greek list
+    /// learned, due in 20 days). 0408, #432: `sentences` and `sentencesBilingual` (`due` and `bilingual`, each word answered once in the log). #161: `session` (`due`, and the Greek list
     /// `user-fixture-ell` of four words with English translations, to check
     /// with `-learningLists`) and `mistakes` (`myWords5` on the 7-day rung,
     /// with wrong answers: γράφω's recognition today and σπίτι's production
@@ -4014,6 +4117,18 @@ actor DatabaseService {
                 }
             }
             return ["ell"]
+        case "sentences", "sentencesBilingual":
+            // 0408, #432: `due` (or `bilingual`), each word with an answer in the log (the Sentences run asks only those).
+            let languages = try await writeLearningFixture(name == "sentences" ? "due" : "bilingual", today: today)
+            let pool = try await userPool()
+            try await pool.write { db in
+                try db.execute(sql: """
+                    INSERT INTO learn_review(day, lang, word, kind, exercise, mode, run_id, outcome, step_before, step_after)
+                    SELECT ?, lang, word, 'recognition', 'recognition', 'session', 'fixture-sentences', 'right', 0, 1
+                    FROM learn_word
+                    """, arguments: [today.adding(days: -1).rawValue])
+            }
+            return languages
         case "bilingual":
             for key in [greek("γράφω"), greek("σπίτι"), EntryKey(source: "wordnet", word: "house"),
                         EntryKey(source: "wordnet", word: "water")] {
