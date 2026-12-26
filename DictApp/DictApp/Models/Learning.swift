@@ -2002,12 +2002,62 @@ enum Gloss {
     /// is the word's, and is passed over only when it is not (#320: was →
     /// be, a verb, not the noun Be "beryllium"). With no such section, an
     /// unknown part of speech or another dictionary, `short(definition:)`.
-    static func short(definition: String, source: String, partOfSpeech: String) -> String {
+    ///
+    /// #463: with a `headword` that has no hyphen, a prefix or suffix section
+    /// is left out first (`withoutAffixSections`): FreeDict files the suffix
+    /// -φέρνω ("ish") in φέρνω, before its verb. "" when nothing else is left.
+    static func short(definition: String, source: String, partOfSpeech: String, headword: String? = nil) -> String {
+        let definition = headword.map { withoutAffixSections(definition, headword: $0) } ?? definition
         guard partOfSpeechSources.contains(source),
               let section = section(of: definition, partOfSpeech: partOfSpeech) else {
             return short(definition: definition)
         }
         return short(definition: section)
+    }
+
+    /// `short(definition:)` of an entry of `headword`, without its prefix and
+    /// suffix sections when the headword has no hyphen (#463).
+    static func short(definition: String, headword: String) -> String {
+        short(definition: withoutAffixSections(definition, headword: headword))
+    }
+
+    /// The headers of the sections that give the sense of an affix, as FreeDict
+    /// writes them (#463).
+    static let affixHeaders: Set<String> = ["prefix", "suffix"]
+
+    /// #463: whether the first section of `definition` is a prefix or suffix
+    /// one, so that its meaning is the sense of a word part (-ish). For the
+    /// distractor sample, which still draws hyphenated headwords.
+    static func startsWithAffixSection(_ definition: String) -> Bool {
+        guard let first = definition.split(whereSeparator: \.isNewline)
+            .map({ $0.trimmingCharacters(in: .whitespaces) }).first(where: { !$0.isEmpty }),
+              isHeader(first) else { return false }
+        return affixHeaders.contains(first.dropFirst(2).dropLast(2).trimmingCharacters(in: .whitespaces).lowercased())
+    }
+
+    /// #463: `definition` without its prefix and suffix sections (the header
+    /// and the lines under it, up to the next blank line or header), when
+    /// `headword` has no hyphen: such a section describes a word part (-ish),
+    /// which a hyphenated headword (-φέρνω) is, and this one is not. The
+    /// definition as it is for a headword with a hyphen. Empty when only
+    /// affix sections were there, so the next dictionary gives the meaning.
+    /// Pure; the Definition screen reads the whole entry and is not changed.
+    static func withoutAffixSections(_ definition: String, headword: String) -> String {
+        guard !headword.contains("-") else { return definition }
+        var kept: [Substring] = []
+        var skipping = false, dropped = false
+        for line in definition.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if isHeader(trimmed) {
+                skipping = affixHeaders.contains(trimmed.dropFirst(2).dropLast(2).trimmingCharacters(in: .whitespaces).lowercased())
+            } else if trimmed.isEmpty, skipping {
+                skipping = false
+                dropped = true
+                continue
+            }
+            if skipping { dropped = true } else { kept.append(line) }
+        }
+        return dropped ? kept.joined(separator: "\n") : definition
     }
 
     /// The lines under the first header (`**verb**`), in the definition's
@@ -2581,6 +2631,14 @@ enum PartOfSpeechText {
         var seen: Set<String> = []
         return labels.filter { seen.insert($0).inserted }.joined(separator: ", ")
     }
+
+    /// #463: an entry's part of speech ("suffix, verb") without prefix and
+    /// suffix when its `headword` has no hyphen, as `Gloss.withoutAffixSections`
+    /// leaves out their sense: "verb". "" when nothing else is left.
+    static func withoutAffixes(_ pos: String, headword: String) -> String {
+        guard !headword.contains("-") else { return pos }
+        return pos.components(separatedBy: ", ").filter { !Gloss.affixHeaders.contains($0) }.joined(separator: ", ")
+    }
 }
 
 /// #418 (0130 and 0131, "One card for be, do and have"): the English lists
@@ -2700,7 +2758,7 @@ enum DistractorPicker {
     /// preference: the word's own list, then the enrolled words, then the
     /// source sample; within each, the same primary part of speech first,
     /// in an order shuffled by `rng`. A candidate is dropped if it is the
-    /// word itself, has no meaning, folds like an option already taken
+    /// word itself, is an enrolled affix (#463), has no meaning, folds like an option already taken
     /// (term or meaning), or shares a comma- or semicolon-separated part of
     /// its meaning with one: no two options read alike. The caller gives every
     /// candidate its meaning in the word's meanings language, so the four
@@ -2720,7 +2778,7 @@ enum DistractorPicker {
         for group in groups.keys.sorted() {
             for candidate in groups[group, default: []].shuffled(using: &rng) {
                 guard taken.count < count else { return taken }
-                guard candidate.key != word.key else { continue }
+                guard candidate.key != word.key, !isAffix(candidate) else { continue }
                 let candidateParts = meaningParts(candidate.meaning)
                 let term = AnswerChecker.fold(candidate.term, lang: candidate.key.lang)
                 guard !candidateParts.isEmpty, candidateParts.isDisjoint(with: parts), !terms.contains(term) else { continue }
@@ -2730,6 +2788,16 @@ enum DistractorPicker {
             }
         }
         return taken
+    }
+
+    /// #463: an enrolled hyphenated affix (-able, from Definition) whose first
+    /// section is a prefix or suffix: its meaning is the sense of a word part,
+    /// so it is no option for another word. A question on the affix itself keeps it.
+    static func isAffix(_ candidate: WordChoice) -> Bool {
+        guard candidate.term.contains("-"),
+              let first = candidate.partOfSpeech.split(separator: ",").first?.trimmingCharacters(in: .whitespaces).lowercased()
+        else { return false }
+        return Gloss.affixHeaders.contains(first)
     }
 
     /// The comma- or semicolon-separated parts of a meaning, folded; a
