@@ -65,6 +65,12 @@ final class iPadSpecificTests: XCTestCase {
                                     "-learning_answer_mode", "choice"] + UITestHelpers.packArguments("ell")
             app.launchEnvironment["OS_ACTIVITY_MODE"] = "disable"
         }
+        // 0408, #443: Dictation on the due words.
+        if name.contains("testDictationOnIPad") {
+            app.launchArguments += ["-learningAnswerHints", "-learningSeed", "159", "-learningFixture", "sentences",
+                                    "-learning_answer_mode", "lenient"] + UITestHelpers.packArguments("ell")
+            app.launchEnvironment["OS_ACTIVITY_MODE"] = "disable"
+        }
         // 0130, #154: Greek learned, its lists in the Greek pack.
         if name.contains("testWordListsOnIPad") {
             app.launchArguments += ["-learningLanguages", "ell"] + UITestHelpers.packArguments("ell")
@@ -359,6 +365,42 @@ final class iPadSpecificTests: XCTestCase {
             XCTAssertEqual(run.waitForFeedback(), "right")
             XCTAssertTrue(run.example(1).waitForExistence(timeout: TestData.Timeouts.medium), "the full sentence")
             XCTAssertLessThanOrEqual(run.example(1).frame.width, 600, "the full sentence in the column")
+            run.tapContinue()
+        }
+    }
+
+    /// 0408, #443: Dictation keeps to the centred column of at most 600 pt in
+    /// both orientations: Replay, the field, and after the answer the sentence.
+    func testDictationOnIPad() throws {
+        let learnPage = TabBarPage(app: app).tapLearnTab()
+        XCTAssertTrue(learnPage.waitForHome(timeout: TestData.Timeouts.long), "the Learn home")
+        let run = learnPage.openDictation()
+        for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
+            XCUIDevice.shared.orientation = orientation
+            XCTAssertTrue(run.answerField.waitForExistence(timeout: TestData.Timeouts.long), "the field")
+            let app = self.app!
+            let settled = NSPredicate { _, _ in
+                let window = app.windows.firstMatch.frame
+                return (window.width > window.height) == orientation.isLandscape
+                    && abs(run.answerField.frame.midX - window.midX) <= 2
+            }
+            let result = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: settled, object: nil)],
+                                        timeout: TestData.Timeouts.medium)
+            // As in `testSentencesOnIPad`: a simulator that ignores the rotation skips landscape.
+            let screen = XCUIScreen.main.screenshot().image.size
+            if result != .completed && orientation.isLandscape && screen.width < screen.height {
+                throw XCTSkip("The simulator did not turn to landscape (screen \(screen)); portrait was checked")
+            }
+            XCTAssertEqual(result, .completed, "the window turned to \(orientation.rawValue): window \(app.windows.firstMatch.frame)")
+            let window = app.windows.firstMatch.frame
+            let column = CGRect(x: window.midX - 300, y: window.minY, width: 600, height: window.height).insetBy(dx: -2, dy: 0)
+            XCTAssertLessThanOrEqual(run.answerField.frame.width, 600, "the field in \(orientation.rawValue)")
+            XCTAssertTrue(column.contains(run.answerField.frame), "the field is in the centred column")
+            XCTAssertTrue(column.contains(run.dictationReplay.frame), "Replay is in the centred column")
+            run.typeExpected()
+            XCTAssertEqual(run.waitForFeedback(), "right")
+            XCTAssertTrue(run.dictationResult.waitForExistence(timeout: TestData.Timeouts.medium), "the sentence")
+            XCTAssertTrue(column.contains(run.dictationResult.frame), "the sentence is in the centred column")
             run.tapContinue()
         }
     }

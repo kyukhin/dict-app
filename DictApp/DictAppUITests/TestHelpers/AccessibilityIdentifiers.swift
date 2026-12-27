@@ -207,6 +207,8 @@ struct AccessibilityIdentifiers {
         static let trainerMatch = "learn_trainer_match"
         /// 0408, #432: Sentences, shown only for a language with examples.
         static let trainerSentences = "learn_trainer_sentences"
+        /// 0408, #443: Dictation, for a language with examples and a voice.
+        static let trainerDictation = "learn_trainer_dictation"
         /// Today's Start, the daily session (#161); hidden when all is done.
         static let startButton = "learn_start_button"
         /// "Continue lesson · 7 left" (#296), instead of Start; its value is the items left.
@@ -414,6 +416,16 @@ struct AccessibilityIdentifiers {
         static let hint = "gap_hint"
         /// "Fill the gap" over the sentence.
         static let title = "gap_title"
+    }
+
+    // MARK: - Dictation (0408, #443)
+    struct Dictation {
+        /// Replay and Slower; each one's value is its plays of the sentence shown.
+        static let replay = "dictation_replay"
+        static let slower = "dictation_slower"
+        /// After the answer, the line with the sentence; its value is the number of words to check.
+        static let result = "dictation_result"
+        static let translation = "dictation_translation"
     }
 
     // MARK: - Match the pairs (0131, #160)

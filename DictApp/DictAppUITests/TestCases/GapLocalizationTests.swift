@@ -1,6 +1,6 @@
 import XCTest
 
-/// 0408, #413: the drill's gap question (and #432's Sentences trainer) in Russian, Spanish and Greek
+/// 0408, #413: the drill's gap question (and #432's Sentences trainer, #443's Dictation) in Russian, Spanish and Greek
 /// (Arabic: `ArabicLocalizationTests.testGapRightToLeft`). The UI language
 /// comes from `-AppleLanguages`; `-drillGaps` asks κάνω's imperative εσύ as a
 /// gap question. Each test checks "Fill the gap" and the word VoiceOver reads
@@ -116,6 +116,50 @@ final class GapLocalizationTests: XCTestCase {
     func testSentencesInGreek() throws {
         launchSentences(language: "el")
         try checkSentences(row: "Προτάσεις", title: "Συμπληρώστε το κενό", blank: "κενό", shot: "sentences question (el)")
+    }
+
+    // MARK: - The Dictation trainer (0408, #443)
+
+    /// The Dictation strings in the UI language (`learn.trainer.dictation`,
+    /// `dictation.prompt`, `.replay`, `.slower`, `.soundHint`,
+    /// `.wordsToCheck`): the row, the screen, and a wrong answer's sentence line.
+    private func checkDictation(language: String, row: String, prompt: String, replay: String, slower: String,
+                                hint: String, wordsToCheck: String) throws {
+        launchSentences(language: language)
+        XCTAssertTrue(app.waitForDictionariesReady(), "Search screen after launch")
+        let learnPage = TabBarPage(app: app).tapLearnTab()
+        XCTAssertTrue(learnPage.waitForHome(timeout: TestData.Timeouts.long), "the Learn home")
+        XCTAssertTrue(app.scrollToElement(learnPage.trainerDictation), "the Dictation row")
+        XCTAssertEqual(learnPage.trainerDictation.label, row, "the row in the UI language")
+        let run = learnPage.openDictation()
+        XCTAssertTrue(run.answerField.waitForExistence(timeout: TestData.Timeouts.long), "the field")
+        XCTAssertEqual(run.answerField.placeholderValue, prompt)
+        XCTAssertEqual(run.dictationReplay.label, replay)
+        XCTAssertEqual(run.dictationSlower.label, slower)
+        XCTAssertTrue(app.staticTexts[hint].exists, "the sound hint")
+        attachScreenshot("dictation (\(language))")
+        run.type("zzz")
+        XCTAssertEqual(run.waitForFeedback(), "wrong")
+        XCTAssertTrue(run.dictationResult.waitForExistence(timeout: TestData.Timeouts.medium), "the sentence")
+        XCTAssertTrue(run.dictationResult.label.contains(wordsToCheck), run.dictationResult.label)
+    }
+
+    func testDictationInRussian() throws {
+        try checkDictation(language: "ru", row: "Диктант", prompt: "Напишите, что слышите", replay: "Повторить", slower: "Медленнее",
+                           hint: "Нет звука? Проверьте громкость и переключатель беззвучного режима.",
+                           wordsToCheck: "Проверьте слова:")
+    }
+
+    func testDictationInSpanish() throws {
+        try checkDictation(language: "es", row: "Dictado", prompt: "Escribe lo que oyes", replay: "Repetir", slower: "Más lento",
+                           hint: "¿No hay sonido? Revisa el volumen y el interruptor de silencio.",
+                           wordsToCheck: "Palabras para revisar:")
+    }
+
+    func testDictationInGreek() throws {
+        try checkDictation(language: "el", row: "Υπαγόρευση", prompt: "Γράψτε ό,τι ακούτε", replay: "Επανάληψη", slower: "Πιο αργά",
+                           hint: "Δεν ακούτε τίποτα; Ελέγξτε την ένταση και τον διακόπτη σίγασης.",
+                           wordsToCheck: "Λέξεις για έλεγχο:")
     }
 
     private func attachScreenshot(_ name: String) {

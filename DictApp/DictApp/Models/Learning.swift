@@ -3,6 +3,7 @@
 // Days, cards, the fixed ladder, word stages, the learned languages and
 // their pairs (#157). SQL stays in `DatabaseService`.
 
+import AVFoundation
 import Foundation
 
 // MARK: - Days
@@ -106,6 +107,8 @@ enum ExerciseKind: String, CaseIterable, Sendable {
     /// 0408, #432: the Sentences trainer's question, with options or typed.
     case gapChoice = "gap_choice"
     case gapTyped = "gap_typed"
+    /// 0408, #443: a Dictation sentence, on the word's recognition card.
+    case dictation
 }
 
 /// The run an answer came from (`learn_review.mode`).
@@ -3044,6 +3047,289 @@ enum SentenceOrder {
             ordered.append(ordered.remove(at: index))
         }
         return ordered
+    }
+}
+
+// MARK: - Dictation trainer (0408, #443)
+
+/// Which example sentences Dictation asks (0408, "#443: the Dictation
+/// trainer"). Pure.
+enum DictationSentence {
+    /// A usable sentence has this many words.
+    static let wordCount = 3...8
+
+    /// The words of `text` as the rule counts them: the runs between spaces
+    /// that hold a letter. A dash alone is no word.
+    static func words(_ text: String) -> [Substring] {
+        text.split(whereSeparator: \.isWhitespace).filter { $0.contains(where: \.isLetter) }
+    }
+
+    /// A usable sentence has 3 to 8 words and no digit. In Greek it has no
+    /// elided word: no apostrophe right after a letter, with a space after it
+    /// (the Θ' of "Θ' αγοράσω") or without one (the απ' of "απ'τον", which the
+    /// grader would read as one word, απτον).
+    static func isUsable(_ text: String, lang: String) -> Bool {
+        guard wordCount.contains(words(text).count),
+              !text.unicodeScalars.contains(where: { $0.properties.generalCategory == .decimalNumber }) else {
+            return false
+        }
+        guard lang == "ell" else { return true }
+        return !zip(text, text.dropFirst()).contains { previous, character in
+            previous.isLetter && character.unicodeScalars.count == 1
+                && character.unicodeScalars.first.map { apostrophes.contains($0) } == true
+        }
+    }
+
+    /// The apostrophe as Greek texts type it: also ’, ʼ and the spacing tonos ΄ (U+0384, "μετ΄αποδοχών").
+    private static let apostrophes: Set<Unicode.Scalar> = ["'", "\u{2019}", "\u{02BC}", "\u{0384}"]
+}
+
+/// The voice's rate in Dictation (0408): the sentence plays a little slower
+/// than the voice's default, and Slower slower still. Pure.
+enum DictationSpeech {
+    /// Times `AVSpeechUtteranceDefaultSpeechRate`: as the question appears and on Replay.
+    static let normalFactor: Float = 0.85
+    /// Times the default rate: Slower.
+    static let slowerFactor: Float = 0.6
+
+    static func rate(slower: Bool) -> Float {
+        (slower ? slowerFactor : normalFactor) * AVSpeechUtteranceDefaultSpeechRate
+    }
+}
+
+/// Grades a typed sentence word by word (0408, "#443: the Dictation
+/// trainer"). Words split at spaces and hyphens. Case, punctuation and
+/// apostrophes do not count, and a final σ counts as in 0131 (`AnswerChecker.
+/// normalize`). The typed words are aligned with the sentence words by the
+/// fewest changes; each pair then takes steps 2 to 4 of the typed answers
+/// (`AnswerChecker.grade`). Pure.
+enum DictationGrader {
+    /// A word of the sentence or of the answer.
+    struct Word: Hashable, Sendable {
+        /// The word as the text spells it, from its first letter or digit to
+        /// its last: "Πού" of "Πού;", "don't" of "don't,".
+        let text: String
+        /// Where `text` is in the whole text, in characters.
+        let range: Range<Int>
+        /// What is graded: the letters and digits of the word, after `normalize`.
+        let key: String
+    }
+
+    /// How a word of the sentence came out.
+    enum Mark: String, Hashable, Sendable {
+        /// Equal after `normalize`.
+        case right
+        /// Equal only without accents, in Lenient (and Multiple choice): counts as right.
+        case accent
+        /// First try only: one letter off (`SlipRule`), until the store says the typed word is real.
+        case slip
+        /// Anything else, an accent slip in Strict included.
+        case wrong
+        /// No typed word stands for it.
+        case missing
+    }
+
+    /// A graded sentence.
+    struct Grade: Hashable, Sendable {
+        /// The sentence as the pack spells it, and the answer as typed: the words' ranges are in these.
+        let sentenceText: String
+        let answerText: String
+        let sentence: [Word]
+        /// One per sentence word.
+        let marks: [Mark]
+        let typed: [Word]
+        /// For each sentence word, the index of its typed word; nil when missing.
+        let partners: [Int?]
+        /// The typed words with no sentence word: extra.
+        let extra: Set<Int>
+        let outcome: Outcome
+        /// Every word that is not right differs only in its accents: "Mind the
+        /// accent". Lenient: the outcome is `accent`. Strict: it is wrong.
+        let mindTheAccent: Bool
+        let isFirstTry: Bool
+        /// "Don't know" (kyukhin, 2026-12-28): the sentence shows with no
+        /// marks, and VoiceOver reads it with no words to check.
+        fileprivate(set) var isDontKnow = false
+
+        /// "Almost" can come (first try only): every word that is not right is
+        /// a slip or, in Lenient, an accent word (kyukhin, 2026-12-28), at
+        /// least one is a slip, and no word is missing or extra. The store then
+        /// checks the typed words of the slips (`slipWords`): a real word is no
+        /// slip. In Strict an accent word is wrong, so it blocks "Almost".
+        var mayBeAlmost: Bool {
+            isFirstTry && extra.isEmpty && marks.contains(.slip)
+                && marks.allSatisfy { $0 == .right || $0 == .slip || $0 == .accent }
+        }
+
+        /// The typed words of the slips, after `normalize`.
+        var slipWords: [String] {
+            zip(marks, partners).compactMap { mark, partner in
+                mark == .slip ? partner.map { typed[$0].key } : nil
+            }
+        }
+
+        /// The sentence words to check: every word that is not right, as the
+        /// sentence spells it; none after "Don't know".
+        var wordsToCheck: [String] {
+            isDontKnow ? [] : zip(sentence, marks).filter { $0.1 != .right }.map(\.0.text)
+        }
+
+        /// "You typed: …" after the answer: the answer as typed, each extra
+        /// word struck through; nil for an empty answer ("Don't know").
+        var typedLine: TypedDiff.Line? {
+            let characters = Array(answerText)
+            let extraIndices = Set(extra.flatMap { typed[$0].range })
+            var marks = characters.enumerated().map { index, character in
+                TypedDiff.Mark(kind: extraIndices.contains(index) ? .extra : .same, letter: String(character))
+            }
+            while marks.first?.letter.allSatisfy(\.isWhitespace) == true { marks.removeFirst() }
+            while marks.last?.letter.allSatisfy(\.isWhitespace) == true { marks.removeLast() }
+            guard !marks.isEmpty else { return nil }
+            return TypedDiff.Line(typed: marks.map(\.letter).joined(), marks: marks)
+        }
+
+        /// What "Almost" shows: the typed words (after `normalize`), each slip
+        /// with the places where it differs from its sentence word (0408, #442:
+        /// places, never the right letters).
+        var almostLine: TypedDiff.Line {
+            var slipOf: [Int: String] = [:]
+            for (index, partner) in partners.enumerated() where marks[index] == .slip {
+                if let partner { slipOf[partner] = sentence[index].key }
+            }
+            var marksOfLine: [TypedDiff.Mark] = []
+            for (index, word) in typed.enumerated() {
+                if index > 0 { marksOfLine.append(TypedDiff.Mark(kind: .same, letter: " ")) }
+                if let expected = slipOf[index] {
+                    marksOfLine += TypedDiff.marks(typed: word.key, expected: expected)
+                } else {
+                    marksOfLine += word.key.map { TypedDiff.Mark(kind: .same, letter: String($0)) }
+                }
+            }
+            return TypedDiff.Line(typed: typed.map(\.key).joined(separator: " "), marks: marksOfLine)
+        }
+    }
+
+    /// The words of `text`: the runs between spaces and dashes that hold a
+    /// letter or a digit. A run of punctuation alone is no word.
+    static func words(_ text: String, lang: String) -> [Word] {
+        let characters = Array(text)
+        var words: [Word] = []
+        var start = 0
+        func close(at end: Int) {
+            defer { start = end + 1 }
+            guard start < end,
+                  let first = characters[start..<end].firstIndex(where: isWordCharacter),
+                  let last = characters[start..<end].lastIndex(where: isWordCharacter) else { return }
+            let key = String(characters[first...last].filter(isWordCharacter))
+            words.append(Word(text: String(characters[first...last]), range: first..<(last + 1),
+                              key: AnswerChecker.normalize(key, lang: lang)))
+        }
+        for (index, character) in characters.enumerated() where character.isWhitespace || isDash(character) {
+            close(at: index)
+        }
+        close(at: characters.count)
+        return words
+    }
+
+    /// Grades `typed` against `sentence` in `mode` (Multiple choice grades as
+    /// Lenient). `isFirstTry` lets a word one letter off be a slip.
+    static func grade(_ typed: String, sentence: String, lang: String, mode: AnswerMode, isFirstTry: Bool) -> Grade {
+        let expected = words(sentence, lang: lang)
+        let answer = words(typed, lang: lang)
+        let partners = align(answer, expected)
+        var marks: [Mark] = []
+        var accentOnly = 0
+        for (index, partner) in partners.enumerated() {
+            guard let partner else {
+                marks.append(.missing)
+                continue
+            }
+            let grade = AnswerChecker.grade(answer[partner].key, expected: expected[index].key, lang: lang, mode: mode,
+                                            isFirstTry: isFirstTry)
+            switch grade.outcome {
+            case .right: marks.append(.right)
+            case .accent: marks.append(.accent)
+            case .wrong:
+                if grade.mindTheAccent { accentOnly += 1 }
+                marks.append(grade.slip == nil ? .wrong : .slip)
+            }
+        }
+        let paired = Set(partners.compactMap { $0 })
+        let extra = Set(answer.indices).subtracting(paired)
+        let outcome: Outcome
+        if expected.isEmpty || !extra.isEmpty {
+            outcome = .wrong
+        } else if marks.allSatisfy({ $0 == .right }) {
+            outcome = .right
+        } else if marks.allSatisfy({ $0 == .right || $0 == .accent }) {
+            outcome = .accent
+        } else {
+            outcome = .wrong
+        }
+        let notRight = marks.filter { $0 != .right }.count
+        let mindTheAccent = outcome == .accent
+            || (extra.isEmpty && accentOnly > 0 && accentOnly == notRight && !marks.contains(.missing))
+        return Grade(sentenceText: sentence, answerText: typed, sentence: expected, marks: marks, typed: answer,
+                     partners: partners, extra: extra, outcome: outcome, mindTheAccent: mindTheAccent,
+                     isFirstTry: isFirstTry)
+    }
+
+    /// "Don't know": wrong, every word missing, shown with no marks.
+    static func dontKnow(sentence: String, lang: String, mode: AnswerMode) -> Grade {
+        var grade = grade("", sentence: sentence, lang: lang, mode: mode, isFirstTry: false)
+        grade.isDontKnow = true
+        return grade
+    }
+
+    /// For each sentence word, its typed word, by the fewest changes (a word
+    /// changed, missing or extra). Among the alignments with the fewest
+    /// changes, the one with the most words equal without accents; then the
+    /// one whose changed words are nearest letter by letter, so a slip keeps
+    /// its partner. Order is kept.
+    static func align(_ typed: [Word], _ sentence: [Word]) -> [Int?] {
+        let n = typed.count, m = sentence.count
+        // The costs: changes first, then the matches (negative), then the letters.
+        let change = 1_000_000_000, match = 1_000_000
+        func pair(_ i: Int, _ j: Int) -> Int {
+            let a = typed[i].key, b = sentence[j].key
+            if a == b { return -match }
+            let foldedA = AnswerChecker.foldNormalized(a), foldedB = AnswerChecker.foldNormalized(b)
+            if foldedA == foldedB { return -match + 1 }
+            return change + min(TypedDiff.distance(foldedA, foldedB), 999)
+        }
+        var cost = Array(repeating: Array(repeating: 0, count: m + 1), count: n + 1)
+        for i in 0...n { cost[i][0] = i * change }
+        for j in 0...m { cost[0][j] = j * change }
+        for i in stride(from: 1, through: n, by: 1) {
+            for j in stride(from: 1, through: m, by: 1) {
+                cost[i][j] = min(cost[i - 1][j - 1] + pair(i - 1, j - 1), cost[i - 1][j] + change, cost[i][j - 1] + change)
+            }
+        }
+        var partners = [Int?](repeating: nil, count: m)
+        var i = n, j = m
+        while i > 0 || j > 0 {
+            if i > 0, j > 0, cost[i][j] == cost[i - 1][j - 1] + pair(i - 1, j - 1) {
+                partners[j - 1] = i - 1
+                i -= 1
+                j -= 1
+            } else if j > 0, cost[i][j] == cost[i][j - 1] + change {
+                j -= 1
+            } else {
+                i -= 1
+            }
+        }
+        return partners
+    }
+
+    /// A letter or a digit of a word. U+02BC (ʼ) is a letter to Unicode, but
+    /// here it is an apostrophe, as ' and ’: it does not count (CR #470).
+    private static func isWordCharacter(_ character: Character) -> Bool {
+        character != "\u{02BC}" && (character.isLetter || character.isNumber)
+    }
+
+    /// A hyphen or a dash: words split there ("eight-acre" is eight and acre).
+    private static func isDash(_ character: Character) -> Bool {
+        character.unicodeScalars.count == 1 && character.unicodeScalars.first?.properties.generalCategory == .dashPunctuation
     }
 }
 

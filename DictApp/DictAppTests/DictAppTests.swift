@@ -7087,9 +7087,10 @@ final class QuestionWordTests: XCTestCase {
     }
 
     /// Production, choice and typed, and match the pairs speak nothing:
-    /// their words are options or answers.
+    /// their words are options or answers. Dictation (0408, #443) speaks its
+    /// sentence itself, so this gives nothing for it.
     func testProductionAndMatchSpeakNothing() {
-        for exercise in [ExerciseKind.productionChoice, .productionTyped, .match, .gapChoice, .gapTyped] {
+        for exercise in [ExerciseKind.productionChoice, .productionTyped, .match, .gapChoice, .gapTyped, .dictation] {
             XCTAssertNil(word("γράφω", exercise), "\(exercise)")
         }
         // 0408: a gap question and a typed question speak their verb too.
@@ -28293,6 +28294,27 @@ final class LearnViewModelTests: LearnTabTestCase {
         XCTAssertEqual(vm.grammarTopicCount, 0, "the stub has no topics")
     }
 
+    /// 0408, #443: the Dictation row needs examples and the device's voice for
+    /// the language. Greek with the Greek voice shows it; without a voice,
+    /// Sentences only; English, with examples but only a Greek voice, no row.
+    func testDictationNeedsAVoice() async throws {
+        settings.learningLanguages = ["ell", "eng"]
+        settings.learningLanguage = "ell"
+        let greekVoice = LearnViewModel(settings: settings, languages: languages, hasVoice: { $0 == "el-GR" })
+        await greekVoice.load(locale: Locale(identifier: "en"))
+        XCTAssertEqual(greekVoice.language, "ell")
+        XCTAssertTrue(greekVoice.showsSentences)
+        XCTAssertTrue(greekVoice.showsDictation)
+        let noVoice = LearnViewModel(settings: settings, languages: languages, hasVoice: { _ in false })
+        await noVoice.load(locale: Locale(identifier: "en"))
+        XCTAssertTrue(noVoice.showsSentences)
+        XCTAssertFalse(noVoice.showsDictation, "no voice, no trainer")
+        await greekVoice.select("eng")
+        XCTAssertEqual(greekVoice.language, "eng")
+        XCTAssertTrue(greekVoice.showsSentences)
+        XCTAssertFalse(greekVoice.showsDictation, "no English voice")
+    }
+
     /// #293 (CodeRabbit, PR #305): leaving a tab while its home loads never
     /// lets that load overwrite the tab selected after it.
     func testStaleLoadDoesNotOverwriteTheSelectedTab() async throws {
@@ -46408,5 +46430,968 @@ final class SentencesRealDataTests: ExerciseTestCase {
             XCTAssertNil(question.example?.translation, "no translation of an English sentence into English")
             XCTAssertEqual(question.hint?.text, question.word.meaning)
         }
+    }
+}
+
+// MARK: - Dictation (0408, #443)
+
+/// `DictationGrader` (pure): the words, the alignment, the marks, the outcome.
+@MainActor
+final class DictationGraderTests: XCTestCase {
+    private let tom = "Θα γράψω ένα γράμμα στον Τομ."
+
+    private func grade(_ typed: String, _ sentence: String, lang: String = "ell", mode: AnswerMode = .lenient,
+                       firstTry: Bool = false) -> DictationGrader.Grade {
+        DictationGrader.grade(typed, sentence: sentence, lang: lang, mode: mode, isFirstTry: firstTry)
+    }
+
+    /// Words split at spaces and hyphens. Punctuation and apostrophes stay
+    /// out of the key, and a dash alone is no word.
+    func testWordsSplitAtSpacesAndHyphens() {
+        let words = DictationGrader.words("Well-known — fact, isn't it? «Πού;»", lang: "eng")
+        XCTAssertEqual(words.map(\.text), ["Well", "known", "fact", "isn't", "it", "Πού"])
+        XCTAssertEqual(words.map(\.key), ["well", "known", "fact", "isnt", "it", "πού"])
+        XCTAssertEqual(words[3].range, 19..<24, "the word's place in the text, in characters")
+    }
+
+    /// Case and punctuation do not count: the sentence typed in lower case,
+    /// without its full stop, is right in every mode.
+    func testCaseAndPunctuationDoNotCount() {
+        for mode in AnswerMode.allCases {
+            let result = grade("θα γράψω ένα γράμμα στον τομ", tom, mode: mode)
+            XCTAssertEqual(result.outcome, .right, "\(mode)")
+            XCTAssertEqual(result.marks, Array(repeating: .right, count: 6))
+            XCTAssertTrue(result.extra.isEmpty)
+            XCTAssertEqual(result.wordsToCheck, [])
+        }
+    }
+
+    /// Greek accents: Lenient and Multiple choice give accent ("Mind the
+    /// accent"); Strict gives wrong, with "Mind the accent" too.
+    func testGreekAccentsInThreeModes() {
+        let typed = "Θα γραψω ενα γραμμα στον Τομ"
+        for mode in [AnswerMode.lenient, .choice] {
+            let result = grade(typed, tom, mode: mode)
+            XCTAssertEqual(result.outcome, .accent, "\(mode)")
+            XCTAssertEqual(result.marks, [.right, .accent, .accent, .accent, .right, .right], "\(mode)")
+            XCTAssertTrue(result.mindTheAccent)
+        }
+        let strict = grade(typed, tom, mode: .strict)
+        XCTAssertEqual(strict.outcome, .wrong)
+        XCTAssertEqual(strict.marks, [.right, .wrong, .wrong, .wrong, .right, .right])
+        XCTAssertTrue(strict.mindTheAccent, "only accents differ")
+        XCTAssertEqual(strict.wordsToCheck, ["γράψω", "ένα", "γράμμα"])
+        let mixed = grade("Θα γραψω ενα γράμα στον Τομ", tom, mode: .strict)
+        XCTAssertFalse(mixed.mindTheAccent, "a word differs in more than its accents")
+    }
+
+    /// A final σ counts as in 0131: σ typed at a word's end is ς.
+    func testFinalSigma() {
+        let result = grade("ο δρόμοσ είναι καλόσ", "Ο δρόμος είναι καλός;")
+        XCTAssertEqual(result.outcome, .right)
+    }
+
+    /// Apostrophes do not count, straight or curly, in the typed text or the sentence.
+    func testApostrophes() {
+        let sentence = "Didn't you know that oil floats on water?"
+        for typed in ["didnt you know that oil floats on water", "Didn\u{2019}t you know that oil floats on water"] {
+            XCTAssertEqual(grade(typed, sentence, lang: "eng").outcome, .right, typed)
+        }
+    }
+
+    /// CR #470: the modifier letter apostrophe U+02BC (ʼ) is a letter to
+    /// Unicode, but it does not count either, in the typed text or the
+    /// sentence. The word keeps its text.
+    func testModifierLetterApostrophe() {
+        let typed = grade("I don\u{02BC}t know", "I don't know.", lang: "eng")
+        XCTAssertEqual(typed.outcome, .right)
+        XCTAssertEqual(typed.typed.map(\.key), ["i", "dont", "know"])
+        XCTAssertEqual(typed.typed[1].text, "don\u{02BC}t")
+        XCTAssertEqual(grade("I don't know", "I don\u{02BC}t know.", lang: "eng").outcome, .right)
+        XCTAssertEqual(grade("'ρθω αύριο", "Θα \u{02BC}ρθω αύριο.").marks, [.missing, .right, .right])
+    }
+
+    /// A hyphen splits words: "well-known" is two words, so "well known" is
+    /// right and "wellknown" is one wrong word and one missing.
+    func testHyphens() {
+        let sentence = "It is a well-known fact."
+        XCTAssertEqual(grade("it is a well known fact", sentence, lang: "eng").outcome, .right)
+        XCTAssertEqual(grade("It is a well-known fact", sentence, lang: "eng").outcome, .right)
+        let joined = grade("it is a wellknown fact", sentence, lang: "eng")
+        XCTAssertEqual(joined.outcome, .wrong)
+        XCTAssertEqual(joined.marks.filter { $0 == .missing }.count, 1)
+        XCTAssertEqual(joined.marks.filter { $0 == .wrong }.count, 1)
+    }
+
+    /// A word left out is missing; a word added is extra. Either makes the
+    /// sentence wrong, and neither gives "Almost".
+    func testMissingAndExtraWords() {
+        let sentence = "Θα γράψω ένα γράμμα."
+        let missing = grade("θα γράψω γράμμα", sentence, firstTry: true)
+        XCTAssertEqual(missing.marks, [.right, .right, .missing, .right])
+        XCTAssertEqual(missing.partners, [0, 1, nil, 2])
+        XCTAssertEqual(missing.outcome, .wrong)
+        XCTAssertEqual(missing.wordsToCheck, ["ένα"])
+        XCTAssertFalse(missing.mayBeAlmost)
+
+        let extra = grade("θα γράψω ένα καλό γράμμα", sentence, firstTry: true)
+        XCTAssertEqual(extra.marks, [.right, .right, .right, .right])
+        XCTAssertEqual(extra.extra, [3])
+        XCTAssertEqual(extra.outcome, .wrong)
+        XCTAssertFalse(extra.mayBeAlmost)
+        XCTAssertEqual(extra.typedLine?.marks.filter { $0.kind == .extra }.map(\.letter).joined(), "καλό",
+                       "You typed: the extra word struck through")
+
+        let none = grade("", sentence)
+        XCTAssertEqual(none.marks, Array(repeating: .missing, count: 4), "no typed word: every word to check")
+        XCTAssertNil(none.typedLine, "no You typed line")
+    }
+
+    /// One letter off in a word of 5 letters or more is a slip on the first
+    /// try: "Almost", with the places marked. Not on the second try, not
+    /// with a missing word, and not with nothing to fix.
+    func testSlipGivesAlmostOnTheFirstTryOnly() {
+        let sentence = "Βλέπω θάλασσα εδώ."
+        let first = grade("βλέπω θάλσσα εδώ", sentence, firstTry: true)
+        XCTAssertEqual(first.marks, [.right, .slip, .right])
+        XCTAssertTrue(first.mayBeAlmost)
+        XCTAssertEqual(first.slipWords, ["θάλσσα"])
+        XCTAssertEqual(first.almostLine.typed, "βλέπω θάλσσα εδώ")
+        XCTAssertEqual(first.almostLine.differing, 1, "one place differs")
+        XCTAssertEqual(first.outcome, .wrong, "until the store says the slip is no real word")
+
+        let second = grade("βλέπω θάλσσα εδώ", sentence)
+        XCTAssertEqual(second.marks, [.right, .wrong, .right])
+        XCTAssertFalse(second.mayBeAlmost)
+
+        XCTAssertFalse(grade("θάλσσα εδώ", sentence, firstTry: true).mayBeAlmost, "a word is missing")
+        XCTAssertFalse(grade("βλέπω θάλασσα εδώ", sentence, firstTry: true).mayBeAlmost, "nothing to fix: right")
+    }
+
+    /// The marks after the answer: wrong, missing and slip words bold,
+    /// underlined and red; an accent word with a dotted underline; right
+    /// words plain. They are on the sentence inside the bar's line.
+    func testMarks() throws {
+        let result = grade("Θα γραψω ενα γράμα στο", tom)
+        XCTAssertEqual(result.marks, [.right, .accent, .accent, .wrong, .wrong, .missing])
+        XCTAssertEqual(result.wordsToCheck, ["γράψω", "ένα", "γράμμα", "στον", "Τομ"])
+        XCTAssertEqual(result.sentence.last?.text, "Τομ", "the word without its full stop")
+
+        let line = "Right answer: \u{2068}\(tom)\u{2069}"
+        let marked = try XCTUnwrap(DictationText.marked(line, grade: result))
+        func runs(of word: String) -> [AttributedString.Runs.Run] {
+            guard let range = marked.range(of: word) else { return [] }
+            return Array(marked[range].runs)
+        }
+        typealias Underline = AttributeScopes.SwiftUIAttributes.UnderlineStyleAttribute
+        typealias Colour = AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute
+        for word in ["γράμμα", "στον", "Τομ"] {
+            let run = try XCTUnwrap(runs(of: word).first, word)
+            XCTAssertEqual(runs(of: word).count, 1, word)
+            XCTAssertEqual(run.inlinePresentationIntent, .stronglyEmphasized, word)
+            XCTAssertEqual(run[Underline.self], .single, word)
+            XCTAssertEqual(run[Colour.self], .red, word)
+        }
+        let accent = try XCTUnwrap(runs(of: "γράψω").first)
+        XCTAssertEqual(accent[Underline.self], Text.LineStyle(pattern: .dot))
+        XCTAssertNil(accent[Colour.self], "an accent word is not red")
+        let right = try XCTUnwrap(runs(of: "Θα").first)
+        XCTAssertNil(right[Underline.self])
+        XCTAssertNil(right.inlinePresentationIntent)
+        XCTAssertNil(DictationText.marked("Right!", grade: result), "a line without the sentence")
+
+        XCTAssertEqual(DictationText.wordsToCheck(result, locale: Locale(identifier: "en")),
+                       "Words to check: \u{2068}γράψω, ένα, γράμμα, στον, and Τομ\u{2069}")
+        XCTAssertNil(DictationText.wordsToCheck(grade("θα γράψω ένα γράμμα στον τομ", tom), locale: Locale(identifier: "en")))
+        let arabic = try XCTUnwrap(DictationText.wordsToCheck(result, locale: Locale(identifier: "ar")))
+        XCTAssertEqual(arabic.unicodeScalars.first, "\u{200F}", "a composed Arabic line starts with U+200F")
+    }
+
+    // MARK: QA (#443): the edges of the grader
+
+    /// Swapped words: the fewest changes keep one of the two words right. The
+    /// other is missing, and its typed copy is extra. Wrong, and no "Almost".
+    func testSwappedWordsAreWrong() {
+        let result = grade("θα γράψω γράμμα ένα", "Θα γράψω ένα γράμμα.", firstTry: true)
+        XCTAssertEqual(result.outcome, .wrong)
+        XCTAssertEqual(result.marks.filter { $0 == .right }.count, 3, "θα, γράψω and one of the two swapped words")
+        XCTAssertEqual(result.marks.filter { $0 == .missing }.count, 1)
+        XCTAssertEqual(result.extra.count, 1)
+        XCTAssertEqual(result.wordsToCheck.count, 1)
+        XCTAssertFalse(result.mayBeAlmost)
+    }
+
+    /// An empty answer, spaces, or punctuation alone: no typed word, every
+    /// sentence word missing, wrong in every mode, never "Almost".
+    func testNoTypedWordIsWrong() {
+        for typed in ["", "   ", "…?!, ; «» - '", "— – -"] {
+            for mode in AnswerMode.allCases {
+                let result = grade(typed, tom, mode: mode, firstTry: true)
+                XCTAssertEqual(result.typed, [], "\(typed) \(mode)")
+                XCTAssertEqual(result.marks, Array(repeating: .missing, count: 6), "\(typed) \(mode)")
+                XCTAssertEqual(result.outcome, .wrong, "\(typed) \(mode)")
+                XCTAssertFalse(result.mindTheAccent, "\(typed) \(mode)")
+                XCTAssertFalse(result.mayBeAlmost, "\(typed) \(mode)")
+                XCTAssertEqual(result.wordsToCheck, ["Θα", "γράψω", "ένα", "γράμμα", "στον", "Τομ"])
+            }
+        }
+        XCTAssertNil(grade("   ", tom).typedLine, "spaces alone: no You typed line")
+    }
+
+    /// A very long answer: the sentence and 2,000 more words, and one word of
+    /// 20,000 letters. Each is graded at once and is wrong: the sentence words
+    /// are right and the rest is extra, or the long word takes one sentence
+    /// word and the others are missing.
+    func testVeryLongAnswer() {
+        let sentence = "Θα γράψω ένα γράμμα."
+        let start = Date()
+        let padding = Array(repeating: "και", count: 2_000).joined(separator: " ")
+        let long = grade("θα γράψω ένα γράμμα " + padding, sentence, firstTry: true)
+        XCTAssertEqual(long.marks, [.right, .right, .right, .right])
+        XCTAssertEqual(long.partners, [0, 1, 2, 3])
+        XCTAssertEqual(long.extra.count, 2_000)
+        XCTAssertEqual(long.outcome, .wrong)
+        XCTAssertFalse(long.mayBeAlmost)
+        let word = grade(String(repeating: "α", count: 20_000), sentence, firstTry: true)
+        XCTAssertEqual(word.typed.count, 1)
+        XCTAssertEqual(word.marks.filter { $0 == .wrong }.count, 1)
+        XCTAssertEqual(word.marks.filter { $0 == .missing }.count, 3)
+        XCTAssertEqual(word.outcome, .wrong)
+        XCTAssertLessThan(Date().timeIntervalSince(start), 30, "the grade is linear in the answer")
+    }
+
+    /// The alignment takes the fewest changes. A word left out in the middle
+    /// and one added at the end move no other word. Among equal changes, a
+    /// typed word stays with the sentence word nearest to it: a slip keeps its
+    /// partner, and words equal without accents pair up.
+    func testAlignmentTakesTheFewestChanges() {
+        let shifted = grade("ο τομ έγραψε γράμμα στη μαρία χθες", "Ο Τομ έγραψε ένα γράμμα στη Μαρία.")
+        XCTAssertEqual(shifted.partners, [0, 1, 2, nil, 3, 4, 5])
+        XCTAssertEqual(shifted.extra, [6])
+        XCTAssertEqual(shifted.wordsToCheck, ["ένα"])
+        XCTAssertEqual(shifted.outcome, .wrong)
+
+        let near = grade("βλέπω θάλσσα", "Βλέπω θάλασσα εδώ.", firstTry: true)
+        XCTAssertEqual(near.partners, [0, 1, nil], "θάλσσα pairs with θάλασσα, not with εδώ")
+        XCTAssertEqual(near.marks, [.right, .slip, .missing])
+        XCTAssertFalse(near.mayBeAlmost, "a word is missing: no Almost")
+
+        let accents = grade("θα γραψω ενα", "Θα γράψω ένα γράμμα.")
+        XCTAssertEqual(accents.partners, [0, 1, 2, nil])
+        XCTAssertEqual(accents.marks, [.right, .accent, .accent, .missing])
+        XCTAssertEqual(accents.outcome, .wrong)
+        XCTAssertFalse(accents.mindTheAccent, "a word is missing too")
+    }
+
+    /// Strict: a word that differs only in its accents is wrong, not a slip,
+    /// so it blocks "Almost". A slip alone gets "Almost" in Strict too.
+    func testStrictAccentWordBlocksAlmost() {
+        let sentence = "Βλέπω θάλασσα εδώ."
+        let accent = grade("βλεπω θάλσσα εδώ", sentence, mode: .strict, firstTry: true)
+        XCTAssertEqual(accent.marks, [.wrong, .slip, .right])
+        XCTAssertFalse(accent.mayBeAlmost)
+        XCTAssertEqual(accent.outcome, .wrong)
+        XCTAssertFalse(accent.mindTheAccent, "a word differs in more than its accents")
+        XCTAssertTrue(grade("βλέπω θάλσσα εδώ", sentence, mode: .strict, firstTry: true).mayBeAlmost)
+    }
+
+    /// kyukhin, 2026-12-28: in Lenient (and Multiple choice) an accent word
+    /// does not block "Almost" when a slip is there. In Strict it is wrong
+    /// and blocks it. An accent word alone gives no "Almost": it is right.
+    func testLenientAccentWordAllowsAlmost() {
+        let sentence = "Βλέπω θάλασσα εδώ."
+        let lenient = grade("βλεπω θάλσσα εδώ", sentence, firstTry: true)
+        XCTAssertEqual(lenient.marks, [.accent, .slip, .right])
+        XCTAssertTrue(lenient.mayBeAlmost)
+        XCTAssertEqual(lenient.slipWords, ["θάλσσα"], "the store checks the slip only")
+        XCTAssertEqual(lenient.almostLine.differing, 1, "the slip's place only, not the accent")
+        XCTAssertTrue(grade("βλεπω θάλσσα εδώ", sentence, mode: .choice, firstTry: true).mayBeAlmost,
+                      "Multiple choice grades as Lenient")
+        let strict = grade("βλεπω θάλσσα εδώ", sentence, mode: .strict, firstTry: true)
+        XCTAssertEqual(strict.marks, [.wrong, .slip, .right])
+        XCTAssertFalse(strict.mayBeAlmost)
+        let accentOnly = grade("βλεπω θάλασσα εδώ", sentence, firstTry: true)
+        XCTAssertEqual(accentOnly.outcome, .accent)
+        XCTAssertFalse(accentOnly.mayBeAlmost, "no slip: nothing to try again")
+        XCTAssertFalse(grade("βλεπω θάλσσα", sentence, firstTry: true).mayBeAlmost, "a word is missing")
+        XCTAssertFalse(grade("βλεπω θάλσσα εδώ τώρα", sentence, firstTry: true).mayBeAlmost, "a word is extra")
+    }
+
+    /// A final σ typed as σ, and a ς typed inside a word, are right in every
+    /// mode (0131). The σ of "Πώς;" is final before the question mark.
+    func testFinalSigmaInEveryMode() {
+        for mode in AnswerMode.allCases {
+            XCTAssertEqual(grade("ο δρόμοσ είναι καλόσ", "Ο δρόμος είναι καλός;", mode: mode).outcome, .right, "\(mode)")
+            XCTAssertEqual(grade("η θάλαςςα είναι ήςυχη", "Η θάλασσα είναι ήσυχη.", mode: mode).outcome, .right, "\(mode)")
+        }
+        let how = grade("πωσ το λεσ", "Πώς το λες;", mode: .lenient)
+        XCTAssertEqual(how.marks, [.accent, .right, .right])
+        XCTAssertEqual(how.outcome, .accent)
+    }
+
+    /// Greek apostrophes do not count: an aphaeresis ('ρθω), straight, curly,
+    /// or the spacing tonos typed for one (΄). Commas and a "!" do not count.
+    func testGreekApostrophes() {
+        let sentence = "Θα 'ρθω αύριο το πρωί."
+        XCTAssertTrue(DictationSentence.isUsable(sentence, lang: "ell"), "the apostrophe follows no letter")
+        for typed in ["θα ρθω αύριο το πρωί", "Θα \u{2019}ρθω αύριο το πρωί", "θα \u{0384}ρθω αύριο το πρωί",
+                      "θα 'ρθω αύριο, το πρωί!"] {
+            XCTAssertEqual(grade(typed, sentence, mode: .strict).outcome, .right, typed)
+        }
+    }
+}
+
+/// `DictationSentence` (pure): which example sentences Dictation asks.
+final class DictationSentenceTests: XCTestCase {
+    func testUsableSentences() {
+        XCTAssertTrue(DictationSentence.isUsable("Έγραψε ένα γράμμα.", lang: "ell"), "3 words")
+        XCTAssertTrue(DictationSentence.isUsable("Didn't you know that oil floats on water?", lang: "eng"), "8 words")
+        XCTAssertTrue(DictationSentence.isUsable("Yes — I know it.", lang: "eng"), "a dash alone is no word: 4")
+        XCTAssertFalse(DictationSentence.isUsable("Νερό, παρακαλώ.", lang: "ell"), "2 words")
+        XCTAssertFalse(DictationSentence.isUsable(
+            "Γράψε το όνομα σου στον κατάλογο και δώστο σε αυτόν που είναι κοντά σου.", lang: "ell"), "15 words")
+        XCTAssertFalse(DictationSentence.isUsable("I have 2 cats.", lang: "eng"), "a digit")
+        XCTAssertFalse(DictationSentence.isUsable("Έχω ٣ γάτες εδώ.", lang: "ell"), "any decimal digit")
+        XCTAssertFalse(DictationSentence.isUsable("Σ' αρέσει αυτό το βιβλίο;", lang: "ell"), "an elided Greek word")
+        XCTAssertFalse(DictationSentence.isUsable("Θ\u{2019} αγοράσω ένα βιβλίο.", lang: "ell"), "a curly apostrophe")
+        XCTAssertTrue(DictationSentence.isUsable("The boys' room is big.", lang: "eng"), "the Greek rule only")
+    }
+
+    /// QA (#443): an elision without a space (απ'τον, γι’αυτόν, the tonos ΄ of
+    /// μετ΄αποδοχών) is an elided word too. The grader would read απ'τον as one
+    /// word, απτον, so "απ τον" or "από τον" would be wrong. 24 sentences of the
+    /// Greek pack are so (`ell-5e80d988c313`).
+    func testElisionWithoutASpaceIsNotUsable() {
+        for text in ["Χλώμιασε απ'τον φόβο.", "Μην ανησυχείς γι\u{2019}αυτόν, όλο λόγια είναι.",
+                     "Θα ήθελα μια εβδομάδα άδεια μετ\u{0384}αποδοχών.", "Θ\u{0384} αργήσεις στο σχολείο."] {
+            XCTAssertFalse(DictationSentence.isUsable(text, lang: "ell"), text)
+        }
+        XCTAssertTrue(DictationSentence.isUsable("Είπε «ναι» στον Τομ.", lang: "ell"))
+        XCTAssertTrue(DictationSentence.isUsable("Let's go to the cinema.", lang: "eng"), "an English contraction stays")
+    }
+}
+
+/// `DictationSpeech` and the rate on `SpeechTarget`: Dictation plays at
+/// 0.85 and 0.6 times the default rate; other speech keeps the default.
+final class DictationSpeechTests: XCTestCase {
+    func testRates() {
+        XCTAssertEqual(DictationSpeech.rate(slower: false), 0.85 * AVSpeechUtteranceDefaultSpeechRate)
+        XCTAssertEqual(DictationSpeech.rate(slower: true), 0.6 * AVSpeechUtteranceDefaultSpeechRate)
+        XCTAssertEqual(SpeechTarget(text: "γράφω", language: "el-GR").rate, AVSpeechUtteranceDefaultSpeechRate)
+    }
+
+    /// The utterance takes the target's rate.
+    func testUtteranceTakesTheRate() {
+        let slow = SpeechTarget(text: "Βλέπω σπίτι εδώ.", language: "el-GR", rate: DictationSpeech.rate(slower: true))
+        XCTAssertEqual(SpeechService.utterance(for: slow, voice: nil).rate, slow.rate)
+        XCTAssertEqual(SpeechService.utterance(for: slow, voice: nil).speechString, slow.text)
+        let word = SpeechTarget(text: "γράφω", language: "el-GR")
+        XCTAssertEqual(SpeechService.utterance(for: word, voice: nil).rate, AVSpeechUtteranceDefaultSpeechRate)
+    }
+}
+
+/// The Dictation run (0408, "#443: the Dictation trainer"): the plan, the
+/// speech, the grade, the log.
+final class DictationRunViewModelTests: ExerciseTestCase {
+    private func dictationRun(sink: RecordingWordSpeechSink? = nil, voiceOver: Bool = false,
+                              sounds: RecordingFeedbackSink? = nil, reminder: LearningReminder? = nil,
+                              clock: TestClock = TestClock("2026-11-04T12:00:00Z")) -> DictationRunViewModel {
+        let vm = DictationRunViewModel(lang: "ell", meaningsLang: "eng", db: db, settings: settings, languages: languages,
+                                       clock: clock.clock,
+                                       player: FeedbackPlayer(settings: settings, sink: sounds ?? RecordingFeedbackSink()),
+                                       reminder: reminder,
+                                       sink: sink ?? RecordingWordSpeechSink(), voiceOverRunning: { voiceOver },
+                                       answerHints: true)
+        vm.knownWords = { _, _ in [] }
+        return vm
+    }
+
+    private var greekExamples: [TestDictionary.Example] {
+        SentenceFixture.greekWords.enumerated().map { SentenceFixture.greek($1, id: Int64(100 + $0)) }
+    }
+
+    private func normal(_ text: String) -> SpeechTarget {
+        SpeechTarget(text: text, language: "el-GR", rate: DictationSpeech.rate(slower: false))
+    }
+
+    /// 12 answered words: a run speaks 10 sentences, each of another word, in
+    /// the Greek voice at 0.85 times the default rate as each appears; Replay
+    /// plays it again at that rate, Slower at 0.6. Each right answer is one
+    /// held row on the recognition card (`dictation`, the sentence id): it
+    /// counts toward the daily goal and no card moves.
+    func testRunSpeaksTenSentences() async throws {
+        try await attachSentences(greekExamples)
+        try await startWords(SentenceFixture.greekWords)
+        let cardsBefore = try await rows("SELECT word, kind, step, due_day FROM learn_card ORDER BY word, kind")
+        let sink = RecordingWordSpeechSink()
+        let vm = dictationRun(sink: sink)
+        await vm.start()
+        XCTAssertNil(vm.errorMessage)
+        XCTAssertEqual(vm.total, 10)
+        var words: [String] = []
+        while vm.phase == .question, let item = vm.item {
+            guard words.count < 20 else { XCTFail("the run does not end"); break }
+            let text = item.example.sentence.text
+            words.append(item.card.key.word.word)
+            XCTAssertEqual(item.card.key.kind, .recognition)
+            XCTAssertEqual(sink.spoken.last, normal(text), "plays as the question appears")
+            XCTAssertEqual(vm.plays, 1)
+            vm.replay()
+            XCTAssertEqual(sink.spoken.last, normal(text), "Replay: the same rate")
+            vm.playSlower()
+            XCTAssertEqual(sink.spoken.last, SpeechTarget(text: text, language: "el-GR",
+                                                          rate: DictationSpeech.rate(slower: true)), "Slower")
+            XCTAssertEqual(vm.plays, 2)
+            XCTAssertEqual(vm.slowerPlays, 1)
+            XCTAssertEqual(item.example.translation?.text, "I see \(item.card.key.word.word) here.")
+            vm.typed = text
+            await vm.check()
+            XCTAssertEqual(vm.feedback?.outcome, .right)
+            XCTAssertEqual(vm.feedback?.rightAnswer, text, "the sentence shows after the answer")
+            XCTAssertEqual(vm.feedback?.showsRightAnswer, true)
+            await vm.next()
+        }
+        XCTAssertEqual(vm.phase, .summary)
+        XCTAssertEqual(words.count, 10)
+        XCTAssertEqual(Set(words).count, 10, "each word once")
+        XCTAssertEqual(vm.summary?.right, 10)
+
+        let log = try await rows("SELECT DISTINCT kind, mode, outcome FROM learn_review WHERE exercise = 'dictation'")
+        XCTAssertEqual(log, ["recognition|trainer|right"])
+        let details = try await rows("SELECT word, detail FROM learn_review WHERE exercise = 'dictation' ORDER BY id")
+        for row in details {
+            let parts = row.split(separator: "|").map(String.init)
+            let index = try XCTUnwrap(SentenceFixture.greekWords.firstIndex(of: parts[0]))
+            XCTAssertEqual(parts[1], String(100 + index), "the sentence id")
+        }
+        let moved = try await rows("SELECT COUNT(*) FROM learn_review WHERE exercise = 'dictation' AND step_before <> step_after")
+        XCTAssertEqual(moved, ["0"])
+        let cardsAfter = try await rows("SELECT word, kind, step, due_day FROM learn_card ORDER BY word, kind")
+        XCTAssertEqual(cardsAfter, cardsBefore, "no card moves")
+        let goal = try await db.answeredCount(on: today)
+        XCTAssertEqual(goal, 10, "the answers count toward the daily goal")
+    }
+
+    /// With VoiceOver running, the sentence plays only on Replay (and Slower).
+    func testVoiceOverPlaysOnlyOnReplay() async throws {
+        try await attachSentences(greekExamples)
+        try await startWords(SentenceFixture.greekWords)
+        let sink = RecordingWordSpeechSink()
+        let vm = dictationRun(sink: sink, voiceOver: true)
+        await vm.start()
+        let text = try XCTUnwrap(vm.sentence?.text)
+        XCTAssertEqual(sink.spoken, [], "nothing plays as the question appears")
+        vm.replay()
+        XCTAssertEqual(sink.spoken, [normal(text)])
+        vm.leave()
+        XCTAssertEqual(sink.events.last, .stop, "closing the run stops the sentence")
+        vm.replay()
+        XCTAssertEqual(sink.spoken.count, 1, "nothing after the run is left")
+    }
+
+    /// The sentence rule and the rotation: a sentence of 2 words is skipped;
+    /// the sentence of the word's last Dictation answer goes last (a Sentences
+    /// answer does not count); a sentence already in the run is skipped, so
+    /// two words never share one. A sentence without a translation is asked.
+    func testSentenceRuleAndRotation() async throws {
+        try await attachSentences([
+            SentenceFixture.greek("σπίτι", id: 1, before: "Το ", after: "."),
+            SentenceFixture.greek("σπίτι", id: 2, ord: 2),
+            SentenceFixture.greek("σπίτι", id: 3, ord: 3, before: "Το ", after: " είναι μεγάλο."),
+            SentenceFixture.greek("νερό", id: 50, before: "", after: " και ψωμί εδώ.", translations: []),
+            SentenceFixture.greek("νερό", id: 52, ord: 2, translations: []),
+            SentenceFixture.greek("ψωμί", id: 50, before: "Νερό και ", after: " εδώ.", translations: []),
+            SentenceFixture.greek("ψωμί", id: 51, ord: 2, translations: []),
+        ])
+        try await startWords(["σπίτι", "νερό", "ψωμί"])
+        try await execute("""
+            INSERT INTO learn_review(day, lang, word, kind, exercise, mode, run_id, outcome, step_before, step_after, detail)
+            VALUES (?, 'ell', 'σπίτι', 'recognition', 'dictation', 'trainer', 'old', 'right', 0, 0, '2'),
+                   (?, 'ell', 'σπίτι', 'production', 'gap_typed', 'trainer', 'old', 'right', 1, 1, '3')
+            """, [today.adding(days: -1).rawValue, today.adding(days: -1).rawValue])
+        let vm = dictationRun()
+        await vm.start()
+        XCTAssertEqual(vm.total, 3)
+        var chosen: [String: Int64] = [:]
+        while vm.phase == .question, let item = vm.item {
+            guard chosen.count < 5 else { break }
+            chosen[item.card.key.word.word] = item.example.sentence.id
+            await vm.dontKnow()
+            await vm.next()
+        }
+        XCTAssertEqual(chosen["σπίτι"], 3, "not 1 (2 words), not 2 (the last Dictation sentence)")
+        let shared = [chosen["νερό"], chosen["ψωμί"]].compactMap { $0 }
+        XCTAssertEqual(shared.count, 2)
+        XCTAssertEqual(Set(shared).count, 2, "a sentence already in the run is skipped")
+        XCTAssertTrue(shared.contains(50))
+        XCTAssertEqual(chosen.count, 3, "νερό and ψωμί have no translation: asked all the same")
+    }
+
+    /// No word with an answer in the log: nothing to ask.
+    func testNoAnsweredWordIsEmpty() async throws {
+        try await attachSentences(greekExamples)
+        try await startWords(SentenceFixture.greekWords, answered: false)
+        let vm = dictationRun()
+        await vm.start()
+        XCTAssertEqual(vm.phase, .empty)
+        XCTAssertNil(vm.item)
+    }
+
+    /// A slip on the first try gives "Almost" and no row; the second try is
+    /// graded without slips, and its row is the only one. A slip that the
+    /// store knows as a real word is wrong at once.
+    func testAlmostThenOneMoreTry() async throws {
+        try await attachSentences([SentenceFixture.greek("θάλασσα", id: 1)])
+        try await startWords(["θάλασσα"])
+        let vm = dictationRun()
+        await vm.start()
+        vm.typed = "βλέπω θάλσσα εδώ"
+        await vm.check()
+        XCTAssertNotNil(vm.almost)
+        XCTAssertNil(vm.feedback)
+        let none = try await rows("SELECT COUNT(*) FROM learn_review WHERE exercise = 'dictation'")
+        XCTAssertEqual(none, ["0"], "Almost writes no row")
+        await vm.check()
+        XCTAssertNil(vm.almost)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong, "the second try has no slip")
+        XCTAssertEqual(vm.feedback?.dictation?.marks, [.right, .wrong, .right])
+        let one = try await rows("SELECT outcome FROM learn_review WHERE exercise = 'dictation'")
+        XCTAssertEqual(one, ["wrong"])
+
+        try await db.clearLearning()
+        try await startWords(["θάλασσα"])
+        let real = dictationRun()
+        real.knownWords = { words, _ in Set(words) }
+        await real.start()
+        real.typed = "βλέπω θάλσσα εδώ"
+        await real.check()
+        XCTAssertNil(real.almost, "a real word is no slip")
+        XCTAssertEqual(real.feedback?.outcome, .wrong)
+    }
+
+    /// "Don't know" is wrong: every word is to check, and the row is held.
+    func testDontKnow() async throws {
+        try await attachSentences(greekExamples)
+        try await startWords(SentenceFixture.greekWords)
+        let vm = dictationRun()
+        await vm.start()
+        await vm.dontKnow()
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        XCTAssertEqual(vm.feedback?.dictation?.marks, [.missing, .missing, .missing])
+        XCTAssertNil(vm.feedback?.dictation?.typedLine)
+        let row = try await rows("SELECT kind, outcome, step_before = step_after FROM learn_review WHERE exercise = 'dictation'")
+        XCTAssertEqual(row, ["recognition|wrong|1"])
+    }
+
+    // MARK: QA (#443)
+
+    private var thalassa: TestDictionary.Example { SentenceFixture.greek("θάλασσα", id: 1) }
+
+    /// "Almost", then the sentence right: one right row, held. The cards keep
+    /// their rungs and due days.
+    func testRightSecondTryAfterAlmostHoldsTheCard() async throws {
+        try await attachSentences([thalassa])
+        try await startWords(["θάλασσα"])
+        let cards = "SELECT kind, step, due_day FROM learn_card WHERE word = 'θάλασσα' ORDER BY kind"
+        let before = try await rows(cards)
+        let vm = dictationRun()
+        await vm.start()
+        vm.typed = "βλέπω θάλσσα εδώ"
+        await vm.check()
+        XCTAssertEqual(vm.almost?.differing, 1, "Almost marks one place")
+        XCTAssertNil(vm.feedback)
+        XCTAssertEqual(vm.typed, "βλέπω θάλσσα εδώ", "the field keeps the text")
+        vm.typed = "Βλέπω θάλασσα εδώ."
+        await vm.check()
+        XCTAssertNil(vm.almost)
+        XCTAssertEqual(vm.feedback?.outcome, .right, "the second try")
+        let log = try await rows("""
+            SELECT kind, outcome, step_before = step_after FROM learn_review WHERE exercise = 'dictation'
+            """)
+        XCTAssertEqual(log, ["recognition|right|1"], "one held row for the sentence")
+        let after = try await rows(cards)
+        XCTAssertEqual(after, before, "no card moves")
+    }
+
+    /// A failed read of the real words counts the slip as a real word: wrong at once, no Almost.
+    func testAFailedReadIsWrong() async throws {
+        try await attachSentences([thalassa])
+        try await startWords(["θάλασσα"])
+        let vm = dictationRun()
+        vm.knownWords = { _, _ in throw DatabaseService.DBError.notConnected }
+        await vm.start()
+        vm.typed = "βλέπω θάλσσα εδώ"
+        await vm.check()
+        XCTAssertNil(vm.almost)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        let log = try await rows("SELECT outcome FROM learn_review WHERE exercise = 'dictation'")
+        XCTAssertEqual(log, ["wrong"])
+    }
+
+    /// Check twice and "Don't know" at the same time, while the read of the
+    /// real words waits: one row for the sentence.
+    func testOverlappingSubmissionsWriteOneRow() async throws {
+        try await attachSentences([thalassa])
+        try await startWords(["θάλασσα"])
+        let vm = dictationRun()
+        vm.knownWords = { words, _ in
+            await Task.yield()
+            return Set(words)
+        }
+        await vm.start()
+        vm.typed = "βλέπω θάλσσα εδώ"
+        async let first: Void = vm.check()
+        async let second: Void = vm.check()
+        async let third: Void = vm.dontKnow()
+        _ = await (first, second, third)
+        XCTAssertNil(vm.almost, "θάλσσα is a real word here: no Almost")
+        let log = try await rows("SELECT outcome FROM learn_review WHERE exercise = 'dictation'")
+        XCTAssertEqual(log, ["wrong"], "one row for the sentence")
+        XCTAssertEqual(vm.answered, 1)
+    }
+
+    /// CR #470: the run is closed during the slip lookup, and the slip is a
+    /// real word. The answer is still written, but no feedback sound plays
+    /// after the close.
+    func testNoSoundAfterTheRunCloses() async throws {
+        try await attachSentences([thalassa])
+        try await startWords(["θάλασσα"])
+        let sounds = RecordingFeedbackSink()
+        let vm = dictationRun(sounds: sounds)
+        vm.knownWords = { [weak vm] words, _ in
+            vm?.leave()
+            return Set(words)
+        }
+        await vm.start()
+        vm.typed = "βλέπω θάλσσα εδώ"
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        XCTAssertEqual(sounds.played, [], "no sound after the close")
+        let log = try await rows("SELECT outcome FROM learn_review WHERE exercise = 'dictation'")
+        XCTAssertEqual(log, ["wrong"], "the answer is written")
+
+        let open = RecordingFeedbackSink()
+        let other = dictationRun(sounds: open)
+        await other.start()
+        await other.dontKnow()
+        XCTAssertEqual(open.played.count, 1, "an open run plays the sound")
+    }
+
+    /// CR #470, 0131 (#162): the Dictation answer that reaches today's goal
+    /// cancels today's reminder; the one before it does not.
+    func testAnswerReachingTheGoalCancelsToday() async throws {
+        try await attachSentences(greekExamples)
+        try await startWords(SentenceFixture.greekWords)
+        settings.learningDailyGoal = 5
+        settings.learningReminder = 19 * 60
+        let center = FakeNotificationCenter()
+        let clock = TestClock("2026-11-04T12:00:00Z")
+        let reminder = LearningReminder(center: center, settings: settings, db: db, clock: clock.clock,
+                                        locale: { Locale(identifier: "en") })
+        await reminder.reschedule()
+        let todays = LearningReminder.identifierPrefix + today.rawValue
+        XCTAssertTrue(center.requests.contains { $0.identifier == todays }, "today's reminder before the run")
+
+        let vm = dictationRun(reminder: reminder, clock: clock)
+        await vm.start()
+        for _ in 0..<4 {
+            await vm.dontKnow()
+            await vm.next()
+        }
+        XCTAssertTrue(center.requests.contains { $0.identifier == todays }, "4 of 5: today's reminder stays")
+        await vm.dontKnow()
+        XCTAssertFalse(center.requests.contains { $0.identifier == todays }, "the 5th answer cancels today's")
+        XCTAssertEqual(center.reminders.count, 6, "the next 6 days stay")
+        XCTAssertEqual(center.authorizationRequests, 0, "a run never asks for the permission")
+    }
+
+    /// Speak words does not apply to Dictation: with it off, the sentence still
+    /// plays as it appears.
+    func testSpeakWordsOffStillPlays() async throws {
+        settings.learningSpeakWords = false
+        try await attachSentences([thalassa])
+        try await startWords(["θάλασσα"])
+        let sink = RecordingWordSpeechSink()
+        let vm = dictationRun(sink: sink)
+        await vm.start()
+        XCTAssertEqual(sink.spoken, [normal("Βλέπω θάλασσα εδώ.")])
+    }
+
+    /// kyukhin, 2026-12-28: Lenient, an accent word and a slip give "Almost"
+    /// and no row. The second try with the slip fixed is right with "Mind
+    /// the accent" (accent), one row. Strict: wrong at once, one row.
+    func testLenientAccentAndSlipGetAlmost() async throws {
+        settings.learningAnswerMode = .lenient
+        try await attachSentences([thalassa])
+        try await startWords(["θάλασσα"])
+        let vm = dictationRun()
+        await vm.start()
+        vm.typed = "βλεπω θάλσσα εδώ"
+        await vm.check()
+        XCTAssertNotNil(vm.almost, "Lenient: Almost")
+        XCTAssertNil(vm.feedback)
+        let none = try await rows("SELECT COUNT(*) FROM learn_review WHERE exercise = 'dictation'")
+        XCTAssertEqual(none, ["0"], "Almost writes no row")
+        vm.typed = "βλεπω θάλασσα εδώ"
+        await vm.check()
+        XCTAssertNil(vm.almost)
+        XCTAssertEqual(vm.feedback?.outcome, .accent)
+        XCTAssertEqual(vm.feedback?.mindTheAccent, true)
+        XCTAssertEqual(vm.feedback?.dictation?.marks, [.accent, .right, .right])
+        let one = try await rows("SELECT outcome FROM learn_review WHERE exercise = 'dictation'")
+        XCTAssertEqual(one, ["accent"])
+
+        try await db.clearLearning()
+        settings.learningAnswerMode = .strict
+        try await startWords(["θάλασσα"])
+        let strict = dictationRun()
+        await strict.start()
+        strict.typed = "βλεπω θάλσσα εδώ"
+        await strict.check()
+        XCTAssertNil(strict.almost, "Strict: the accent word is wrong")
+        XCTAssertEqual(strict.feedback?.outcome, .wrong)
+        let wrong = try await rows("SELECT outcome FROM learn_review WHERE exercise = 'dictation'")
+        XCTAssertEqual(wrong, ["wrong"])
+    }
+
+    /// kyukhin, 2026-12-28: "Don't know" shows the sentence with no marks and
+    /// no "You typed" line, and VoiceOver reads the sentence only. A Check
+    /// with no word typed still marks every word.
+    func testDontKnowShowsTheSentenceUnmarked() async throws {
+        try await attachSentences([thalassa])
+        try await startWords(["θάλασσα"])
+        let vm = dictationRun()
+        await vm.start()
+        await vm.dontKnow()
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        let grade = try XCTUnwrap(vm.feedback?.dictation)
+        XCTAssertEqual(grade.wordsToCheck, [], "no word to check")
+        XCTAssertNil(DictationText.wordsToCheck(grade, locale: Locale(identifier: "en")), "VoiceOver: the sentence only")
+        XCTAssertNil(grade.typedLine, "no You typed line")
+        let line = "Right answer: \(grade.sentenceText)"
+        XCTAssertEqual(DictationText.marked(line, grade: grade), AttributedString(line), "no marks")
+        let row = try await rows("SELECT outcome FROM learn_review WHERE exercise = 'dictation'")
+        XCTAssertEqual(row, ["wrong"])
+
+        let typedNothing = DictationGrader.grade("...", sentence: grade.sentenceText, lang: "ell", mode: .lenient,
+                                                 isFirstTry: true)
+        XCTAssertEqual(typedNothing.wordsToCheck, ["Βλέπω", "θάλασσα", "εδώ"])
+        XCTAssertNotEqual(DictationText.marked(line, grade: typedNothing), AttributedString(line))
+    }
+
+    /// Strict: the sentence without its accents is wrong, with "Mind the
+    /// accent". The mode is the one the sentence was shown with.
+    func testStrictAccentsAreWrong() async throws {
+        settings.learningAnswerMode = .strict
+        try await attachSentences([thalassa])
+        try await startWords(["θάλασσα"])
+        let vm = dictationRun()
+        await vm.start()
+        settings.learningAnswerMode = .lenient
+        vm.typed = "βλεπω θαλασσα εδω"
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        XCTAssertEqual(vm.feedback?.mindTheAccent, true)
+        XCTAssertEqual(vm.feedback?.dictation?.marks, [.wrong, .wrong, .wrong])
+        XCTAssertEqual(vm.feedback?.dictation?.wordsToCheck, ["Βλέπω", "θάλασσα", "εδώ"])
+    }
+
+    /// The due recognition cards come first, by the earliest due day; then
+    /// practice: the lowest rung, then the oldest answer.
+    func testDueRecognitionCardsComeFirst() async throws {
+        try await attachSentences(greekExamples)
+        try await startWords(SentenceFixture.greekWords)
+        for word in SentenceFixture.greekWords {
+            try await setCard(WordKey(lang: "ell", word: word), .recognition, step: 2, due: today.adding(days: 5),
+                              last: today.adding(days: -2))
+        }
+        try await setCard(WordKey(lang: "ell", word: "ψωμί"), .recognition, step: 3, due: today, last: today.adding(days: -7))
+        try await setCard(WordKey(lang: "ell", word: "ήλιος"), .recognition, step: 3, due: today.adding(days: -1),
+                          last: today.adding(days: -8))
+        try await setCard(WordKey(lang: "ell", word: "παιδί"), .recognition, step: 1, due: today.adding(days: 1), last: today)
+        let vm = dictationRun()
+        await vm.start()
+        var words: [String] = []
+        while vm.phase == .question, let item = vm.item, words.count < 12 {
+            words.append(item.card.key.word.word)
+            await vm.dontKnow()
+            await vm.next()
+        }
+        XCTAssertEqual(Array(words.prefix(3)), ["ήλιος", "ψωμί", "παιδί"])
+        XCTAssertEqual(words.count, 10)
+        XCTAssertEqual(Set(words).count, 10)
+    }
+
+    /// The plan reads 50 words at a time. When none of the first 50 has a
+    /// usable sentence (each has 2 words), it reads the next page.
+    func testThePlanReadsPastAPageWithoutUsableSentences() async throws {
+        let letters = Array("αβγδεζηθικλμνξοπρστυφχψω")
+        let words = (0..<55).map { "λ" + String(letters[$0 / letters.count]) + String(letters[$0 % letters.count]) }
+        let short = words.prefix(50).enumerated().map {
+            SentenceFixture.greek($1, id: Int64(1_000 + $0), before: "Νερό, ", after: ".")
+        }
+        let usable = words.suffix(5).enumerated().map { SentenceFixture.greek($1, id: Int64(2_000 + $0)) }
+        try await attachSentences(short + usable)
+        try await startWords(words)
+        for (index, word) in words.enumerated() {
+            try await setCard(WordKey(lang: "ell", word: word), .recognition, step: index < 50 ? 1 : 3,
+                              due: today.adding(days: 5), last: today.adding(days: -1))
+        }
+        let vm = dictationRun()
+        await vm.start()
+        XCTAssertNil(vm.errorMessage)
+        XCTAssertEqual(vm.total, 5, "the 5 words of the second page")
+        XCTAssertTrue(words.suffix(5).contains(try XCTUnwrap(vm.item?.card.key.word.word)))
+    }
+}
+
+/// Dictation rows stay out of the error statistics (0408, #443; 0131, 0166):
+/// mistakes practice, the hardest words, the accuracy by direction and a
+/// word's error count.
+final class DictationLogTests: ExerciseTestCase {
+    private func log(_ word: String, _ exercise: String, _ outcome: String) async throws {
+        try await execute("""
+            INSERT INTO learn_review(day, lang, word, kind, exercise, mode, run_id, outcome, step_before, step_after)
+            VALUES (?, 'ell', ?, 'recognition', ?, 'trainer', 'log', ?, 1, 1)
+            """, [today.rawValue, word, exercise, outcome])
+    }
+
+    func testTheFourReadsSkipDictationRows() async throws {
+        try await startWords(["σπίτι", "νερό"], answered: false)
+        // σπίτι: a wrong recognition answer, then a right Dictation sentence.
+        try await log("σπίτι", "recognition", "wrong")
+        try await log("σπίτι", "dictation", "right")
+        // νερό: wrong Dictation sentences only, and one right recognition answer.
+        try await log("νερό", "recognition", "right")
+        try await log("νερό", "dictation", "wrong")
+        try await log("νερό", "dictation", "wrong")
+
+        let mistakes = try await db.mistakeCards(since: today, lang: "ell")
+        XCTAssertEqual(mistakes.map(\.key.word.word), ["σπίτι"],
+                       "a right sentence does not end a mistake; a wrong one makes none")
+        let hardest = try await db.hardestWords(since: today, lang: "ell")
+        XCTAssertEqual(hardest.map(\.key.word), ["σπίτι"])
+        let accuracy = try await db.directionAccuracy(since: today, lang: "ell")
+        XCTAssertEqual(accuracy.recognition, Tally(answers: 2, right: 1), "the two recognition answers")
+        let spiti = try await db.errorCount(lang: "ell", word: "σπίτι")
+        let nero = try await db.errorCount(lang: "ell", word: "νερό")
+        XCTAssertEqual(spiti, 1)
+        XCTAssertEqual(nero, 0)
+    }
+}
+
+/// QA (#443): Dictation on the shipped packs. Ten list words with two usable
+/// sentences or more each: every sentence the run takes fits the rule (3 to 8
+/// words, no digit, in Greek no elision), typed as heard (lower case, no
+/// punctuation) or as written it is right, its marks fall on its words, and a
+/// second run takes another sentence of each word. The sentences go to the log.
+final class DictationRealDataTests: ExerciseTestCase {
+    private func run(lang: String, via: String) -> DictationRunViewModel {
+        DictationRunViewModel(lang: lang, meaningsLang: via, db: db, settings: settings, languages: languages,
+                              clock: TestClock("2026-11-04T12:00:00Z").clock,
+                              player: FeedbackPlayer(settings: settings, sink: RecordingFeedbackSink()),
+                              sink: RecordingWordSpeechSink(), voiceOverRunning: { false }, answerHints: true)
+    }
+
+    /// The sentence as a learner types what they hear: lower case, a space for
+    /// a hyphen or a dash, no other punctuation.
+    private static func heard(_ text: String) -> String {
+        String(text.lowercased().compactMap { character -> Character? in
+            if character.isLetter || character.isNumber { return character }
+            if character.isWhitespace || character.unicodeScalars.first?.properties.generalCategory == .dashPunctuation {
+                return " "
+            }
+            return nil
+        })
+    }
+
+    private func dictate(lang: String, via: String, lists: [WordListID]) async throws {
+        try await db.setup(userPath: tempDir.appendingPathComponent("user.sqlite").path,
+                           dictionaryURL: try TestDictionary.bundledURL(), packFiles: try PackFixtures.all())
+        settings.learningVia = [lang: via]
+        settings.learningAnswerMode = .strict
+        var all: [WordListItem] = []
+        for list in lists { all += try await db.wordListItems(list) }
+        var seen = Set<WordKey>()
+        all = all.filter { seen.insert($0.key).inserted }
+        let found = try await db.examples(for: all.map(\.key), limit: 5)
+        let usable = all.filter { item in
+            (found[item.key] ?? []).filter { DictationSentence.isUsable($0.text, lang: lang) }.count >= 2
+        }
+        let gap = usable.count / 10
+        XCTAssertGreaterThan(gap, 0)
+        let picked = (0..<10).map { usable[$0 * gap + gap / 2] }
+        let order = try await languages.sourceOrder(lang: lang, meaningsLang: via)
+        _ = try await db.introduce(picked, sourceOrder: order, today: today)
+        for item in picked {
+            try await setCard(item.key, .recognition, step: 1, due: today, last: today.adding(days: -1))
+            try await execute("""
+                INSERT INTO learn_review(day, lang, word, kind, exercise, mode, run_id, outcome, step_before, step_after)
+                VALUES (?, ?, ?, 'recognition', 'recognition', 'session', 'fixture', 'right', 0, 1)
+                """, [today.adding(days: -1).rawValue, item.key.lang, item.key.word])
+        }
+
+        var first: [WordKey: Int64] = [:]
+        for pass in 1...2 {
+            let vm = run(lang: lang, via: via)
+            await vm.start()
+            XCTAssertNil(vm.errorMessage)
+            XCTAssertEqual(vm.total, 10, "\(lang) pass \(pass)")
+            var asked = 0
+            while vm.phase == .question, let item = vm.item, asked < 12 {
+                asked += 1
+                let text = item.example.sentence.text
+                let key = item.card.key.word
+                print("QA443 \(lang) pass \(pass) \(key.word): \(text) | \(item.example.translation?.text ?? "-")")
+                XCTAssertTrue(DictationSentence.isUsable(text, lang: lang), text)
+                XCTAssertTrue((3...8).contains(DictationSentence.words(text).count), text)
+                XCTAssertFalse(text.unicodeScalars.contains { $0.properties.numericType != nil }, "a digit: \(text)")
+                if lang == "ell" {
+                    XCTAssertNil(text.range(of: "\\p{L}['\u{2019}\u{02BC}\u{0384}]", options: .regularExpression),
+                                 "an elision: \(text)")
+                }
+                XCTAssertTrue((found[key] ?? []).contains { $0.id == item.example.sentence.id }, "one of the word's examples")
+                if let translation = item.example.translation {
+                    XCTAssertEqual(translation.lang, via, text)
+                }
+                if pass == 1 {
+                    first[key] = item.example.sentence.id
+                    vm.typed = Self.heard(text)
+                } else {
+                    XCTAssertNotEqual(first[key], item.example.sentence.id, "\(key.word): another sentence on the second run")
+                    vm.typed = text
+                }
+                await vm.check()
+                let feedback = try XCTUnwrap(vm.feedback, text)
+                XCTAssertEqual(feedback.outcome, .right, "\(text) typed as \(vm.typed)")
+                XCTAssertEqual(feedback.rightAnswer, text)
+                // Every word marked: each mark covers exactly its word in the bar's line.
+                let none = DictationGrader.grade("", sentence: text, lang: lang, mode: .strict, isFirstTry: false)
+                let prefix = "Right answer: \u{2068}"
+                let marked = try XCTUnwrap(DictationText.marked(prefix + text + "\u{2069}", grade: none), text)
+                let characters = marked.characters
+                for word in none.sentence {
+                    let start = characters.index(characters.startIndex, offsetBy: prefix.count + word.range.lowerBound)
+                    let end = characters.index(start, offsetBy: word.range.count)
+                    XCTAssertEqual(String(characters[start..<end]), word.text, text)
+                    XCTAssertEqual(marked[start..<end].runs.count, 1, "\(word.text) in \(text)")
+                }
+                await vm.next()
+            }
+            XCTAssertEqual(asked, 10)
+            XCTAssertEqual(vm.phase, .summary)
+        }
+        XCTAssertEqual(first.count, 10, "each word once")
+        let log = try await rows("SELECT COUNT(*), SUM(outcome = 'right') FROM learn_review WHERE exercise = 'dictation'")
+        XCTAssertEqual(log, ["20|20"])
+    }
+
+    func testGreekViaEnglish() async throws {
+        try await dictate(lang: "ell", via: "eng", lists: ["ky-ell-a1", "ky-ell-a2", "ky-ell-b1"])
+    }
+
+    func testEnglishViaSpanish() async throws {
+        try await dictate(lang: "eng", via: "spa",
+                          lists: ["cefr-eng-a1", "cefr-eng-a2", "cefr-eng-b1", "cefr-eng-b2", "cefr-eng-c1", "cefr-eng-c2"])
     }
 }

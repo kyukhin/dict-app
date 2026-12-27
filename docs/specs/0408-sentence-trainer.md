@@ -1,6 +1,6 @@
 # Trainer by sentences
 
-> Status: Approved by kyukhin on 2026-12-19, with Open questions 1 to 3 resolved · Epic: none (milestone v2.2.0). The file takes the number of its first ticket · Tickets: #408, #413, #432, #442, #443 · Updated: 2026-12-21
+> Status: Approved by kyukhin on 2026-12-19, with Open questions 1 to 3 resolved · Epic: none (milestone v2.2.0). The file takes the number of its first ticket · Tickets: #408, #413, #432, #442, #443 · Updated: 2026-12-28
 
 Read [0000](0000-overview.md), [0131](0131-learning.md), [0132](0132-conjugation-drill.md), [0130](0130-word-lists.md) and the example sections of [0134](0134-example-sentences.md) first. "Measured" numbers come from the packs `ell-9c720f2666bb` and `eng-lists-3a7a91d8cc9d` of master `803efcf` (2026-12-19).
 
@@ -111,15 +111,15 @@ The checker grades a typed answer in the steps below. Accepted forms: the term a
 - **The sentences.** A run has 10 sentences, each of another word. The words have answers: due recognition cards come first, then practice. For each word, the run takes the first usable sentence in the Sentences order. It skips the sentence of the word's last Dictation answer while another one is usable, and a sentence already in the run. A usable sentence:
   - has 3 to 8 words (a word holds a letter)
   - has no digit
-  - in Greek, has no word that ends in an apostrophe (an elided word).
+  - in Greek, has no apostrophe after a letter (an elision: απ'τον).
 
-  Measured, list words with a usable sentence: Greek 2,585 of 4,742. English 7,187 of 8,632: 6,381 with a Spanish translation, 2,494 with a Greek one.
+  Measured, list words with a usable sentence: Greek 2,584 of 4,742. English 7,187 of 8,632: 6,381 with a Spanish translation, 2,494 with a Greek one.
 - **The screen** has Replay, Slower, a field "Type what you hear", Check and "Don't know". The text stays hidden until the answer.
 - **The voice.** The sentence plays as the question appears, at 0.85 times the voice's default rate. Replay plays it again at that rate, and Slower at 0.6 times. With VoiceOver running, the sentence plays only on Replay, so it never talks over VoiceOver. Speak words does not apply. The system voices are on the device, so the trainer works offline.
 - **Grading, word by word.** Words split at spaces and hyphens. Case, punctuation and apostrophes do not count, and a final σ counts as in 0131. The grader aligns the typed words with the sentence words by the fewest changes. Each sentence word takes steps 2 to 4 of the typed answers. It is right, accent, slip, wrong or missing. A typed word with no partner is extra.
   - Right: every word is right. Accent: every other word is accent (Lenient). Wrong: anything else. Multiple choice grades as Lenient, as the checker does today.
-  - On the first try, the bar can read "Almost", with the slip words marked. That happens when every word that is not right is a slip and no word is missing or extra. The learner then gets one more try for the whole sentence.
-- **After the answer** the sentence shows. Each wrong, missing or slip word is bold, underlined and red. An accent word has a dotted underline. "You typed: …" shows under it, with extra words struck through. Then come the translation by learning's rule, when there is one, and the byline. Replay stays. VoiceOver reads the sentence, then "Words to check: …".
+  - On the first try, the bar can read "Almost", with the slip words marked. That happens when every word that is not right is a slip or (Lenient) an accent word, and no word is missing or extra. At least one is a slip. The learner then gets one more try for the whole sentence.
+- **After the answer** the sentence shows. Each wrong, missing or slip word is bold, underlined and red. An accent word has a dotted underline. "You typed: …" shows under it, with extra words struck through. Then come the translation by learning's rule, when there is one, and the byline. Replay stays, Slower goes. VoiceOver reads the sentence, then "Words to check: …". "Don't know" shows the sentence with no marks, no "You typed" line and no "Words to check".
 - **The log** gets one row per sentence, on the word's recognition card, with the exercise `dictation`. It counts toward the daily goal. No card moves. A wrong sentence does not tell which word was wrong. So mistakes practice, the hardest words, the accuracy by direction and a word's error count skip dictation rows.
 - Sounds, haptics and the summary are as in the other runs. The silent switch mutes Dictation, as all learning audio. The screen shows "No sound? Check the volume and the silent switch." (kyukhin, 2026-12-19, Open question 3).
 
@@ -140,6 +140,7 @@ The checker grades a typed answer in the steps below. Accepted forms: the term a
 - 2026-12-19 (kyukhin, Open question 1): the gap hides the tense. The options leave out the twin cell and, with an English translation, the other "you".
 - 2026-12-19 (kyukhin, Open question 2): a Sentences answer goes on the production card, which does not move.
 - 2026-12-19 (kyukhin, Open question 3): the silent switch mutes Dictation. A hint names the switch.
+- 2026-12-28 (kyukhin, #443): a Lenient accent word does not block Almost. "Don't know" shows no marks. Slower hides after the answer.
 
 Choices of this spec, for review:
 - a gap only from rung 1, with no setting (#413 left it to the spec)
@@ -170,7 +171,7 @@ No new pack, format, table, column or migration. The app reads:
 
 ### The answer log
 
-- `ExerciseKind` gains `conjugation_typed`, `conjugation_gap`, `conjugation_gap_typed`, `gap_choice`, `gap_typed` and `dictation`. No code reads `exercise` today. Drill rows keep the person in `detail`. Sentences and Dictation rows put the sentence id there.
+- `ExerciseKind` gains `conjugation_typed`, `conjugation_gap`, `conjugation_gap_typed`, `gap_choice`, `gap_typed` and `dictation`. Drill rows keep the person in `detail`. Sentences and Dictation rows put the sentence id there.
 - **A held answer** (`AnswerRecord.holdsCard`): `recordAnswer` keeps the card's `step` and `due_day`, sets `last_day` to today and writes `step_after` = `step_before`. The slip's second try (when right), Sentences and Dictation use it.
 - `mistakeCards`, `directionAccuracy`, `hardestWords` and `errorCount` add `exercise <> 'dictation'` (0131, 0166).
 
@@ -187,7 +188,7 @@ No new pack, format, table, column or migration. The app reads:
 | `DrillItem.step`, `DrillGapRule.asksGap` | The card's rung at planning, and the rule of "When" | #413 |
 | `GapOptions.pick(answer:word:candidates:forbidden:count:rng:)` | The Sentences options | #432 |
 | `SentenceOrder.order(_:askedRank:ranks:lastShown:)` | The order and the rotation | #432 |
-| `DictationGrader.grade(_:sentence:lang:mode:isFirstTry:)` | The alignment, the marks, the outcome | #443 |
+| `DictationGrader.grade(_:sentence:lang:mode:isFirstTry:)`, `dontKnow(sentence:lang:mode:)` | The alignment, the marks, the outcome | #443 |
 | `DictationSentence.isUsable(_:lang:)`, `DictationSpeech.rate(slower:)` | The sentence rule. 0.85 or 0.6 times `AVSpeechUtteranceDefaultSpeechRate` | #443 |
 
 `Question` gains `gap: SentenceGap?`, `hint` and `example`. `ConjugationQuestion` gains `gap` and `input`.
@@ -296,10 +297,10 @@ Unit classes go in `DictAppTests.swift`, `@MainActor` when async (#229). UI suit
 | #432: Greek and English work. A language without examples shows no Sentences row | Unit `GapOptionsTests`, `SentenceOrderTests`, `SentenceStoreTests`, `SentencesRunTests`, `SentencesRealDataTests` (real packs). UI `LearnTabTests.testSentencesRowOnlyWithExamples` (a Spanish tab has none) |
 | #443: a run speaks 10 sentences in the voice of the chosen language. Replay and Slower work | Unit `DictationRunViewModelTests` (a recording sink: text, voice, both rates, VoiceOver), `DictationSpeechTests`. UI `DictationFlowTests.testOneSentence` |
 | #443: the trainer grades a typed sentence word by word. Case and punctuation do not count. Accents follow the answer mode | Unit `DictationGraderTests`: Greek accents in three modes, final σ, apostrophes, hyphens, missing, extra and slip words |
-| #443: after each answer, the sentence shows with wrong words marked, and its translation | Unit `DictationGraderTests.testMarks`. UI `DictationFlowTests.testOneSentence` |
-| #443: the trainer is hidden when there is no voice for the language. It works offline | Unit `LearnViewModelTests.testDictationNeedsAVoice`. Review: no networking API in the diff |
+| #443: after each answer, the sentence shows with wrong words marked, and its translation | Unit `DictationGraderTests.testMarks`. UI `DictationFlowTests.testOneSentence`, `testWrongWordsAreMarked` |
+| #443: the trainer is hidden when there is no voice for the language. It works offline | Unit `LearnViewModelTests.testDictationNeedsAVoice`, `NetworkAuditTests` |
 | #443: dictation rows stay out of the error statistics | Unit `DictationLogTests` (the four reads) |
-| VoiceOver, Arabic, iPad, large text | UI `ArabicLocalizationTests.testGapRightToLeft`, `testSentencesRightToLeft`, `GapLocalizationTests.testSentencesInGreek`, `iPadSpecificTests.testSentencesOnIPad`, `TypedAnswerFlowTests.testLargestTextSize`, `SentenceTrainerFlowTests.testLargestTextSize` |
+| VoiceOver, Arabic, iPad, large text | UI `ArabicLocalizationTests.testGapRightToLeft`, `testSentencesRightToLeft`, `GapLocalizationTests.testSentencesInGreek`, `iPadSpecificTests.testSentencesOnIPad`, `TypedAnswerFlowTests.testLargestTextSize`, `SentenceTrainerFlowTests.testLargestTextSize`, `testDictationRightToLeft`, `testDictationOnIPad`, `DictationFlowTests.testLargestTextSize` |
 
 ## Tickets
 
@@ -312,9 +313,6 @@ Sizes are pipeline days: development, QA on the four simulators, review and the 
 | #408 | The shared field in the drill, typed feedback, the exercise values, the slip | Approval. +0.25 if it merges after #442 | M, 1.25 |
 | #432 | The row, the run, the order, the rotation, the options, the hint line | #413's gap, #442's held answer | L, 2.5 |
 | #443 | The row, the run, the grader, the rate, the error reads, the sound hint | #442's held answer and slip | L, 3 |
-
-- Order: #442 and #413 start in parallel. #408 follows #442, and #432 follows #413. #443 starts when #442 merges, on the first free stream.
-- **Timing.** Two streams from 2026-12-22: A (#442, #408, #443) 6.75 days, B (#413, #432) 4.25. Code complete about 2027-01-08 with the holidays, a week before 2027-01-15. #443 can move last.
 
 ## Open questions
 
@@ -331,3 +329,4 @@ Sizes are pipeline days: development, QA on the four simulators, review and the 
 - 2026-12-19: #413 as built. The question replaces the large citation and gloss.
 - 2026-12-19 (#413, QA): A form that repeats gives no gap. 1,811 cells give none.
 - 2026-12-21: #408 as built. The field moved from `ProductionTypedQuestion` into `TypedAnswerField`. `ExerciseKind` gains `conjugation_typed` and `conjugation_gap_typed`.
+- 2026-12-27: #443 as built, QA's apostrophe rule.

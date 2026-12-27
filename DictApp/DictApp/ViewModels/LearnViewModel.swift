@@ -80,15 +80,18 @@ final class LearnViewModel: ObservableObject {
     private let clock: LearningClock
     /// Each pack's state: Try again installs the failed ones (#418).
     private let status: PackStatusModel
+    /// Whether the device has a voice for a BCP 47 language (0408, #443); tests replace it.
+    private let hasVoice: (String) -> Bool
 
     init(db: DatabaseService = .shared, settings: SettingsService = .shared,
          languages: LearningLanguageService? = nil, clock: LearningClock = LearningClock(),
-         status: PackStatusModel? = nil) {
+         status: PackStatusModel? = nil, hasVoice: @escaping (String) -> Bool = SpeechService.hasVoice(for:)) {
         self.db = db
         self.settings = settings
         self.languages = languages ?? .shared
         self.clock = clock
         self.status = status ?? .shared
+        self.hasVoice = hasVoice
     }
 
     /// The languages with built-in lists: the picker's first group.
@@ -108,6 +111,13 @@ final class LearnViewModel: ObservableObject {
     /// and English today.
     var showsSentences: Bool {
         language.map { DictionarySchemas.examplesSchema(for: $0) != nil } ?? false
+    }
+
+    /// 0408, #443: the chosen language has examples and the device has a
+    /// voice for it, so the Trainers section has a Dictation row.
+    var showsDictation: Bool {
+        guard showsSentences, let voice = language.flatMap({ SpeechService.voiceLanguages[$0] }) else { return false }
+        return hasVoice(voice)
     }
 
     /// My words as a list, for its row (E3's list screen, #154).
@@ -440,6 +450,9 @@ struct AnswerFeedback: Equatable {
     /// 0408, #442: "You typed: …" with the places that differ from the nearest
     /// right form; nil for a right answer, "Don't know" and a choice.
     var typedLine: TypedDiff.Line?
+    /// 0408, #443: the graded sentence (`rightAnswer`), whose words the line
+    /// marks; nil outside Dictation.
+    var dictation: DictationGrader.Grade?
 }
 
 /// The option a wrong answer chose and what it stands for (#299).
@@ -1172,6 +1185,348 @@ final class ExerciseRunViewModel: ObservableObject {
             }
             errorMessage = nil
         } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+}
+
+// MARK: - Dictation (0408, #443)
+
+/// Runs the Dictation trainer (0408, "#443: the Dictation trainer"): 10
+/// example sentences, each of another word with an answer, spoken by the
+/// language's voice. The learner types what they hear; the grader marks each
+/// word (`DictationGrader`). Each sentence is one held answer on the word's
+/// recognition card (`dictation`): it counts toward the daily goal, and no
+/// card moves. A wrong sentence is not asked again.
+@MainActor
+final class DictationRunViewModel: ObservableObject {
+    typealias Phase = ExerciseRunViewModel.Phase
+
+    /// A sentence of the run: the word's recognition card and its example
+    /// with the translation by learning's rule, nil when there is none.
+    struct Item: Hashable {
+        let card: CardState
+        let example: ShownExample
+    }
+
+    @Published private(set) var phase: Phase = .loading
+    @Published private(set) var item: Item?
+    /// Set the moment an answer is graded; nil while a sentence waits.
+    @Published private(set) var feedback: AnswerFeedback?
+    /// The typed answer.
+    @Published var typed = ""
+    /// "Almost": the first try was slips only; the sentence waits for a second try.
+    @Published private(set) var almost: TypedDiff.Line?
+    /// The sentence shown, from 1, and the plan's length.
+    @Published private(set) var position = 0
+    @Published private(set) var total = 0
+    /// Answers so far: the progress bar's value.
+    @Published private(set) var answered = 0
+    @Published private(set) var summary: ReviewSummary?
+    @Published private(set) var goalProgress: GoalProgress?
+    @Published var errorMessage: String?
+    /// The sentence's plays of this question at the normal rate (as it
+    /// appeared and on Replay) and on Slower: the buttons' values, for UI tests.
+    @Published private(set) var plays = 0
+    @Published private(set) var slowerPlays = 0
+
+    let lang: String
+    let meaningsLang: String?
+    /// `-learningAnswerHints`: the sentence as `exercise_expected`.
+    let answerHints: Bool
+    private(set) var runID = UUID()
+
+    private let db: DatabaseService
+    private let settings: SettingsService
+    private let languages: LearningLanguageService
+    private let clock: LearningClock
+    private let player: FeedbackPlayer
+    /// Where the sentence is spoken: the system voice, nothing in tests and
+    /// with `-muteSounds`, a recorder in unit tests.
+    private let sink: any WordSpeechSink
+    private let voiceOverRunning: @MainActor () -> Bool
+    /// The answer that reaches today's goal cancels today's reminder (#162).
+    private let reminder: LearningReminder?
+    /// The read of the real words of a slip; tests replace it.
+    var knownWords: (([String], String) async throws -> Set<String>)?
+    private var plan: [Item] = []
+    private var index = 0
+    /// The answer mode the sentence was shown with.
+    private var questionMode = AnswerMode.lenient
+    private var isSecondTry = false
+    private var isSubmitting = false
+    private var isAdvancing = false
+    private var isStarted = false
+    private var isLeft = false
+    private var shownAt = Date()
+    private var answeredBefore = 0
+    private var pendingWrite: Task<Void, Never>?
+
+    /// Examples are read in pages of this many words, until 10 sentences are found.
+    private static let page = 50
+
+    init(lang: String, meaningsLang: String?, db: DatabaseService = .shared, settings: SettingsService = .shared,
+         languages: LearningLanguageService? = nil, clock: LearningClock = LearningClock(),
+         player: FeedbackPlayer? = nil, reminder: LearningReminder? = nil, sink: (any WordSpeechSink)? = nil,
+         voiceOverRunning: @escaping @MainActor () -> Bool = { UIAccessibility.isVoiceOverRunning },
+         answerHints: Bool = LearningLaunchOptions.answerHints) {
+        self.lang = lang
+        self.meaningsLang = meaningsLang
+        self.db = db
+        self.settings = settings
+        self.languages = languages ?? .shared
+        self.clock = clock
+        self.player = player ?? .shared
+        // As in `ExerciseRunViewModel`: the app's reminder on the app's settings.
+        self.reminder = reminder ?? (settings === SettingsService.shared ? .shared : nil)
+        self.sink = sink ?? (FeedbackPlayer.isMuted ? SilentWordSpeechSink() : SystemWordSpeechSink())
+        self.voiceOverRunning = voiceOverRunning
+        self.answerHints = answerHints
+    }
+
+    /// The sentence shown.
+    var sentence: ExampleSentence? { item?.example.sentence }
+
+    /// Plans the run and shows its first sentence.
+    func start() async {
+        guard !isStarted else { return }
+        isStarted = true
+        answeredBefore = (try? await db.answeredCount(on: clock.today)) ?? 0
+        do {
+            try await planSentences(today: clock.today)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        await show()
+    }
+
+    /// The plan: the words of `lang` with an answer in the log, never a new
+    /// word; the due recognition cards first, then practice. For each word,
+    /// the first usable sentence (`DictationSentence`) in the Sentences
+    /// order (`SentenceOrder`), without the sentence of its last Dictation
+    /// answer while another is usable, and without a sentence already in the
+    /// run. A word without one is skipped. Examples are read in pages of 50
+    /// words until 10 sentences are found.
+    private func planSentences(today: LearnDay) async throws {
+        let via = (try? await languages.pair(for: lang))?.via ?? meaningsLang
+        let due = try await db.dueCards(lang: lang, today: today, kinds: [.recognition])
+        let practice = try await db.practiceCards(lang: lang, kind: .recognition, limit: .max)
+        let cards = SessionPlanner.trainer(kind: .recognition, due: due, newWords: [], practice: practice, today: today,
+                                           count: .max)
+        var items: [Item] = []
+        var taken: Set<Int64> = []
+        var start = 0
+        while start < cards.count, items.count < SessionPlanner.trainerLength {
+            let slice = Array(cards[start..<min(start + Self.page, cards.count)])
+            start += Self.page
+            let answered = try await db.answeredWords(lang: lang, words: slice.map(\.card.key.word.word))
+            let page = slice.filter { answered.contains($0.card.key.word) }
+            guard !page.isEmpty else { continue }
+            let found = try await db.examples(for: page.map(\.card.key.word), limit: 5)
+            var usable: [WordKey: [ExampleSentence]] = [:]
+            for item in page {
+                let key = item.card.key.word
+                let sentences = (found[key] ?? []).filter { DictationSentence.isUsable($0.text, lang: lang) }
+                if !sentences.isEmpty { usable[key] = sentences }
+            }
+            guard !usable.isEmpty else { continue }
+            // Ranks and the last sentences are extras: a failed read keeps the build's order.
+            let rankKeys = Set(usable.flatMap { key, sentences in
+                [SentenceOrder.rankKey(key.word, lang: lang)] + sentences.flatMap { SentenceOrder.otherKeys(of: $0) }
+            })
+            let ranks = (try? await db.wordRanks(lang: lang, keys: Array(rankKeys))) ?? [:]
+            let last = (try? await db.lastSentences(lang: lang, words: usable.keys.map(\.word),
+                                                    exercises: [.dictation])) ?? [:]
+            for item in page where items.count < SessionPlanner.trainerLength {
+                let key = item.card.key.word
+                guard let sentences = usable[key] else { continue }
+                let order = SentenceOrder.order(sentences, askedRank: ranks[SentenceOrder.rankKey(key.word, lang: lang)],
+                                                ranks: ranks, lastShown: last[key])
+                guard let sentence = order.first(where: { !taken.contains($0.id) }) else { continue }
+                taken.insert(sentence.id)
+                let translation = via.flatMap {
+                    ExampleText.learningTranslation(for: sentence, via: $0, meanings: meaningsLang)
+                }
+                items.append(Item(card: item.card, example: ShownExample(sentence: sentence, translation: translation)))
+            }
+        }
+        plan = items
+    }
+
+    // MARK: Speech
+
+    /// Replay: the sentence again, at 0.85 times the default rate.
+    func replay() {
+        speak(slower: false)
+    }
+
+    /// Slower: the sentence at 0.6 times the default rate.
+    func playSlower() {
+        speak(slower: true)
+    }
+
+    /// The sentence in its language's voice. Speak words does not apply.
+    private func speak(slower: Bool) {
+        guard !isLeft, let sentence, let voice = SpeechService.voiceLanguages[lang] else { return }
+        sink.speak(SpeechTarget(text: sentence.text, language: voice, rate: DictationSpeech.rate(slower: slower)))
+        if slower { slowerPlays += 1 } else { plays += 1 }
+    }
+
+    // MARK: Answers
+
+    /// Check: grades the typed sentence word by word, in the answer mode the
+    /// sentence was shown with. A first try whose words that are not right
+    /// are all slips or (Lenient) accent words, with a slip among them and
+    /// none missing or extra, gets "Almost" and one more try,
+    /// unless the store knows a typed slip as a real word (a failed read
+    /// counts as real). The second try has no slips.
+    func check() async {
+        guard feedback == nil, !isSubmitting, let sentence else { return }
+        isSubmitting = true
+        defer { isSubmitting = false }
+        // The text as submitted: the field can change during the lookup.
+        let submitted = typed
+        let grade = DictationGrader.grade(submitted, sentence: sentence.text, lang: lang, mode: questionMode,
+                                          isFirstTry: !isSecondTry)
+        if grade.mayBeAlmost {
+            let known = try? await knownWordsRead(grade.slipWords)
+            if let known, known.isEmpty {
+                isSecondTry = true
+                almost = grade.almostLine
+                return
+            }
+        }
+        await answer(grade)
+    }
+
+    /// "Don't know" is wrong; the sentence shows with no marks.
+    func dontKnow() async {
+        guard feedback == nil, !isSubmitting, let sentence else { return }
+        isSubmitting = true
+        defer { isSubmitting = false }
+        await answer(DictationGrader.dontKnow(sentence: sentence.text, lang: lang, mode: questionMode))
+    }
+
+    /// Continue: the next sentence, or the summary after the last.
+    func next() async {
+        guard feedback != nil, !isAdvancing else { return }
+        isAdvancing = true
+        defer { isAdvancing = false }
+        await pendingWrite?.value
+        index += 1
+        await show()
+    }
+
+    /// The haptic of an answer; nil when Haptics is off.
+    func haptic(for outcome: Outcome) -> SensoryFeedback? {
+        player.haptic(for: outcome)
+    }
+
+    /// The haptic of "Almost"; nil when Haptics is off.
+    func slipHaptic() -> SensoryFeedback? {
+        player.slipHaptic()
+    }
+
+    /// The run is closed or its screen went: the sentence and the sound stop.
+    func leave() {
+        isLeft = true
+        sink.stop()
+        player.stop()
+    }
+
+    private func knownWordsRead(_ words: [String]) async throws -> Set<String> {
+        if let knownWords { return try await knownWords(words, lang) }
+        return try await db.knownWords(words, lang: lang)
+    }
+
+    /// Shows the result at once (the bar, the sound; the view plays the
+    /// haptic), then writes one held row on the recognition card with the
+    /// sentence's id, on the learning day of this moment.
+    private func answer(_ grade: DictationGrader.Grade) async {
+        guard let item else { return }
+        almost = nil
+        let today = clock.today
+        // The sentence shows after every answer, a right one too.
+        feedback = AnswerFeedback(outcome: grade.outcome, chosenIndex: nil, mindTheAccent: grade.mindTheAccent,
+                                  rightAnswer: item.example.sentence.text, showsRightAnswer: true, dictation: grade)
+        // No sound once the run is closed (a slip lookup can end after it); the answer is still written.
+        if !isLeft { player.play(grade.outcome) }
+        let durationMs = min(max(Int(clock.now().timeIntervalSince(shownAt) * 1000), 0), ReviewSummary.durationCapMs)
+        answered += 1
+        var record = AnswerRecord(card: item.card.key, exercise: .dictation, mode: .trainer, runID: runID,
+                                  outcome: grade.outcome, durationMs: durationMs, detail: String(item.example.sentence.id))
+        record.holdsCard = true
+        let write = Task { await self.write(record, today: today) }
+        pendingWrite = write
+        await write.value
+    }
+
+    private func write(_ record: AnswerRecord, today: LearnDay) async {
+        do {
+            _ = try await db.recordAnswer(record, today: today, goal: settings.learningDailyGoal)
+            await reminder?.answerRecorded(today: today)
+            errorMessage = nil
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    // MARK: Sentences
+
+    /// Shows `plan[index]` and plays it, unless VoiceOver runs (then it
+    /// plays only on Replay); a card that is gone (#424) is skipped. After
+    /// the last, the summary.
+    private func show() async {
+        item = nil
+        feedback = nil
+        typed = ""
+        almost = nil
+        isSecondTry = false
+        plays = 0
+        slowerPlays = 0
+        if !isLeft { sink.stop() }
+        while index < plan.count {
+            let next = plan[index]
+            if await cardIsGone(next.card.key) {
+                plan.remove(at: index)
+                continue
+            }
+            questionMode = settings.learningAnswerMode
+            item = next
+            position = index + 1
+            total = plan.count
+            shownAt = clock.now()
+            phase = .question
+            if !voiceOverRunning() { speak(slower: false) }
+            return
+        }
+        total = plan.count
+        guard answered > 0 else {
+            phase = .empty
+            return
+        }
+        await loadSummary()
+        phase = .summary
+    }
+
+    /// #424: whether the read finds no card for `key`; false when the read fails.
+    private func cardIsGone(_ key: CardKey) async -> Bool {
+        guard let states = try? await db.cardStates([key]) else { return false }
+        return states[key] == nil
+    }
+
+    private func loadSummary() async {
+        do {
+            summary = ReviewSummary.of(try await db.reviewRows(run: runID))
+            let progress = GoalProgress(answered: try await db.answeredCount(on: clock.today),
+                                        goal: settings.learningDailyGoal)
+            goalProgress = progress
+            if !isLeft {
+                player.playRunEnd(answeredBefore: answeredBefore, answeredAfter: progress.answered,
+                                  goal: progress.goal, isDailyLesson: false)
+            }
+        } catch {
+            summary = summary ?? ReviewSummary()
             errorMessage = error.localizedDescription
         }
     }

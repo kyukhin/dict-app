@@ -92,7 +92,7 @@ final class SpeechService {
     /// is being spoken first.
     func speak(_ text: String, language: String) {
         queue.async { [self] in
-            utter(text, language: language)
+            utter(SpeechTarget(text: text, language: language))
         }
     }
 
@@ -113,7 +113,7 @@ final class SpeechService {
                 }
             }
             guard generation.withLock({ $0 }) == asked else { return }
-            utter(word.text, language: word.language)
+            utter(word)
         }
     }
 
@@ -126,17 +126,23 @@ final class SpeechService {
     }
 
     /// On `queue`.
-    private func utter(_ text: String, language: String) {
+    private func utter(_ target: SpeechTarget) {
         if let utterHook {
-            utterHook(text, language)
+            utterHook(target.text, target.language)
             return
         }
-        guard let voice = AVSpeechSynthesisVoice(language: language) else { return }
+        guard let voice = AVSpeechSynthesisVoice(language: target.language) else { return }
         synthesizer.stopSpeaking(at: .immediate)
-        let utterance = AVSpeechUtterance(string: text)
+        synthesizer.speak(Self.utterance(for: target, voice: voice))
+    }
+
+    /// The utterance of `target`, at its rate (0408, #443: Dictation speaks
+    /// slower than the default).
+    static func utterance(for target: SpeechTarget, voice: AVSpeechSynthesisVoice?) -> AVSpeechUtterance {
+        let utterance = AVSpeechUtterance(string: target.text)
         utterance.voice = voice
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate
-        synthesizer.speak(utterance)
+        utterance.rate = target.rate
+        return utterance
     }
 
     /// Issue #331 (kyukhin, 2026-11-15): the word a learning question
@@ -144,7 +150,8 @@ final class SpeechService {
     /// Recognition speaks its word, what its speaker button reads; the
     /// conjugation drill, typed or not (0408, #408), the verb as its prompt cites it (γράφω, πρέπει).
     /// Production, choice and typed, the Sentences trainer (0408, #432) and match the pairs speak nothing:
-    /// their words are options or answers. Nothing when Speak words is off,
+    /// their words are options or answers. Dictation (0408, #443) speaks its sentence itself, through
+    /// `DictationRunViewModel`, so this gives nothing for it. Nothing when Speak words is off,
     /// while VoiceOver runs (it reads the question itself), or without a
     /// voice for the language (#202). `lang` is ISO 639-3; pure.
     static func questionWord(_ word: String, lang: String, exercise: ExerciseKind, speakWords: Bool,
@@ -154,7 +161,7 @@ final class SpeechService {
         case .recognition, .conjugation, .conjugationGap, .conjugationTyped, .conjugationGapTyped:
             guard let voice = voiceLanguages[lang], hasVoice(voice) else { return nil }
             return SpeechTarget(text: word, language: voice)
-        case .productionChoice, .productionTyped, .match, .gapChoice, .gapTyped:
+        case .productionChoice, .productionTyped, .match, .gapChoice, .gapTyped, .dictation:
             return nil
         }
     }
@@ -167,6 +174,9 @@ struct SpeechTarget: Equatable, Sendable {
     let text: String
     /// The BCP 47 voice language, e.g. `el-GR`.
     let language: String
+    /// The utterance's rate: the default unless set (0408, #443: Dictation's
+    /// `DictationSpeech.rate`).
+    var rate: Float = AVSpeechUtteranceDefaultSpeechRate
 }
 
 // MARK: - Words spoken in learning (#331)

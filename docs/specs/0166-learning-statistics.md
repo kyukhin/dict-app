@@ -190,11 +190,11 @@ All in `DatabaseService`, behind `userPool()`. The reads go through `read`; `set
 | `dayCounts() -> [LearnDay: DayCount]` | `SELECT day, COUNT(*), SUM(outcome <> 'wrong'), SUM(MIN(duration_ms, 60000)), SUM(introduced) FROM learn_review GROUP BY day`: one row per active day |
 | `learnDayGoals() -> [LearnDay: Int]` | `SELECT day, goal FROM learn_day` |
 | `reviewRows(day:lang:)`, `reviewRows(run:)` | The rows `ReviewSummary` needs (distinct reviewed words), on 0131's `learn_review_day` and `learn_review_run` indexes |
-| `directionAccuracy(since:lang:)` | `GROUP BY kind` over recognition and production |
-| `hardestWords(since:lang:limit:)` | `GROUP BY lang, word` over every word-card row since the day (recognition and production): all answers, wrong ones and the latest wrong `answered_at`, kept when one is wrong (`HAVING`), so accuracy counts every answer; joined to `learn_word` for the entry's `source` and `headword`, `term`, `translation` and `translation_lang` (0131), from which #164 gets the meaning in the meanings language |
+| `directionAccuracy(since:lang:)` | `GROUP BY kind` over recognition and production, without dictation rows (0408, #443) |
+| `hardestWords(since:lang:limit:)` | `GROUP BY lang, word` over every word-card row since the day (recognition and production), without dictation rows (0408, #443). It counts all answers, the wrong ones and the latest wrong `answered_at`. A word stays when one answer is wrong (`HAVING`), so accuracy counts every answer. It joins `learn_word` for the entry's `source` and `headword`, `term`, `translation` and `translation_lang` (0131). From these, #164 gets the meaning in the meanings language |
 | `tenseAccuracy(since:lang:)`, `hardestVerbs(since:lang:limit:)` | `kind = 'conjugation'`, `GROUP BY facet`, merged by tense (the part before the dot) in `Accuracy.byTense`, and `GROUP BY word`, the verbs with `hardestWords`' three aggregates |
 | `wordStates(lang:) -> [WordKey: WordLearningState]` | Every word of the language with its cards, one query, for list progress |
-| `errorCount(lang:word:)` | #165: `COUNT(*)` of `learn_review` where `lang = ? AND word = ? AND kind IN ('recognition', 'production') AND outcome = 'wrong'`, on the `learn_review_word` index |
+| `errorCount(lang:word:)` | #165: `COUNT(*)` of `learn_review` where `lang = ? AND word = ? AND kind IN ('recognition', 'production') AND outcome = 'wrong' AND exercise <> 'dictation'`, on the `learn_review_word` index |
 | `setGoal(_:today:)` | Upsert of today's `learn_day` row |
 
 - **Per language**: `dayCounts`, `learnDayGoals`, `reviewRows(run:)` and `setGoal` read every language (the goal, the streak, the chart; a run has one language). `errorCount` reads one word, by its `lang` and `word`. The others take the chosen `lang` and add `lang = ?`: `reviewRows(day:lang:)`, `directionAccuracy(since:lang:)`, `hardestWords(since:lang:limit:)`, `tenseAccuracy(since:lang:)`, `hardestVerbs(since:lang:limit:)`, `wordStates(lang:)`.
@@ -345,3 +345,4 @@ A day starts at 4 AM local time (0131, Decisions), here too.
 - 2026-11-10: Revision for epic #292 and #300 (Draft, awaiting kyukhin's approval): the ring and the streak show on every pair tab (#293); Statistics shows the language of the tab it opens from and loses its switch, `StatisticsViewModel(lang:)` (#295); the run that reaches the goal ends with the goal sound (#300). No data change.
 - 2026-11-10: The #292/#300 revision approved by kyukhin.
 - 2026-11-10: The #292/#300 revision is built (PRs #303, #304, #305).
+- 2026-12-27 (#443): mistakes practice, the hardest words, the accuracy by direction and a word's error count skip dictation rows (0408). A wrong sentence does not tell which word was wrong.

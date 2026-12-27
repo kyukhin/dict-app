@@ -3630,7 +3630,8 @@ actor DatabaseService {
 
     /// Unpaused word cards of `lang` whose last answer was wrong, on `since`
     /// or later: a wrong answer since the day and no right one after it.
-    /// The latest mistake first.
+    /// The latest mistake first. Dictation rows do not count (0408, #443): a
+    /// wrong sentence does not tell which word was wrong.
     func mistakeCards(since: LearnDay, lang: String) async throws -> [CardState] {
         let pool = try await userPool()
         return try await read(pool) { db in
@@ -3638,7 +3639,8 @@ actor DatabaseService {
                 SELECT c.* FROM learn_card c
                 JOIN learn_review r ON r.id = (
                     SELECT MAX(x.id) FROM learn_review x
-                    WHERE x.lang = c.lang AND x.word = c.word AND x.kind = c.kind AND x.facet = c.facet)
+                    WHERE x.lang = c.lang AND x.word = c.word AND x.kind = c.kind AND x.facet = c.facet
+                      AND x.exercise <> '\(ExerciseKind.dictation.rawValue)')
                 WHERE c.lang = ? AND c.suspended = 0 AND c.kind IN \(LearningSQL.wordKinds)
                   AND r.outcome = 'wrong' AND r.day >= ?
                 ORDER BY r.id DESC
@@ -4429,7 +4431,7 @@ actor DatabaseService {
     }
 
     /// Recognition (match the pairs included) and production answers of
-    /// `lang` from `since` on.
+    /// `lang` from `since` on, without Dictation's (0408, #443).
     func directionAccuracy(since: LearnDay, lang: String) async throws -> DirectionAccuracy {
         let pool = try await userPool()
         return try await read(pool) { db in
@@ -4437,6 +4439,7 @@ actor DatabaseService {
             for row in try Row.fetchAll(db, sql: """
                 SELECT kind, COUNT(*) AS answers, SUM(outcome <> 'wrong') AS "right" FROM learn_review
                 WHERE day >= ? AND lang = ? AND kind IN \(LearningSQL.wordKinds)
+                  AND exercise <> '\(ExerciseKind.dictation.rawValue)'
                 GROUP BY kind
                 """, arguments: [since.rawValue, lang]) {
                 guard let kind = CardKind(rawValue: row["kind"]) else { throw DBError.learningRowUnreadable }
@@ -4464,6 +4467,7 @@ actor DatabaseService {
 
     /// Words of `lang` with a wrong answer on cards of `kinds` (an SQL list)
     /// from `since` on, each with every answer of those cards in the window.
+    /// Dictation rows do not count (0408, #443).
     private func hardWords(kinds: String, since: LearnDay, lang: String, limit: Int) async throws -> [HardWord] {
         let pool = try await userPool()
         let words = try await read(pool) { db in
@@ -4474,6 +4478,7 @@ actor DatabaseService {
                 FROM learn_review r
                 LEFT JOIN learn_word w ON w.lang = r.lang AND w.word = r.word
                 WHERE r.day >= ? AND r.lang = ? AND r.kind IN \(kinds)
+                  AND r.exercise <> '\(ExerciseKind.dictation.rawValue)'
                 GROUP BY r.lang, r.word
                 HAVING SUM(r.outcome = 'wrong') > 0
                 """, arguments: [since.rawValue, lang]).map { row -> HardWord in
@@ -4531,7 +4536,8 @@ actor DatabaseService {
         }
     }
 
-    /// Every wrong answer on the word's two cards, ever (#165).
+    /// Every wrong answer on the word's two cards, ever (#165), without
+    /// Dictation's (0408, #443).
     func errorCount(lang: String, word: String) async throws -> Int {
         let key = WordKey(lang: lang, word: word)
         let pool = try await userPool()
@@ -4539,6 +4545,7 @@ actor DatabaseService {
             try Int.fetchOne(db, sql: """
                 SELECT COUNT(*) FROM learn_review
                 WHERE lang = ? AND word = ? AND kind IN \(LearningSQL.wordKinds) AND outcome = 'wrong'
+                  AND exercise <> '\(ExerciseKind.dictation.rawValue)'
                 """, arguments: [key.lang, key.word]) ?? 0
         }
     }

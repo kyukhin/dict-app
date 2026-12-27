@@ -973,6 +973,40 @@ final class ArabicLocalizationTests: XCTestCase {
         XCTAssertTrue(run.example(1).waitForExistence(timeout: TestData.Timeouts.medium), "the full sentence")
     }
 
+    /// 0408, #443: Dictation in Arabic, mirrored: the row reads "إملاء", the
+    /// field and Replay start on the right, and after a wrong answer the
+    /// sentence line starts with U+200F and ends with "كلمات للمراجعة".
+    func testDictationRightToLeft() throws {
+        app.terminate()
+        app.launchArguments += ["-learningFixture", "sentences", "-learningAnswerHints", "-learningSeed", "159",
+                                "-learning_answer_mode", "lenient"]
+        app.launch()
+        XCTAssertTrue(app.waitForDictionariesReady(), "Search screen after launch")
+        tapTab(ArabicTab.learn)
+        let learnPage = LearnPage(app: app)
+        XCTAssertTrue(learnPage.waitForHome(timeout: TestData.Timeouts.long), "the Learn home")
+        XCTAssertTrue(app.scrollToElement(learnPage.trainerDictation), "the Dictation row")
+        XCTAssertEqual(learnPage.trainerDictation.label, "إملاء")
+        let run = learnPage.openDictation()
+        XCTAssertTrue(run.answerField.waitForExistence(timeout: TestData.Timeouts.long), "the field")
+        XCTAssertEqual(run.answerField.placeholderValue, "اكتب ما تسمعه")
+        XCTAssertEqual(run.dictationReplay.label, "إعادة")
+        XCTAssertEqual(run.dictationSlower.label, "أبطأ")
+        XCTAssertTrue(app.staticTexts["لا يوجد صوت؟ تحقق من مستوى الصوت ومفتاح الصامت."].exists, "the sound hint")
+        let window = app.windows.firstMatch.frame
+        XCTAssertGreaterThan(run.dictationReplay.frame.minX, run.dictationSlower.frame.maxX - 1,
+                             "RTL: Replay is right of Slower")
+        XCTAssertGreaterThan(run.dictationReplay.frame.maxX, window.maxX - 40, "RTL: Replay starts on the right")
+        attachScreenshot("dictation question (ar)")
+        run.type("zzz")
+        XCTAssertEqual(run.waitForFeedback(), "wrong")
+        XCTAssertTrue(run.dictationResult.waitForExistence(timeout: TestData.Timeouts.medium), "the sentence")
+        let label = run.dictationResult.label
+        XCTAssertEqual(label.unicodeScalars.first, "\u{200F}", "a composed Arabic line starts with U+200F: \(label)")
+        XCTAssertTrue(label.contains("كلمات للمراجعة"), label)
+        attachScreenshot("dictation answer (ar)")
+    }
+
     /// 0132, #363: πήρα's question carries the note "صيغة غير قياسية", and the
     /// note sits in the question's column, not off screen.
     func testDrillIrregularNoteInArabic() throws {
