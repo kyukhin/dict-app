@@ -1,6 +1,6 @@
 # LibreDict overview
 
-> Status: Approved by kyukhin on 2026-10-27 · Epic: — · Tickets: — · Updated: 2026-12-22
+> Status: Approved by kyukhin on 2026-10-27 · Epic: — · Tickets: — · Updated: 2026-12-27
 
 This spec describes the app as shipped in 1.4.0 (tag `v1.4.0`, master `f0f806e`), plus the v2.0.0 changes merged since (see History). Read it before any design, development, testing or review task, then read the spec of your epic. It describes the code as it is now. The last sections list what v2.0.0 will change. Paths are relative to the repo root. Links work from this folder.
 
@@ -55,6 +55,7 @@ The goal (kyukhin, 2026-12-01) is a general platform: one dictionary and one lea
 - TTS (`AVSpeechSynthesizer`) reads each headword in its source's headword language (#202). `SpeechService.language(forSource:)` takes the first language of `DictionaryGrouping.parse` and maps it to a voice: `eng` en-US, `rus` ru-RU, `spa` es-ES, `arb` ar-SA, `ell` el-GR. So `freedict-eng-spa`, `freedict-eng-ell` and `wordnet-eng-ell` speak English. Imports declare no language and get `en-US`, unless the file is named like a bundled source ID.
 - The speaker reads the search target (#325, kyukhin 2026-11-13), decided by the pure `SpeechService.target(for:side:)`. When the query matched the headword (an exact or prefix row, a row whose headword holds it at a later word, cream → ice cream, or a lemma row: `SearchResult.side`, which Search passes to Definition) and the source's translation language (`translationLanguage(forSource:)`, the second language of `DictionaryGrouping.parse`) has a voice code and differs from the headword's, it reads the first sense line in that language: `Gloss.short`, as Learn shows a meaning (no part-of-speech headers or examples, a WordNet sense's words before " — ", at most 80 characters). hello in En–El reads "εμπρός, γεία σας, γεία σου", γεια and έγραψα (γράφω) in El–En read "hello" and "write". Otherwise it reads the headword: a match only in the definition (exquisite → φίνα), WordNet, an import or an unknown (`und`) translation language, and an entry opened from History, My words, a list or Learn. The button's accessibility value is the text it reads.
 - Learning speaks the word a Recognition or drill question shows as it appears, in its voice, unless Speak words is off or VoiceOver runs (#331, [0131](0131-learning.md)). `SpeechService` speaks on a serial queue of its own, never the main thread; the automatic words use the `.ambient` session, as the learning sounds do.
+- Dictation (0408, #443) speaks each sentence at 0.85 times `AVSpeechUtteranceDefaultSpeechRate`, and at 0.6 times on Slower. Other speech keeps the default rate.
 - The review prompt (#12) needs at least 5 Definition views and 30 s, then 10 min, then 60 min of cumulative active time. It fires at most once per session and three times per install, and Apple decides whether it shows. `-disableReviewPrompt` turns it off.
 - On a fresh install or after an update, Search appears at once with every dictionary searchable: the app reads the bundled file in place, nothing is unpacked (#138).
 - The first launch after an upgrade from 1.x moves History, bookmarks (as My words) and imported dictionaries out of the old database, then deletes it (#139). Search works during the move; History, the Bookmarks tab and Dictionary Order wait for it.
@@ -334,3 +335,4 @@ The specs of these epics will replace parts of this overview:
 - 2026-12-19 (#446): the UI-test launch wait is 120 s, in place of 30 s. The first launch on a fresh simulator took up to 19 s on a busy host (Test plan).
 - 2026-12-20 (#456): the Bookmarks row links `LearnView` and `LearnViewModel`, the renamed files (found by `check_repo.py`).
 - 2026-12-22 (kyukhin): the North Star, under Why.
+- 2026-12-27 (#443): Dictation's rate, under Rules worth knowing.

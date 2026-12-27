@@ -47,6 +47,8 @@ struct LearnView: View {
             case questions(ExerciseRunViewModel.Run)
             /// Match the pairs (#160).
             case match
+            /// 0408, #443: Dictation.
+            case dictation
         }
 
         let id = UUID()
@@ -113,6 +115,8 @@ struct LearnView: View {
                         ExerciseRunView(run: run, lang: request.lang, meaningsLang: request.meaningsLang)
                     case .match:
                         MatchPairsView(lang: request.lang, meaningsLang: request.meaningsLang)
+                    case .dictation:
+                        DictationRunView(lang: request.lang, meaningsLang: request.meaningsLang)
                     }
                 }
                 .environment(\.locale, locale)
@@ -221,6 +225,9 @@ struct LearnView: View {
                 matchRow
                 if vm.showsSentences {
                     sentencesRow
+                }
+                if vm.showsDictation {
+                    dictationRow
                 }
             } header: {
                 Text("learn.trainers")
@@ -381,6 +388,18 @@ struct LearnView: View {
         }
         .disabled(!vm.canTrain)
         .accessibilityIdentifier("learn_trainer_sentences")
+    }
+
+    /// 0408, #443: Dictation, after Sentences, for a language with examples
+    /// and a voice on the device. It does not open while nothing is in learning.
+    private var dictationRow: some View {
+        Button {
+            open(.dictation)
+        } label: {
+            Label("learn.trainer.dictation", systemImage: "ear")
+        }
+        .disabled(!vm.canTrain)
+        .accessibilityIdentifier("learn_trainer_dictation")
     }
 
     /// 0132, #168: "Conjugation · A2", with the drill's tense level, in

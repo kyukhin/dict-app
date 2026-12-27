@@ -59,7 +59,7 @@ A card's life:
 |---|---|---|
 | Today | The daily goal ring and the streak, the same on every tab (0166). "12 due · 6 new words left today" and **Start** (the daily session), or **Continue lesson · 7 left** (Daily session) | #158 counts, #161 Start, #164 ring and streak, #296 Continue |
 | Practise mistakes | "Practise mistakes · 7 words", hidden at 0 | #161 |
-| Trainers | Recognition, Production, Match the pairs and, for a language with examples, Sentences (0408) | #159, #160, #432 |
+| Trainers | Recognition, Production, Match the pairs and, for a language with examples, Sentences and Dictation (0408). Dictation also needs the language's voice | #159, #160, #432, #443 |
 | Grammar | "Topics · 17" (0133) and, for Greek, "Conjugation · A1" (0132, moved here from Trainers). Hidden for a language with neither (English in 2.0) | #172, #168, #295 |
 | Lists | The tab language's checked lists ("Greek A1", "Greek A2") with their progress, "Learning from · Greek A1, A2" (E3's screen of checked lists, "New words from" until #298) and "All lists" (E3's Lists screen, the tab's language only) | E3 #154, #295, #298 |
 | My words | "My words · 23": the tab language's words | #158, #295 |
@@ -279,12 +279,14 @@ Start runs the session in the chosen language:
   - due cards first;
   - then new words, within the daily limit;
   - then practice: the cards on the lowest rungs.
-- Match the pairs is the third trainer. Sentences (0408) is the fourth, for a language with examples. E5's Conjugation is in the Grammar section since #295.
+- Match the pairs is the third trainer. Sentences (0408) is the fourth, for a language with examples. Dictation (0408) is the fifth, for a language with examples and a voice on the device. E5's Conjugation is in the Grammar section since #295.
 - With nothing in learning and no list checked, the trainers are disabled with "Learn a few words first".
 
 ### Mistakes practice (#161)
 
 "Practise mistakes" asks every card of the chosen language answered wrong in the last 7 days (today and the 6 days before) and not answered right since, the most recent mistake first, with the session's exercise rules. The row is hidden when there is none.
+
+Dictation rows do not count (0408): a wrong sentence does not tell which word was wrong.
 
 ### Match the pairs (#160)
 
@@ -670,7 +672,7 @@ All in `DatabaseService`; every method takes `today` from the caller, so the sto
 | `dueCards(lang:, today:, kinds:, limit:) -> [CardState]` | Answered, or the unanswered word card of a started word (`introduced_day` set: a session closed between its two cards), not paused, of `lang`, `due_day ≤ today`, ordered by `due_day`, then `step`. A card of a word that Meanings rule 4 skips in the pair takes no slot: the planner reads further, in pages, until it has `limit` cards or none are left, as for `newPool` |
 | `newPool(lang:, limit:) -> [LearnWord]` | Pool part 1. A word that Meanings rule 4 skips in the pair takes no slot: the planner reads past it, in pages, until it has `limit` words with a meaning or the pool runs out. Part 2 does the same with `nextNewWords`, and a skipped list word is not picked, so it gets no row |
 | `startedCount(on:, lang:)`, `answeredCount(on:)` | The daily limit, per language; the reminder's "goal met", every language |
-| `mistakeCards(since:, lang:) -> [CardState]` | #161: cards of `lang` with a wrong answer since the day and no right answer after it, latest first |
+| `mistakeCards(since:, lang:) -> [CardState]` | #161: cards of `lang` with a wrong answer since the day and no right answer after it, latest first. Dictation rows do not count (0408, #443) |
 | `distractorCandidates(lang:, meaningsLang:, source:, pos:) -> [Candidate]` | #159: the enrolled words of the language with their meanings in the meanings language, plus a sample of 30 headwords with the same part of speech, read through `read`. The sample comes from the pair dictionary that gave the word's meaning, else from the pair's first dictionary in Dictionary Order; for Other, from the word's own source |
 | `clearLearning()` | `-resetData` (DEBUG) |
 
@@ -1258,3 +1260,4 @@ Unit classes go in `DictAppTests.swift`. Async tests, and classes that are mostl
 - 2026-12-19 (#440, from the review of #438): `fromEndings` keeps parts in parentheses after the word. An accent slip on another form sets `isOtherForm`. The four-part limit of `expectedForms` stays and the spec now says so, since each part doubles the forms. The `.ambient` session says that a cancelled request gets no `whenDone`.
 - 2026-12-20 (#430, CodeRabbit on PR #428): match the pairs reads the recognition card of each round word after the setup. It picks again if one is gone. `introduce` takes the list gloss in its write (0130).
 - 2026-12-22 (#463, kyukhin's issue): rule 2 skips the prefix and suffix sections of a headword with no hyphen. The line under the word leaves out their labels. The list word φέρνω was always "to bring" (rule 1), and the Greek pack has had it since `packs-20261107`. The "ish" came from a word learned without a list translation.
+- 2026-12-27 (#443): Trainers lists Dictation (0408). Mistakes practice skips dictation rows.

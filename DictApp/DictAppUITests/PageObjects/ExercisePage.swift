@@ -44,6 +44,12 @@ class ExercisePage: BasePage {
     var gapHint: XCUIElement { element(AccessibilityIdentifiers.Gap.hint) }
     var gapTitle: XCUIElement { element(AccessibilityIdentifiers.Gap.title) }
 
+    /// 0408, #443: Dictation's Replay and Slower, the sentence line after the answer, the translation.
+    var dictationReplay: XCUIElement { app.buttons[AccessibilityIdentifiers.Dictation.replay].firstMatch }
+    var dictationSlower: XCUIElement { app.buttons[AccessibilityIdentifiers.Dictation.slower].firstMatch }
+    var dictationResult: XCUIElement { element(AccessibilityIdentifiers.Dictation.result) }
+    var dictationTranslation: XCUIElement { element(AccessibilityIdentifiers.Dictation.translation) }
+
     /// Example `n` (from 1) on the sheet.
     func example(_ n: Int) -> XCUIElement {
         element(AccessibilityIdentifiers.Examples.example(n))

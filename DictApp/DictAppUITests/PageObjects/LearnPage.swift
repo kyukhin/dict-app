@@ -32,6 +32,7 @@ class LearnPage: BasePage {
     var trainerMatch: XCUIElement { app.buttons[IDs.trainerMatch].firstMatch }
     /// 0408, #432: the Sentences row; only a language with examples has it.
     var trainerSentences: XCUIElement { app.buttons[IDs.trainerSentences].firstMatch }
+    var trainerDictation: XCUIElement { app.buttons[IDs.trainerDictation].firstMatch }
     var startButton: XCUIElement { app.buttons[IDs.startButton].firstMatch }
     var continueButton: XCUIElement { app.buttons[IDs.continueButton].firstMatch }
     var mistakesRow: XCUIElement { app.buttons[IDs.mistakesRow].firstMatch }
@@ -168,6 +169,16 @@ class LearnPage: BasePage {
         return page
     }
 
+    /// 0408, #443: opens Dictation.
+    func openDictation() -> ExercisePage {
+        XCTAssertTrue(app.scrollToElement(trainerDictation), "the Dictation row")
+        XCTAssertTrue(trainerDictation.isEnabled, "Dictation is enabled")
+        trainerDictation.tap()
+        let page = ExercisePage(app: app)
+        XCTAssertTrue(page.view.waitForExistence(timeout: TestData.Timeouts.medium), "the run")
+        return page
+    }
+
     /// 0132, #168: the Conjugation row, while Greek is chosen.
     var trainerConjugation: XCUIElement {
         app.descendants(matching: .any)[AccessibilityIdentifiers.Conjugation.trainerRow].firstMatch
@@ -228,6 +239,9 @@ class LearnPage: BasePage {
     /// "Choose lists": New words from.
     @discardableResult
     func tapChooseLists() -> WordListsPage {
+        // Back from a screen opened lower on the home, Today can be scrolled out of the list (0408, #443:
+        // the Dictation row makes the home longer): scroll up to it first.
+        if !chooseLists.waitForExistence(timeout: TestData.Timeouts.short) { revealBelowNavigationBar(chooseLists) }
         XCTAssertTrue(chooseLists.waitForExistence(timeout: TestData.Timeouts.medium), "Today offers Choose lists")
         revealBelowNavigationBar(chooseLists)
         chooseLists.tap()

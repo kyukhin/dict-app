@@ -24,6 +24,8 @@ final class LearnTabTests: XCTestCase {
         if name.contains("testChooseListsWhenNothingToLearn") { return ["-learningLanguages", "ell"] }
         // 0408, #432: Greek (examples) and Spanish (none) side by side.
         if name.contains("testSentencesRowOnlyWithExamples") { return ["-learningLanguages", "ell,spa"] }
+        // 0408, #443: the same, for Dictation.
+        if name.contains("testDictationRowOnlyWithExamples") { return ["-learningLanguages", "ell,spa"] }
         if name.contains("testConjugationSitsInGrammarWhileTrainersAreOn") {
             return ["-learningLanguages", "ell", "-learningLists", "ky-ell-a1"]
         }
@@ -322,6 +324,24 @@ final class LearnTabTests: XCTestCase {
         learnPage.selectLanguage(named: "Spanish")
         XCTAssertTrue(learnPage.trainerRecognition.waitForExistence(timeout: TestData.Timeouts.medium), "Spanish trainers")
         XCTAssertFalse(learnPage.trainerSentences.exists, "Spanish has no examples: no Sentences row")
+    }
+
+    /// 0408, #443: Dictation is a trainer of a language with examples and a
+    /// voice. Greek has the row after Sentences (off while nothing is in
+    /// learning); Spanish has none.
+    func testDictationRowOnlyWithExamples() throws {
+        let learnPage = tabBarPage.tapLearnTab()
+        XCTAssertTrue(learnPage.waitForHome(timeout: TestData.Timeouts.long))
+        XCTAssertTrue(learnPage.trainerRecognition.waitForExistence(timeout: TestData.Timeouts.medium), "the trainers")
+        XCTAssertTrue(app.scrollToElement(learnPage.trainerDictation), "Greek has the Dictation row")
+        XCTAssertFalse(learnPage.trainerDictation.isEnabled, "off with nothing in learning")
+        XCTAssertEqual(learnPage.trainerDictation.label, "Dictation")
+        XCTAssertGreaterThan(learnPage.trainerDictation.frame.minY, learnPage.trainerSentences.frame.minY,
+                             "after Sentences")
+
+        learnPage.selectLanguage(named: "Spanish")
+        XCTAssertTrue(learnPage.trainerRecognition.waitForExistence(timeout: TestData.Timeouts.medium), "Spanish trainers")
+        XCTAssertFalse(learnPage.trainerDictation.exists, "Spanish has no examples: no Dictation row")
     }
 
     /// `-learningFixture myWords5`: one language, one tab; five new words.

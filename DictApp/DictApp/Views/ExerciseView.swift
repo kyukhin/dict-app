@@ -6,7 +6,7 @@
 // trainer, the session and mistakes practice (#161). Match the pairs
 // (`MatchPairsView`, #160). The conjugation drill's run (0132, #168:
 // `ConjugationRunView`) composes the same header, options, feedback bar and
-// summary.
+// summary, and so does Dictation (0408, #443: `DictationRunView`).
 
 import SwiftUI
 
@@ -886,10 +886,10 @@ private struct FeedbackResultLine: View {
                 .foregroundStyle(isRight ? Color.green : Color.red)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(FeedbackBar.styled(lines.title, endings: feedback.rightEndings))
+                line(lines.title)
                     .font(.headline)
                 if let detail = lines.detail {
-                    Text(FeedbackBar.styled(detail, endings: feedback.rightEndings))
+                    line(detail)
                         .font(.subheadline)
                 }
                 if let chosen = lines.chosen {
@@ -900,6 +900,21 @@ private struct FeedbackResultLine: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// A line of the result. 0408, #443: the line with Dictation's sentence
+    /// marks its words, and VoiceOver reads it, then "Words to check: …".
+    @ViewBuilder
+    private func line(_ text: String) -> some View {
+        if let grade = feedback.dictation, let marked = DictationText.marked(text, grade: grade) {
+            Text(marked)
+                .accessibilityLabel(Text(verbatim: [text, DictationText.wordsToCheck(grade, locale: locale)]
+                    .compactMap { $0 }.joined(separator: ". ")))
+                .accessibilityValue(Text(verbatim: "\(grade.wordsToCheck.count)"))
+                .accessibilityIdentifier("dictation_result")
+        } else {
+            Text(FeedbackBar.styled(text, endings: feedback.rightEndings))
         }
     }
 }
@@ -1248,6 +1263,271 @@ struct RunSummaryView: View {
 }
 
 // MARK: - Conjugation drill (0132, #168)
+
+// MARK: - Dictation (0408, #443)
+
+/// Dictation's text after the answer. Pure.
+enum DictationText {
+    /// `line` with the sentence's words marked, never by colour alone: each
+    /// wrong, missing or slip word bold, underlined and red, an accent word
+    /// with a dotted underline; no marks after "Don't know". Nil when `line`
+    /// does not hold the sentence.
+    static func marked(_ line: String, grade: DictationGrader.Grade) -> AttributedString? {
+        guard let found = line.range(of: grade.sentenceText) else { return nil }
+        var text = AttributedString(line)
+        guard !grade.isDontKnow else { return text }
+        let offset = line.distance(from: line.startIndex, to: found.lowerBound)
+        let characters = text.characters
+        for (word, mark) in zip(grade.sentence, grade.marks) where mark != .right {
+            let start = characters.index(characters.startIndex, offsetBy: offset + word.range.lowerBound)
+            let end = characters.index(start, offsetBy: word.range.count)
+            if mark == .accent {
+                text[start..<end].underlineStyle = Text.LineStyle(pattern: .dot)
+            } else {
+                text[start..<end].inlinePresentationIntent = .stronglyEmphasized
+                text[start..<end].underlineStyle = .single
+                text[start..<end].foregroundColor = .red
+            }
+        }
+        return text
+    }
+
+    /// "Words to check: γράψω, γράμμα" (`dictation.wordsToCheck`); nil when every word is right.
+    static func wordsToCheck(_ grade: DictationGrader.Grade, locale: Locale) -> String? {
+        let words = grade.wordsToCheck
+        guard !words.isEmpty else { return nil }
+        let bundle = SettingsViewModel.localizedBundle(for: locale)
+        let format = bundle.localizedString(forKey: "dictation.wordsToCheck %@", value: "dictation.wordsToCheck %@",
+                                            table: nil)
+        let mark = locale.language.characterDirection == .rightToLeft ? "\u{200F}" : ""
+        let formatter = ListFormatter()
+        formatter.locale = locale
+        let list = formatter.string(from: words) ?? words.joined(separator: ", ")
+        return mark + String(format: format, locale: locale, "\u{2068}\(list)\u{2069}")
+    }
+}
+
+/// The Dictation run, in a `fullScreenCover`: E4's run shell around Replay,
+/// Slower, the field "Type what you hear", Check and "Don't know". The text
+/// stays hidden until the answer; then the bar shows it with its words
+/// marked, "You typed: …", the translation and the byline.
+struct DictationRunView: View {
+    @StateObject private var vm: DictationRunViewModel
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var height: CGFloat = 0
+
+    /// As in `ExerciseRunView`: at accessibility sizes "Almost" goes under the field.
+    private var almostInline: Bool { dynamicTypeSize.isAccessibilitySize }
+
+    init(lang: String, meaningsLang: String?) {
+        _vm = StateObject(wrappedValue: DictationRunViewModel(lang: lang, meaningsLang: meaningsLang))
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            RunHeader(answered: vm.answered, position: vm.position, total: vm.total) {
+                dismiss()
+            }
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack {
+                if let feedback = vm.feedback {
+                    FeedbackBar(feedback: feedback,
+                                detail: feedback.dictation.map { grade in
+                                    AnyView(DictationAnswerDetail(grade: grade, example: vm.item?.example))
+                                },
+                                detailMaxHeight: height / 2) {
+                        Task { await vm.next() }
+                    }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                } else if let almost = vm.almost, !almostInline {
+                    AlmostBar(line: almost, maxHeight: height / 2)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(.easeOut(duration: 0.2), value: vm.feedback)
+            .animation(.easeOut(duration: 0.2), value: vm.almost)
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        .background(Color(.systemBackground))
+        .sensoryFeedback(trigger: vm.feedback) { _, feedback in
+            feedback.flatMap { vm.haptic(for: $0.outcome) }
+        }
+        .sensoryFeedback(trigger: vm.almost) { _, almost in
+            almost == nil ? nil : vm.slipHaptic()
+        }
+        .onChange(of: vm.feedback) { _, feedback in
+            guard let feedback else { return }
+            let lines = FeedbackBar.lines(feedback, locale: locale)
+            let check = feedback.dictation.flatMap { DictationText.wordsToCheck($0, locale: locale) }
+            AccessibilityNotification.Announcement([lines.title, lines.detail, check].compactMap { $0 }
+                .joined(separator: ". ")).post()
+        }
+        .onChange(of: vm.almost) { _, almost in
+            guard let almost else { return }
+            AccessibilityNotification.Announcement(AlmostBar.spoken(almost, locale: locale)).post()
+        }
+        .task {
+            await vm.start()
+        }
+        .onDisappear {
+            vm.leave()
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("exercise_view")
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch vm.phase {
+        case .loading:
+            ProgressView()
+        case .question:
+            if let item = vm.item {
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 24) {
+                            DictationQuestionView(vm: vm, almost: almostInline ? vm.almost : nil)
+                            if let error = vm.errorMessage {
+                                Text(error)
+                                    .font(.footnote)
+                                    .foregroundStyle(.red)
+                            }
+                        }
+                        .padding()
+                        .frame(maxWidth: ExerciseRunView.maxWidth, alignment: .leading)
+                        .frame(maxWidth: .infinity)
+                    }
+                    .scrollDismissesKeyboard(.interactively)
+                    // A new sentence starts at the top, with a fresh field.
+                    .id(item)
+                    .onChange(of: vm.almost) { _, almost in
+                        guard almost != nil, almostInline else { return }
+                        withAnimation { proxy.scrollTo(AlmostInline.typedLineID, anchor: .bottom) }
+                    }
+                }
+            } else {
+                ProgressView()
+            }
+        case .empty:
+            ContentUnavailableView {
+                Label("exercise.nothing", systemImage: "checkmark.circle")
+            } description: {
+                if let error = vm.errorMessage {
+                    Text(error)
+                }
+            }
+        case .summary:
+            RunSummaryView(summary: vm.summary ?? ReviewSummary(), goal: vm.goalProgress) {
+                dismiss()
+            }
+            .frame(maxWidth: ExerciseRunView.maxWidth)
+        }
+    }
+}
+
+/// Replay and Slower, the field with Check and "Don't know", and the sound
+/// hint. After the answer only Replay stays above the disabled field. Each
+/// button's accessibility value is its plays of this sentence, for UI tests;
+/// none while VoiceOver runs.
+private struct DictationQuestionView: View {
+    @ObservedObject var vm: DictationRunViewModel
+    let almost: TypedDiff.Line?
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            // Side by side; stacked when the text is too large for that (QA, #443: at the largest
+            // sizes the labels broke letter by letter). A label never breaks inside its word.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    playButtons
+                }
+                VStack(alignment: .leading, spacing: 12) {
+                    playButtons
+                }
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+
+            TypedAnswerField(text: $vm.typed, prompt: Text("dictation.prompt"), feedback: vm.feedback, almost: almost,
+                             expected: vm.answerHints ? vm.sentence?.text : nil,
+                             onCheck: { Task { await vm.check() } },
+                             onDontKnow: { Task { await vm.dontKnow() } })
+
+            Text("dictation.soundHint")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder
+    private var playButtons: some View {
+        Button { vm.replay() } label: {
+            Label("dictation.replay", systemImage: "speaker.wave.2")
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+        }
+        .accessibilityValue(Text(verbatim: voiceOver ? "" : "\(vm.plays)"))
+        .accessibilityIdentifier("dictation_replay")
+        if vm.feedback == nil {
+            Button { vm.playSlower() } label: {
+                Label("dictation.slower", systemImage: "tortoise")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+            }
+            .accessibilityValue(Text(verbatim: voiceOver ? "" : "\(vm.slowerPlays)"))
+            .accessibilityIdentifier("dictation_slower")
+        }
+    }
+}
+
+/// Under the marked sentence: "You typed: …" with extra words struck through,
+/// the translation by learning's rule, when there is one, and the byline.
+private struct DictationAnswerDetail: View {
+    let grade: DictationGrader.Grade
+    let example: ShownExample?
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let bundle = SettingsViewModel.localizedBundle(for: locale)
+        VStack(alignment: .leading, spacing: 4) {
+            if let line = grade.typedLine {
+                Text(TypedLineText.attributed(line, locale: locale))
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(Text(verbatim: youTyped(line.typed, bundle: bundle)))
+                    .accessibilityIdentifier("exercise_typed_diff")
+            }
+            if let example {
+                if let translation = example.translation {
+                    Text(ExampleText.spoken(translation.text, lang: translation.lang))
+                        .font(ExampleSentenceView.translationFont)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("dictation_translation")
+                }
+                Text(verbatim: ExampleText.byline(example.sentence, translation: example.translation, bundle: bundle))
+                    .font(ExampleSentenceView.bylineFont)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// "You typed: …", the answer isolated.
+    private func youTyped(_ typed: String, bundle: Bundle) -> String {
+        let format = bundle.localizedString(forKey: "exercise.youTyped %@", value: "exercise.youTyped %@", table: nil)
+        let mark = locale.language.characterDirection == .rightToLeft ? "\u{200F}" : ""
+        return mark + String(format: format, locale: locale, "\u{2068}\(typed)\u{2069}")
+    }
+}
 
 /// A drill run, in a `fullScreenCover`: E4's run shell (close button,
 /// progress, feedback bar, Continue) around `ConjugationQuestionView`; after

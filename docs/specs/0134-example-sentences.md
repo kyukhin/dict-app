@@ -354,7 +354,7 @@ Design choices of this spec, for review:
 
 ### Out of scope
 
-Examples for Russian, Spanish and Arabic words (no lemmatizer for them in the app). Tatoeba audio (each recording has its own license) and speaking a sentence aloud. Searching sentences, or sentences in Search results. Reporting a sentence from the app. Translations through a third language. Exercises built from sentences, except 0408's Sentences trainer (cloze, build-a-sentence, 2.1.0 #147–#150). Examples for imported dictionaries without a language. Examples for English words outside the English lists: every English lemma at 3 examples each would take 12.5 MB, over the budget (measured).
+Examples for Russian, Spanish and Arabic words (no lemmatizer for them in the app). Tatoeba audio (each recording has its own license). Speaking a sentence aloud, except in 0408's Dictation trainer. Searching sentences, or sentences in Search results. Reporting a sentence from the app. Translations through a third language. Exercises built from sentences, except 0408's Sentences trainer (cloze, build-a-sentence, 2.1.0 #147–#150). Examples for imported dictionaries without a language. Examples for English words outside the English lists: every English lemma at 3 examples each would take 12.5 MB, over the budget (measured).
 
 ## Design
 
@@ -2120,3 +2120,4 @@ The passive skips read again (#388, approved by kyukhin on 2026-12-09, with the 
   - λύνω's 4 present passive lines rested on the gloss only. They get the first checker's reason for the reject of their row, word for word, and keep its `checked_by` (CodeRabbit on #434). The reason rests on rule 5, and it names no Greek for what Greek says instead.
   - As built: 27,478 cell rows and 9.43 MB of drill rows. Every gate passes, with 0 unchecked pairs and 0 unread twin pairs. The pack is `ell-bf75411c6306` (0237).
 - 2026-12-20 (#422, CodeRabbit on PR #421): a failed examples reload clears the examples of the old language. An older load never replaces a newer one. Practise reloads after a failed refresh, as Learn does.
+- 2026-12-27 (#443): Out of scope points to 0408 for a sentence spoken aloud (Dictation).
