@@ -402,8 +402,9 @@ final class WordListsFlowTests: XCTestCase {
         let page = openLists()
         let a1 = page.progress("ky-ell-a1")
         XCTAssertTrue(a1.waitForExistence(timeout: TestData.Timeouts.medium), "Greek A1's bar")
-        XCTAssertEqual(a1.label, "1 learned · 5 learning · 1,501 new")
-        XCTAssertEqual(page.progress("ky-ell-a2").label, "0 learned · 0 learning · 749 new")
+        // #471: 9 of the 1,507 words have a bracket or a slash and leave learning: 1,498 stay, 6 started.
+        XCTAssertEqual(a1.label, "1 learned · 5 learning · 1,492 new")
+        XCTAssertEqual(page.progress("ky-ell-a2").label, "0 learned · 0 learning · 733 new", "749 words, 16 leave learning")
         XCTAssertTrue(app.scrollToElement(page.row("my-words")))
         XCTAssertEqual(page.progress("my-words").label, "1 learned · 5 learning · 0 new", "My words' Greek words")
 
@@ -414,7 +415,7 @@ final class WordListsFlowTests: XCTestCase {
         learnPage.popToRoot()
         let homeBar = learnPage.listProgress("ky-ell-a1")
         XCTAssertTrue(app.scrollToElement(homeBar), "the Learn home shows the checked list's bar")
-        XCTAssertEqual(homeBar.label, "1 learned · 5 learning · 1,501 new")
+        XCTAssertEqual(homeBar.label, "1 learned · 5 learning · 1,492 new")
     }
 
     // MARK: - Imported lists and My words

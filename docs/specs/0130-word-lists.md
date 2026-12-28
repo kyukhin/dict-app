@@ -1,6 +1,6 @@
 # Word lists by level and list import
 
-> Status: Implemented, with a revision for epic #292 (#295: lists per pair tab; #298: "Learning from"), approved by kyukhin on 2026-11-10 and built (PRs #303, #304, #305); the rest approved by kyukhin on 2026-11-04, and #418 (one card for be, do and have) approved by kyukhin on 2026-12-06, and #424 (the English lists install before the move) approved by kyukhin on 2026-12-07, and #386 (five Greek verb glosses) approved by kyukhin on 2026-12-07, and two more verb glosses (#388) approved by kyukhin on 2026-12-09, with the reviewer's edits. #361 (the gate on two articles) approved by kyukhin on 2026-12-11 · Epic: #130 · Tickets: #151, #152, #153, #154, #155; #295, #298; #339, #346, #418, #424, #386, #388, #361, #430 · Updated: 2026-12-20
+> Status: Implemented, with a revision for epic #292 (#295: lists per pair tab; #298: "Learning from"), approved by kyukhin on 2026-11-10 and built (PRs #303, #304, #305); the rest approved by kyukhin on 2026-11-04, and #418 (one card for be, do and have) approved by kyukhin on 2026-12-06, and #424 (the English lists install before the move) approved by kyukhin on 2026-12-07, and #386 (five Greek verb glosses) approved by kyukhin on 2026-12-07, and two more verb glosses (#388) approved by kyukhin on 2026-12-09, with the reviewer's edits. #361 (the gate on two articles) approved by kyukhin on 2026-12-11, #471 on 2026-12-28 · Epic: #130 · Tickets: #151, #152, #153, #154, #155; #295, #298; #339, #346, #418, #424, #386, #388, #361, #430, #471 · Updated: 2026-12-28
 
 Read [0000-overview.md](0000-overview.md), [0129-dictionary-file.md](0129-dictionary-file.md) and [0136-word-forms.md](0136-word-forms.md) first, and 0237 (#237, downloads), written in parallel. E3 adds static list data, which ships in each language's pack (0237's install of the language's lists), one migration to the user database, a Lists screen in the Learn tab and list import. E4 (#131, learning, spec 0131) and E10 (#166, statistics, spec 0166) are drafted in parallel and build on the interface in "For E4 and E10". Numbers marked "measured" come from a prototype run on 2026-11-03 against master `7df5f05` (`dictionaries.sqlite` format 3), kyukhin's three CSVs of 2026-10-22, CEFR-J and Octanove at the pinned commit, and FrequencyWords 2018.
 
@@ -98,6 +98,7 @@ Within each level (kyukhin, 2026-10-22):
 - **Random**: the level shuffled.
 - The shuffle is fixed per install and set of checked lists, so the order is the same every session while the checked lists stay the same, and only words already learned drop out. The neighbour pass then runs again on what remains, so a word that drops out never leaves two neighbours side by side.
 - The setting "by frequency / random" and its UI are E4's.
+- An entry with a bracket or a slash is no new word (#471, 0131). The lists show and count it. The bar does not.
 
 Greek A1, the first 20 by frequency before the shuffle (measured): αυτός, σε, και, πού, που, θα, έχω, με, για, κάνω, λέω, τι, πώς, από, μπορώ, άλλος, ξέρω, θέλω, όχι, εδώ. είμαι was in kyukhin's A2 file; moved to A1 (Decisions), it should head this list, since its forms include είναι, and εδώ drops out.
 
@@ -630,3 +631,4 @@ QA records in History: the measured counts and link rates from the report, the s
 - 2026-12-11 (#361): the gate `another_word_in` also fails on two articles that no "/" joins in the endings of a Greek row (`ο ειδικός, η`, which the QA of #346 found). A new `--self-check` tests it. No list data changes. Approved by kyukhin on 2026-12-11. As built: `another_word_in` calls `article_groups`, and `--full` is optional with `--self-check`.
 - 2026-12-20 (#430, CodeRabbit on PR #429): a word picked from a built-in list takes the list's current gloss when its row is written. It does not take the gloss that the pick read.
 - 2026-12-28 (#465): a row without a translation of its own shows the list translation of the same word (0131, rule 1).
+- 2026-12-28 (kyukhin, #471): learning skips entries with a bracket or a slash.

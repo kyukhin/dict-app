@@ -1,6 +1,6 @@
 # Learning words with spaced repetition
 
-> Status: Implemented, with a revision for epic #292 (tickets #293, #295, #296, #298, #299; #297 is in 0133) and for #300, approved by kyukhin on 2026-11-10 and built (PRs #303, #304, #305); the rest approved by kyukhin on 2026-11-04, and #418 (one card for be, do and have) approved by kyukhin on 2026-12-06, and #424 (an English lists update during a run) approved by kyukhin on 2026-12-07, and #386 (glosses of picked words, semicolons in the distractor rule) approved by kyukhin on 2026-12-07. #361 (follow-ups from the 2.0 reviews) approved by kyukhin on 2026-12-11 · Epic: #131, revised by #292 · Tickets: #157, #158, #159, #160, #161, #162; #293, #295, #296, #298, #299, #300; #331; #291 (sound themes, kyukhin 2026-11-15); #337; #340 (the Mellstroy theme, kyukhin 2026-11-16); #355, #418, #424, #386, #361, #440, #430 · Updated: 2026-12-20
+> Status: Implemented, with a revision for epic #292 (tickets #293, #295, #296, #298, #299; #297 is in 0133) and for #300, approved by kyukhin on 2026-11-10 and built (PRs #303, #304, #305); the rest approved by kyukhin on 2026-11-04, and #418 (one card for be, do and have) approved by kyukhin on 2026-12-06, and #424 (an English lists update during a run) approved by kyukhin on 2026-12-07, and #386 (glosses of picked words, semicolons in the distractor rule) approved by kyukhin on 2026-12-07. #361 (follow-ups from the 2.0 reviews) approved by kyukhin on 2026-12-11, #471 on 2026-12-28 · Epic: #131, revised by #292 · Tickets: #157, #158, #159, #160, #161, #162; #293, #295, #296, #298, #299, #300; #331; #291 (sound themes, kyukhin 2026-11-15); #337; #340 (the Mellstroy theme, kyukhin 2026-11-16); #355, #418, #424, #386, #361, #440, #430, #471 · Updated: 2026-12-28
 
 Read [0000-overview.md](0000-overview.md) and [0129-dictionary-file.md](0129-dictionary-file.md) first. This epic is designed together with [0166-learning-statistics.md](0166-learning-statistics.md) (E10, #166), which computes the daily goal, the streak and every number from this epic's answer log. Word lists are E3 (#130, [0130-word-lists.md](0130-word-lists.md), drafted at the same time). This spec follows E3's interface ("For E4 and E10" there); "Depends on E3" records how, and the three points where it differs. The conjugation drill (E5, #132) reuses the cards, the scheduler and the log ("For E5"). The pair tabs of #292 also change 0130, 0132, 0133 and 0166 where they describe the Learn tab.
 
@@ -49,6 +49,8 @@ A card's life:
 | 12 | right | every 14 days, due day 26 |
 | 26 | right | every 30 days, due day 56. The word is learned once its other card is there too |
 | 56 | wrong | learning, asked again before the session ends. Right then: every 1 day |
+
+- **Entries that leave learning** (#471). A list entry whose term (not its translation) has a bracket `( ) [ ] { }` or a slash is a phrase, such as `(μου) αρέσει`, not a word. Learning never takes it: not as a new word, in a run, as an option (a dictionary distractor too) or as a drill verb. Its cards and log rows stay. A word in My words stays, with its cards and progress, also when a list enrolled it first and Definition saved it later. The rule tests the scalars of the term, so a bracket with a combining accent after it counts.
 
 ### The Learn tab (#158; by pair since #293, #295)
 
@@ -634,6 +636,7 @@ The run learns of the step from the database. It does so at the two points where
   2. then the checked lists' next words: E3's `nextNewWords(in: language, from: learningListIDs, count:, excluding: enrolledKeys(), order: newWordOrder)`. The excluded keys are every key in `learn_word`, paused ones too.
   A picked list word gets its `learn_word` row (with `list_id` = its `listID`, and its content) and two cards when the run starts.
 - **The order** is 0130's "Order of new words": per language, levels in order across that language's checked lists, by frequency with each run of 10 places shuffled, or random within each level, fixed per install, language and set of checked lists. E4 only passes the language, the set and the setting `learning_new_order`. Its tests are E3's (`LearningOrderTests`).
+- **Entries that leave learning** (#471): `LeavesLearning` tests a term, in Swift and in SQL, on Unicode scalars in both. The SQL test also asks My words now (`my_words`), not the `list_id` of the enrolment. The queries that choose new words, due cards, options and drill items use it, and so does `ListProgressReader`. `cardStates` and `cards(lang:kinds:)` do not: they also give the kept cards of an entry that left.
 
 ### Languages and pairs (#157, #158, #162)
 
@@ -1171,6 +1174,9 @@ Unit classes go in `DictAppTests.swift`. Async tests, and classes that are mostl
 | #473 (CodeRabbit on PR #478): a typed spelling that the checker takes names the list term. "eat" and "to eat" name "to eat". "e mail" and "e-mail" name "e-mail". "email", which the checker rejects, names none. | Unit `SynonymStoreTests.testASpellingTheCheckerTakesNamesTheTerm`, `testASpellingTheCheckerRejectsNamesNothing`, `testTheListKeys`. `SynonymRunTests.testAListTermWithItsArticleIsNamedWithout` |
 | #473 (CodeRabbit on PR #478): a run closed during the synonym lookup writes nothing and plays no sound. A run that stays plays its sound. | Unit `SynonymRunTests.testACheckThatEndsAfterTheRunClosedWritesNothing`, `testASynonymFoundAfterTheRunClosedChangesNothing`, `testAWrongAnswerInARunThatStaysMakesItsSound` |
 | #473 (CodeRabbit on PR #478): a term with an Arabic tatweel is named by its spelling with or without it. | Unit `SynonymStoreTests.testTheTatweelDoesNotHideATerm` |
+| #471: no run, option or round shows such an entry, and the progress of its list skips it. | Unit `LeavesLearningTests`, `DrillSkipsEntriesTests`, `ExerciseStoreTests`. UI `WordListsFlowTests`. |
+| #471 (CodeRabbit on PR #479): a bracket or a slash with a combining accent after it counts. | Unit `LeavesLearningTests.testAMarkBeforeACombiningAccentStillCounts`, `testACombiningAccentAfterAMarkDoesNotLetAnEntryIn` |
+| #471 (CodeRabbit on PR #479): a marked list word that is in My words stays in learning, in both orders. A list-only entry stays out. | Unit `LeavesLearningTests.testAMarkedListWordSavedToMyWordsStays`, `testTheEntryLeavesAgainWhenItLeavesMyWords`, `testAMarkedWordInMyWordsFirstStays` |
 
 ## Open questions
 
@@ -1283,3 +1289,5 @@ Unit classes go in `DictAppTests.swift`. Async tests, and classes that are mostl
 - 2026-12-28 (kyukhin, #472): `normalize` follows the Dictation rule. It dropped `. ! ? ;` at the end only. Now it drops every mark, in both texts. A hyphen is a space. `fold` and the distractor rule take the same change.
 - 2026-12-28 (kyukhin, #473): the synonym rule (Exercises). With all ky-ell words in learning, 805 of 2,820 Greek words with a sentence could get a synonym option (`ell-5e80d988c313`).
 - 2026-12-29 (#473, CodeRabbit on PR #478): the list read for a synonym takes the spellings of the checker. A term's leading article may be left out. A hyphen is a space. The list key drops the Arabic tatweel, as the checker's fold does. A check that ends after the run closed writes nothing and plays no sound: a reopened lesson may have answered meanwhile.
+- 2026-12-28 (kyukhin, #471): list entries with a bracket or a slash leave learning.
+- 2026-12-29 (#471, CodeRabbit on PR #479): the test compares scalars, as SQLite does. A word in My words stays, also when a list enrolled it first.

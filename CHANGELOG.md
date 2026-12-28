@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#465] A word that you learn from Definition or My words shows its word list translation, such as "to bring" for φέρνω, not "bring".
 - [#472] A typed answer ignores punctuation marks and apostrophes, in your text and in the right answer. So "am" is right for "a.m." and "Ρωμαίος και Ιουλιέτα" for "«Ρωμαίος και Ιουλιέτα»". A hyphen counts as a space.
 - [#473] A Sentences question no longer offers a synonym of the asked word, and a typed synonym gets one more try.
+- [#471] Learning no longer takes list entries with a bracket or a slash, such as `(μου) αρέσει` or `Σε/Σας παρακαλώ!`. They are never new words, and no run, round of Match the pairs or option shows them. The progress of a list does not count them, and the Lists screen still shows them.
 - [#463] A question on φέρνω shows "to bring" or "bring", not "ish", the sense of a suffix. The line under it reads "verb", not "suffix, verb". Other words with no hyphen, such as λάτρης, get the same fix.
 - [#422] The Definition screen shows no examples in the old language when a reload fails after you learn a language. A slow older load never replaces a newer one.
 - [#430] Match the pairs never shows a word whose card a lists update just deleted. A word picked from a list takes the list's gloss, also when a pack update ends right before the save.

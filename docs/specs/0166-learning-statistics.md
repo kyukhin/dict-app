@@ -1,6 +1,6 @@
 # Learning statistics
 
-> Status: Implemented, with a revision for epic #292 (#293: the goal and the streak on every pair tab; #295: statistics per tab, without the switch) and #300 (the goal sound), approved by kyukhin on 2026-11-10 and built (PRs #303, #304, #305); the rest approved by kyukhin on 2026-11-04 · Epic: #166 · Tickets: #163, #164, #165; #293, #295, #300 · Updated: 2026-11-10
+> Status: Implemented, with a revision for epic #292 (#293: the goal and the streak on every pair tab; #295: statistics per tab, without the switch) and #300 (the goal sound), approved by kyukhin on 2026-11-10 and built (PRs #303, #304, #305); the rest approved by kyukhin on 2026-11-04, #471 on 2026-12-28 · Epic: #166 · Tickets: #163, #164, #165; #293, #295, #300, #471 · Updated: 2026-12-28
 
 Read [0000-overview.md](0000-overview.md), [0129-dictionary-file.md](0129-dictionary-file.md) and [0131-learning.md](0131-learning.md) first. Every number here is computed on the device from 0131's answer log (`learn_review`), cards (`learn_card`) and words (`learn_word`). The conjugation drill (E5, #132) writes to the same log, which gives accuracy by tense. Lists and their words come from E3 ([0130-word-lists.md](0130-word-lists.md)). This epic adds one small table, for the daily goal.
 
@@ -198,7 +198,7 @@ All in `DatabaseService`, behind `userPool()`. The reads go through `read`; `set
 | `setGoal(_:today:)` | Upsert of today's `learn_day` row |
 
 - **Per language**: `dayCounts`, `learnDayGoals`, `reviewRows(run:)` and `setGoal` read every language (the goal, the streak, the chart; a run has one language). `errorCount` reads one word, by its `lang` and `word`. The others take the chosen `lang` and add `lang = ?`: `reviewRows(day:lang:)`, `directionAccuracy(since:lang:)`, `hardestWords(since:lang:limit:)`, `tenseAccuracy(since:lang:)`, `hardestVerbs(since:lang:limit:)`, `wordStates(lang:)`.
-- **Lists** come from E3 (0130, "For E4 and E10"). A list's progress is `ListProgress.of` over `wordListItems(id).map(\.key)` (E3's `WordKey`, the key of 0131's cards) and `wordStates(lang:)`. A list has one language; My words keeps only its keys of the chosen language.
+- **Lists** come from E3 (0130, "For E4 and E10"). A list's progress is `ListProgress.of` over `wordListItems(id).map(\.key)` (E3's `WordKey`, the key of 0131's cards) and `wordStates(lang:)`. A list has one language; My words keeps only its keys of the chosen language. The keys skip an entry with a bracket or a slash (#471, 0131), except in My words.
   - E3's `WordListsView` rows take an optional `ListProgress` and hide the bar while it is nil.
   - #164 fills it through `WordListsViewModel` and tests it, which is the progress half of #154's criterion. If #154 merges after #164, #154 fills it with the same function.
 - **Performance targets**, measured by QA on the iPhone 15 Pro simulator (iOS 17.5, median of 3) and recorded in History:
@@ -346,3 +346,4 @@ A day starts at 4 AM local time (0131, Decisions), here too.
 - 2026-11-10: The #292/#300 revision approved by kyukhin.
 - 2026-11-10: The #292/#300 revision is built (PRs #303, #304, #305).
 - 2026-12-27 (#443): mistakes practice, the hardest words, the accuracy by direction and a word's error count skip dictation rows (0408). A wrong sentence does not tell which word was wrong.
+- 2026-12-28 (kyukhin, #471): list progress and forecast skip those entries.

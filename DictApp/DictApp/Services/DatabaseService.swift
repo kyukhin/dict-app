@@ -2256,6 +2256,7 @@ actor DatabaseService {
         FROM \(lists).wordlist_item i
         LEFT JOIN \(forms).lemma l ON l.lang = 'ell' AND l.word = COALESCE(i.headword, i.term) AND l.pos = 'verb'
         WHERE i.series = ? AND i.level_ord IN (\(placeholders(levelCount)))
+          AND NOT (\(LeavesLearning.sql(termIn: "i.term")))
         """
     }
 
@@ -2621,7 +2622,8 @@ actor DatabaseService {
     /// arranged by `LearningOrder` with the install's seed; then the words
     /// whose key is in `enrolled` drop out, and in frequency order the
     /// neighbour pass runs again on the rest, so a word that drops out never
-    /// leaves two alphabetical neighbours side by side. My words and ids of
+    /// leaves two alphabetical neighbours side by side. An entry whose term
+    /// has a bracket or a slash drops out in the same way (#471). My words and ids of
     /// lists that no longer exist are skipped; no list of `lang` gives no
     /// words. The arrangement is cached per language, set and order until a
     /// list changes.
@@ -2643,7 +2645,8 @@ actor DatabaseService {
             }
             if generation == listGeneration { arrangements[key] = arranged }
         }
-        var rest = arranged.filter { !enrolled.contains($0.key) }
+        // #471: an entry with a bracket or a slash drops out like an enrolled word.
+        var rest = arranged.filter { !enrolled.contains($0.key) && !$0.leavesLearning }
         if order == .frequency && rest.count < arranged.count {
             rest = LearningOrder.separateNeighbours(rest)
         }
@@ -3631,7 +3634,9 @@ actor DatabaseService {
     /// unanswered word card of a started word (a session closed between a
     /// word's two cards), the most overdue first, then the lowest rung. A
     /// `limit` below zero gives none (SQLite reads a negative `LIMIT` as no
-    /// limit).
+    /// limit). The cards of a list word that leaves learning (#471) are not
+    /// among them, nor in `newPool`, `practiceCards`, `mistakeCards`,
+    /// `wordsWithMeaning` and `learningWordCount`.
     func dueCards(lang: String, today: LearnDay, kinds: [CardKind] = CardKind.wordKinds,
                   limit: Int? = nil) async throws -> [CardState] {
         let pool = try await userPool()
@@ -3645,6 +3650,7 @@ actor DatabaseService {
                            WHERE w.lang = learn_card.lang AND w.word = learn_card.word
                              AND w.introduced_day IS NOT NULL)))
                   AND kind IN (\(kinds.map { _ in "?" }.joined(separator: ", ")))
+                  AND NOT \(LeavesLearning.sql(cardOf: "learn_card"))
                 ORDER BY due_day, step, word, kind, facet
                 LIMIT ?
                 """, arguments: [lang, today.rawValue] + StatementArguments(kinds.map(\.rawValue)) + [limit.map { max($0, 0) } ?? -1])
@@ -3683,6 +3689,7 @@ actor DatabaseService {
                   AND NOT EXISTS (SELECT 1 FROM learn_card c
                                   WHERE c.lang = w.lang AND c.word = w.word AND c.suspended = 1
                                     AND c.kind IN \(LearningSQL.wordKinds))
+                  AND NOT \(LeavesLearning.sql("w"))
                 ORDER BY w.added_at, w.word
                 LIMIT ?
                 """, arguments: [lang, max(limit, 0)]).map(Self.learnWord)
@@ -3721,6 +3728,7 @@ actor DatabaseService {
                       AND x.exercise <> '\(ExerciseKind.dictation.rawValue)')
                 WHERE c.lang = ? AND c.suspended = 0 AND c.kind IN \(LearningSQL.wordKinds)
                   AND r.outcome = 'wrong' AND r.day >= ?
+                  AND NOT \(LeavesLearning.sql(cardOf: "c"))
                 ORDER BY r.id DESC
                 """, arguments: [lang, since.rawValue]).map(Self.cardState)
         }
@@ -3785,6 +3793,7 @@ actor DatabaseService {
                 WHERE w.lang = ? AND EXISTS (SELECT 1 FROM learn_card c
                                              WHERE c.lang = w.lang AND c.word = w.word AND c.suspended = 0
                                                AND c.kind IN \(LearningSQL.wordKinds))
+                  AND NOT \(LeavesLearning.sql("w"))
                 """, arguments: [lang]) ?? 0
         }
     }
@@ -3800,7 +3809,7 @@ actor DatabaseService {
                 SELECT c.* FROM learn_card c
                 JOIN learn_word w ON w.lang = c.lang AND w.word = c.word
                 WHERE c.lang = ? AND c.kind = ? AND c.facet = '' AND c.suspended = 0
-                  AND w.introduced_day IS NOT NULL
+                  AND w.introduced_day IS NOT NULL AND NOT \(LeavesLearning.sql("w"))
                 ORDER BY c.step, c.last_day, c.word
                 LIMIT ?
                 """, arguments: [lang, kind.rawValue, max(limit, 0)]).map(Self.cardState)
@@ -3850,6 +3859,7 @@ actor DatabaseService {
                 let chunk = Array(words[start..<min(start + 500, words.count)])
                 learnWords += try Row.fetchAll(db, sql: """
                     SELECT * FROM learn_word WHERE lang = ? AND word IN (\(chunk.map { _ in "?" }.joined(separator: ", ")))
+                      AND NOT \(LeavesLearning.sql("learn_word"))
                     """, arguments: StatementArguments([lang] + chunk)).map(Self.learnWord)
             }
             let meanings = try Self.meanings(of: learnWords.map(MeaningQuery.init), lang: lang, meaningsLang: meaningsLang,
@@ -3862,7 +3872,9 @@ actor DatabaseService {
     /// ask them and as options (#159): each with its meaning in
     /// `meaningsLang` (`meanings(of:)`, with the dictionary that gave it and
     /// the affix class of its sense, #465) and its part of speech (the
-    /// list's, else its entry's).
+    /// list's, else its entry's). A list word whose term has a bracket or a
+    /// slash is not among them (#471, `LeavesLearning`): no run asks it and
+    /// no option shows it.
     func wordChoices(lang: String, meaningsLang: String?, sourceOrder: [String]) async throws -> [WordChoice] {
         let pool = try await userPool()
         let schemas = schemas
@@ -3902,7 +3914,7 @@ actor DatabaseService {
             FROM learn_word w
             \(joins.joined(separator: "\n"))
             LEFT JOIN imported_entries i ON i.word = w.headword COLLATE NOCASE AND i.source = w.source
-            WHERE w.lang = ?
+            WHERE w.lang = ? AND NOT \(LeavesLearning.sql("w"))
             ORDER BY w.word
             """
     }()
@@ -3985,7 +3997,9 @@ actor DatabaseService {
                     guard sample.count < count, let row = byID[id] else { continue }
                     let word: String = row["word"]
                     let rowPOS = PartOfSpeechText.withoutAffixes(row["pos"], headword: word)
-                    guard wanted.isEmpty || DistractorPicker.primaryPOS(rowPOS) == wanted,
+                    // #471: no option shows a term with a bracket or a slash.
+                    guard !LeavesLearning.term(word),
+                          wanted.isEmpty || DistractorPicker.primaryPOS(rowPOS) == wanted,
                           taken.insert(Self.foldedWord(word)).inserted else { continue }
                     let definition: String = row["definition"]
                     // #463: -ish and -able are headwords too, and their sense is no word's.
