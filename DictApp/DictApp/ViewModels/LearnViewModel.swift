@@ -854,7 +854,10 @@ final class ExerciseRunViewModel: ObservableObject {
         let grade = gradeTyped(submitted, for: question, isFirstTry: !isSecondTry)
         let forms = AnswerChecker.acceptedForms(expected: question.expected, otherForms: question.otherForms,
                                                 lang: lang)
-        let verdict = await TypedVerdict.of(grade, submitted: submitted, forms: forms, lang: lang) { words, lang in
+        let keptForms = AnswerChecker.acceptedForms(expected: question.expected, otherForms: question.otherForms,
+                                                    lang: lang, keepsArticle: true)
+        let verdict = await TypedVerdict.of(grade, submitted: submitted, forms: forms, keptForms: keptForms,
+                                            lang: lang) { words, lang in
             if let knownWords = self.knownWords { return try await knownWords(words, lang) }
             return try await self.db.knownWords(words, lang: lang)
         }
@@ -1913,7 +1916,8 @@ final class ConjugationRunViewModel: ObservableObject {
         let submitted = typed
         let grade = question.grade(submitted, mode: questionMode, isFirstTry: !isSecondTry)
         let lang = ConjugationPlanner.lang
-        switch await TypedVerdict.of(grade, submitted: submitted, forms: question.acceptedForms, lang: lang,
+        switch await TypedVerdict.of(grade, submitted: submitted, forms: question.acceptedForms,
+                                     keptForms: question.acceptedKeptForms, lang: lang,
                                      knownWords: { words, lang in
                                         if let knownWords = self.knownWords { return try await knownWords(words, lang) }
                                         return try await self.db.knownWords(words, lang: lang)

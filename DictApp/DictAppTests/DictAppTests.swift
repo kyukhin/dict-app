@@ -30448,7 +30448,7 @@ final class AnswerCheckerTests: XCTestCase {
         XCTAssertEqual(grade("γραφω", "γράφω", .choice), accentRight, "Multiple choice falls back to lenient")
     }
 
-    /// Case, extra spaces, trailing punctuation and the final sigma never
+    /// Case, extra spaces, punctuation and the final sigma never
     /// count, not even in Strict.
     func testCaseSpacesAndFinalSigmaNeverCount() {
         let right: [(typed: String, expected: String)] = [
@@ -30596,7 +30596,7 @@ final class AnswerCheckerTests: XCTestCase {
         XCTAssertTrue(forms("x (b) (c) (d) (e)").contains("x"), "four parts: the bare form")
         XCTAssertEqual(forms("x (b) (c) (d) (e) (f)").count, 16)
         XCTAssertFalse(forms("x (b) (c) (d) (e) (f)").contains("x"), "five parts: no bare form")
-        XCTAssertTrue(forms("x (b) (c) (d) (e) (f)").contains("x (f)"), "the fifth stays as text")
+        XCTAssertTrue(forms("x (b) (c) (d) (e) (f)").contains("x f"), "the fifth stays as text, without its brackets (#472)")
     }
 
     /// #440: an accent slip is another form's only when it matches no own
@@ -31059,7 +31059,7 @@ final class DistractorPickerTests: XCTestCase {
     /// of "to put out (a fire)", so it may.
     func testSemicolonSeparatesMeaningParts() {
         XCTAssertEqual(DistractorPicker.meaningParts("to erase; to switch off, to put out (a fire)"),
-                       ["to erase", "to switch off", "to put out (a fire)"])
+                       ["to erase", "to switch off", "to put out a fire"], "folded: the brackets go (#472)")
         XCTAssertEqual(DistractorPicker.meaningParts("classroom;hall ; "), ["classroom", "hall"])
 
         let pairs = [
@@ -31266,6 +31266,455 @@ final class TypedLineTextTests: XCTestCase {
         XCTAssertEqual(two.differing, 2)
         XCTAssertTrue(TypedLineText.spoken(two, locale: Locale(identifier: "en")).hasSuffix("2 letters differ."))
         XCTAssertTrue(TypedLineText.spoken(two, locale: Locale(identifier: "ru")).contains("2 буквы отличаются"))
+    }
+}
+
+/// #472: a typed answer follows the Dictation rule (0408): case, punctuation and
+/// apostrophes do not count, in the expected answer and in the typed one. A hyphen
+/// is a space. Production, the drill and Sentences grade through `AnswerChecker.grade`.
+final class TypedPunctuationTests: XCTestCase {
+    private func grade(_ typed: String, _ expected: String, otherForms: [String] = [], lang: String = "ell",
+                       _ mode: AnswerMode = .strict, isFirstTry: Bool = false) -> TypedGrade {
+        AnswerChecker.grade(typed, expected: expected, otherForms: otherForms, lang: lang, mode: mode,
+                            isFirstTry: isFirstTry)
+    }
+
+    /// The marks of #472's text, and the ones around them.
+    func testNormalizeDropsEveryMark() {
+        let cases: [(String, String, String)] = [
+            ("«Ρωμαίος και Ιουλιέτα»", "ell", "ρωμαίος και ιουλιέτα"),
+            ("ό,τι", "ell", "ότι"),
+            ("a.m.", "eng", "am"),
+            ("Mr.", "eng", "mr"),
+            ("Πού είσαι\u{037E}", "ell", "πού είσαι"),
+            ("Πού είσαι;", "ell", "πού είσαι"),
+            ("Τι; Πού;", "ell", "τι πού"),
+            ("don't", "eng", "dont"),
+            ("don\u{2019}t", "eng", "dont"),
+            ("don\u{02BC}t", "eng", "dont"),
+            ("Θ' αγοράσω", "ell", "θ αγοράσω"),
+            ("check-in", "eng", "check in"),
+            ("check \u{2013} in", "eng", "check in"),
+            ("  (hello),   \"world\"…  ", "eng", "hello world"),
+            ("24/7", "eng", "247"),
+        ]
+        for (text, lang, expected) in cases {
+            XCTAssertEqual(AnswerChecker.normalize(text, lang: lang), expected, text)
+        }
+        XCTAssertEqual(AnswerChecker.normalize("?!", lang: "eng"), "", "marks alone are nothing")
+    }
+
+    /// Acceptance: the text without the marks is right for the text with them, in every mode.
+    func testAnswerWithoutTheMarksIsRight() {
+        let cases: [(typed: String, expected: String, lang: String)] = [
+            ("Ρωμαίος και Ιουλιέτα", "«Ρωμαίος και Ιουλιέτα»", "ell"),
+            ("am", "a.m.", "eng"),
+            ("mr", "Mr.", "eng"),
+            ("ότι", "ό,τι", "ell"),
+            ("Πού είσαι", "Πού είσαι\u{037E}", "ell"),
+            ("dont", "don't", "eng"),
+            ("θ αγοράσω", "Θ' αγοράσω", "ell"),
+            ("check in", "check-in", "eng"),
+            ("hello world", "hello, world!", "eng"),
+        ]
+        for (typed, expected, lang) in cases {
+            for mode in AnswerMode.allCases {
+                let result = grade(typed, expected, lang: lang, mode)
+                XCTAssertEqual(result, TypedGrade(outcome: .right, mindTheAccent: false), "\(typed) for \(expected) in \(mode)")
+            }
+        }
+        XCTAssertEqual(grade("οτι", "ό,τι", .lenient).outcome, .accent, "an accent still follows the answer mode")
+        XCTAssertEqual(grade("οτι", "ό,τι", .strict), TypedGrade(outcome: .wrong, mindTheAccent: true))
+    }
+
+    /// Acceptance: an answer with the marks is right too, and the marks may differ.
+    func testAnswerWithTheMarksIsRight() {
+        for (typed, expected, lang) in [("«Ρωμαίος και Ιουλιέτα»", "«Ρωμαίος και Ιουλιέτα»", "ell"),
+                                        ("Ρωμαίος και Ιουλιέτα.", "«Ρωμαίος και Ιουλιέτα»", "ell"),
+                                        ("a.m.", "a.m.", "eng"), ("A.M.", "a.m.", "eng"), ("am.", "a.m.", "eng"),
+                                        ("Mr.", "Mr.", "eng"), ("ό,τι", "ό,τι", "ell"), ("ό,τι;", "ό,τι", "ell"),
+                                        ("Don't", "don\u{2019}t", "eng"), ("check-in", "check in", "eng")] {
+            XCTAssertEqual(grade(typed, expected, lang: lang), TypedGrade(outcome: .right, mindTheAccent: false),
+                           "\(typed) for \(expected)")
+        }
+    }
+
+    /// A mark is no letter: a different word is still wrong. A hyphen splits words, as in Dictation.
+    func testMarksDoNotMakeAWrongAnswerRight() {
+        XCTAssertEqual(grade("a m", "a.m.", lang: "eng").outcome, .wrong, "a space is a space")
+        XCTAssertEqual(grade("checkin", "check-in", lang: "eng").outcome, .wrong, "a hyphen is a space")
+        XCTAssertEqual(grade("ό τι", "ό,τι").outcome, .wrong)
+        XCTAssertEqual(grade("", "«»").outcome, .wrong, "nothing to accept")
+        XCTAssertEqual(grade("?", "!").outcome, .wrong, "marks alone are an empty answer")
+    }
+
+    /// The optional parts, the other forms, the articles and the final σ work with the marks.
+    func testOtherRulesKeepWorking() {
+        XCTAssertEqual(grade("σωρό", "(ένα) σωρό;").outcome, .right)
+        XCTAssertEqual(grade("«ένα σωρό»", "(ένα) σωρό").outcome, .right)
+        let other = grade("καλή!", "καλός", otherForms: ["καλή", "καλό"])
+        XCTAssertEqual(other.outcome, .right)
+        XCTAssertTrue(other.isOtherForm)
+        XCTAssertEqual(grade("το σπίτι.", "«σπίτι»").outcome, .right, "the article")
+        XCTAssertEqual(grade("the house!", "house.", lang: "eng").outcome, .right, "the article")
+        XCTAssertEqual(grade("καλόσ!", "«καλός»").outcome, .right, "the final σ before a mark")
+        XCTAssertEqual(grade("καλοσ καιροσ", "«καλός, καιρός»", .lenient).outcome, .accent)
+        XCTAssertEqual(grade("γραφω;", "γράφω", .strict), TypedGrade(outcome: .wrong, mindTheAccent: true))
+    }
+
+    /// The drill: the forms of a cell, with other spellings, graded as before; Sentences: the form
+    /// as the sentence spells it, an apostrophe included (0408, #413).
+    func testDrillAndSentencesForms() {
+        let drill = grade("θα γράψω.", "θα γράψω", otherForms: ["θα γράψω"])
+        XCTAssertEqual(drill.outcome, .right)
+        XCTAssertEqual(grade("θ", "Θ'", .strict).outcome, .right, "a gap form with its apostrophe")
+        XCTAssertEqual(grade("isnt", "isn't", lang: "eng").outcome, .right)
+        XCTAssertEqual(grade("isn't", "isn\u{2019}t", lang: "eng").outcome, .right)
+        XCTAssertEqual(AnswerChecker.acceptedForms(expected: "(ένα) «σωρό»", lang: "ell"), ["ένα σωρό", "σωρό"])
+    }
+
+    /// The slip rule is on the letters: a mark is no letter and no difference.
+    func testSlipIgnoresMarks() {
+        XCTAssertNotNil(grade("beautifull!", "«beautiful»", lang: "eng", .lenient, isFirstTry: true).slip)
+        XCTAssertNotNil(grade("mr smiht", "Mr. Smith", lang: "eng", .lenient, isFirstTry: true).slip)
+        XCTAssertNil(grade("mr smith", "Mr. Smith", lang: "eng", .lenient, isFirstTry: true).slip, "that is right")
+        XCTAssertNil(grade("wiat!", "wait.", lang: "eng", .lenient, isFirstTry: true).slip, "4 letters")
+    }
+
+    /// The typed line compares after `normalize`: it never shows a mark as a difference.
+    func testTypedLineLeavesMarksOut() throws {
+        let line = try XCTUnwrap(TypedDiff.line(typed: "«beautifull»", forms: ["beautiful"], lang: "eng"))
+        XCTAssertEqual(line.typed, "beautifull")
+        XCTAssertEqual(line.differing, 1)
+    }
+
+    /// Dictation keeps its words: the key of a word is `normalize` of its letters.
+    func testDictationKeysAgree() {
+        let words = DictationGrader.words("«Ρωμαίος και Ιουλιέτα», a.m.", lang: "ell")
+        XCTAssertEqual(words.map(\.key), ["ρωμαίος", "και", "ιουλιέτα", "am"])
+        XCTAssertEqual(words.map(\.key).joined(separator: " "),
+                       AnswerChecker.normalize("«Ρωμαίος και Ιουλιέτα», a.m.", lang: "ell"))
+    }
+}
+
+/// #472 (QA): `normalize` and `fold` reach every caller: other scripts, the distractors,
+/// Match the pairs, the options of Sentences, the slip rule and its store read, the gender
+/// forms, the optional parts, the articles and the final sigma.
+final class TypedPunctuationCallersTests: XCTestCase {
+    private func grade(_ typed: String, _ expected: String, otherForms: [String] = [], lang: String = "ell",
+                       _ mode: AnswerMode = .strict, isFirstTry: Bool = false) -> TypedGrade {
+        AnswerChecker.grade(typed, expected: expected, otherForms: otherForms, lang: lang, mode: mode,
+                            isFirstTry: isFirstTry)
+    }
+
+    private func choice(_ word: String, _ meaning: String, lang: String = "ell", pos: String = "noun") -> WordChoice {
+        WordChoice(key: WordKey(lang: lang, word: word), term: word, meaning: meaning, partOfSpeech: pos)
+    }
+
+    /// Arabic: the Arabic comma, question mark and semicolon go. The harakat and the tatweel are
+    /// not marks: they follow the answer mode as the accents do.
+    func testArabicMarksGoAndHarakatStayAccents() {
+        let right = TypedGrade(outcome: .right, mindTheAccent: false)
+        XCTAssertEqual(grade("ما اسمك", "ما اسمك\u{061F}", lang: "arb"), right, "the Arabic question mark")
+        XCTAssertEqual(grade("ما اسمك\u{061F}", "ما اسمك", lang: "arb"), right)
+        XCTAssertEqual(grade("أنا وأنت", "أنا\u{060C} وأنت", lang: "arb"), right, "the Arabic comma")
+        XCTAssertEqual(grade("\u{00AB}كَتَبَ\u{00BB}", "كَتَبَ", lang: "arb"), right, "the harakat survive the marks around")
+        XCTAssertEqual(AnswerChecker.normalize("كَتَبَ\u{061B}", lang: "arb"), "كَتَبَ", "no mark inside a word is lost, no haraka is")
+        XCTAssertEqual(grade("كتب", "كَتَبَ", lang: "arb"), TypedGrade(outcome: .wrong, mindTheAccent: true), "Strict")
+        XCTAssertEqual(grade("كتب\u{061F}", "كَتَبَ", lang: "arb", .lenient), TypedGrade(outcome: .accent, mindTheAccent: true))
+        XCTAssertEqual(grade("كتب", "كـتـب", lang: "arb", .lenient).outcome, .accent, "the tatweel is folded")
+        XCTAssertEqual(AnswerChecker.fold("مَا اسْمُكَ\u{061F}", lang: "arb"), "ما اسمك")
+        XCTAssertEqual(AnswerChecker.normalize("١٢\u{060C} ٣", lang: "arb"), "١٢ ٣", "Arabic-Indic digits stay")
+        XCTAssertEqual(grade("كتاب", "كتب", lang: "arb").outcome, .wrong)
+    }
+
+    /// Spanish: the opening marks go. The accent and the ñ follow the answer mode, the article goes.
+    func testSpanishOpeningMarks() {
+        XCTAssertEqual(grade("cómo estás", "\u{00BF}Cómo estás?", lang: "spa"), TypedGrade(outcome: .right, mindTheAccent: false))
+        XCTAssertEqual(grade("hola", "\u{00A1}Hola!", lang: "spa").outcome, .right)
+        XCTAssertEqual(grade("\u{00A1}Hola!", "hola", lang: "spa").outcome, .right)
+        XCTAssertEqual(grade("como estas", "\u{00BF}Cómo estás?", lang: "spa"), TypedGrade(outcome: .wrong, mindTheAccent: true))
+        XCTAssertEqual(grade("como estas", "\u{00BF}Cómo estás?", lang: "spa", .lenient).outcome, .accent)
+        XCTAssertEqual(grade("niño", "\u{00BF}el niño?", lang: "spa").outcome, .right, "the article behind an opening mark")
+        XCTAssertEqual(grade("nino", "niño", lang: "spa").outcome, .wrong, "the tilde is still a letter in Strict")
+        XCTAssertEqual(AnswerChecker.fold("\u{00A1}Adiós!", lang: "spa"), "adios")
+    }
+
+    /// Russian: ё is a letter (folded to е as before), the dash splits words, digits stay.
+    func testRussianYoAndDigits() {
+        XCTAssertEqual(grade("ёлка", "Ёлка!", lang: "rus").outcome, .right)
+        XCTAssertEqual(grade("елка", "Ёлка!", lang: "rus"), TypedGrade(outcome: .wrong, mindTheAccent: true))
+        XCTAssertEqual(grade("елка", "Ёлка!", lang: "rus", .lenient).outcome, .accent)
+        XCTAssertEqual(grade("кто то", "кто-то", lang: "rus").outcome, .right)
+        XCTAssertEqual(AnswerChecker.normalize("\u{2014}Что? \u{2014} Где!", lang: "rus"), "что где", "a dash at the start or alone is nothing")
+        XCTAssertEqual(grade("24/7", "24/7", lang: "eng").outcome, .right)
+        XCTAssertEqual(grade("248", "24/7", lang: "eng").outcome, .wrong, "a digit is not a mark")
+        XCTAssertEqual(grade("2 апреля", "2 апреля.", lang: "rus").outcome, .right)
+        XCTAssertEqual(grade("3 апреля", "2 апреля.", lang: "rus").outcome, .wrong)
+    }
+
+    /// An answer or a term that is only marks is nothing: never right, never a form, never a slip.
+    func testOnlyMarks() {
+        for text in ["?!", "...", "\u{00AB}\u{00BB}", " - ", "\u{00BF}\u{00A1}", "\u{060C}\u{061F}", "\u{2026}"] {
+            XCTAssertEqual(AnswerChecker.normalize(text, lang: "ell"), "", text)
+            XCTAssertEqual(AnswerChecker.fold(text, lang: "ell"), "", text)
+            XCTAssertEqual(grade(text, text).outcome, .wrong, "marks typed for marks: \(text)")
+            XCTAssertEqual(grade(text, "καλημέρα").outcome, .wrong, "marks typed for a word: \(text)")
+            XCTAssertEqual(grade("καλημέρα", text).outcome, .wrong, "a word typed for marks: \(text)")
+            XCTAssertNil(grade(text, "καλημέρα", isFirstTry: true).slip, "no slip of marks: \(text)")
+            XCTAssertNil(TypedDiff.line(typed: text, forms: ["καλημέρα"], lang: "ell"), "no typed line: \(text)")
+        }
+        XCTAssertEqual(AnswerChecker.acceptedForms(expected: "?!", otherForms: ["\u{2026}"], lang: "eng"), [])
+        XCTAssertEqual(AnswerChecker.expectedForms("(?)"), ["?", " "])
+        XCTAssertEqual(grade("", "καλημέρα").outcome, .wrong)
+        XCTAssertEqual(grade("   ", "καλημέρα").outcome, .wrong)
+    }
+
+    /// 0131: ό,τι and ότι are one text now. Typing either is right for the other, in Strict too (the
+    /// accent is the same). The fold, the options and the match round see one term.
+    func testTwoWordsThatDifferOnlyByAMark() {
+        XCTAssertEqual(grade("ότι", "ό,τι"), TypedGrade(outcome: .right, mindTheAccent: false))
+        XCTAssertEqual(grade("ό,τι", "ότι"), TypedGrade(outcome: .right, mindTheAccent: false))
+        XCTAssertEqual(grade("οτι", "ό,τι"), TypedGrade(outcome: .wrong, mindTheAccent: true), "the accent still counts in Strict")
+        XCTAssertEqual(AnswerChecker.fold("ό,τι", lang: "ell"), AnswerChecker.fold("ότι", lang: "ell"))
+
+        let whatever = choice("ό,τι", "whatever"), that = choice("ότι", "that")
+        let others = [choice("σπίτι", "house"), choice("νερό", "water"), choice("πόλη", "city"), choice("ψωμί", "bread")]
+        for seed in UInt64(0)..<20 {
+            var rng = SplitMix64(seed: seed)
+            let picked = DistractorPicker.pick(for: that, candidates: [whatever] + others, count: 4, rng: &rng).map(\.term)
+            XCTAssertEqual(Set(picked), Set(others.map(\.term)), "ό,τι is no option of ότι (seed \(seed))")
+        }
+        let round = MatchRound.pick([whatever, that] + others, count: 5)
+        XCTAssertEqual(round?.map(\.term), ["ό,τι"] + others.map(\.term), "one of the two in a round")
+        // The English list: face-to-face and face to face (both in B1) are the same.
+        let hyphen = choice("face-to-face", "in person", lang: "eng"), spaced = choice("face to face", "meeting directly", lang: "eng")
+        let more = [choice("house", "home", lang: "eng"), choice("water", "a liquid", lang: "eng"),
+                    choice("city", "a big town", lang: "eng"), choice("bread", "baked food", lang: "eng")]
+        XCTAssertEqual(MatchRound.pick([hyphen, spaced] + more, count: 5)?.map(\.term), ["face-to-face"] + more.map(\.term))
+        XCTAssertEqual(grade("face to face", "face-to-face", lang: "eng").outcome, .right)
+    }
+
+    /// Match the pairs and the distractors compare the meaning parts after the new `fold`.
+    func testMeaningPartsFoldMarks() {
+        XCTAssertEqual(DistractorPicker.meaningParts("a.m., (in the) morning, e-mail; don't"), ["am", "in the morning", "e mail", "dont"])
+        XCTAssertEqual(DistractorPicker.meaningParts("?, !, ..."), [], "marks alone are no part")
+        let one = choice("πρωί", "morning, a.m."), two = choice("πμ", "am")
+        XCTAssertNil(MatchRound.pick([one, two] + (0..<4).map { choice("λέξη\($0)", "word \($0)") }, count: 6),
+                     "a.m. and am share a part: with no other word the round fails")
+        let notAlike = choice("βράδυ", "evening")
+        XCTAssertNotNil(MatchRound.pick([one, notAlike] + (0..<3).map { choice("λέξη\($0)", "word \($0)") }, count: 5))
+        // A gloss of marks alone leaves the word out of a round: it has nothing to match.
+        XCTAssertNil(MatchRound.pick([choice("ναι", "?!")] + (0..<4).map { choice("λέξη\($0)", "word \($0)") }, count: 5))
+    }
+
+    /// Sentences: the options never read alike once the marks go, the answer included, and a form of
+    /// marks alone is no option.
+    func testSentenceOptionsDoNotFoldAlike() {
+        let word = choice("will", "δύναμαι", lang: "eng")
+        func candidate(_ form: String, _ id: Int) -> GapOptions.Candidate {
+            GapOptions.Candidate(word: choice("w\(id)", "m\(id)", lang: "eng"), form: form)
+        }
+        let candidates = [candidate("dont", 1), candidate("don\u{2019}t", 2), candidate("isnt", 3), candidate("...", 4),
+                          candidate("can", 5), candidate("must", 6), candidate("shall", 7), candidate("shall.", 8)]
+        for seed in UInt64(0)..<20 {
+            var rng = SplitMix64(seed: seed)
+            let picked = GapOptions.pick(answer: "don't", word: word, candidates: candidates, forbidden: ["isn't"], rng: &rng)
+            XCTAssertTrue(picked.contains("can") && picked.contains("must"), "seed \(seed): \(picked)")
+            XCTAssertFalse(picked.contains { ["dont", "don\u{2019}t", "isnt", "..."].contains($0) }, "seed \(seed): \(picked)")
+            XCTAssertEqual(picked.count, 3)
+            XCTAssertEqual(Set(picked.map { AnswerChecker.fold($0, lang: "eng") }).count, 3, "no two alike: \(picked)")
+        }
+    }
+
+    /// The slip rule's store read gets the words without marks: the key of a word the store holds
+    /// ("dont" is no key of "don't") is the same on both sides.
+    @MainActor
+    func testSlipWordsReachTheStoreWithoutMarks() async throws {
+        let typed = "«Beautifull»!"
+        let result = grade(typed, "beautiful", lang: "eng", .lenient, isFirstTry: true)
+        let slip = try XCTUnwrap(result.slip)
+        XCTAssertEqual(slip.form, "beautiful")
+        XCTAssertEqual(slip.words, ["beautifull"])
+        let forms = AnswerChecker.acceptedForms(expected: "beautiful", lang: "eng")
+        var asked: [String] = []
+        let almost = await TypedVerdict.of(result, submitted: typed, forms: forms, lang: "eng") { words, _ in
+            asked = words
+            return []
+        }
+        XCTAssertEqual(asked, ["beautifull"])
+        guard case .almost(let line) = almost else { return XCTFail("a slip nothing knows is Almost: \(almost)") }
+        XCTAssertEqual(line.typed, "beautifull")
+        XCTAssertEqual(line.differing, 1)
+        let known = await TypedVerdict.of(result, submitted: typed, forms: forms, lang: "eng") { words, _ in Set(words) }
+        guard case .answer(let grade, let typedLine) = known else { return XCTFail("a real word is no slip: \(known)") }
+        XCTAssertEqual(grade.outcome, .wrong)
+        XCTAssertEqual(typedLine?.typed, "beautifull")
+        let failed = await TypedVerdict.of(result, submitted: typed, forms: forms, lang: "eng") { _, _ in throw CancellationError() }
+        guard case .answer = failed else { return XCTFail("a failed read is not a slip: \(failed)") }
+    }
+
+    /// The gender forms: the endings and the fold of the stem's last letter work as before, and a typed
+    /// form with marks is right.
+    func testGenderFormsWithMarks() {
+        XCTAssertEqual(GenderForms.fromEndings("καλός", endings: ["ή", "ό"]), ["καλή", "καλό"])
+        XCTAssertEqual(GenderForms.fromEndings("μεγάλος", endings: ["λη", "ο"]), ["μεγάλη", "μεγάλο"], "the doubled letter")
+        XCTAssertEqual(GenderForms.fromEndings("καλός (άνθρωπος)", endings: ["ή"]), ["καλή (άνθρωπος)"])
+        let other = grade("«Καλή»!", "καλός", otherForms: ["καλή", "καλό"])
+        XCTAssertEqual(other.outcome, .right)
+        XCTAssertTrue(other.isOtherForm)
+        XCTAssertFalse(grade("καλός.", "καλός", otherForms: ["καλή"]).isOtherForm)
+    }
+
+    /// The optional parts, the articles and the final sigma next to marks, with the real list terms of
+    /// the Greek pack that carry marks.
+    func testOptionalPartsArticlesAndSigma() {
+        for typed in ["παρακαλώ", "Σε/Σας παρακαλώ", "σε/σας παρακαλώ!", "(Σε/Σας) παρακαλώ!"] {
+            XCTAssertEqual(grade(typed, "(Σε/Σας) παρακαλώ!").outcome, .right, typed)
+        }
+        XCTAssertEqual(grade("στη συνέχεια", "(στη) συνέχεια").outcome, .right)
+        XCTAssertEqual(grade("συνέχεια", "(στη) συνέχεια").outcome, .right)
+        XCTAssertEqual(grade("γι αυτό", "γι\u{2019} αυτό").outcome, .right)
+        XCTAssertEqual(grade("γι' αυτό", "γι\u{2019} αυτό").outcome, .right)
+        XCTAssertEqual(grade("ο Θάνατος του εμποράκου", "«Ο Θάνατος του εμποράκου»").outcome, .right)
+        XCTAssertEqual(grade("θάνατος του εμποράκου", "«Ο Θάνατος του εμποράκου»").outcome, .right, "the article goes behind the mark too")
+        XCTAssertEqual(grade("the, house", "the house", lang: "eng").outcome, .right)
+        XCTAssertEqual(AnswerChecker.normalize("the.", lang: "eng"), "the", "a lone article stays, with a mark after it")
+        XCTAssertEqual(AnswerChecker.normalize("to,", lang: "eng"), "to")
+        XCTAssertEqual(AnswerChecker.normalize("«ΚΌΣΜΟΣ»", lang: "ell"), "κόσμος")
+        XCTAssertEqual(AnswerChecker.normalize("καλοσ-καιροσ", lang: "ell"), "καλος καιρος", "a hyphen ends a word: final sigma")
+        XCTAssertEqual(AnswerChecker.normalize("σ\u{2019} αγαπώ", lang: "ell"), "ς αγαπώ")
+        XCTAssertEqual(grade("σ αγαπώ", "Σ' αγαπώ").outcome, .right)
+        XCTAssertEqual(grade("κόσμοσ!", "κόσμος").outcome, .right)
+    }
+
+    /// The article goes only when a space follows it as written. A hyphen or a dash after it makes it
+    /// a part of the word (`to-do`, `the-end`), in every language of the articles. The hyphen is a
+    /// space after that.
+    func testArticleBeforeAHyphenStays() {
+        let cases: [(text: String, lang: String, expected: String)] = [
+            ("to-do", "eng", "to do"), ("the-end", "eng", "the end"), ("A-list", "eng", "a list"),
+            ("an\u{2013}other", "eng", "an other"), ("the\u{2014}house", "eng", "the house"),
+            ("el-hombre", "spa", "el hombre"), ("una\u{2013}casa", "spa", "una casa"),
+            ("το-σπίτι", "ell", "το σπίτι"), ("η\u{2013}γη", "ell", "η γη"),
+            // A space first: the article goes, a later hyphen is a space.
+            ("to do", "eng", "do"), ("the  house", "eng", "house"), ("the - end", "eng", "end"),
+            ("to -do", "eng", "do"), ("το σπίτι-μου", "ell", "σπίτι μου"), ("el\u{00A0}hombre", "spa", "hombre"),
+            ("the, house", "eng", "house"), ("«το» σπίτι", "ell", "σπίτι"),
+            // A lone article, or one with no space after it, is the word.
+            ("to-", "eng", "to"), ("the", "eng", "the"), ("-the-", "eng", "the"), ("thehouse", "eng", "thehouse"),
+            ("the-", "eng", "the"),
+        ]
+        for (text, lang, expected) in cases {
+            XCTAssertEqual(AnswerChecker.normalize(text, lang: lang), expected, "\(text) (\(lang))")
+        }
+        XCTAssertEqual(grade("to-do", "to-do", lang: "eng").outcome, .right)
+        // The answer matches with the article dropped, or as written (0131, #472).
+        XCTAssertEqual(grade("to do", "to-do", lang: "eng").outcome, .right, "a hyphen is a space: to do is to-do")
+        XCTAssertEqual(grade("do", "to-do", lang: "eng").outcome, .wrong, "to-do is not do")
+        XCTAssertEqual(grade("eat", "to eat", lang: "eng").outcome, .right, "the article may go")
+        XCTAssertEqual(grade("to eat", "to eat", lang: "eng").outcome, .right, "the article may stay")
+        XCTAssertEqual(grade("το σπιτι", "το-σπίτι", .lenient).outcome, .accent, "the fold keeps the article too")
+        XCTAssertEqual(grade("σπιτι", "το-σπίτι", .lenient).outcome, .wrong)
+        XCTAssertEqual(grade("TO-DO!", "to-do", lang: "eng").outcome, .right)
+        XCTAssertEqual(grade("do", "to do", lang: "eng").outcome, .right, "a space: the article goes, as before")
+        XCTAssertNotEqual(AnswerChecker.fold("to-do", lang: "eng"), AnswerChecker.fold("do", lang: "eng"))
+        let whole = choice("to-do", "a list of jobs", lang: "eng"), plain = choice("do", "to act", lang: "eng")
+        let others = (0..<4).map { choice("word\($0)", "meaning \($0)", lang: "eng") }
+        XCTAssertEqual(MatchRound.pick([whole, plain] + others, count: 6)?.map(\.term), ["to-do", "do"] + others.map(\.term),
+                       "to-do and do are two terms")
+    }
+
+    /// CR #477: the typed line and the accepted forms follow the reading the grade matched. `το σπιτι`
+    /// for `το-σπίτι` is an accent answer: the line marks the accent, not the missing article.
+    @MainActor
+    func testTypedLineFollowsTheArticleKeptReading() async throws {
+        let forms = AnswerChecker.acceptedForms(expected: "το-σπίτι", lang: "ell")
+        let kept = AnswerChecker.acceptedForms(expected: "το-σπίτι", lang: "ell", keepsArticle: true)
+        XCTAssertEqual(forms, ["το σπίτι"])
+        XCTAssertEqual(kept, ["το σπίτι"])
+        XCTAssertEqual(AnswerChecker.acceptedForms(expected: "to eat", lang: "eng"), ["eat"])
+        XCTAssertEqual(AnswerChecker.acceptedForms(expected: "to eat", lang: "eng", keepsArticle: true), ["to eat"])
+        let result = grade("το σπιτι", "το-σπίτι", .lenient)
+        XCTAssertEqual(result.outcome, .accent)
+        let line = try XCTUnwrap(TypedDiff.line(typed: "το σπιτι", forms: forms, keptForms: kept, lang: "ell"))
+        XCTAssertEqual(line.typed, "το σπιτι", "the article stays in the line")
+        XCTAssertEqual(line.differing, 1, "only the accent differs: \(line.marks)")
+        XCTAssertFalse(line.marks.contains { $0.kind == .missing }, "no letter is missing")
+        let verdict = await TypedVerdict.of(result, submitted: "το σπιτι", forms: forms, keptForms: kept, lang: "ell") { _, _ in [] }
+        guard case .answer(_, let typedLine) = verdict else { return XCTFail("\(verdict)") }
+        XCTAssertEqual(typedLine?.typed, "το σπιτι")
+        // The dropped reading still wins when it is nearer or equal.
+        let house = try XCTUnwrap(TypedDiff.line(typed: "the housse", forms: ["house"], keptForms: ["the house"], lang: "eng"))
+        XCTAssertEqual(house.typed, "housse")
+        XCTAssertEqual(house.differing, 1)
+        XCTAssertNil(TypedDiff.line(typed: "-", forms: forms, keptForms: kept, lang: "ell"))
+    }
+
+    /// CR #477, round 2: the readings are paired as `grade` pairs them. `the the dog` is wrong for
+    /// `the dog`; its dropped reading `the dog` must not be compared with the kept form `the dog`
+    /// (no marks, zero differences on a wrong answer).
+    func testTypedLinePairsTheReadingsLikeTheGrade() throws {
+        XCTAssertEqual(grade("the the dog", "the dog", lang: "eng").outcome, .wrong)
+        let forms = AnswerChecker.acceptedForms(expected: "the dog", lang: "eng")
+        let kept = AnswerChecker.acceptedForms(expected: "the dog", lang: "eng", keepsArticle: true)
+        XCTAssertEqual(forms, ["dog"])
+        XCTAssertEqual(kept, ["the dog"])
+        let line = try XCTUnwrap(TypedDiff.line(typed: "the the dog", forms: forms, keptForms: kept, lang: "eng"))
+        XCTAssertGreaterThan(line.differing, 0, "a wrong answer shows its differences: \(line.marks)")
+        XCTAssertEqual(line.marks.filter { $0.kind == .extra }.count, 4, "the extra `the `")
+        // A single `the` is right and has no line to show.
+        XCTAssertEqual(grade("the dog", "the dog", lang: "eng").outcome, .right)
+        // Without kept forms the line reads as before.
+        XCTAssertEqual(try XCTUnwrap(TypedDiff.line(typed: "the dgo", forms: ["dog"], lang: "eng")).typed, "dgo")
+    }
+
+    /// CR #477: the slip rule reads the article-kept answer too. `a levle` for `A-level` is one letter
+    /// off, as `a-levle` is; the article-dropped reading is two edits off.
+    @MainActor
+    func testSlipReadsTheArticleKeptAnswer() async throws {
+        for typed in ["a levle", "a-levle", "a levl"] {
+            let result = grade(typed, "A-level", lang: "eng", .lenient, isFirstTry: true)
+            XCTAssertEqual(result.outcome, .wrong, typed)
+            let slip = try XCTUnwrap(result.slip, typed)
+            XCTAssertEqual(slip.form, "a level", typed)
+            XCTAssertEqual(slip.words, [typed.hasSuffix("levl") ? "levl" : "levle"], typed)
+            let forms = AnswerChecker.acceptedForms(expected: "A-level", lang: "eng")
+            let kept = AnswerChecker.acceptedForms(expected: "A-level", lang: "eng", keepsArticle: true)
+            let verdict = await TypedVerdict.of(result, submitted: typed, forms: forms, keptForms: kept, lang: "eng") { _, _ in [] }
+            guard case .almost(let line) = verdict else { return XCTFail("\(typed): \(verdict)") }
+            XCTAssertEqual(line.differing, typed.hasSuffix("levl") ? 1 : 2, "a swap marks two places: \(typed)")
+        }
+        XCTAssertEqual(grade("a level", "A-level", lang: "eng", isFirstTry: true).outcome, .right)
+        XCTAssertNil(grade("a levle", "A-level", lang: "eng", .lenient, isFirstTry: false).slip, "the second try gives none")
+        // The dropped reading keeps its slip: no regression for a space after the article.
+        XCTAssertNotNil(grade("the beautifull", "the beautiful", lang: "eng", .lenient, isFirstTry: true).slip)
+        XCTAssertNil(grade("a levle", "A-lover", lang: "eng", .lenient, isFirstTry: true).slip, "two edits off")
+    }
+
+    /// The Dictation key of a word and the checker's `normalize` are one function: a word of letters
+    /// and digits with any mark inside gives the same key.
+    func testDictationAndCheckerAgreeOnTheMarks() {
+        for text in ["don't", "a.m.", "ό,τι", "Σ\u{2019}αγαπώ", "e-mail", "24/7", "\u{00BF}Qué?"] {
+            let words = DictationGrader.words(text, lang: "eng")
+            XCTAssertEqual(words.map(\.key).joined(separator: " "),
+                           AnswerChecker.normalize(text.replacingOccurrences(of: "-", with: " "), lang: ""), text)
+        }
+    }
+}
+
+/// CR #477, round 2: a wrong answer that reads like a right one keeps its marks in the typed line.
+/// It uses only the plain forms, as the first version of the line did.
+final class TypedLineWrongAnswerTests: XCTestCase {
+    @MainActor
+    func testWrongAnswerThatReadsLikeAFormHasMarks() async throws {
+        let result = AnswerChecker.grade("the the dog", expected: "the dog", lang: "eng", mode: .lenient)
+        XCTAssertEqual(result.outcome, .wrong, "two articles are not one")
+        let forms = AnswerChecker.acceptedForms(expected: "the dog", lang: "eng")
+        let verdict = await TypedVerdict.of(result, submitted: "the the dog", forms: forms, lang: "eng") { _, _ in [] }
+        guard case .answer(_, let typedLine) = verdict else { return XCTFail("\(verdict)") }
+        let line = try XCTUnwrap(typedLine, "a wrong answer has a typed line")
+        XCTAssertGreaterThan(line.differing, 0, "zero differences on a wrong answer: \(line.marks)")
     }
 }
 

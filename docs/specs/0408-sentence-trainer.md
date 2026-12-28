@@ -1,6 +1,6 @@
 # Trainer by sentences
 
-> Status: Approved by kyukhin on 2026-12-19, with Open questions 1 to 3 resolved · Epic: none (milestone v2.2.0). The file takes the number of its first ticket · Tickets: #408, #413, #432, #442, #443 · Updated: 2026-12-28
+> Status: Approved by kyukhin on 2026-12-19, with Open questions 1 to 3 resolved. Epic: none (milestone v2.2.0). The file takes the number of its first ticket. Tickets: #408, #413, #432, #442, #443, #472. Updated: 2026-12-28
 
 Read [0000](0000-overview.md), [0131](0131-learning.md), [0132](0132-conjugation-drill.md), [0130](0130-word-lists.md) and the example sections of [0134](0134-example-sentences.md) first. "Measured" numbers come from the packs `ell-9c720f2666bb` and `eng-lists-3a7a91d8cc9d` of master `803efcf` (2026-12-19).
 
@@ -33,7 +33,7 @@ The v2.2.0 goal (kyukhin, 2026-12-19): "a trainer that teaches with real sentenc
 
 ### Typed answers (#442, for every typed question)
 
-The checker grades a typed answer in the steps below. Accepted forms: the term and its other forms in Production (0131), every form of the asked cell in the drill, the sentence's form in Sentences. Dictation grades each word.
+The checker grades a typed answer in the steps below. Case, punctuation and apostrophes do not count, in the expected answer and in the typed one (`normalize`, 0131). This is the rule of Dictation, so it holds in Production, the drill and Sentences (kyukhin, 2026-12-28, #472). Accepted forms: the term and its other forms in Production (0131), every form of the asked cell in the drill, the sentence's form in Sentences. Dictation grades each word.
 
 | Step | When | Result |
 |---|---|---|
@@ -116,7 +116,7 @@ The checker grades a typed answer in the steps below. Accepted forms: the term a
   Measured, list words with a usable sentence: Greek 2,584 of 4,742. English 7,187 of 8,632: 6,381 with a Spanish translation, 2,494 with a Greek one.
 - **The screen** has Replay, Slower, a field "Type what you hear", Check and "Don't know". The text stays hidden until the answer.
 - **The voice.** The sentence plays as the question appears, at 0.85 times the voice's default rate. Replay plays it again at that rate, and Slower at 0.6 times. With VoiceOver running, the sentence plays only on Replay, so it never talks over VoiceOver. Speak words does not apply. The system voices are on the device, so the trainer works offline.
-- **Grading, word by word.** Words split at spaces and hyphens. Case, punctuation and apostrophes do not count, and a final σ counts as in 0131. The grader aligns the typed words with the sentence words by the fewest changes. Each sentence word takes steps 2 to 4 of the typed answers. It is right, accent, slip, wrong or missing. A typed word with no partner is extra.
+- **Grading, word by word.** Words split at spaces and hyphens. Case, punctuation and apostrophes do not count (`normalize`, 0131, the same rule as the other typed answers), and a final σ counts as in 0131. The grader aligns the typed words with the sentence words by the fewest changes. Each sentence word takes steps 2 to 4 of the typed answers. It is right, accent, slip, wrong or missing. A typed word with no partner is extra.
   - Right: every word is right. Accent: every other word is accent (Lenient). Wrong: anything else. Multiple choice grades as Lenient, as the checker does today.
   - On the first try, the bar can read "Almost", with the slip words marked. That happens when every word that is not right is a slip or (Lenient) an accent word, and no word is missing or extra. At least one is a slip. The learner then gets one more try for the whole sentence.
 - **After the answer** the sentence shows. Each wrong, missing or slip word is bold, underlined and red. An accent word has a dotted underline. "You typed: …" shows under it, with extra words struck through. Then come the translation by learning's rule, when there is one, and the byline. Replay stays, Slower goes. VoiceOver reads the sentence, then "Words to check: …". "Don't know" shows the sentence with no marks, no "You typed" line and no "Words to check".
@@ -299,6 +299,7 @@ Unit classes go in `DictAppTests.swift`, `@MainActor` when async (#229). UI suit
 | #443: the trainer grades a typed sentence word by word. Case and punctuation do not count. Accents follow the answer mode | Unit `DictationGraderTests`: Greek accents in three modes, final σ, apostrophes, hyphens, missing, extra and slip words |
 | #443: after each answer, the sentence shows with wrong words marked, and its translation | Unit `DictationGraderTests.testMarks`. UI `DictationFlowTests.testOneSentence`, `testWrongWordsAreMarked` |
 | #443: the trainer is hidden when there is no voice for the language. It works offline | Unit `LearnViewModelTests.testDictationNeedsAVoice`, `NetworkAuditTests` |
+| #472: `Ρωμαίος και Ιουλιέτα` is right for `«Ρωμαίος και Ιουλιέτα»`, and `am` for `a.m.`. An answer with the marks is right too. This holds in Production, the drill and Sentences | Unit `TypedPunctuationTests`: `ό,τι`, `«…»`, `a.m.`, `Mr.`, the Greek question mark, apostrophes, hyphens, the slip rule, the typed line, the other rules. `TypedPunctuationCallersTests`: Arabic, Spanish, Russian, digits, marks alone, the distractors, Match the pairs, the options of Sentences, the store read, the gender forms. UI `TypedAnswerFlowTests.testPunctuationAroundTheAnswerDoesNotCount` |
 | #443: dictation rows stay out of the error statistics | Unit `DictationLogTests` (the four reads) |
 | VoiceOver, Arabic, iPad, large text | UI `ArabicLocalizationTests.testGapRightToLeft`, `testSentencesRightToLeft`, `GapLocalizationTests.testSentencesInGreek`, `iPadSpecificTests.testSentencesOnIPad`, `TypedAnswerFlowTests.testLargestTextSize`, `SentenceTrainerFlowTests.testLargestTextSize`, `testDictationRightToLeft`, `testDictationOnIPad`, `DictationFlowTests.testLargestTextSize` |
 
@@ -330,3 +331,4 @@ Sizes are pipeline days: development, QA on the four simulators, review and the 
 - 2026-12-19 (#413, QA): A form that repeats gives no gap. 1,811 cells give none.
 - 2026-12-21: #408 as built. The field moved from `ProductionTypedQuestion` into `TypedAnswerField`. `ExerciseKind` gains `conjugation_typed` and `conjugation_gap_typed`.
 - 2026-12-27: #443 as built, QA's apostrophe rule.
+- 2026-12-28 (kyukhin, #472): every typed answer follows the Dictation rule. A punctuation mark or an apostrophe does not count, in either text. A hyphen is a space.

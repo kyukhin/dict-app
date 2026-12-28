@@ -99,6 +99,21 @@ final class TypedAnswerFlowTests: XCTestCase {
         XCTAssertFalse(run.almost.exists, "no slip")
     }
 
+    /// #472: a punctuation mark around a typed answer does not count. Two questions: the word in
+    /// guillemets with a mark after it, then an opening Spanish mark before the next word.
+    func testPunctuationAroundTheAnswerDoesNotCount() throws {
+        let run = learnPage.openTrainer(production: true)
+        let first = try askedWord(run)
+        let previous = run.prompt.label
+        run.type("\u{00AB}" + first + "\u{00BB}!")
+        XCTAssertEqual(run.waitForFeedback(), "right", "marks around \(first)")
+        XCTAssertFalse(run.typedDiff.exists, "a right answer has no typed line")
+        run.tapContinue()
+        let second = try askedWord(run, after: previous)
+        run.type("\u{00BF}" + second + "?")
+        XCTAssertEqual(run.waitForFeedback(), "right", "marks around \(second)")
+    }
+
     /// A slip: "Almost", the typed line with its marks, the field keeps the
     /// text, Check and "Don't know" stay, Continue does not show. The right
     /// word then is right.

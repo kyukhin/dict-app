@@ -732,9 +732,9 @@ Rule 2 for a headword with no hyphen (#463): `Gloss.withoutAffixSections` first 
   - an answer that is empty after trimming is wrong, before any other rule;
   - `normalize`:
     - NFC, trimmed, inner spaces collapsed, lowercased;
-    - trailing `. ! ? ;` and the Greek question mark dropped;
+    - only letters and digits stay. Punctuation and apostrophes (`' ’ ʼ`) do not count, in the expected answer and in the typed one: `«Ρωμαίος και Ιουλιέτα»` is `ρωμαίος και ιουλιέτα`, `ό,τι` is `ότι`, `a.m.` is `am`, `don't` is `dont`. A hyphen or a dash is a space, as in Dictation (0408, #472).
     - Greek: σ at a word end becomes ς, ς inside a word becomes σ;
-    - one leading article followed by a word dropped on both sides: ell ο, η, το, οι, τα; eng the, a, an, to; spa el, la, los, las, un, una. A lone article is the word itself, so the list words `the`, `a` and `to` are typed as written;
+    - one leading article followed by a word dropped on both sides: ell ο, η, το, οι, τα; eng the, a, an, to; spa el, la, los, las, un, una. A lone article is the word itself, so the list words `the`, `a` and `to` are typed as written. An article goes only when a space follows it in the text as written. A hyphen or a dash after it keeps it. A typed answer is right with the article or without it. So `to-do` is right as `to-do` or `to do`, not as `do`. `to eat` is right as `to eat` or `eat` (#472);
     - the expected `term` matches with and without each parenthesised part (`(ένα) σωρό` → `ένα σωρό`, `σωρό`). `expectedForms` stops after four parts in parentheses. A term with five or more parts does not accept its bare form (#440). Each part doubles the forms, so the limit stays.
   - `fold`: `normalize`, then NFD without combining marks (accents, Greek dialytika, Arabic harakat), without the Arabic tatweel, with ς as σ, then NFC.
   - Strict: equal after `normalize` → right. Equal only after `fold` → wrong, with the accent hint. Otherwise wrong.
@@ -1271,3 +1271,4 @@ Unit classes go in `DictAppTests.swift`. Async tests, and classes that are mostl
 - 2026-12-27 (#443): Trainers lists Dictation (0408). Mistakes practice skips dictation rows.
 - 2026-12-28 (#465, kyukhin's issue): a word with no translation of its own takes the list translation of the same word (rule 1). The app reads it with each meaning. On `ell-5e80d988c313` this changes the meaning of 2,693 Greek words in Greek via English and Greek via Russian. No word of another pair changes. The affix class of the chosen sense goes into `WordChoice` (CodeRabbit on PR #466).
 - 2026-12-29 (#465, CodeRabbit on PR #475): a meaning from a translation keeps the affix rule of #463. A hyphenated term with `prefix` or `suffix` in any label of its part of speech is an affix. So an imported affix is no option of another word's question. A sampled headword whose sense is in a later prefix or suffix section is no option either.
+- 2026-12-28 (kyukhin, #472): `normalize` follows the Dictation rule. It dropped `. ! ? ;` at the end only. Now it drops every mark, in both texts. A hyphen is a space. `fold` and the distractor rule take the same change.

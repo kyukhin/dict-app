@@ -1700,6 +1700,12 @@ extension ConjugationQuestion {
     var acceptedForms: [String] {
         AnswerChecker.acceptedForms(expected: rightAnswer, otherForms: rightForms, lang: ConjugationPlanner.lang)
     }
+
+    /// #472: the same forms with the leading article kept, for the typed line.
+    var acceptedKeptForms: [String] {
+        AnswerChecker.acceptedForms(expected: rightAnswer, otherForms: rightForms, lang: ConjugationPlanner.lang,
+                                    keepsArticle: true)
+    }
 }
 
 extension ConjugationQuestion {
@@ -2306,10 +2312,22 @@ enum TypedDiff {
     /// The typed line of `typed` against the nearest of the accepted `forms`
     /// (after `normalize`, so an accent counts as a letter); nil for an
     /// empty answer or no form.
-    static func line(typed: String, forms: [String], lang: String) -> Line? {
-        let answer = AnswerChecker.normalize(typed, lang: lang)
-        guard !answer.isEmpty, let form = nearest(answer, among: forms) else { return nil }
-        return Line(typed: answer, marks: marks(typed: answer, expected: form))
+    ///
+    /// #472: the answer is read as `grade` reads it, with its leading article dropped or kept, and
+    /// each reading is paired with the forms of its kind: dropped with `forms`, kept with `keptForms`
+    /// (`forms` when nil). The line takes the pair with the fewest changes, the dropped one on a tie.
+    static func line(typed: String, forms: [String], keptForms: [String]? = nil, lang: String) -> Line? {
+        let dropped = AnswerChecker.normalize(typed, lang: lang)
+        guard !dropped.isEmpty else { return nil }
+        let kept = AnswerChecker.normalize(typed, lang: lang, keepsArticle: true)
+        var best: (answer: String, form: String, distance: Int)?
+        for (answer, candidates) in [(dropped, forms), (kept, keptForms ?? forms)] {
+            guard let form = nearest(answer, among: candidates) else { continue }
+            let distance = distance(answer, form)
+            if best == nil || distance < best!.distance { best = (answer, form, distance) }
+        }
+        guard let best else { return nil }
+        return Line(typed: best.answer, marks: marks(typed: best.answer, expected: best.form))
     }
 
     private static func table(_ a: [Character], _ b: [Character]) -> [[Int]] {
@@ -2349,9 +2367,9 @@ enum TypedVerdict: Equatable {
     /// as it was when the user submitted it (the field can change during the lookup), against the
     /// nearest of `forms`. A slip is a candidate none of whose differing words `knownWords` knows;
     /// a failed read counts them as real.
-    static func of(_ grade: TypedGrade, submitted: String, forms: [String], lang: String,
+    static func of(_ grade: TypedGrade, submitted: String, forms: [String], keptForms: [String]? = nil, lang: String,
                    knownWords: ([String], String) async throws -> Set<String>) async -> TypedVerdict {
-        let line = TypedDiff.line(typed: submitted, forms: forms, lang: lang)
+        let line = TypedDiff.line(typed: submitted, forms: forms, keptForms: keptForms, lang: lang)
         if let slip = grade.slip, let line, let known = try? await knownWords(slip.words, lang), known.isEmpty {
             return .almost(line)
         }
@@ -2401,7 +2419,7 @@ struct TypedGrade: Hashable, Sendable {
 }
 
 /// Grades typed answers (0131, "Questions and answers"). Case, extra
-/// spaces, a final σ typed as σ and one leading article never count; a
+/// spaces, punctuation, apostrophes, a final σ typed as σ and one leading article never count; a
 /// part of the expected term in parentheses is optional.
 enum AnswerChecker {
     /// The articles dropped at the start of an answer and of the term.
@@ -2430,19 +2448,32 @@ enum AnswerChecker {
     /// second try, passes false.
     static func grade(_ typed: String, expected: String, otherForms: [String] = [], lang: String,
                       mode: AnswerMode, isFirstTry: Bool = false) -> TypedGrade {
-        let answer = normalize(typed, lang: lang)
-        let own = Set(expectedForms(expected).map { normalize($0, lang: lang) }).subtracting([""])
+        // #472: the answer is right if it matches a form with the leading article dropped, or as written
+        // (a hyphen after an article keeps it, so `to do` must match `to-do`).
+        let answer = normalize(typed, lang: lang), answerKept = normalize(typed, lang: lang, keepsArticle: true)
+        let ownForms = expectedForms(expected), otherList = otherForms.flatMap(expectedForms)
+        let own = Set(ownForms.map { normalize($0, lang: lang) }).subtracting([""])
+        let ownKept = Set(ownForms.map { normalize($0, lang: lang, keepsArticle: true) }).subtracting([""])
         guard !answer.isEmpty, !own.isEmpty else { return TypedGrade(outcome: .wrong, mindTheAccent: false) }
-        let others = Set(otherForms.flatMap(expectedForms).map { normalize($0, lang: lang) }).subtracting([""])
-        if own.contains(answer) || others.contains(answer) {
-            return TypedGrade(outcome: .right, mindTheAccent: false, isOtherForm: !own.contains(answer))
+        let others = Set(otherList.map { normalize($0, lang: lang) }).subtracting([""])
+        let othersKept = Set(otherList.map { normalize($0, lang: lang, keepsArticle: true) }).subtracting([""])
+        let isOwnRight = own.contains(answer) || ownKept.contains(answerKept)
+        if isOwnRight || others.contains(answer) || othersKept.contains(answerKept) {
+            return TypedGrade(outcome: .right, mindTheAccent: false, isOtherForm: !isOwnRight)
         }
         // #440: an accent slip is another form's only when no own form matches folded.
-        let folded = foldNormalized(answer)
-        let isOwn = own.contains { foldNormalized($0) == folded }
-        guard isOwn || others.contains(where: { foldNormalized($0) == folded }) else {
+        let folded = foldNormalized(answer), foldedKept = foldNormalized(answerKept)
+        func matches(_ forms: Set<String>, _ keptForms: Set<String>) -> Bool {
+            forms.contains { foldNormalized($0) == folded } || keptForms.contains { foldNormalized($0) == foldedKept }
+        }
+        let isOwn = matches(own, ownKept)
+        guard isOwn || matches(others, othersKept) else {
             var wrong = TypedGrade(outcome: .wrong, mindTheAccent: false)
-            if isFirstTry { wrong.slip = SlipRule.candidate(answer, forms: own.union(others).sorted(), lang: lang) }
+            if isFirstTry {
+                // #472: the article-dropped reading first, then the article-kept one against the kept forms.
+                wrong.slip = SlipRule.candidate(answer, forms: own.union(others).sorted(), lang: lang)
+                    ?? SlipRule.candidate(answerKept, forms: ownKept.union(othersKept).sorted(), lang: lang)
+            }
             return wrong
         }
         return TypedGrade(outcome: mode == .strict ? .wrong : .accent, mindTheAccent: true, isOtherForm: !isOwn)
@@ -2450,32 +2481,56 @@ enum AnswerChecker {
 
     /// 0408, #442: every form that is right, after `normalize`, in a fixed
     /// order: the term with and without its optional parts, and the other
-    /// forms.
-    static func acceptedForms(expected: String, otherForms: [String] = [], lang: String) -> [String] {
-        let forms = (expectedForms(expected) + otherForms.flatMap(expectedForms)).map { normalize($0, lang: lang) }
+    /// forms. #472: `keepsArticle` gives the forms with their leading article kept (`to eat`), the
+    /// reading that `grade` pairs with the typed answer's article-kept reading.
+    static func acceptedForms(expected: String, otherForms: [String] = [], lang: String,
+                              keepsArticle: Bool = false) -> [String] {
+        let forms = (expectedForms(expected) + otherForms.flatMap(expectedForms)).map {
+            normalize($0, lang: lang, keepsArticle: keepsArticle)
+        }
         return Array(Set(forms).subtracting([""])).sorted()
     }
 
-    /// NFC, trimmed, inner spaces collapsed, lowercased; trailing `. ! ? ;`
-    /// and the Greek question mark dropped; σ at a word end written ς and ς
-    /// inside a word σ; one leading article of `lang` dropped.
-    static func normalize(_ text: String, lang: String) -> String {
-        var text = text.precomposedStringWithCanonicalMapping.lowercased()
-            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        while let last = text.last, ".!?;\u{037E}".contains(last) || last == " " {
-            text.removeLast()
+    /// NFC, lowercased; only letters and digits stay, with single spaces:
+    /// punctuation and apostrophes are dropped, a hyphen or a dash is a space
+    /// (the rule of Dictation, 0408; #472); σ at a word end written ς and ς
+    /// inside a word σ; one leading article of `lang` dropped when a space, not a hyphen or a dash, follows it.
+    /// `keepsArticle`: the article stays in every case (0131: an answer matches with it or without it).
+    static func normalize(_ raw: String, lang: String, keepsArticle: Bool = false) -> String {
+        var text = ""
+        // The first break of the text, as written: only a space after an article makes it an article.
+        var firstBreakIsSpace: Bool?
+        for character in raw.precomposedStringWithCanonicalMapping.lowercased() {
+            if isWordCharacter(character) {
+                text.append(character)
+            } else if (character.isWhitespace || isDash(character)) && !text.isEmpty && text.last != " " {
+                text.append(" ")
+                if firstBreakIsSpace == nil { firstBreakIsSpace = character.isWhitespace }
+            }
         }
+        if text.last == " " { text.removeLast() }
         var characters = Array(text)
         for index in characters.indices where characters[index] == "σ" || characters[index] == "ς" {
             let atWordEnd = index + 1 == characters.count || !characters[index + 1].isLetter
             characters[index] = atWordEnd ? "ς" : "σ"
         }
         text = String(characters)
-        if let articles = articles[lang], let space = text.firstIndex(of: " "),
+        if !keepsArticle, firstBreakIsSpace == true, let articles = articles[lang], let space = text.firstIndex(of: " "),
            articles.contains(String(text[..<space])) {
             text = String(text[text.index(after: space)...])
         }
         return text
+    }
+
+    /// A letter or a digit of a word. U+02BC (ʼ) is a letter to Unicode, but
+    /// here it is an apostrophe, as ' and ’: it does not count (CR #470).
+    static func isWordCharacter(_ character: Character) -> Bool {
+        character != "\u{02BC}" && (character.isLetter || character.isNumber)
+    }
+
+    /// A hyphen or a dash: words split there ("eight-acre" is eight and acre).
+    static func isDash(_ character: Character) -> Bool {
+        character.unicodeScalars.count == 1 && character.unicodeScalars.first?.properties.generalCategory == .dashPunctuation
     }
 
     /// `normalize`, then without combining marks (accents, Greek
@@ -3263,13 +3318,13 @@ enum DictationGrader {
         func close(at end: Int) {
             defer { start = end + 1 }
             guard start < end,
-                  let first = characters[start..<end].firstIndex(where: isWordCharacter),
-                  let last = characters[start..<end].lastIndex(where: isWordCharacter) else { return }
-            let key = String(characters[first...last].filter(isWordCharacter))
+                  let first = characters[start..<end].firstIndex(where: AnswerChecker.isWordCharacter),
+                  let last = characters[start..<end].lastIndex(where: AnswerChecker.isWordCharacter) else { return }
+            let key = String(characters[first...last].filter(AnswerChecker.isWordCharacter))
             words.append(Word(text: String(characters[first...last]), range: first..<(last + 1),
                               key: AnswerChecker.normalize(key, lang: lang)))
         }
-        for (index, character) in characters.enumerated() where character.isWhitespace || isDash(character) {
+        for (index, character) in characters.enumerated() where character.isWhitespace || AnswerChecker.isDash(character) {
             close(at: index)
         }
         close(at: characters.count)
@@ -3364,17 +3419,6 @@ enum DictationGrader {
             }
         }
         return partners
-    }
-
-    /// A letter or a digit of a word. U+02BC (ʼ) is a letter to Unicode, but
-    /// here it is an apostrophe, as ' and ’: it does not count (CR #470).
-    private static func isWordCharacter(_ character: Character) -> Bool {
-        character != "\u{02BC}" && (character.isLetter || character.isNumber)
-    }
-
-    /// A hyphen or a dash: words split there ("eight-acre" is eight and acre).
-    private static func isDash(_ character: Character) -> Bool {
-        character.unicodeScalars.count == 1 && character.unicodeScalars.first?.properties.generalCategory == .dashPunctuation
     }
 }
 
