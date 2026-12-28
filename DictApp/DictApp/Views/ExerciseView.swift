@@ -2180,7 +2180,8 @@ struct MatchPairsView: View {
                 board(round)
             }
         case .finished:
-            MatchResultView(time: vm.elapsed(at: Date()), mistakes: vm.round?.mistakes ?? 0) {
+            MatchResultView(time: vm.elapsed(at: Date()), mistakes: vm.round?.mistakes ?? 0,
+                            error: vm.errorMessage) {
                 Task { await vm.nextRound() }
             } onDone: {
                 dismiss()
@@ -2343,6 +2344,8 @@ private struct MatchTile: View {
 private struct MatchResultView: View {
     let time: Duration
     let mistakes: Int
+    /// #464: a failed write of an answer; Next round writes it again.
+    let error: String?
     let onNextRound: () -> Void
     let onDone: () -> Void
 
@@ -2390,6 +2393,12 @@ private struct MatchResultView: View {
                     .buttonStyle(.bordered)
                     .controlSize(.large)
                     .accessibilityIdentifier("match_done")
+                }
+                if let error {
+                    Text(error)
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                        .accessibilityIdentifier("match_error")
                 }
             }
             .padding()

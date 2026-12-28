@@ -334,3 +334,4 @@ Sizes are pipeline days: development, QA on the four simulators, review and the 
 - 2026-12-27: #443 as built, QA's apostrophe rule.
 - 2026-12-28 (kyukhin, #472): every typed answer follows the Dictation rule.
 - 2026-12-28 (kyukhin, #473): synonyms, see 0131.
+- 2026-12-28 (#464): as 0131.

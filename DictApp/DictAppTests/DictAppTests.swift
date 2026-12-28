@@ -34574,6 +34574,59 @@ final class WriteGate {
     }
 }
 
+/// #464: polls until `condition` holds, for at most `seconds`. True when it held.
+func waitUntil(seconds: Double = 5, _ condition: () async throws -> Bool) async rethrows -> Bool {
+    let end = Date().addingTimeInterval(seconds)
+    while Date() < end {
+        if try await condition() { return true }
+        try? await Task.sleep(for: .milliseconds(20))
+    }
+    return try await condition()
+}
+
+/// #464: the write numbered `hold` waits at the gate, so a test can close a run while a retry is open.
+/// Later writes run `later` first, for example to make the store work again.
+@MainActor
+final class RetryGate {
+    private(set) var calls = 0
+    private let hold: Int
+    private let later: () async -> Void
+    private let gate = WriteGate()
+
+    init(hold: Int = 2, later: @escaping () async -> Void = {}) {
+        self.hold = hold
+        self.later = later
+    }
+
+    func enter() async {
+        calls += 1
+        if calls == hold {
+            await gate.wait()
+        } else if calls > hold {
+            await later()
+        }
+    }
+
+    func untilHeld() async { await gate.untilWaiting() }
+    func release() { gate.open() }
+}
+
+extension DatabaseService {
+    /// #464: while on, every log insert fails, so `recordAnswer` throws and rolls back; off, it works again.
+    func failAnswerWrites(_ fails: Bool) async throws {
+        try await writeForTesting { conn in
+            if fails {
+                try conn.execute(sql: """
+                    CREATE TRIGGER qa_log_fails BEFORE INSERT ON learn_review
+                    BEGIN SELECT RAISE(ABORT, 'qa: the log write fails'); END
+                    """)
+            } else {
+                try conn.execute(sql: "DROP TRIGGER IF EXISTS qa_log_fails")
+            }
+        }
+    }
+}
+
 /// `ExerciseRunViewModel` on a temp user database: the trainers grade only
 /// their own cards, write each answer at once, and skip what has no
 /// meaning; each answer takes the learning day of its own moment.
@@ -34631,6 +34684,197 @@ final class ExerciseRunViewModelTests: ExerciseTestCase {
         await second.value
         XCTAssertEqual(vm.position, 2)
         XCTAssertNotNil(vm.question)
+    }
+
+    /// #464: a write that fails once, then works, gives one log row. Continue
+    /// stays on the question and shows the error while the write fails, then
+    /// writes the answer again and moves on.
+    func testFailedWriteIsWrittenAgainOnContinue() async throws {
+        _ = try await db.writeLearningFixture("myWords5", today: today)
+        let vm = run(.recognition)
+        await vm.start()
+        let total = vm.total
+        try await db.failAnswerWrites(true)
+        await vm.choose(try XCTUnwrap(vm.question?.rightIndex))
+        XCTAssertNotNil(vm.errorMessage, "the failed write shows its error")
+        let first = vm.question
+        for _ in 0..<2 {
+            await vm.next()
+            XCTAssertEqual(vm.position, 1, "Continue stays on the question while the write fails")
+            XCTAssertEqual(vm.question, first)
+            XCTAssertNotNil(vm.feedback)
+            XCTAssertNotNil(vm.errorMessage)
+        }
+        var logged = try await count("SELECT COUNT(*) FROM learn_review")
+        XCTAssertEqual(logged, 0)
+        try await db.failAnswerWrites(false)
+        await vm.next()
+        XCTAssertEqual(vm.position, 2)
+        XCTAssertNil(vm.errorMessage)
+        XCTAssertNil(vm.feedback)
+        logged = try await count("SELECT COUNT(*) FROM learn_review")
+        XCTAssertEqual(logged, 1, "one log row for the answer")
+        try await answerAll(vm)
+        XCTAssertEqual(vm.phase, .summary)
+        logged = try await count("SELECT COUNT(*) FROM learn_review")
+        XCTAssertEqual(logged, total, "one row for each question, none twice")
+        XCTAssertEqual(vm.summary?.exercises, total)
+    }
+
+    /// #464: the retry of a wrong answer also requeues the card, and the kept
+    /// lesson is written with it.
+    func testRetryOfAWrongAnswerRequeuesTheCard() async throws {
+        _ = try await db.writeLearningFixture("myWords5", today: today)
+        let vm = run(.recognition)
+        await vm.start()
+        let total = vm.total
+        try await db.failAnswerWrites(true)
+        await vm.dontKnow()
+        XCTAssertNotNil(vm.errorMessage)
+        XCTAssertEqual(vm.total, total, "nothing is requeued while the write fails")
+        await vm.next()
+        XCTAssertEqual(vm.position, 1)
+        try await db.failAnswerWrites(false)
+        await vm.next()
+        XCTAssertEqual(vm.position, 2)
+        XCTAssertEqual(vm.total, total + 1, "the wrong card is asked again")
+        let logged = try await rows("SELECT outcome, step_after FROM learn_review")
+        XCTAssertEqual(logged, ["wrong|0"])
+    }
+
+    /// #464: a right answer whose write fails once moves its card one step, not two, and the day's
+    /// count and the log hold it once. Two failed retries in a row change nothing either.
+    func testRetryMovesTheCardOnceAndCountsTheAnswerOnce() async throws {
+        _ = try await db.writeLearningFixture("myWords5", today: today)
+        let vm = run(.recognition)
+        await vm.start()
+        let word = try XCTUnwrap(vm.question?.word.key.word)
+        let before = try await rows("SELECT step FROM learn_card WHERE word = '\(word)' AND kind = 'recognition'")
+        try await db.failAnswerWrites(true)
+        await vm.choose(try XCTUnwrap(vm.question?.rightIndex))
+        await vm.next()
+        await vm.next()
+        let during = try await rows("SELECT step FROM learn_card WHERE word = '\(word)' AND kind = 'recognition'")
+        XCTAssertEqual(during, before, "a failed write moves no card")
+        let counted = try await db.answeredCount(on: today)
+        XCTAssertEqual(counted, 0, "a failed write counts toward no goal")
+        try await db.failAnswerWrites(false)
+        await vm.next()
+        let steps = try await rows("""
+            SELECT r.step_before, r.step_after, c.step FROM learn_review r
+            JOIN learn_card c ON c.lang = r.lang AND c.word = r.word AND c.kind = r.kind
+            WHERE r.word = '\(word)'
+            """)
+        let start = try XCTUnwrap(Int(try XCTUnwrap(before.first)))
+        XCTAssertEqual(steps, ["\(start)|\(start + 1)|\(start + 1)"], "one log row, one interval step")
+        let after = try await db.answeredCount(on: today)
+        XCTAssertEqual(after, 1, "the answer counts once")
+    }
+
+    /// #464 (kyukhin): Close writes a kept answer once more. With the store working again the row
+    /// is there, once, and a second leave writes nothing more.
+    func testCloseWritesTheKeptAnswer() async throws {
+        _ = try await db.writeLearningFixture("myWords5", today: today)
+        let vm = run(.recognition)
+        await vm.start()
+        try await db.failAnswerWrites(true)
+        await vm.choose(try XCTUnwrap(vm.question?.rightIndex))
+        XCTAssertNotNil(vm.errorMessage)
+        try await db.failAnswerWrites(false)
+        vm.leave()
+        let written = try await waitUntil { try await self.count("SELECT COUNT(*) FROM learn_review") == 1 }
+        XCTAssertTrue(written, "Close writes the kept answer")
+        vm.leave()
+        try await Task.sleep(for: .milliseconds(200))
+        let logged = try await count("SELECT COUNT(*) FROM learn_review")
+        XCTAssertEqual(logged, 1, "one row, not two")
+    }
+
+    /// #464 (kyukhin): when the write on Close fails again, Close still closes and the answer is dropped.
+    func testCloseClosesWhenItsWriteFailsAgain() async throws {
+        _ = try await db.writeLearningFixture("myWords5", today: today)
+        let vm = run(.recognition)
+        await vm.start()
+        try await db.failAnswerWrites(true)
+        await vm.choose(try XCTUnwrap(vm.question?.rightIndex))
+        vm.leave()
+        await vm.closeWrite?.value
+        XCTAssertEqual(vm.phase, .question)
+        XCTAssertNotNil(vm.errorMessage)
+        try await db.failAnswerWrites(false)
+        vm.leave()
+        try await Task.sleep(for: .milliseconds(200))
+        let logged = try await count("SELECT COUNT(*) FROM learn_review")
+        XCTAssertEqual(logged, 0, "the answer is dropped, not written later")
+    }
+
+    /// #464: Close works while the write fails: the run is left with the
+    /// question still shown, and nothing waits on the write.
+    func testCloseWorksWhileTheWriteFails() async throws {
+        _ = try await db.writeLearningFixture("myWords5", today: today)
+        let vm = run(.recognition)
+        await vm.start()
+        try await db.failAnswerWrites(true)
+        await vm.choose(try XCTUnwrap(vm.question?.rightIndex))
+        XCTAssertNotNil(vm.errorMessage)
+        vm.leave()
+        XCTAssertEqual(vm.phase, .question)
+        XCTAssertNotNil(vm.feedback)
+        XCTAssertEqual(vm.position, 1)
+        let logged = try await count("SELECT COUNT(*) FROM learn_review")
+        XCTAssertEqual(logged, 0)
+    }
+
+    /// #464: Close comes while Continue writes the answer again. Close waits for that write, and no
+    /// second write of the answer starts meanwhile. The retry fails, so Close writes once more: one row.
+    func testCloseDuringAFailedRetryWritesOnceMore() async throws {
+        _ = try await db.writeLearningFixture("myWords5", today: today)
+        let vm = run(.recognition)
+        await vm.start()
+        let db = self.db
+        let gate = RetryGate { try? await db.failAnswerWrites(false) }
+        vm.writeGate = { await gate.enter() }
+        try await db.failAnswerWrites(true)
+        await vm.choose(try XCTUnwrap(vm.question?.rightIndex))
+        XCTAssertEqual(gate.calls, 1)
+        XCTAssertNotNil(vm.errorMessage)
+        let advancing = Task { await vm.next() }
+        await gate.untilHeld()
+        vm.leave()
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(gate.calls, 2, "Close waits for the running retry, it starts no second write")
+        gate.release()
+        await advancing.value
+        await vm.closeWrite?.value
+        XCTAssertEqual(gate.calls, 3, "the retry failed, so Close writes once more")
+        XCTAssertEqual(vm.position, 1, "Continue stayed on the question")
+        let logged = try await count("SELECT COUNT(*) FROM learn_review")
+        XCTAssertEqual(logged, 1, "one row for the answer")
+        XCTAssertNil(vm.errorMessage)
+    }
+
+    /// #464: Close comes while Continue writes the answer again, and that retry works. Close has
+    /// nothing left to write: no third write, one row.
+    func testCloseAfterASuccessfulRetryWritesNothingMore() async throws {
+        _ = try await db.writeLearningFixture("myWords5", today: today)
+        let vm = run(.recognition)
+        await vm.start()
+        let db = self.db
+        let gate = RetryGate()
+        vm.writeGate = { await gate.enter() }
+        try await db.failAnswerWrites(true)
+        await vm.choose(try XCTUnwrap(vm.question?.rightIndex))
+        try await db.failAnswerWrites(false)
+        let advancing = Task { await vm.next() }
+        await gate.untilHeld()
+        vm.leave()
+        gate.release()
+        await advancing.value
+        await vm.closeWrite?.value
+        XCTAssertEqual(gate.calls, 2, "the retry wrote the answer, Close writes no more")
+        let logged = try await count("SELECT COUNT(*) FROM learn_review")
+        XCTAssertEqual(logged, 1)
+        XCTAssertEqual(vm.position, 2, "Continue moved on")
     }
 
     private func unaccented(_ text: String) -> String {
@@ -36908,6 +37152,116 @@ final class MatchPairsViewModelTests: ExerciseTestCase {
         try await busy.value
         XCTAssertEqual(rounds, 1, "one new round")
         XCTAssertEqual(vm.phase, .playing)
+    }
+
+    /// #464: answers whose write fails are written again by Next round, in order, and the round's
+    /// result stays while that fails. Close works meanwhile. A later write also writes an earlier
+    /// failed one first.
+    func testFailedWritesAreWrittenAgainOnNextRound() async throws {
+        _ = try await db.writeLearningFixture("due", today: today)
+        let vm = matchPairs()
+        await vm.start()
+        let run = vm.runID
+        let words = try XCTUnwrap(vm.round?.words).map(\.key.word)
+        try await db.failAnswerWrites(true)
+        try await tapPair(vm, word: 0, meaning: 0)
+        XCTAssertNotNil(vm.errorMessage, "the failed write shows its error")
+        try await db.failAnswerWrites(false)
+        // The next pair's write writes the first answer first.
+        try await tapPair(vm, word: 1, meaning: 1)
+        XCTAssertNil(vm.errorMessage)
+        var logged = try await rows("SELECT word FROM learn_review WHERE run_id = '\(run.uuidString)' ORDER BY id")
+        XCTAssertEqual(logged, [words[0], words[1]], "in the order of the pairs")
+        try await db.failAnswerWrites(true)
+        for index in 2..<words.count {
+            try await tapPair(vm, word: index, meaning: index)
+        }
+        XCTAssertEqual(vm.phase, .finished)
+        XCTAssertNotNil(vm.errorMessage)
+        let started = vm.startedAt
+        for _ in 0..<2 {
+            await vm.nextRound()
+            XCTAssertEqual(vm.phase, .finished, "the result stays while the write fails")
+            XCTAssertEqual(vm.startedAt, started)
+            XCTAssertNotNil(vm.errorMessage)
+        }
+        vm.leave()
+        XCTAssertEqual(vm.phase, .finished, "Close does not wait on the write")
+        try await db.failAnswerWrites(false)
+        await vm.nextRound()
+        XCTAssertEqual(vm.phase, .playing)
+        XCTAssertNil(vm.errorMessage)
+        logged = try await rows("SELECT word FROM learn_review WHERE run_id = '\(run.uuidString)' ORDER BY id")
+        XCTAssertEqual(logged, words, "one row for each word, none twice")
+    }
+
+    /// #464 (kyukhin): Close writes the kept answers once more, oldest first. When that write fails too,
+    /// Close still closes and the answers are dropped.
+    func testCloseWritesTheKeptAnswers() async throws {
+        _ = try await db.writeLearningFixture("due", today: today)
+        let vm = matchPairs()
+        await vm.start()
+        let run = vm.runID
+        let words = try XCTUnwrap(vm.round?.words).map(\.key.word)
+        try await db.failAnswerWrites(true)
+        try await tapPair(vm, word: 0, meaning: 0)
+        try await tapPair(vm, word: 1, meaning: 1)
+        XCTAssertNotNil(vm.errorMessage)
+        try await db.failAnswerWrites(false)
+        vm.leave()
+        let written = try await waitUntil {
+            try await self.rows("SELECT word FROM learn_review WHERE run_id = '\(run.uuidString)' ORDER BY id").count == 2
+        }
+        XCTAssertTrue(written, "Close writes the kept answers")
+        let logged = try await rows("SELECT word FROM learn_review WHERE run_id = '\(run.uuidString)' ORDER BY id")
+        XCTAssertEqual(logged, [words[0], words[1]], "in order, once each")
+    }
+
+    func testCloseClosesWhenItsWriteFailsAgain() async throws {
+        _ = try await db.writeLearningFixture("due", today: today)
+        let vm = matchPairs()
+        await vm.start()
+        try await db.failAnswerWrites(true)
+        try await tapPair(vm, word: 0, meaning: 0)
+        vm.leave()
+        await vm.closeWrite?.value
+        XCTAssertNotNil(vm.errorMessage)
+        try await db.failAnswerWrites(false)
+        vm.leave()
+        try await Task.sleep(for: .milliseconds(200))
+        let logged = try await count("SELECT COUNT(*) FROM learn_review")
+        XCTAssertEqual(logged, 0, "the answer is dropped, not written later")
+    }
+
+    /// #464: Close comes while Next round writes the answers again. Close waits for that write, and no
+    /// second write of an answer starts meanwhile. The retry fails, so Close writes once more: each row once.
+    func testCloseDuringAFailedNextRoundWritesOnceMore() async throws {
+        _ = try await db.writeLearningFixture("due", today: today)
+        let vm = matchPairs()
+        await vm.start()
+        let run = vm.runID
+        let words = try XCTUnwrap(vm.round?.words).map(\.key.word)
+        let db = self.db
+        try await db.failAnswerWrites(true)
+        for index in 0..<words.count {
+            try await tapPair(vm, word: index, meaning: index)
+        }
+        XCTAssertEqual(vm.phase, .finished)
+        XCTAssertNotNil(vm.errorMessage)
+        let gate = RetryGate(hold: 1) { try? await db.failAnswerWrites(false) }
+        vm.writeGate = { await gate.enter() }
+        let advancing = Task { await vm.nextRound() }
+        await gate.untilHeld()
+        vm.leave()
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(gate.calls, 1, "Close waits for the running retry, it starts no second write")
+        gate.release()
+        await advancing.value
+        await vm.closeWrite?.value
+        XCTAssertEqual(vm.phase, .finished, "the retry failed, so the result stayed")
+        let logged = try await rows("SELECT word FROM learn_review WHERE run_id = '\(run.uuidString)' ORDER BY id")
+        XCTAssertEqual(logged, words, "Close wrote each answer once, in order")
+        XCTAssertNil(vm.errorMessage)
     }
 
     /// `-learningFixture due`: one wrong pair, then all five right. Five log
@@ -40550,6 +40904,77 @@ final class ConjugationRunViewModelTests: XCTestCase {
         XCTAssertEqual(vm.goalProgress, GoalProgress(answered: 3, goal: 25))
         let days = try await rows("SELECT day, goal FROM learn_day")
         XCTAssertEqual(days, ["2026-11-04|25"])
+    }
+
+    /// #464: a write that fails once, then works, gives one log row. Continue stays on the question
+    /// while the write fails, then writes the answer again and moves on. Close works meanwhile.
+    func testFailedWriteIsWrittenAgainOnContinue() async throws {
+        let vm = run(.verb(try await Fixture.verb("γράφω"), level: .a1), length: 3)
+        await vm.start()
+        try await db.failAnswerWrites(true)
+        await vm.choose(try XCTUnwrap(vm.question).rightIndex)
+        XCTAssertNotNil(vm.errorMessage, "the failed write shows its error")
+        let first = try XCTUnwrap(vm.question).options
+        for _ in 0..<2 {
+            await vm.next()
+            XCTAssertEqual(vm.position, 1, "Continue stays on the question while the write fails")
+            XCTAssertEqual(vm.question?.options, first)
+            XCTAssertNotNil(vm.feedback)
+            XCTAssertNotNil(vm.errorMessage)
+        }
+        vm.leave()
+        XCTAssertEqual(vm.phase, .question, "Close does not wait on the write")
+        var logged = try await rows("SELECT COUNT(*) FROM learn_review")
+        XCTAssertEqual(logged, ["0"])
+        try await db.failAnswerWrites(false)
+        await vm.next()
+        XCTAssertEqual(vm.position, 2)
+        XCTAssertNil(vm.errorMessage)
+        logged = try await rows("SELECT COUNT(*) FROM learn_review")
+        XCTAssertEqual(logged, ["1"], "one log row for the answer")
+        await answerAll(vm)
+        XCTAssertEqual(vm.phase, .summary)
+        logged = try await rows("SELECT COUNT(*) FROM learn_review")
+        XCTAssertEqual(logged, ["3"], "one row for each question, none twice")
+    }
+
+    /// #464 (kyukhin): Close writes a kept answer once more.
+    func testCloseWritesTheKeptAnswer() async throws {
+        let vm = run(.verb(try await Fixture.verb("γράφω"), level: .a1), length: 3)
+        await vm.start()
+        try await db.failAnswerWrites(true)
+        await vm.choose(try XCTUnwrap(vm.question).rightIndex)
+        XCTAssertNotNil(vm.errorMessage)
+        try await db.failAnswerWrites(false)
+        vm.leave()
+        let written = try await waitUntil { try await self.rows("SELECT COUNT(*) FROM learn_review") == ["1"] }
+        XCTAssertTrue(written, "Close writes the kept answer")
+    }
+
+    /// #464: Close comes while Continue writes the answer again. Close waits for that write, and no
+    /// second write of the answer starts meanwhile. The retry fails, so Close writes once more: one row.
+    func testCloseDuringAFailedRetryWritesOnceMore() async throws {
+        let vm = run(.verb(try await Fixture.verb("γράφω"), level: .a1), length: 3)
+        await vm.start()
+        let db = self.db
+        let gate = RetryGate { try? await db.failAnswerWrites(false) }
+        vm.writeGate = { await gate.enter() }
+        try await db.failAnswerWrites(true)
+        await vm.choose(try XCTUnwrap(vm.question).rightIndex)
+        XCTAssertEqual(gate.calls, 1)
+        let advancing = Task { await vm.next() }
+        await gate.untilHeld()
+        vm.leave()
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(gate.calls, 2, "Close waits for the running retry, it starts no second write")
+        gate.release()
+        await advancing.value
+        await vm.closeWrite?.value
+        XCTAssertEqual(gate.calls, 3, "the retry failed, so Close writes once more")
+        XCTAssertEqual(vm.position, 1, "Continue stayed on the question")
+        let logged = try await rows("SELECT COUNT(*) FROM learn_review")
+        XCTAssertEqual(logged, ["1"], "one row for the answer")
+        XCTAssertNil(vm.errorMessage)
     }
 
     /// The summary is the run's log rows: exercises, right answers, no new
@@ -47243,6 +47668,30 @@ final class SentencesRunTests: ExerciseTestCase {
         XCTAssertEqual(third.example?.sentence.id, 2, "then the first again; the last one goes to the end")
     }
 
+    /// #464: a Sentences answer whose write fails is written again on Continue: one held row, and
+    /// the run stays on the sentence meanwhile.
+    func testSentencesFailedWriteIsWrittenAgainOnContinue() async throws {
+        try await attachSentences(greekExamples)
+        try await startWords(SentenceFixture.greekWords)
+        let cardsBefore = try await rows("SELECT word, kind, step, due_day FROM learn_card ORDER BY word, kind")
+        let vm = sentencesRun()
+        await vm.start()
+        try await db.failAnswerWrites(true)
+        await vm.dontKnow()
+        XCTAssertNotNil(vm.errorMessage)
+        await vm.next()
+        XCTAssertEqual(vm.position, 1, "Continue stays on the sentence while the write fails")
+        XCTAssertNotNil(vm.feedback)
+        try await db.failAnswerWrites(false)
+        await vm.next()
+        XCTAssertEqual(vm.position, 2)
+        XCTAssertNil(vm.errorMessage)
+        let logged = try await rows("SELECT outcome, mode FROM learn_review WHERE run_id = '\(vm.runID.uuidString)'")
+        XCTAssertEqual(logged, ["wrong|trainer"], "one row")
+        let cardsAfter = try await rows("SELECT word, kind, step, due_day FROM learn_card ORDER BY word, kind")
+        XCTAssertEqual(cardsAfter, cardsBefore, "the card is held, as for any Sentences answer")
+    }
+
     /// The run speaks nothing as a question appears, and has no Example button.
     func testASentencesQuestionSpeaksNothingAndHasNoExampleButton() async throws {
         try await attachSentences(greekExamples)
@@ -47858,6 +48307,88 @@ final class DictationRunViewModelTests: ExerciseTestCase {
         XCTAssertEqual(cardsAfter, cardsBefore, "no card moves")
         let goal = try await db.answeredCount(on: today)
         XCTAssertEqual(goal, 10, "the answers count toward the daily goal")
+    }
+
+    /// #464: an answer whose write fails is written again on Continue: one held row, and the run
+    /// stays on the sentence meanwhile. Close works meanwhile.
+    func testFailedWriteIsWrittenAgainOnContinue() async throws {
+        try await attachSentences(greekExamples)
+        try await startWords(SentenceFixture.greekWords)
+        let vm = dictationRun()
+        await vm.start()
+        let text = try XCTUnwrap(vm.sentence?.text)
+        try await db.failAnswerWrites(true)
+        vm.typed = text
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.outcome, .right)
+        XCTAssertNotNil(vm.errorMessage, "the failed write shows its error")
+        for _ in 0..<2 {
+            await vm.next()
+            XCTAssertEqual(vm.position, 1, "Continue stays on the sentence while the write fails")
+            XCTAssertNotNil(vm.feedback)
+            XCTAssertNotNil(vm.errorMessage)
+        }
+        vm.leave()
+        XCTAssertEqual(vm.phase, .question, "Close does not wait on the write")
+        var logged = try await count("SELECT COUNT(*) FROM learn_review WHERE run_id = '\(vm.runID.uuidString)'")
+        XCTAssertEqual(logged, 0)
+        try await db.failAnswerWrites(false)
+        await vm.next()
+        XCTAssertEqual(vm.position, 2)
+        XCTAssertNil(vm.errorMessage)
+        logged = try await count("SELECT COUNT(*) FROM learn_review WHERE run_id = '\(vm.runID.uuidString)'")
+        XCTAssertEqual(logged, 1, "one log row for the answer")
+        let goal = try await db.answeredCount(on: today)
+        XCTAssertEqual(goal, 1)
+    }
+
+    /// #464 (kyukhin): Close writes a kept answer once more.
+    func testCloseWritesTheKeptAnswer() async throws {
+        try await attachSentences(greekExamples)
+        try await startWords(SentenceFixture.greekWords)
+        let vm = dictationRun()
+        await vm.start()
+        let text = try XCTUnwrap(vm.sentence?.text)
+        try await db.failAnswerWrites(true)
+        vm.typed = text
+        await vm.check()
+        XCTAssertNotNil(vm.errorMessage)
+        try await db.failAnswerWrites(false)
+        vm.leave()
+        let written = try await waitUntil {
+            try await self.count("SELECT COUNT(*) FROM learn_review WHERE run_id = '\(vm.runID.uuidString)'") == 1
+        }
+        XCTAssertTrue(written, "Close writes the kept answer")
+    }
+
+    /// #464: Close comes while Continue writes the answer again. Close waits for that write, and no
+    /// second write of the answer starts meanwhile. The retry fails, so Close writes once more: one row.
+    func testCloseDuringAFailedRetryWritesOnceMore() async throws {
+        try await attachSentences(greekExamples)
+        try await startWords(SentenceFixture.greekWords)
+        let vm = dictationRun()
+        await vm.start()
+        let text = try XCTUnwrap(vm.sentence?.text)
+        let db = self.db
+        let gate = RetryGate { try? await db.failAnswerWrites(false) }
+        vm.writeGate = { await gate.enter() }
+        try await db.failAnswerWrites(true)
+        vm.typed = text
+        await vm.check()
+        XCTAssertEqual(gate.calls, 1)
+        let advancing = Task { await vm.next() }
+        await gate.untilHeld()
+        vm.leave()
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(gate.calls, 2, "Close waits for the running retry, it starts no second write")
+        gate.release()
+        await advancing.value
+        await vm.closeWrite?.value
+        XCTAssertEqual(gate.calls, 3, "the retry failed, so Close writes once more")
+        XCTAssertEqual(vm.position, 1, "Continue stayed on the sentence")
+        let logged = try await count("SELECT COUNT(*) FROM learn_review WHERE run_id = '\(vm.runID.uuidString)'")
+        XCTAssertEqual(logged, 1, "one row for the answer")
+        XCTAssertNil(vm.errorMessage)
     }
 
     /// With VoiceOver running, the sentence plays only on Replay (and Slower).

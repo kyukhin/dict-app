@@ -612,6 +612,12 @@ final class ExerciseRunViewModel: ObservableObject {
     var writeGate: (() async -> Void)?
     #endif
     private var pendingWrite: Task<Void, Never>?
+    /// #464: the answer whose write failed. Continue writes it again and waits for it.
+    private var unwritten: UnwrittenAnswer?
+    /// #464: Close's one more write of `unwritten`.
+    private(set) var closeWrite: Task<Void, Never>?
+    /// #464: Continue and Close write `unwritten` one after the other.
+    private let retryQueue = RetryQueue()
     /// A Continue is running (#368): a second one meanwhile is ignored.
     private var isAdvancing = false
     private var isStarted = false
@@ -943,8 +949,19 @@ final class ExerciseRunViewModel: ObservableObject {
         defer { isAdvancing = false }
         showsExampleSheet = false
         await pendingWrite?.value
+        // #464: a failed write is made again first; the run stays on this question until it works.
+        await retryUnwritten()
+        guard unwritten == nil else { return }
         index += 1
         await show()
+    }
+
+    /// #464: writes the kept answer again, after any retry already running.
+    private func retryUnwritten() async {
+        await retryQueue.run { [self] in
+            guard let failed = unwritten else { return }
+            await write(failed.record, today: failed.today, wrongAt: failed.wrongAt, lesson: failed.lesson)
+        }
     }
 
     /// The haptic of an answer; nil when Haptics is off.
@@ -960,9 +977,17 @@ final class ExerciseRunViewModel: ObservableObject {
     /// #331: the run is closed or its screen went: the word stops, and no
     /// later question speaks. #340: so does the sound still playing.
     func leave() {
+        let first = !isLeft
         isLeft = true
         speaker.stop()
         player.stop()
+        // #464: Close writes a kept answer once more, in the background; Close never waits on it.
+        if first {
+            closeWrite = Task { [self] in
+                await pendingWrite?.value
+                await retryUnwritten()
+            }
+        }
     }
 
     /// The bar's Example button (0134, #178): the sheet with the question's
@@ -1225,10 +1250,45 @@ final class ExerciseRunViewModel: ObservableObject {
                                                       from: index + 1)
                 total = base + plan.count
             }
+            unwritten = nil
             errorMessage = nil
         } catch {
+            unwritten = UnwrittenAnswer(record: record, today: today, wrongAt: index, lesson: lesson)
             errorMessage = error.localizedDescription
         }
+    }
+}
+
+/// #464: an answer whose write failed, with what the write needs again.
+struct UnwrittenAnswer {
+    let record: AnswerRecord
+    let today: LearnDay
+    var wrongAt: Int?
+    var lesson: KeptLesson?
+
+    init(record: AnswerRecord, today: LearnDay, wrongAt: Int? = nil, lesson: KeptLesson? = nil) {
+        self.record = record
+        self.today = today
+        self.wrongAt = wrongAt
+        self.lesson = lesson
+    }
+}
+
+/// #464: one retry of an unwritten answer at a time. Continue and Close both
+/// write a kept answer again; the second waits for the first, then writes only
+/// what is still not written, so one answer is never written by two at once.
+@MainActor
+final class RetryQueue {
+    private var active: Task<Void, Never>?
+
+    func run(_ body: @escaping @MainActor () async -> Void) async {
+        while let active { await active.value }
+        let task = Task { [self] in
+            await body()
+            active = nil
+        }
+        active = task
+        await task.value
     }
 }
 
@@ -1303,6 +1363,16 @@ final class DictationRunViewModel: ObservableObject {
     private var shownAt = Date()
     private var answeredBefore = 0
     private var pendingWrite: Task<Void, Never>?
+    /// #464: the answer whose write failed. Continue writes it again and waits for it.
+    private var unwritten: UnwrittenAnswer?
+    #if DEBUG
+    /// Test seam (#464): every write of an answer waits here first.
+    var writeGate: (() async -> Void)?
+    #endif
+    /// #464: Close's one more write of `unwritten`.
+    private(set) var closeWrite: Task<Void, Never>?
+    /// #464: Continue and Close write `unwritten` one after the other.
+    private let retryQueue = RetryQueue()
 
     /// Examples are read in pages of this many words, until 10 sentences are found.
     private static let page = 50
@@ -1455,8 +1525,19 @@ final class DictationRunViewModel: ObservableObject {
         isAdvancing = true
         defer { isAdvancing = false }
         await pendingWrite?.value
+        // #464: a failed write is made again first; the run stays on this sentence until it works.
+        await retryUnwritten()
+        guard unwritten == nil else { return }
         index += 1
         await show()
+    }
+
+    /// #464: writes the kept answer again, after any retry already running.
+    private func retryUnwritten() async {
+        await retryQueue.run { [self] in
+            guard let failed = unwritten else { return }
+            await write(failed.record, today: failed.today)
+        }
     }
 
     /// The haptic of an answer; nil when Haptics is off.
@@ -1471,9 +1552,17 @@ final class DictationRunViewModel: ObservableObject {
 
     /// The run is closed or its screen went: the sentence and the sound stop.
     func leave() {
+        let first = !isLeft
         isLeft = true
         sink.stop()
         player.stop()
+        // #464: Close writes a kept answer once more, in the background; Close never waits on it.
+        if first {
+            closeWrite = Task { [self] in
+                await pendingWrite?.value
+                await retryUnwritten()
+            }
+        }
     }
 
     private func knownWordsRead(_ words: [String]) async throws -> Set<String> {
@@ -1504,11 +1593,16 @@ final class DictationRunViewModel: ObservableObject {
     }
 
     private func write(_ record: AnswerRecord, today: LearnDay) async {
+        #if DEBUG
+        await writeGate?()
+        #endif
         do {
             _ = try await db.recordAnswer(record, today: today, goal: settings.learningDailyGoal)
             await reminder?.answerRecorded(today: today)
+            unwritten = nil
             errorMessage = nil
         } catch {
+            unwritten = UnwrittenAnswer(record: record, today: today)
             errorMessage = error.localizedDescription
         }
     }
@@ -1804,6 +1898,12 @@ final class ConjugationRunViewModel: ObservableObject {
     /// hold it open while two Continue calls start.
     var writeGate: (() async -> Void)?
     #endif
+    /// #464: the answer whose write failed. Continue writes it again and waits for it.
+    private var unwritten: UnwrittenAnswer?
+    /// #464: Close's one more write of `unwritten`.
+    private(set) var closeWrite: Task<Void, Never>?
+    /// #464: Continue and Close write `unwritten` one after the other.
+    private let retryQueue = RetryQueue()
     private var isAdvancing = false
     private var isStarted = false
     private var answeredBefore = 0
@@ -2024,8 +2124,19 @@ final class ConjugationRunViewModel: ObservableObject {
         isAdvancing = true
         defer { isAdvancing = false }
         await pendingWrite?.value
+        // #464: a failed write is made again first; the drill stays on this question until it works.
+        await retryUnwritten()
+        guard unwritten == nil else { return }
         index += 1
         await show()
+    }
+
+    /// #464: writes the kept answer again, after any retry already running.
+    private func retryUnwritten() async {
+        await retryQueue.run { [self] in
+            guard let failed = unwritten else { return }
+            await write(failed.record, today: failed.today)
+        }
     }
 
     /// The haptic of an answer; nil when Haptics is off.
@@ -2041,9 +2152,17 @@ final class ConjugationRunViewModel: ObservableObject {
     /// #331: the run is closed or its screen went: the verb stops, and no
     /// later question speaks. #340: so does the sound still playing.
     func leave() {
+        let first = !isLeft
         isLeft = true
         speaker.stop()
         player.stop()
+        // #464: Close writes a kept answer once more, in the background; Close never waits on it.
+        if first {
+            closeWrite = Task { [self] in
+                await pendingWrite?.value
+                await retryUnwritten()
+            }
+        }
     }
 
     /// The ⓘ popover opened or closed (#329). The time it stays open is not
@@ -2162,8 +2281,10 @@ final class ConjugationRunViewModel: ObservableObject {
         do {
             try await db.recordAnswer(record, today: today, goal: settings.learningDailyGoal)
             await reminder?.answerRecorded(today: today)
+            unwritten = nil
             errorMessage = nil
         } catch {
+            unwritten = UnwrittenAnswer(record: record, today: today)
             errorMessage = error.localizedDescription
         }
     }
@@ -2278,6 +2399,18 @@ final class MatchPairsViewModel: ObservableObject {
     private var lastMatchAt = Date()
     /// The answers' writes, one after another.
     private var writes: Task<Void, Never>?
+    /// #464: the answers whose write failed, oldest first. Every later write and Next round write them again first.
+    private var unwritten: [UnwrittenAnswer] = []
+    /// A Next round is writing again or starting: a second one meanwhile is ignored.
+    private var isAdvancing = false
+    /// #464: Close's one more write of `unwritten`.
+    private(set) var closeWrite: Task<Void, Never>?
+    /// #464: the writes of `unwritten`, one after another.
+    private var draining: Task<Void, Never>?
+    #if DEBUG
+    /// Test seam (#464): every write of an answer waits here first.
+    var writeGate: (() async -> Void)?
+    #endif
     private var feedbackCount = 0
     private var isStarted = false
     private var answeredBefore = 0
@@ -2329,7 +2462,14 @@ final class MatchPairsViewModel: ObservableObject {
 
     /// Next round: five words picked again, once the answers are written.
     func nextRound() async {
-        guard phase == .finished else { return }
+        guard phase == .finished, !isAdvancing else { return }
+        // Set before the first await, as the runs' Continue (#368).
+        isAdvancing = true
+        await writes?.value
+        // #464: an answer whose write failed is written again first; the round's result stays while that fails.
+        await writeUnwritten()
+        isAdvancing = false
+        guard unwritten.isEmpty else { return }
         await newRound()
     }
 
@@ -2341,8 +2481,17 @@ final class MatchPairsViewModel: ObservableObject {
     /// #340: the round is closed or its screen went: the sound still
     /// playing stops, and its end plays none.
     func leave() {
+        let first = !isLeft
         isLeft = true
         player.stop()
+        // #464: Close writes the kept answers once more, in the background; Close never waits on it.
+        if first {
+            closeWrite = Task { [self] in
+                await writes?.value
+                // Queued behind a Next round's write (`draining`), then writes what is still left.
+                await writeUnwritten()
+            }
+        }
     }
 
     /// A tap on a tile. A right pair is matched, with the success haptic and
@@ -2460,12 +2609,37 @@ final class MatchPairsViewModel: ObservableObject {
     /// Writes the answer with the daily goal in force (E10's `learn_day`),
     /// then lets the reminder cancel today's when the goal is reached.
     private func write(_ record: AnswerRecord, today: LearnDay) async {
-        do {
-            try await db.recordAnswer(record, today: today, goal: settings.learningDailyGoal)
-            await reminder?.answerRecorded(today: today)
-        } catch {
-            errorMessage = error.localizedDescription
+        unwritten.append(UnwrittenAnswer(record: record, today: today))
+        await writeUnwritten()
+    }
+
+    /// #464: writes the answers left, oldest first. A failure keeps that answer and those after it.
+    /// Calls queue one after another, so the same answer is never written by two at once.
+    private func writeUnwritten() async {
+        let previous = draining
+        let run = Task { [self] in
+            await previous?.value
+            await drain()
         }
+        draining = run
+        await run.value
+    }
+
+    private func drain() async {
+        while let next = unwritten.first {
+            #if DEBUG
+            await writeGate?()
+            #endif
+            do {
+                try await db.recordAnswer(next.record, today: next.today, goal: settings.learningDailyGoal)
+                await reminder?.answerRecorded(today: next.today)
+                unwritten.removeFirst()
+            } catch {
+                errorMessage = error.localizedDescription
+                return
+            }
+        }
+        errorMessage = nil
     }
 }
 
