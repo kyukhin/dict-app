@@ -159,9 +159,11 @@ final class iPadSpecificTests: XCTestCase {
     /// iPad launch must surface all four tab controls, and tapping Search
     /// must reveal a usable search field.
     func testAppLaunchesOnIPad() throws {
+        // A cold launch on a busy host can take 20 s (#446, #469).
+        XCTAssertTrue(app.waitForDictionariesReady(), "Search screen after launch")
         XCTAssertTrue(
             tab("Search")
-                .waitForExistence(timeout: TestData.Timeouts.long),
+                .waitForExistence(timeout: TestData.Timeouts.medium),
             "Search tab must be reachable on iPad launch (regression guard for Issue #4)"
         )
         XCTAssertTrue(allTabsPresent(),
@@ -189,9 +191,10 @@ final class iPadSpecificTests: XCTestCase {
         let device = XCUIDevice.shared
 
         device.orientation = .portrait
+        XCTAssertTrue(app.waitForDictionariesReady(), "Search screen after launch")
         XCTAssertTrue(
             tab("Search")
-                .waitForExistence(timeout: TestData.Timeouts.long),
+                .waitForExistence(timeout: TestData.Timeouts.medium),
             "Tabs must render in portrait before we start rotating"
         )
 

@@ -201,6 +201,7 @@ final class GrammarFlowTests: XCTestCase {
         app.launchArguments = ["-disableReviewPrompt", "-resetData", "-AppleLanguages", "(ru)", "-AppleLocale", "ru",
                                "-learningLanguages", "ell:eng"] + UITestHelpers.packArguments("ell")
         app.launch()
+        XCTAssertTrue(app.waitForDictionariesReady(), "Search screen after the relaunch")
         openTopic("ell-aorist-regular", rowValue: "17 тем")
         XCTAssertEqual(page.title.label, "The aorist of regular verbs and the augment", "Greek via English")
         XCTAssertFalse(Self.isCyrillic(page.rule.staticTexts.firstMatch.label))
