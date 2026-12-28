@@ -832,6 +832,59 @@ enum HardestWords {
     }
 }
 
+// MARK: Entries that leave learning (#471)
+
+/// A list entry whose term has a bracket or a slash is a phrase with an
+/// optional part or an alternative, "(μου) αρέσει" or "Σε/Σας παρακαλώ!", not a
+/// word (0131, "Entries that leave learning"). It stays on the Lists screen.
+/// Learning never takes it: not as a new word, not in a run, not as an
+/// option; the progress of its list does not count it. Only a list entry
+/// leaves: a word that is in My words stays, with its cards and progress,
+/// also when a list enrolled it first.
+enum LeavesLearning {
+    /// The marks: round, square and curly brackets, and the slash.
+    static let marks: [Unicode.Scalar] = ["(", ")", "[", "]", "{", "}", "/"]
+
+    /// Whether `term`, as a list writes it, has one of the marks. It tests
+    /// Unicode scalars, as SQLite's `instr` does: a mark with a combining
+    /// accent after it is one `Character`, not equal to the mark.
+    static func term(_ term: String) -> Bool {
+        term.unicodeScalars.contains { marks.contains($0) }
+    }
+
+    /// The same test in SQL on the `learn_word` row `alias`: a list word
+    /// (`list_id` set) whose `term` has a mark, and that My words does not
+    /// hold now. A word enrolled from a list and saved to My words later keeps
+    /// its `list_id`, so the test asks My words itself (the last term, only
+    /// for a marked row). Built from `marks`, so Swift and SQL agree.
+    /// `instr` is exact: no case, no collation.
+    static func sql(_ alias: String) -> String {
+        """
+        (\(alias).list_id IS NOT NULL AND (\(sql(termIn: "\(alias).term")))
+         AND NOT EXISTS (SELECT 1 FROM (\(LearningSQL.myWordsKeys)) mw WHERE mw.lang = \(alias).lang AND mw.word = \(alias).word))
+        """
+    }
+
+    /// The mark test alone, in SQL, on the text `column` (a list item's
+    /// `term`, a dictionary headword).
+    static func sql(termIn column: String) -> String {
+        marks.map { "instr(\(column), '\($0)') > 0" }.joined(separator: " OR ")
+    }
+
+    /// The test in SQL for the card `alias`: its word is such a list word.
+    static func sql(cardOf alias: String) -> String {
+        "EXISTS (SELECT 1 FROM learn_word x WHERE x.lang = \(alias).lang AND x.word = \(alias).word AND \(sql("x")))"
+    }
+}
+
+extension WordListItem {
+    /// An entry of a built-in or imported list whose term has a bracket or a
+    /// slash (`LeavesLearning`). My words' entries are the learner's own pick.
+    var leavesLearning: Bool {
+        listID.kind != .myWords && LeavesLearning.term(term)
+    }
+}
+
 // MARK: List progress and forecast
 
 /// A list's progress over its distinct words (0166): E3's list keys and the

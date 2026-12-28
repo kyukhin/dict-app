@@ -34,7 +34,8 @@ struct ListProgressReader: Sendable {
 
     func progress(of id: WordListID, lang: String,
                   states: [WordKey: WordLearningState]) async throws -> ListProgress {
-        let keys = try await db.wordListItems(id).map(\.key).filter { $0.lang == lang }
+        // #471: an entry with a bracket or a slash is no word to learn: the bar does not count it.
+        let keys = try await db.wordListItems(id).filter { !$0.leavesLearning }.map(\.key).filter { $0.lang == lang }
         return ListProgress.of(items: keys, states: states)
     }
 }

@@ -18273,9 +18273,13 @@ final class WordListModelTests: XCTestCase {
         let a2 = try await db.wordListItems("ky-ell-a2")
         let checked: Set<WordListID> = ["ky-ell-a1", "ky-ell-a2"]
         let words = try await db.nextNewWords(in: "ell", from: checked, count: 10_000, excluding: [], order: .frequency)
-        XCTAssertEqual(words.count, a1.count + a2.count)
-        XCTAssertEqual(Set(words.map(\.key)), Set(a1.map(\.key) + a2.map(\.key)))
-        XCTAssertEqual(words.map(\.levelOrder), Array(repeating: 1, count: a1.count) + Array(repeating: 2, count: a2.count))
+        // #471: the entries with a bracket or a slash (9 of A1, 16 of A2) are never new words.
+        let stay1 = a1.filter { !$0.leavesLearning }, stay2 = a2.filter { !$0.leavesLearning }
+        XCTAssertEqual(a1.count - stay1.count, 9)
+        XCTAssertEqual(a2.count - stay2.count, 16)
+        XCTAssertEqual(words.count, stay1.count + stay2.count)
+        XCTAssertEqual(Set(words.map(\.key)), Set(stay1.map(\.key) + stay2.map(\.key)))
+        XCTAssertEqual(words.map(\.levelOrder), Array(repeating: 1, count: stay1.count) + Array(repeating: 2, count: stay2.count))
         let tenthRank = try XCTUnwrap(a1.compactMap(\.rank).sorted().dropFirst(9).first)
         XCTAssertTrue(words.prefix(10).allSatisfy { ($0.rank ?? .max) <= tenthRank },
                       "the 10 most frequent A1 words first: \(words.prefix(10).map(\.term))")
@@ -18300,10 +18304,12 @@ final class WordListModelTests: XCTestCase {
         let checked: Set<WordListID> = ["ky-ell-a1", "ky-ell-a2", "cefr-eng-c2"]
 
         let greek = try await db.nextNewWords(in: "ell", from: checked, count: 10_000, excluding: [], order: .frequency)
-        XCTAssertEqual(greek.count, a1.count + a2.count)
+        // #471: the entries with a bracket or a slash are never new words.
+        let stay1 = a1.filter { !$0.leavesLearning }, stay2 = a2.filter { !$0.leavesLearning }
+        XCTAssertEqual(greek.count, stay1.count + stay2.count)
         XCTAssertTrue(greek.allSatisfy { $0.key.lang == "ell" }, "only Greek words")
-        XCTAssertEqual(Set(greek.map(\.key)), Set(a1.map(\.key) + a2.map(\.key)))
-        XCTAssertEqual(greek.map(\.levelOrder), Array(repeating: 1, count: a1.count) + Array(repeating: 2, count: a2.count),
+        XCTAssertEqual(Set(greek.map(\.key)), Set(stay1.map(\.key) + stay2.map(\.key)))
+        XCTAssertEqual(greek.map(\.levelOrder), Array(repeating: 1, count: stay1.count) + Array(repeating: 2, count: stay2.count),
                        "A1 before A2")
 
         let english = try await db.nextNewWords(in: "eng", from: checked, count: 10_000, excluding: [], order: .frequency)
@@ -21046,7 +21052,7 @@ final class WordListDataTests: XCTestCase {
             try await setInstallSeed(seed)
             let words = try await db.nextNewWords(in: "ell", from: ["ky-ell-a1"], count: 10_000, excluding: [],
                                                   order: .frequency)
-            XCTAssertEqual(words.count, 1_507)
+            XCTAssertEqual(words.count, 1_507 - 9, "#471: 9 entries with a bracket or a slash leave learning")
             XCTAssertLessThan(abs(Self.kendallTau(Array(words.prefix(100)))), 0.2, "seed \(seed)")
             XCTAssertEqual(LearningOrderTests.neighbourPairs(words), [], "seed \(seed)")
         }
@@ -21060,12 +21066,12 @@ final class WordListDataTests: XCTestCase {
         let lists: Set<WordListID> = ["ky-ell-a1", "ky-ell-a2"]
         let frequency = try await db.nextNewWords(in: "ell", from: lists, count: 10_000, excluding: [], order: .frequency)
         let random = try await db.nextNewWords(in: "ell", from: lists, count: 10_000, excluding: [], order: .random)
-        XCTAssertEqual(random.count, 1_507 + 749)
+        XCTAssertEqual(random.count, 1_507 - 9 + 749 - 16, "#471: 9 and 16 entries leave learning")
         XCTAssertEqual(Set(random.map(\.key)), Set(frequency.map(\.key)))
         XCTAssertNotEqual(random.map(\.key), frequency.map(\.key))
         XCTAssertNotEqual(Set(random.prefix(20).map(\.key)), Set(frequency.prefix(20).map(\.key)),
                           "random does not start with the most frequent words")
-        XCTAssertEqual(random.map(\.levelOrder), Array(repeating: 1, count: 1_507) + Array(repeating: 2, count: 749))
+        XCTAssertEqual(random.map(\.levelOrder), Array(repeating: 1, count: 1_507 - 9) + Array(repeating: 2, count: 749 - 16))
     }
 
     /// #152 (spec, "List data"): merged rows combine as the spec says, for
@@ -26664,6 +26670,49 @@ final class ConjugationQuestionTests: XCTestCase {
                 XCTAssertFalse(question.options.contains(accepted), "\(word) seed \(seed): \(question.options)")
             }
         }
+    }
+}
+
+/// #471: the drill reads list items directly, so it leaves out an entry whose term has a bracket
+/// or a slash, as every other run does (0131, "Entries that leave learning").
+final class DrillSkipsEntriesTests: XCTestCase {
+    private var tempDir: URL!
+
+    override func setUp() async throws {
+        try await super.setUp()
+        await DictAppTests.waitForHostAppLaunch()
+        tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("drill471-\(UUID().uuidString)")
+        let items: [WordListFixture.Item] = [
+            // The entries come first in the list: they would win a translation tie.
+            .init(series: "ky-ell", term: "(σε) παρακαλώ", headword: "παρακαλώ", translation: "Please!",
+                  level: "A1", levelOrd: 1, rank: nil, seq: 1),
+            .init(series: "ky-ell", term: "έχω/κατέχω", headword: "έχω", translation: "to have/to hold",
+                  level: "A1", levelOrd: 1, rank: nil, seq: 2),
+            .init(series: "ky-ell", term: "γράφω [κάτι]", headword: "γράφω", translation: "to write (something)",
+                  level: "A1", levelOrd: 1, rank: nil, seq: 3),
+            .init(series: "ky-ell", term: "παρακαλώ", headword: "παρακαλώ", translation: "to ask",
+                  level: "A1", levelOrd: 1, rank: nil, seq: 4),
+            .init(series: "ky-ell", term: "ξέρω", headword: "ξέρω", translation: "to know",
+                  level: "A1", levelOrd: 1, rank: nil, seq: 5),
+        ]
+        let url = try DrillFixture.greekPack(at: tempDir.appendingPathComponent("ell.sqlite"), items: items,
+                                             translationLang: "eng")
+        try await DrillFixture.open(userPath: tempDir.appendingPathComponent("user.sqlite").path, greek: url)
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: tempDir)
+        try await super.tearDown()
+    }
+
+    /// έχω and γράφω come only through an entry with a mark: they are no drill verbs. παρακαλώ
+    /// stays through its plain entry, with that entry's translation, not the marked one's.
+    @MainActor
+    func testNoVerbComesThroughAnEntryWithAMark() async throws {
+        let verbs = try await DatabaseService.shared.drillVerbs(lists: ["ky-ell-a1"], meaningsLang: "eng")
+        XCTAssertEqual(Set(verbs.map(\.word)), ["παρακαλώ", "ξέρω"])
+        XCTAssertEqual(verbs.first { $0.word == "παρακαλώ" }?.translation, "to ask")
+        XCTAssertFalse(verbs.contains { LeavesLearning.term($0.translation) }, "\(verbs.map(\.translation))")
     }
 }
 
@@ -33423,6 +33472,30 @@ final class ExerciseStoreTests: ExerciseTestCase {
         XCTAssertFalse(five.isEmpty)
         XCTAssertLessThanOrEqual(five.count, 5, "at most count")
         XCTAssertEqual(five, Array(any.prefix(five.count)), "the same draws, fewer of them")
+    }
+
+    /// #471: a dictionary headword with a bracket or a slash is never a distractor, so no option
+    /// shows such a term, as no option shows a list entry that leaves learning.
+    func testSampleLeavesOutHeadwordsWithABracketOrASlash() async throws {
+        typealias R = TestDictionary.Row
+        let marked = ["(τον)παίρνω", "τηλεφωνώ/παίρνω", "στη(ν)", "φτιάχνω [κάτι]", "δουλεύω {εδώ}", "Η/Υ", "ακούω)"]
+        var rows = (0..<20).map { R(word: "ρήμα\($0)", definition: "**verb**\n1. plain \($0)", pos: "verb", source: fd) }
+        rows += marked.enumerated().map { R(word: $1, definition: "**verb**\n1. marked \($0)", pos: "verb", source: fd) }
+        let url = try TestDictionary.make(rows: rows, metadata: [
+            TestDictionary.Metadata(source: fd, displayName: "El–En · FD", fromLang: "ell", toLang: "eng"),
+        ], at: tempDir.appendingPathComponent("marks.sqlite"))
+        try await db.setup(userPath: tempDir.appendingPathComponent("marks-user.sqlite").path, dictionaryURL: url)
+
+        var seen = Set<String>()
+        for seed in UInt64(1)...20 {
+            let sample = try await db.distractorSample(lang: "ell", meaningsLang: "eng", source: fd, sourceOrder: [fd],
+                                                       pos: "verb", near: "ρήμα5", seed: seed)
+            XCTAssertFalse(sample.isEmpty, "seed \(seed)")
+            XCTAssertFalse(sample.contains { LeavesLearning.term($0.term) || LeavesLearning.term($0.meaning) },
+                           "seed \(seed): \(sample.map(\.term))")
+            seen.formUnion(sample.map(\.term))
+        }
+        XCTAssertEqual(seen.count, 20, "every plain headword still comes up; the marked ones never")
     }
 
     /// A word without an entry (`source` nil): the pair's first dictionary
@@ -49104,5 +49177,510 @@ final class SynonymRealDataTests: ExerciseTestCase {
         let (before, after) = try await measure(lang: "eng", via: "spa", lists: ["cefr-eng-a1", "cefr-eng-a2"])
         XCTAssertEqual(after.typed, before.typed)
         XCTAssertLessThan(after.fewer - before.fewer, max(1, after.asked / 200))
+    }
+}
+
+// MARK: - #471: list entries with a bracket or a slash leave learning
+
+/// 0131, "Entries that leave learning": a list entry whose term has a
+/// bracket or a slash is never a new word, never asked, never an option, and
+/// its list's progress does not count it. The Lists screen still shows it.
+final class LeavesLearningTests: ExerciseTestCase {
+    private let yesterday = LearningFixture.today.adding(days: -1)
+    /// Started words of Greek A1 with a translation, and the entries that leave.
+    private let plain = ["σπίτι": "house", "νερό": "water", "ψωμί": "bread", "γάλα": "milk", "τυρί": "cheese",
+                         "ελιά": "olive", "κρασί": "wine"]
+    private let leaving = ["(μου) αρέσει": "to like", "Σε/Σας παρακαλώ!": "polite please", "στη(ν)": "to the",
+                           "από μέσα/έξω": "from inside"]
+
+    private func key(_ term: String) -> WordKey { WordKey(lang: "ell", word: term) }
+
+    /// One answer to a word's card through `recordAnswer`.
+    private func answer(_ word: WordKey, _ kind: CardKind, _ outcome: Outcome, on day: LearnDay) async throws {
+        try await db.recordAnswer(AnswerRecord(card: CardKey(word: word, kind: kind), exercise: kind == .recognition
+                                                   ? .recognition : .productionChoice,
+                                               mode: .session, runID: UUID(), outcome: outcome, durationMs: 0),
+                                  today: day, goal: 20)
+    }
+
+    /// Starts `terms` (a list word each, step 1, due today) with their translations.
+    private func start(_ words: [String: String], list: String? = "ky-ell-a1") async throws {
+        for (term, translation) in words {
+            try await insertListWord(term, translation: translation, translationLang: "eng", list: list)
+            for kind in CardKind.wordKinds {
+                try await setCard(key(term), kind, step: 1, due: today, last: yesterday)
+            }
+        }
+    }
+
+    // MARK: The rule
+
+    func testTheTermHasABracketOrASlash() {
+        for term in ["(μου) αρέσει", "Άιφελ (Πύργος)", "(Σε/Σας) παρακαλώ!", "Σε/Σας παρακαλώ!", "στη(ν)",
+                     "από μέσα/έξω", "σημειώνω / κρατάω σημειώσεις", "a [b]", "a {b}", "and/or", "x)", "/"] {
+            XCTAssertTrue(LeavesLearning.term(term), term)
+        }
+        for term in ["σπίτι", "αγαπημένος", "έχει αέρα", "Τι κάνεις;", "ice-cream", "it’s", "«ναι»", "ένα, δύο", ""] {
+            XCTAssertFalse(LeavesLearning.term(term), term)
+        }
+    }
+
+    /// Only the term counts: a bracket or a slash in the translation or the endings does not.
+    func testOnlyAListEntryLeaves() {
+        func item(_ list: WordListID, term: String, translation: String = "", endings: String = "") -> WordListItem {
+            WordListItem(listID: list, key: WordKey(lang: "ell", word: term), term: term, headword: nil,
+                         translation: translation, endings: endings, partOfSpeech: "", tags: "", level: "A1",
+                         levelOrder: 1, rank: nil, seq: 0, sortKey: "")
+        }
+        XCTAssertTrue(item("ky-ell-a1", term: "(μου) αρέσει").leavesLearning)
+        XCTAssertTrue(item("user-a", term: "Σε/Σας παρακαλώ!").leavesLearning, "an imported list too")
+        XCTAssertFalse(item("ky-ell-a1", term: "αρέσω", translation: "to like (something)/someone").leavesLearning)
+        XCTAssertFalse(item("ky-ell-a1", term: "καλός", endings: "-ή, -ό (/-ια)").leavesLearning)
+        XCTAssertFalse(item(.myWords, term: "and/or").leavesLearning, "a word the learner added stays")
+    }
+
+    /// The SQL test is the Swift test: one `learn_word` row for every mark and for none.
+    func testTheSQLAgreesWithTheSwiftTest() async throws {
+        let marked = ["(", ")", "[", "]", "{", "}", "/"].map { "a\($0)b" } + ["(a"]
+        let terms = marked + ["ab", "a-b", "ελιά"]
+        for (index, term) in terms.enumerated() {
+            try await execute("INSERT INTO learn_word(lang, word, term, list_id) VALUES ('ell', ?, ?, 'ky-ell-a1')",
+                              ["w\(index)", term])
+            XCTAssertEqual(LeavesLearning.term(term), marked.contains(term), term)
+        }
+        try await execute("INSERT INTO learn_word(lang, word, term) VALUES ('ell', 'mine', 'a/b')")
+        let found = try await rows("SELECT term FROM learn_word x WHERE \(LeavesLearning.sql("x")) ORDER BY word")
+        XCTAssertEqual(found, marked, "the marks, in SQL; 'mine' has no list")
+    }
+
+    /// A mark with a combining accent right after it is one `Character` in Swift, not equal to the
+    /// mark. The rule tests scalars, as SQLite's `instr` does, so Swift and SQL agree.
+    func testAMarkBeforeACombiningAccentStillCounts() async throws {
+        let combined = ["α/\u{0301}β", "(\u{0301}γ", "δ)\u{0301}", "[\u{0301}ε", "ζ]\u{0308}", "η{\u{0301}", "θ}\u{0301}",
+                        "ι\u{0301}/κ"]
+        for term in combined {
+            XCTAssertTrue(LeavesLearning.term(term), term.unicodeScalars.map { String($0.value, radix: 16) }.joined(separator: " "))
+        }
+        XCTAssertFalse(LeavesLearning.term("ι\u{0301}κ"), "an accent alone is no mark")
+        for (index, term) in (combined + ["ι\u{0301}κ"]).enumerated() {
+            try await execute("INSERT INTO learn_word(lang, word, term, list_id) VALUES ('ell', ?, ?, 'ky-ell-a1')",
+                              ["w\(index)", term])
+        }
+        let found = try await rows("SELECT word FROM learn_word x WHERE \(LeavesLearning.sql("x")) ORDER BY word")
+        XCTAssertEqual(found, (0..<combined.count).map { "w\($0)" }, "SQL finds them all, and not the last one")
+    }
+
+    /// The same term in a list: it is no new word, and its list's progress does not count it.
+    func testACombiningAccentAfterAMarkDoesNotLetAnEntryIn() async throws {
+        let terms = ["σπίτι", "α/\u{0301}β", "(\u{0301}γ", "νερό"]
+        let items = terms.enumerated().map { WordListFixture.Item(term: $1, translation: "t\($0)", rank: $0 + 1, seq: $0) }
+        try await WordListFixture.saveUserList("user-c", title: "C", lang: "ell", createdAt: "2026-11-01 10:00:00", items: items)
+        let shown = try await db.wordListItems("user-c")
+        XCTAssertEqual(shown.count, 4, "the Lists screen shows every entry")
+        XCTAssertEqual(shown.filter(\.leavesLearning).count, 2)
+        for order in [NewWordOrder.frequency, .random] {
+            let words = try await db.nextNewWords(in: "ell", from: ["user-c"], count: 100, excluding: [], order: order)
+            XCTAssertEqual(Set(words.map(\.term)), ["σπίτι", "νερό"], "\(order)")
+        }
+        let states = try await db.wordStates(lang: "ell")
+        let progress = try await ListProgressReader(db: db).progress(of: "user-c", lang: "ell", states: states)
+        XCTAssertEqual(progress.total, 2)
+        XCTAssertEqual(Set(progress.words.map(\.word)), ["σπίτι", "νερό"])
+    }
+
+    // MARK: New words
+
+    /// Task 1: a new word is never an entry with a bracket or a slash, and the
+    /// Lists screen still shows it. The order of the others holds.
+    func testNextNewWordsSkipTheEntries() async throws {
+        let items = ["καλημέρα", "(μου) αρέσει", "νερό", "Σε/Σας παρακαλώ!", "ψωμί", "γάλα", "τυρί", "ελιά", "κρασί",
+                     "στη(ν)", "σπίτι", "δρόμος"].enumerated().map { index, term in
+            WordListFixture.Item(term: term, translation: "t\(index)", rank: index + 1, seq: index)
+        }
+        try await WordListFixture.saveUserList("user-a", title: "A", lang: "ell", createdAt: "2026-11-01 10:00:00", items: items)
+        for order in [NewWordOrder.frequency, .random] {
+            let words = try await db.nextNewWords(in: "ell", from: ["user-a"], count: 100, excluding: [], order: order)
+            XCTAssertEqual(words.count, 9, "\(order)")
+            XCTAssertFalse(words.contains { LeavesLearning.term($0.term) }, "\(words.map(\.term))")
+        }
+        let first = try await db.nextNewWords(in: "ell", from: ["user-a"], count: 3, excluding: [], order: .frequency)
+        XCTAssertEqual(first.count, 3, "the count is of words that stay")
+
+        let shown = try await db.wordListItems("user-a")
+        XCTAssertEqual(shown.count, 12, "the Lists screen shows every entry")
+        let lists = try await db.wordLists()
+        XCTAssertEqual(lists.first { $0.id == "user-a" }?.count, 12)
+    }
+
+    /// An entry with a bracket never leaves two alphabetical neighbours side by side either: the
+    /// neighbour pass runs on what remains, as when a word drops out.
+    func testNextNewWordsKeepNoNeighboursAfterTheEntriesDropOut() async throws {
+        let terms = (0..<30).map { "λέξη\(String(format: "%02d", $0))\($0 % 7 == 3 ? " (α)" : "")" }
+        let items = terms.enumerated().map { WordListFixture.Item(term: $1, rank: $0 + 1, seq: $0) }
+        try await WordListFixture.saveUserList("user-n", title: "N", lang: "ell", createdAt: "2026-11-01 10:00:00", items: items)
+        let words = try await db.nextNewWords(in: "ell", from: ["user-n"], count: 100, excluding: [], order: .frequency)
+        let kept = terms.filter { !$0.hasSuffix(" (α)") }
+        XCTAssertEqual(kept.count, 26)
+        XCTAssertEqual(Set(words.map(\.term)), Set(kept))
+        let sortKeys = words.map(\.sortKey)
+        let alphabetical = kept.map { WordListItem.sortKey(of: $0) }.sorted()
+        for (a, b) in zip(sortKeys, sortKeys.dropFirst()) {
+            let next = alphabetical.firstIndex(of: a).flatMap { alphabetical.indices.contains($0 + 1) ? alphabetical[$0 + 1] : nil }
+            XCTAssertNotEqual(next, b, "\(a) and \(b) are alphabetical neighbours")
+        }
+    }
+
+    /// The picker takes the next words that stay; a run introduces only them.
+    func testThePickerAndAnUnfinishedPickSkipTheEntries() async throws {
+        let items = (leaving.keys.sorted() + ["σπίτι", "νερό"]).enumerated().map {
+            WordListFixture.Item(term: $1, translation: "t\($0)", rank: $0 + 1, seq: $0)
+        }
+        try await WordListFixture.saveUserList("user-p", title: "P", lang: "ell", createdAt: "2026-11-01 10:00:00", items: items)
+        settings.learningListIDs = ["user-p"]
+        settings.learningNewPerDay = 10
+        let pick = try await NewWordPicker(db: db, settings: settings)
+            .pick(lang: "ell", meaningsLang: "eng", sourceOrder: [fd], today: today)
+        XCTAssertEqual(Set(pick.lists.map(\.term)), ["σπίτι", "νερό"])
+
+        // A pick an earlier build left in learning, never answered: not offered again.
+        for term in leaving.keys { try await insertListWord(term, translation: "t", translationLang: "eng", list: "user-p") }
+        let again = try await NewWordPicker(db: db, settings: settings)
+            .pick(lang: "ell", meaningsLang: "eng", sourceOrder: [fd], today: today)
+        XCTAssertEqual(again.pool, [], "never answered, not offered")
+        let pool = try await db.newPool(lang: "ell", limit: .max)
+        XCTAssertEqual(pool, [])
+    }
+
+    // MARK: Words in learning
+
+    /// Task 1: a run skips an entry that is already in learning: due, practice, mistakes, the
+    /// counts of the Learn home.
+    func testCardsOfTheEntriesAreNotDueNotPractisedNotMistakes() async throws {
+        try await start(plain)
+        try await start(leaving)
+        try await start(["and/or": "mine"], list: nil)
+        for term in leaving.keys {
+            try await answer(key(term), .recognition, .wrong, on: today)
+        }
+        try await answer(key("σπίτι"), .recognition, .wrong, on: today)
+
+        let kept = Set(plain.keys).union(["and/or"])
+        let due = try await db.dueCards(lang: "ell", today: today)
+        XCTAssertEqual(Set(due.map(\.key.word.word)), kept, "My words' and the others' cards stay")
+        XCTAssertEqual(due.count, kept.count * 2)
+        for kind in CardKind.wordKinds {
+            let practice = try await db.practiceCards(lang: "ell", kind: kind, limit: .max)
+            XCTAssertEqual(Set(practice.map(\.key.word.word)), kept, "\(kind)")
+        }
+        let mistakes = try await db.mistakeCards(since: today.adding(days: -6), lang: "ell")
+        XCTAssertEqual(mistakes.map(\.key.word.word), ["σπίτι"])
+        let count = try await db.learningWordCount(lang: "ell")
+        XCTAssertEqual(count, kept.count)
+        let asked = try await db.wordsWithMeaning(Set(plain.keys.map(key) + leaving.keys.map(key)), lang: "ell",
+                                                  meaningsLang: "eng", sourceOrder: [fd])
+        XCTAssertEqual(Set(asked.map(\.word)), Set(plain.keys))
+        let started = try await db.startedCount(on: yesterday, lang: "ell")
+        XCTAssertEqual(started, plain.count + leaving.count + 1, "history is untouched: the rows stay")
+    }
+
+    /// Task 1: an option never shows an entry: not as a term, not as a meaning.
+    func testNoOptionShowsAnEntry() async throws {
+        try await start(plain)
+        try await start(leaving)
+        let choices = try await db.wordChoices(lang: "ell", meaningsLang: "eng", sourceOrder: [fd])
+        XCTAssertEqual(Set(choices.map(\.term)), Set(plain.keys))
+        for index in 1...20 {
+            var rng = SplitMix64(seed: UInt64(index))
+            for kind in CardKind.wordKinds {
+                let word = try XCTUnwrap(choices.first { $0.term == "σπίτι" })
+                let card = LearningFixture.card(kind, word: word.key, step: 1, due: today, last: yesterday)
+                let question = try XCTUnwrap(QuestionBuilder.build(card: card, word: word, candidates: choices,
+                                                                   mode: .lenient, meaningsLang: "eng", rng: &rng))
+                let shown = Set(question.options.map(\.text))
+                XCTAssertTrue(shown.isDisjoint(with: leaving.keys), "\(shown)")
+                XCTAssertTrue(shown.isDisjoint(with: leaving.values), "\(shown)")
+            }
+        }
+    }
+
+    // MARK: Runs
+
+    private func make(_ run: ExerciseRunViewModel.Run) -> ExerciseRunViewModel {
+        ExerciseRunViewModel(run: run, lang: "ell", meaningsLang: "eng", db: db, settings: settings,
+                             languages: languages, clock: TestClock("2026-11-04T12:00:00Z").clock,
+                             player: FeedbackPlayer(settings: settings, sink: RecordingFeedbackSink()),
+                             seed: 471, answerHints: true)
+    }
+
+    private func answerAll(_ vm: ExerciseRunViewModel) async -> [Question] {
+        var asked: [Question] = []
+        while vm.phase == .question, let question = vm.question, asked.count < 40 {
+            asked.append(question)
+            if question.input == .choice {
+                await vm.choose(question.rightIndex ?? 0)
+            } else {
+                vm.typed = question.word.term
+                await vm.check()
+            }
+            await vm.next()
+        }
+        return asked
+    }
+
+    /// Task 1, the acceptance criterion: no run and no option shows an entry. Every trainer, the
+    /// daily session and Mistakes practice, with entries due, practised and wrong.
+    func testNoRunAsksAnEntry() async throws {
+        try await start(plain)
+        try await start(leaving)
+        for term in leaving.keys {
+            try await answer(key(term), .recognition, .wrong, on: today)
+            try await answer(key(term), .production, .wrong, on: today)
+        }
+        try await answer(key("νερό"), .production, .wrong, on: today)
+        // Mistakes first: the other runs answer right, which ends a mistake.
+        let runs: [ExerciseRunViewModel.Run] = [.mistakes, .session, .trainer(.recognition), .trainer(.production)]
+        for run in runs {
+            let vm = make(run)
+            await vm.start()
+            let asked = await answerAll(vm)
+            XCTAssertFalse(asked.isEmpty, "\(run)")
+            if run == .mistakes {
+                XCTAssertEqual(Set(asked.map(\.word.term)), ["νερό"], "the wrong answers of entries are not practised")
+            }
+            for question in asked {
+                XCTAssertFalse(LeavesLearning.term(question.word.term), "\(run): \(question.word.term)")
+                let shown = Set(question.options.map(\.text) + [question.word.term, question.word.meaning])
+                XCTAssertTrue(shown.isDisjoint(with: leaving.keys), "\(run): \(shown)")
+                XCTAssertTrue(shown.isDisjoint(with: leaving.values), "\(run): \(shown)")
+            }
+            XCTAssertEqual(Set(asked.map(\.word.term)).isDisjoint(with: leaving.keys), true)
+            vm.leave()
+        }
+    }
+
+    /// A lesson kept before the fix still holds an entry's card: the run drops it like a word
+    /// without a meaning.
+    func testAKeptLessonDropsAnEntry() async throws {
+        try await start(plain)
+        try await start(["(μου) αρέσει": "to like"])
+        let lesson = KeptLesson(lang: "ell", day: today, runID: UUID(), answered: 0, items: [
+            LessonItem(card: CardKey(word: key("(μου) αρέσει"), kind: .recognition, facet: ""), isRetry: false),
+            LessonItem(card: CardKey(word: key("σπίτι"), kind: .recognition, facet: ""), isRetry: false),
+        ])
+        try await db.saveLesson(lesson)
+        let vm = make(.session)
+        await vm.start()
+        XCTAssertEqual(vm.question?.word.term, "σπίτι")
+        XCTAssertEqual(vm.total, 1, "the entry's question is gone from the bar")
+        vm.leave()
+    }
+
+    /// A session picks new words that stay and starts no entry.
+    func testASessionIntroducesNoEntry() async throws {
+        let items = (Array(leaving.keys.sorted()) + plain.keys.sorted()).enumerated().map {
+            WordListFixture.Item(term: $1, translation: "t\($0)", rank: $0 + 1, seq: $0)
+        }
+        try await WordListFixture.saveUserList("user-s", title: "S", lang: "ell", createdAt: "2026-11-01 10:00:00", items: items)
+        settings.learningListIDs = ["user-s"]
+        settings.learningNewPerDay = 20
+        let vm = make(.session)
+        await vm.start()
+        let asked = await answerAll(vm)
+        XCTAssertEqual(Set(asked.map(\.word.term)), Set(plain.keys))
+        let learned = try await rows("SELECT term FROM learn_word ORDER BY term")
+        XCTAssertEqual(learned, plain.keys.sorted(), "only the words that stay get a row")
+    }
+
+    // MARK: Match the pairs
+
+    /// Task 1: a round never shows an entry, from any of its sources: words on the learning stage,
+    /// the lowest rungs, the pool and the checked lists' new words. With fewer than 5 other words
+    /// the trainer is off.
+    func testMatchThePairsNeverShowsAnEntry() async throws {
+        try await start(Dictionary(uniqueKeysWithValues: plain.sorted { $0.key < $1.key }.prefix(4).map { ($0.key, $0.value) }))
+        try await start(leaving)
+        for term in leaving.keys {
+            for kind in CardKind.wordKinds { try await setCard(key(term), kind, step: 0, due: today, last: yesterday) }
+        }
+        let few = try await MatchWordPicker(db: db).pick(lang: "ell", meaningsLang: "eng", sourceOrder: [fd],
+                                                         newWords: NewWordPicker.Pick())
+        XCTAssertNil(few, "4 words stay: Learn 5 words first")
+
+        try await start(["ψωμί": "bread"])
+        let items = (Array(leaving.keys.sorted()) + ["δρόμος", "πόλη"]).enumerated().map {
+            WordListFixture.Item(term: $1, translation: "t\($0)", rank: $0 + 1, seq: $0)
+        }
+        try await WordListFixture.saveUserList("user-m", title: "M", lang: "ell", createdAt: "2026-11-01 10:00:00", items: items)
+        settings.learningListIDs = ["user-m"]
+        let pick = try await NewWordPicker(db: db, settings: settings)
+            .pick(lang: "ell", meaningsLang: "eng", sourceOrder: [fd], today: today)
+        let round = try await MatchWordPicker(db: db).pick(lang: "ell", meaningsLang: "eng", sourceOrder: [fd], newWords: pick)
+        let words = try XCTUnwrap(round?.words)
+        XCTAssertEqual(words.count, MatchRound.size)
+        XCTAssertTrue(Set(words.map(\.term)).isDisjoint(with: leaving.keys), "\(words.map(\.term))")
+        XCTAssertTrue(Set(words.map(\.meaning)).isDisjoint(with: leaving.values), "\(words.map(\.meaning))")
+        XCTAssertTrue(Set(round?.lists.map(\.term) ?? []).isSubset(of: ["δρόμος", "πόλη"]), "the round's list words are no entries")
+    }
+
+    // MARK: My words
+
+    /// A word enrolled from a list, then saved to My words from Definition, keeps its `list_id` but
+    /// is a My words word now: it stays in learning with its cards and progress. A marked entry
+    /// that only the list holds stays out.
+    func testAMarkedListWordSavedToMyWordsStays() async throws {
+        let saved = "από μέσα/έξω", listOnly = "(μου) αρέσει"
+        try await start([saved: "from inside", listOnly: "to like"].merging(plain) { a, _ in a })
+        try await answer(key(saved), .recognition, .right, on: today)
+        let before = try await db.learningState(of: key(saved))
+        XCTAssertEqual(before?.word.listID, "ky-ell-a1")
+        let stepBefore = try XCTUnwrap(before?.cards.first { $0.key.kind == .recognition }?.step)
+
+        var due = try await db.dueCards(lang: "ell", today: today)
+        XCTAssertFalse(due.contains { $0.key.word.word == saved }, "only the list holds it: out")
+        try await db.learnWord(greek(saved), today: today)
+
+        let after = try await db.learningState(of: key(saved))
+        XCTAssertEqual(after?.word.listID, "ky-ell-a1", "the row is the list's, as it was")
+        XCTAssertEqual(after?.cards.first { $0.key.kind == .recognition }?.step, stepBefore, "its progress stays")
+        XCTAssertEqual(after?.cards.count, 2)
+        let myWords = try await db.isInMyWords(key(saved))
+        XCTAssertTrue(myWords)
+
+        due = try await db.dueCards(lang: "ell", today: today.adding(days: 30))
+        XCTAssertTrue(due.contains { $0.key.word.word == saved }, "a due card of a word in My words")
+        XCTAssertFalse(due.contains { $0.key.word.word == listOnly })
+        for kind in CardKind.wordKinds {
+            let practice = try await db.practiceCards(lang: "ell", kind: kind, limit: .max)
+            XCTAssertTrue(practice.contains { $0.key.word.word == saved }, "\(kind)")
+            XCTAssertFalse(practice.contains { $0.key.word.word == listOnly }, "\(kind)")
+        }
+        let count = try await db.learningWordCount(lang: "ell")
+        XCTAssertEqual(count, plain.count + 1, "the saved word counts, the list-only entry does not")
+        let choices = try await db.wordChoices(lang: "ell", meaningsLang: "eng", sourceOrder: [fd])
+        XCTAssertTrue(choices.contains { $0.term == saved })
+        XCTAssertFalse(choices.contains { $0.term == listOnly })
+        let asked = try await db.wordsWithMeaning([key(saved), key(listOnly)] as Set, lang: "ell", meaningsLang: "eng", sourceOrder: [fd])
+        XCTAssertEqual(asked.map(\.word), [saved])
+
+        try await answer(key(saved), .production, .wrong, on: today)
+        let mistakes = try await db.mistakeCards(since: today.adding(days: -6), lang: "ell")
+        XCTAssertEqual(mistakes.map(\.key.word.word), [saved], "a wrong answer of a My words word is practised")
+    }
+
+    /// The test asks My words now: take the word out and the list's entry leaves again.
+    func testTheEntryLeavesAgainWhenItLeavesMyWords() async throws {
+        let saved = "από μέσα/έξω"
+        try await start([saved: "from inside"])
+        try await db.learnWord(greek(saved), today: today)
+        var choices = try await db.wordChoices(lang: "ell", meaningsLang: "eng", sourceOrder: [fd])
+        XCTAssertEqual(choices.map(\.term), [saved])
+
+        try await db.stopLearning(greek(saved))
+        let myWords = try await db.isInMyWords(key(saved))
+        XCTAssertFalse(myWords)
+        choices = try await db.wordChoices(lang: "ell", meaningsLang: "eng", sourceOrder: [fd])
+        XCTAssertEqual(choices, [], "a list entry only: out again")
+        let state = try await db.learningState(of: key(saved))
+        XCTAssertEqual(state?.cards.count, 2, "its cards are paused, not deleted")
+    }
+
+    /// My words first, then a list that holds the same term: no second row. The word keeps its
+    /// cards and its progress, and the list does not offer it as a new word.
+    func testAMarkedWordInMyWordsFirstStays() async throws {
+        let saved = "από μέσα/έξω"
+        try await db.learnWord(greek(saved), today: today)
+        try await setCard(key(saved), .recognition, step: 2, due: today, last: yesterday)
+        let items = [saved, "σπίτι"].enumerated().map { WordListFixture.Item(term: $1, translation: "t\($0)", rank: $0 + 1, seq: $0) }
+        try await WordListFixture.saveUserList("user-w", title: "W", lang: "ell", createdAt: "2026-11-01 10:00:00", items: items)
+        settings.learningListIDs = ["user-w"]
+        settings.learningNewPerDay = 10
+
+        let pick = try await NewWordPicker(db: db, settings: settings)
+            .pick(lang: "ell", meaningsLang: "eng", sourceOrder: [fd], today: today)
+        XCTAssertEqual(pick.lists.map(\.term), ["σπίτι"], "the list offers no marked entry")
+
+        let state = try await db.learningState(of: key(saved))
+        XCTAssertNil(state?.word.listID, "enrolled from My words")
+        XCTAssertEqual(state?.cards.first { $0.key.kind == .recognition }?.step, 2)
+        let count = try await db.learningWordCount(lang: "ell")
+        XCTAssertEqual(count, 1, "the saved word; the picker enrols nothing")
+        let due = try await db.dueCards(lang: "ell", today: today.adding(days: 30))
+        XCTAssertTrue(due.contains { $0.key.word.word == saved })
+        let choices = try await db.wordChoices(lang: "ell", meaningsLang: "eng", sourceOrder: [fd])
+        XCTAssertTrue(choices.contains { $0.term == saved })
+    }
+
+    // MARK: Progress
+
+    /// Task 1: the progress of a list does not count an entry, so its bar and forecast do not. The
+    /// word count of the list stays as the Lists screen shows it.
+    func testProgressDoesNotCountTheEntries() async throws {
+        let stay = ["νερό", "γάλα", "ελιά"]
+        let terms = stay + leaving.keys.sorted()
+        let items = terms.enumerated().map { WordListFixture.Item(term: $1, translation: "t", seq: $0) }
+        try await WordListFixture.saveUserList("user-g", title: "G", lang: "ell", createdAt: "2026-11-01 10:00:00", items: items)
+        try await start(["νερό": "water"], list: "user-g")
+        try await start(["(μου) αρέσει": "to like"], list: "user-g")
+        let states = try await db.wordStates(lang: "ell")
+        let progress = try await ListProgressReader(db: db).progress(of: "user-g", lang: "ell", states: states)
+        XCTAssertEqual(progress.total, 3)
+        XCTAssertEqual(progress.words.map(\.word).sorted(), stay.sorted())
+        XCTAssertEqual(progress.learning, 1, "νερό; the started entry is not counted")
+        XCTAssertEqual(progress.new, 2)
+        XCTAssertEqual(progress.new + progress.learning + progress.learned, progress.total)
+        XCTAssertEqual(progress.startedDays.count, 1)
+        let lists = try await db.wordLists()
+        XCTAssertEqual(lists.first { $0.id == "user-g" }?.count, 3 + leaving.count)
+
+        let all = try await WordListsViewModel.progress(of: lists.filter { $0.id == "user-g" }, myWordsLanguage: nil, db: db)
+        XCTAssertEqual(all["user-g"]?.total, 3)
+    }
+
+    /// My words is the learner's own pick: its bar counts every word.
+    func testMyWordsProgressKeepsAWordWithASlash() async throws {
+        try await execute("INSERT INTO my_words(source, word) VALUES (?, ?)", [fd, "ένα/δύο"])
+        try await execute("INSERT INTO my_words(source, word) VALUES (?, ?)", [fd, "(τρία)"])
+        let states = try await db.wordStates(lang: "ell")
+        let progress = try await ListProgressReader(db: db).progress(of: .myWords, lang: "ell", states: states)
+        XCTAssertEqual(Set(progress.words.map(\.word)), ["ένα/δύο", "(τρία)"], "My words counts every word")
+    }
+
+    // MARK: The shipped packs
+
+    /// Measured on the shipped packs (2026-12-28): 19 Greek entries have a bracket and 10 a slash,
+    /// one has both; no English entry has either. Greek A1 + A2 + B1 is 4,742 entries, 28 of them
+    /// leave. The lists keep their counts and show every entry; new words, the order of the rest
+    /// and the progress of each list drop them.
+    func testTheShippedPacks() async throws {
+        try await db.setup(userPath: tempDir.appendingPathComponent("user.sqlite").path,
+                           dictionaryURL: try TestDictionary.bundledURL(), packFiles: try PackFixtures.all())
+        let expected = ["ky-ell-a1": (1507, 9), "ky-ell-a2": (749, 16), "ky-ell-b1": (2486, 3),
+                        "cefr-eng-a1": (1050, 0), "cefr-eng-a2": (1239, 0), "cefr-eng-b1": (2138, 0),
+                        "cefr-eng-b2": (2417, 0), "cefr-eng-c1": (913, 0), "cefr-eng-c2": (875, 0)]
+        let ell = try await db.wordStates(lang: "ell")
+        let eng = try await db.wordStates(lang: "eng")
+        for (id, (words, leave)) in expected.sorted(by: { $0.key < $1.key }) {
+            let items = try await db.wordListItems(WordListID(rawValue: id))
+            XCTAssertEqual(items.count, words, id)
+            XCTAssertEqual(items.filter(\.leavesLearning).count, leave, id)
+            let lang = id.hasPrefix("ky-ell") ? "ell" : "eng"
+            let progress = try await ListProgressReader(db: db)
+                .progress(of: WordListID(rawValue: id), lang: lang, states: lang == "ell" ? ell : eng)
+            XCTAssertEqual(progress.total, words - leave, id)
+        }
+        let brackets = try await db.wordListItems("ky-ell-a1") + db.wordListItems("ky-ell-a2") + db.wordListItems("ky-ell-b1")
+        XCTAssertEqual(brackets.filter { $0.term.contains { "()[]{}".contains($0) } }.count, 19)
+        XCTAssertEqual(brackets.filter { $0.term.contains("/") }.count, 10)
+
+        let checked: Set<WordListID> = ["ky-ell-a1", "ky-ell-a2", "ky-ell-b1"]
+        let words = try await db.nextNewWords(in: "ell", from: checked, count: 10_000, excluding: [], order: .frequency)
+        XCTAssertEqual(words.count, 4742 - 28)
+        XCTAssertFalse(words.contains { LeavesLearning.term($0.term) })
+        let random = try await db.nextNewWords(in: "ell", from: checked, count: 10_000, excluding: [], order: .random)
+        XCTAssertEqual(Set(random.map(\.key)), Set(words.map(\.key)))
+        let english = try await db.nextNewWords(in: "eng", from: ["cefr-eng-a1", "cefr-eng-a2", "cefr-eng-b1", "cefr-eng-b2",
+                                                                  "cefr-eng-c1", "cefr-eng-c2"],
+                                                count: 10_000, excluding: [], order: .frequency)
+        XCTAssertEqual(english.count, 8632, "English loses none")
     }
 }
