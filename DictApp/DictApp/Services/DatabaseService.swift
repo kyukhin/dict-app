@@ -3731,7 +3731,10 @@ actor DatabaseService {
 
     /// The meaning of each word in the pair's meanings language (0131,
     /// "Meanings"), chosen now, never stored: rule 1, the list translation
-    /// in that language (or an import's), in Swift; else rule 2, `Gloss.short`
+    /// in that language (or an import's), in Swift; for a word with no
+    /// translation of its own, the translation of the same word in a
+    /// built-in list of `lang` in that language (#465, `listTranslations`);
+    /// else rule 2, `Gloss.short`
     /// of its `lookup` (in WordNet, of its list part of speech, #320) in the
     /// first of the pair's dictionaries (`lang` →
     /// `meaningsLang`) in `sourceOrder` that has it, one read per file that
@@ -3739,14 +3742,17 @@ actor DatabaseService {
     /// `DictionarySchemas`; a pack that is not installed gives none).
     /// `meaningsLang` nil (Other, no pair): rule 3, the translation, else
     /// its own entry's first sense. A word with none is left out: the
-    /// planners skip it in this pair (rule 4).
+    /// planners skip it in this pair (rule 4). `listTranslations` false: no
+    /// list translation of the same word, for the drill's verb on Definition
+    /// (0132) and a grammar topic's Words (0133), whose meanings #465 left as
+    /// they were.
     func meanings(of words: [MeaningQuery], lang: String, meaningsLang: String?,
-                  sourceOrder: [String]) async throws -> [WordKey: String] {
+                  sourceOrder: [String], listTranslations: Bool = true) async throws -> [WordKey: String] {
         let pool = try await userPool()
         let schemas = schemas
         return try await read(pool) { db in
             try Self.meanings(of: words, lang: lang, meaningsLang: meaningsLang, sourceOrder: sourceOrder,
-                              schemas: schemas, in: db)
+                              schemas: schemas, listTranslations: listTranslations, in: db)
                 .mapValues(\.text)
         }
     }
@@ -3776,8 +3782,9 @@ actor DatabaseService {
 
     /// The words of `lang` in learning, paused ones included, as questions
     /// ask them and as options (#159): each with its meaning in
-    /// `meaningsLang` (`meanings(of:)`, with the dictionary that gave it)
-    /// and its part of speech (the list's, else its entry's).
+    /// `meaningsLang` (`meanings(of:)`, with the dictionary that gave it and
+    /// the affix class of its sense, #465) and its part of speech (the
+    /// list's, else its entry's).
     func wordChoices(lang: String, meaningsLang: String?, sourceOrder: [String]) async throws -> [WordChoice] {
         let pool = try await userPool()
         let schemas = schemas
@@ -3788,10 +3795,16 @@ actor DatabaseService {
                                              sourceOrder: sourceOrder, schemas: schemas, in: db)
             return zip(rows, words).map { row, word in
                 let entryPOS = PartOfSpeechText.withoutAffixes(row["entry_pos"], headword: word.entry?.word ?? word.term)
-                return WordChoice(key: word.key, term: word.term, endings: word.endings,
-                                  meaning: meanings[word.key]?.text ?? "",
-                                  partOfSpeech: word.partOfSpeech.isEmpty ? entryPOS : word.partOfSpeech,
-                                  listID: word.listID, entry: word.entry, meaningSource: meanings[word.key]?.source)
+                let partOfSpeech = word.partOfSpeech.isEmpty ? entryPOS : word.partOfSpeech
+                let found = meanings[word.key]
+                // A translation (no source) has no sense to class: the term and part of speech decide.
+                let isAffix = found.map {
+                    $0.source == nil ? DistractorPicker.translationIsAffix(term: word.term, partOfSpeech: partOfSpeech)
+                        : $0.isAffix
+                } ?? false
+                return WordChoice(key: word.key, term: word.term, endings: word.endings, meaning: found?.text ?? "",
+                                  partOfSpeech: partOfSpeech, listID: word.listID, entry: word.entry,
+                                  meaningSource: found?.source, meaningIsAffix: isAffix)
             }
         }
     }
@@ -3899,11 +3912,12 @@ actor DatabaseService {
                     let definition: String = row["definition"]
                     // #463: -ish and -able are headwords too, and their sense is no word's.
                     guard !(word.contains("-") && Gloss.startsWithAffixSection(definition)) else { continue }
-                    let meaning = Gloss.short(definition: definition, headword: word)
-                    guard !meaning.isEmpty else { continue }
-                    sample.append(WordChoice(key: WordKey(lang: lang, word: word), term: word, meaning: meaning,
+                    // A later prefix or suffix section can give the sense (CodeRabbit, PR #475).
+                    let sense = Gloss.sense(definition: Gloss.withoutAffixSections(definition, headword: word))
+                    guard !sense.text.isEmpty else { continue }
+                    sample.append(WordChoice(key: WordKey(lang: lang, word: word), term: word, meaning: sense.text,
                                              partOfSpeech: rowPOS, entry: EntryKey(source: source, word: word),
-                                             isEnrolled: false, meaningSource: source))
+                                             isEnrolled: false, meaningSource: source, meaningIsAffix: sense.isAffix))
                 }
             }
             return sample
@@ -3938,27 +3952,43 @@ actor DatabaseService {
         return order.filter(sources.contains) + sources.subtracting(order).sorted()
     }
 
+    /// A word's meaning, the dictionary that gave it (nil for a translation)
+    /// and the affix class of its sense (#465).
+    private typealias FoundMeaning = (text: String, source: String?, isAffix: Bool)
+
     /// `meanings(of:)` in one read: each word's meaning with the dictionary
-    /// that gave it (nil for a translation).
+    /// that gave it and the affix class of its sense.
     private static func meanings(of words: [MeaningQuery], lang: String, meaningsLang: String?, sourceOrder: [String],
-                                 schemas: DictionarySchemas, in db: Database) throws -> [WordKey: (text: String, source: String?)] {
-        var found: [WordKey: (text: String, source: String?)] = [:]
+                                 schemas: DictionarySchemas, listTranslations: Bool = true,
+                                 in db: Database) throws -> [WordKey: FoundMeaning] {
+        var found: [WordKey: FoundMeaning] = [:]
         var rest: [MeaningQuery] = []
         for word in words {
             if let translation = Gloss.listMeaning(translation: word.translation, translationLang: word.translationLang,
                                                    meaningsLang: meaningsLang) {
-                found[word.key] = (translation, nil)
+                found[word.key] = (translation, nil, false)
             } else {
                 rest.append(word)
             }
         }
+        // #465: a word with no translation of its own takes the list translation of the same word.
+        if listTranslations, let meaningsLang {
+            func hasNone(_ word: MeaningQuery) -> Bool { word.translation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            let listed = try Self.listTranslations(of: Set(rest.filter(hasNone).map(\.key.word)), lang: lang,
+                                                   meaningsLang: meaningsLang, in: db)
+            rest = rest.filter { word in
+                guard hasNone(word), let translation = listed[word.key.word] else { return true }
+                found[word.key] = (translation, nil, false)
+                return false
+            }
+        }
         func first(_ definitions: [String: String], in sources: [String], headword: String,
-                   partOfSpeech: String = "") -> (text: String, source: String?)? {
+                   partOfSpeech: String = "") -> FoundMeaning? {
             for source in sources where Gloss.gives(source, partOfSpeech: partOfSpeech) {
                 if let definition = definitions[source] {
-                    let text = Gloss.short(definition: definition, source: source, partOfSpeech: partOfSpeech,
-                                           headword: headword)
-                    if !text.isEmpty { return (text, source) }
+                    let sense = Gloss.sense(definition: definition, source: source, partOfSpeech: partOfSpeech,
+                                            headword: headword)
+                    if !sense.text.isEmpty { return (sense.text, source, sense.isAffix) }
                 }
             }
             return nil
@@ -3979,6 +4009,39 @@ actor DatabaseService {
                 for word in group {
                     found[word.key] = first(byWord[foldedWord(word.entry.word)] ?? [:], in: [source],
                                             headword: word.entry.word)
+                }
+            }
+        }
+        return found
+    }
+
+    /// #465 (0131, "Meanings", rule 1): the translation of each of `words`
+    /// (`WordKey.word`s of `lang`) in the built-in lists of `lang` whose
+    /// translations are in `meaningsLang`, by the word as `foldedWord` folds
+    /// it. A word in more lists takes the item of the lowest level, then of
+    /// the first list ID; an empty translation is none. One read on the
+    /// items' primary key, in chunks of 500, in the file of the language's
+    /// lists (0130); a pack that is not installed is the stub, with none.
+    private static func listTranslations(of words: Set<String>, lang: String, meaningsLang: String,
+                                         in db: Database) throws -> [String: String] {
+        var found: [String: String] = [:]
+        guard !words.isEmpty, let schema = DictionarySchemas.listsSchema(for: lang) else { return found }
+        let words = Array(words)
+        for start in stride(from: 0, to: words.count, by: 500) {
+            let chunk = Array(words[start..<min(start + 500, words.count)])
+            let rows = try Row.fetchAll(db, sql: """
+                SELECT i.term, i.translation FROM \(schema).wordlist l
+                JOIN \(schema).wordlist_item i ON i.series = l.series AND i.level_ord = l.level_ord
+                WHERE l.lang = ? AND l.translation_lang = ?
+                  AND i.term IN (\(chunk.map { _ in "?" }.joined(separator: ", ")))
+                ORDER BY i.level_ord, l.id
+                """, arguments: StatementArguments([lang, meaningsLang] + chunk))
+            for row in rows {
+                let word = foldedWord(row["term"])
+                if found[word] == nil, let translation = Gloss.listMeaning(translation: row["translation"],
+                                                                           translationLang: meaningsLang,
+                                                                           meaningsLang: meaningsLang) {
+                    found[word] = translation
                 }
             }
         }
