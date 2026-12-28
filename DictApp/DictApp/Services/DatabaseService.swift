@@ -2131,6 +2131,84 @@ actor DatabaseService {
         }
     }
 
+    /// #473: the words of `lang`'s lists that `typed` names, each with its meaning in
+    /// `meaningsLang`, as `meanings(of:)` gives it: what a synonym of the asked word
+    /// can be besides the words in learning (0408, "Typed answers"). The lists are the
+    /// language's built-in lists and the imported lists of `lang`. `sort_key` narrows the
+    /// rows (`listKeys(named:lang:)`): a row is read when its key, without spaces, is part
+    /// of a key of the answer. QA #473: the key drops a part in parentheses, which the answer
+    /// may give: "μου αρέσει" names (μου) αρέσει, and "στην" names στη(ν). CR #478: it also
+    /// drops a hyphen where the checker takes a space, and keeps the term's leading article,
+    /// which the answer may leave out: "e mail" names e-mail, and "eat" names "to eat". Then
+    /// the checker decides in Lenient mode, as `SynonymRule` does.
+    /// One read; a scan of the lists' items, as `knownWords` makes.
+    func listWords(named typed: String, lang: String, meaningsLang: String?,
+                   sourceOrder: [String]) async throws -> [WordChoice] {
+        let keys = Self.listKeys(named: typed, lang: lang)
+        guard !keys.isEmpty else { return [] }
+        let pool = try await userPool()
+        let schemas = schemas
+        return try await read(pool) { db in
+            // The stored key without its spaces and tatweels, as `listKeys` makes the answer's.
+            let match = keys.map { _ in "instr(?, replace(replace(i.sort_key, ' ', ''), '\u{0640}', '')) > 0" }
+                .joined(separator: " OR ")
+            var rows: [(item: Row, translationLang: String)] = []
+            if let lists = DictionarySchemas.listsSchema(for: lang) {
+                rows += try Row.fetchAll(db, sql: """
+                    SELECT i.term, i.headword, i.translation, i.pos, l.translation_lang
+                    FROM \(lists).wordlist_item i
+                    JOIN \(lists).wordlist l ON l.series = i.series AND l.level_ord = i.level_ord
+                    WHERE l.lang = ? AND i.sort_key <> '' AND (\(match))
+                    """, arguments: StatementArguments([lang] + keys)).map { ($0, $0["translation_lang"] as String) }
+            }
+            // An import's translation has no language: it shows in every pair (`Gloss.listMeaning`).
+            rows += try Row.fetchAll(db, sql: """
+                SELECT i.term, i.headword, i.translation, i.pos FROM user_list_item i
+                JOIN user_list l ON l.id = i.list_id
+                WHERE l.lang = ? AND i.sort_key <> '' AND (\(match))
+                """, arguments: StatementArguments([lang] + keys)).map { ($0, "") }
+            var terms: [WordKey: String] = [:]
+            var queries: [MeaningQuery] = []
+            for (row, translationLang) in rows {
+                let term: String = row["term"]
+                let key = WordKey(lang: lang, word: term)
+                guard terms[key] == nil,
+                      AnswerChecker.grade(typed, expected: term, lang: lang, mode: .lenient).outcome.isRight
+                else { continue }
+                let headword: String? = row["headword"]
+                terms[key] = term
+                queries.append(MeaningQuery(key: key, lookup: headword ?? term, translation: row["translation"],
+                                            translationLang: translationLang, partOfSpeech: row["pos"]))
+            }
+            guard !queries.isEmpty else { return [] }
+            let meanings = try Self.meanings(of: queries, lang: lang, meaningsLang: meaningsLang,
+                                             sourceOrder: sourceOrder, schemas: schemas, in: db)
+            return queries.map { query in
+                WordChoice(key: query.key, term: terms[query.key] ?? query.key.word,
+                           meaning: meanings[query.key]?.text ?? "", partOfSpeech: query.partOfSpeech,
+                           isEnrolled: false, meaningSource: meanings[query.key]?.source)
+            }
+        }
+    }
+
+    /// CR #478: the keys `listWords` reads the lists by, all without spaces and without the Arabic tatweel
+    /// (the checker's fold drops it): the answer as typed, as
+    /// the checker reads it (a hyphen is a space, the article dropped and kept), and with each article
+    /// of `lang` put before it, for a term that keeps its article ("to eat" for "eat"). A key is wider
+    /// than what the checker takes; it only bounds the rows, `AnswerChecker.grade` decides. Empty
+    /// for an answer with no letter or digit.
+    static func listKeys(named typed: String, lang: String) -> [String] {
+        let dropped = AnswerChecker.normalize(typed, lang: lang)
+        guard !dropped.isEmpty else { return [] }
+        var texts: Set<String> = [typed, dropped, AnswerChecker.normalize(typed, lang: lang, keepsArticle: true)]
+        for article in AnswerChecker.articles[lang] ?? [] { texts.insert(article + " " + dropped) }
+        let keys = texts.map {
+            WordListItem.sortKey(of: $0).replacingOccurrences(of: " ", with: "")
+                .replacingOccurrences(of: "\u{0640}", with: "")
+        }
+        return Array(Set(keys).subtracting([""])).sorted()
+    }
+
     /// Whether the lowercased `word` is a WordNet lemma or a form of one.
     private static func hasEnglishLemma(_ word: String, in db: Database) throws -> Bool {
         let exceptions = try Row.fetchAll(db, sql: morphyExceptionSQL, arguments: [word]).compactMap { row in

@@ -544,6 +544,10 @@ final class ExerciseRunViewModel: ObservableObject {
     /// 0408, #442: "Almost": the first try was a slip. The typed answer with
     /// the places that differ; the question waits for a second try.
     @Published private(set) var almost: TypedDiff.Line?
+    /// #473: "Another word with this meaning": the first try named a synonym
+    /// of the asked word (`SynonymRule`). The question waits for a second try,
+    /// as after a slip.
+    @Published private(set) var synonym = false
     /// 0408, #442: the text of "Type the right answer once to go on."
     @Published var retyped = ""
     /// 0408, #442: the answer was wrong and the setting asks the right word
@@ -592,6 +596,8 @@ final class ExerciseRunViewModel: ObservableObject {
     private var isSubmitting = false
     /// The read of the real words of a slip; tests replace it to hold the lookup.
     var knownWords: (([String], String) async throws -> Set<String>)?
+    /// The read of the list words a typed answer names (#473); tests replace it to hold the lookup.
+    var listWords: ((String, String) async throws -> [WordChoice])?
     private var shownAt = Date()
     /// The words of `lang` in learning: the questions' words and the first options.
     private var enrolled: [WordChoice] = []
@@ -841,7 +847,8 @@ final class ExerciseRunViewModel: ObservableObject {
 
     /// Check: grades the typed answer by the answer mode (0408, #442). A first
     /// try that is a slip gives "Almost" and one more try: no sound, no log
-    /// row. A right second try is a held answer: the card stays on its rung.
+    /// row. #473: so does a wrong first try that names another word with the
+    /// asked meaning. A right second try is a held answer: the card stays on its rung.
     func check() async {
         // CR #452: one submission at a time. The flag is set before the first await (the slip
         // lookup) and stays set until the answer is written; an Almost result releases it.
@@ -867,9 +874,38 @@ final class ExerciseRunViewModel: ObservableObject {
             isSecondTry = true
             almost = line
         case .answer(let grade, let typedLine):
+            // CR #478: a run closed during a lookup writes nothing: the learner never saw this answer's
+            // feedback, and a reopened lesson may have answered meanwhile.
+            guard !isLeft else { return }
+            // #473: a synonym is never right, and the question gives one more try, as after a slip.
+            if !isSecondTry, grade.outcome == .wrong, !grade.mindTheAccent {
+                let isSynonym = await namesSynonym(submitted, of: question)
+                guard !isLeft else { return }
+                if isSynonym {
+                    isSecondTry = true
+                    synonym = true
+                    return
+                }
+            }
             await answer(grade.outcome, chosen: nil, mindTheAccent: grade.mindTheAccent, otherForm: grade.isOtherForm,
                          typedLine: typedLine, holdsCard: isSecondTry && grade.outcome.isRight)
         }
+    }
+
+    /// #473: whether `typed` names a synonym of the question's word (`SynonymRule`): a word
+    /// in learning, else a word of the language's lists (`DatabaseService.listWords`), with
+    /// its meaning in the pair. A failed read finds none: the answer is wrong, as before.
+    private func namesSynonym(_ typed: String, of question: Question) async -> Bool {
+        let word = question.word
+        guard !DistractorPicker.meaningParts(word.meaning).isEmpty else { return false }
+        if SynonymRule.isSynonym(typed, of: word, among: enrolled) { return true }
+        let listed = (try? await listWordsRead(typed, lang: word.key.lang)) ?? []
+        return SynonymRule.isSynonym(typed, of: word, among: listed)
+    }
+
+    private func listWordsRead(_ typed: String, lang: String) async throws -> [WordChoice] {
+        if let listWords { return try await listWords(typed, lang) }
+        return try await db.listWords(named: typed, lang: lang, meaningsLang: meaningsLang, sourceOrder: sourceOrder)
     }
 
     /// 0408, #442: the retyped text is right by the answer mode.
@@ -953,6 +989,7 @@ final class ExerciseRunViewModel: ObservableObject {
         retyped = ""
         requiresRetype = false
         almost = nil
+        synonym = false
         isSecondTry = false
         // A departed run never stops the word of the run after it;
         // `leave()` stopped its own.
@@ -1128,6 +1165,7 @@ final class ExerciseRunViewModel: ObservableObject {
                         typedLine: TypedDiff.Line? = nil, holdsCard: Bool = false) async {
         guard let question else { return }
         almost = nil
+        synonym = false
         let today = clock.today
         var chosenOption: ChosenOption?
         if !outcome.isRight, let chosen, question.options.indices.contains(chosen) {
@@ -1141,7 +1179,8 @@ final class ExerciseRunViewModel: ObservableObject {
         // 0408, #442: after a wrong typed answer or "Don't know", the setting asks the right word once.
         requiresRetype = !outcome.isRight && question.input == .typed && questionMode != .choice
             && settings.learningRetype
-        player.play(outcome)
+        // CR #478: the run closed during a lookup (a slip's or a synonym's): the answer is written, with no sound.
+        if !isLeft { player.play(outcome) }
         // 0134, #178: a new word's first question opens its examples.
         if run != .sentences, question.isNew, introducedWords.insert(question.word.key).inserted {
             showExamples()

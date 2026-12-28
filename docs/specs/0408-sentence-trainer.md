@@ -1,6 +1,6 @@
 # Trainer by sentences
 
-> Status: Approved by kyukhin on 2026-12-19, with Open questions 1 to 3 resolved. Epic: none (milestone v2.2.0). The file takes the number of its first ticket. Tickets: #408, #413, #432, #442, #443, #472. Updated: 2026-12-28
+> Status: Approved by kyukhin on 2026-12-19, with Open questions 1 to 3 resolved. Epic: none (milestone v2.2.0). The file takes the number of its first ticket. Tickets: #408, #413, #432, #442, #443, #472, #473. Updated: 2026-12-28
 
 Read [0000](0000-overview.md), [0131](0131-learning.md), [0132](0132-conjugation-drill.md), [0130](0130-word-lists.md) and the example sections of [0134](0134-example-sentences.md) first. "Measured" numbers come from the packs `ell-9c720f2666bb` and `eng-lists-3a7a91d8cc9d` of master `803efcf` (2026-12-19).
 
@@ -33,7 +33,7 @@ The v2.2.0 goal (kyukhin, 2026-12-19): "a trainer that teaches with real sentenc
 
 ### Typed answers (#442, for every typed question)
 
-The checker grades a typed answer in the steps below. Case, punctuation and apostrophes do not count, in the expected answer and in the typed one (`normalize`, 0131). This is the rule of Dictation, so it holds in Production, the drill and Sentences (kyukhin, 2026-12-28, #472). Accepted forms: the term and its other forms in Production (0131), every form of the asked cell in the drill, the sentence's form in Sentences. Dictation grades each word.
+The checker grades a typed answer in the steps below. As in Dictation, case, punctuation and apostrophes do not count, in either text (`normalize`, 0131, kyukhin, 2026-12-28, #472). Accepted forms: the term and its other forms in Production (0131), every form of the asked cell in the drill, the sentence's form in Sentences. Dictation grades each word.
 
 | Step | When | Result |
 |---|---|---|
@@ -45,6 +45,7 @@ The checker grades a typed answer in the steps below. Case, punctuation and apos
 
 - **A real word** is a key of `form_lookup` (Greek), a dictionary headword, a list term, or an English word with a WordNet lemma (morphy, #143). Headwords match by the fold of the answer's word: camion finds camión, легкий finds лёгкий, and a tatweel is no letter. So "goes" for go and γράφε for γράφω are wrong: another form is never a slip. A failed read counts the word as real: the answer is wrong.
 - **Almost.** No sound plays. A warning haptic plays with Haptics on. A bar reads "Almost. Check the marked letters and try once more." It shows the typed answer with the differing places marked, not the right letters. The field keeps the text. Check and "Don't know" stay, and Continue does not show. At accessibility sizes, "Almost" shows inline under the field, and the typed line scrolls into view.
+- **A synonym** (0131, #473) gets one more try before step 5. It is never a Sentences option.
 - **The second try** follows steps 1, 2, 3 and 5. A right or accent answer leaves the card on its rung: it does not move (kyukhin, 2026-12-11). A wrong answer or "Don't know" is wrong, as today. The log gets one row for the question: the final outcome, and the time to the final answer. Check and "Don't know" run one at a time. The typed line shows the submitted text.
 - **The typed line.** After a wrong or accent answer, and in the Almost bar, the bar shows "You typed: beautifull". The diff compares the answer with the nearest accepted form after `normalize`, so an accent counts as a letter. A mark is never colour alone:
 
@@ -116,7 +117,7 @@ The checker grades a typed answer in the steps below. Case, punctuation and apos
   Measured, list words with a usable sentence: Greek 2,584 of 4,742. English 7,187 of 8,632: 6,381 with a Spanish translation, 2,494 with a Greek one.
 - **The screen** has Replay, Slower, a field "Type what you hear", Check and "Don't know". The text stays hidden until the answer.
 - **The voice.** The sentence plays as the question appears, at 0.85 times the voice's default rate. Replay plays it again at that rate, and Slower at 0.6 times. With VoiceOver running, the sentence plays only on Replay, so it never talks over VoiceOver. Speak words does not apply. The system voices are on the device, so the trainer works offline.
-- **Grading, word by word.** Words split at spaces and hyphens. Case, punctuation and apostrophes do not count (`normalize`, 0131, the same rule as the other typed answers), and a final σ counts as in 0131. The grader aligns the typed words with the sentence words by the fewest changes. Each sentence word takes steps 2 to 4 of the typed answers. It is right, accent, slip, wrong or missing. A typed word with no partner is extra.
+- **Grading, word by word.** Words split at spaces and hyphens. Case, punctuation and apostrophes do not count, and a final σ counts as in 0131 (`normalize`). The grader aligns the typed words with the sentence words by the fewest changes. Each sentence word takes steps 2 to 4 of the typed answers. It is right, accent, slip, wrong or missing. A typed word with no partner is extra.
   - Right: every word is right. Accent: every other word is accent (Lenient). Wrong: anything else. Multiple choice grades as Lenient, as the checker does today.
   - On the first try, the bar can read "Almost", with the slip words marked. That happens when every word that is not right is a slip or (Lenient) an accent word, and no word is missing or extra. At least one is a slip. The learner then gets one more try for the whole sentence.
 - **After the answer** the sentence shows. Each wrong, missing or slip word is bold, underlined and red. An accent word has a dotted underline. "You typed: …" shows under it, with extra words struck through. Then come the translation by learning's rule, when there is one, and the byline. Replay stays, Slower goes. VoiceOver reads the sentence, then "Words to check: …". "Don't know" shows the sentence with no marks, no "You typed" line and no "Words to check".
@@ -229,7 +230,7 @@ The runs read examples with `examples(for keys:limit:)`, in pages of 50 words, u
 |---|---|
 | Learn home | `learn_trainer_sentences`, `learn_trainer_dictation` |
 | Gap | `gap_sentence` (label: the sentence with "blank", then the citation. Value: the verb spoken), `gap_hint` |
-| Typed | `exercise_answer_field`, `exercise_check`, `exercise_dont_know` (also in the drill and Dictation), `exercise_almost`, `exercise_typed_diff`, `exercise_retype_field` |
+| Typed | `exercise_answer_field`, `exercise_check`, `exercise_dont_know` (also in the drill and Dictation), `exercise_almost`, `exercise_synonym`, `exercise_typed_diff`, `exercise_retype_field` |
 | Dictation | `dictation_replay`, `dictation_slower`, `dictation_result` (value: the number of words to check), `dictation_translation` |
 | Settings | `settings_learning_retype` |
 | DEBUG | `exercise_expected` (label: the expected answer, only with `-learningAnswerHints`) |
@@ -279,29 +280,29 @@ Unit classes go in `DictAppTests.swift`, `@MainActor` when async (#229). UI suit
 
 | Acceptance criterion | Test |
 |---|---|
-| #442: after a wrong typed answer, the bar shows the typed word with its differing letters marked, not by colour alone | Unit `TypedDiffTests`. It covers each mark, an accent and the nearest form. `ExerciseRunViewModelTests.testAlmostMarksTheNearestForm`. UI `TypedAnswerFlowTests.testWrongAnswerShowsTheMarks`. Large text: `TypedAnswerLocalizationTests.testAlmostAtLargestTextSize` |
-| #442: "beautifull" for beautiful gets one more try. "goes" for go is wrong. | Unit `SlipRuleTests` covers final σ in three modes and the letter-only edit rule. Slips: beautifull and a Greek list word one letter off that `knownWords` does not find. Wrong: goes and γράφε. UI `TypedAnswerFlowTests.testSlipThenSecondTry` |
-| #442: a right second try after a slip does not move the card | Unit `HeldAnswerTests` (the card unchanged but `last_day`), `ExerciseRunViewModelTests.testSlipLogsOneRow`, `ExerciseRunViewModelTests.testOverlappingSubmissionsWriteOneRow`, `testTheTypedLineIsTheSubmittedText` |
-| #442: a slip never accepts another real form of the word | Unit `SlipRuleTests.testKnownWords` and `KnownWordsNoPackTests` (Greek forms, English morphy), `SlipRuleTests.testRealWordIsWrong`, `testHeadwordIsFoldedLikeTheAnswer`, `testRussianYoHeadwordIsFound`, `testArabicTatweelHeadwordIsFound`, `ExerciseRunViewModelTests.testAFailedReadIsWrong` |
+| #442: after a wrong typed answer, the bar shows the typed word with its differing letters marked, not by colour alone | Unit `TypedDiffTests`, `ExerciseRunViewModelTests`. UI `TypedAnswerFlowTests`, `TypedAnswerLocalizationTests` |
+| #442: "beautifull" for beautiful gets one more try. "goes" for go is wrong. | Unit `SlipRuleTests`. UI `TypedAnswerFlowTests.testSlipThenSecondTry` |
+| #442: a right second try after a slip does not move the card | Unit `HeldAnswerTests` (the card unchanged but `last_day`), `ExerciseRunViewModelTests` |
+| #442: a slip never accepts another real form of the word | Unit `SlipRuleTests`, `KnownWordsNoPackTests` (Greek forms, English morphy), `ExerciseRunViewModelTests` |
 | #442: with the setting on, the learner types the right word once after a wrong answer | Unit `LearningSettingsTests.testRetypeKey`. UI `TypedAnswerFlowTests.testRetypeBeforeContinue` |
-| #408: with a typed answer mode the drill shows a text field. With Multiple choice, the options as today | UI `ConjugationDrillFlowTests.testTypedRunUnderStrict`, `testChoiceModeKeepsOptions` |
+| #408: with a typed answer mode the drill shows a text field. With Multiple choice, the options as today | UI `ConjugationDrillFlowTests` |
 | #408: every form of the asked cell is right. A missing accent follows the mode, as in Production | Unit `ConjugationTypedTests`: a cell of two forms, each with and without its accent, in Strict and Lenient |
-| #408: Practise on Definition follows the same mode | UI `ConjugationDrillFlowTests.testPractiseTyped` (Lenient, Practise on γράφω) |
-| #413: a sentence question shows the example with a gap and the verb in brackets, and asks the form the example shows | Unit `SentenceGapTests.testCellGap` (βαριόμουνα, a clitic between), `ConjugationGapTests` (the rung rule, the left-out options). UI `ConjugationDrillFlowTests.testGapQuestion` (`-drillGaps`: "blank" and the citation, no tense line) |
+| #408: Practise on Definition follows the same mode | UI `ConjugationDrillFlowTests.testPractiseTyped` |
+| #413: a sentence question shows the example with a gap and the verb in brackets, and asks the form the example shows | Unit `SentenceGapTests`, `ConjugationGapTests`. UI `ConjugationDrillFlowTests.testGapQuestion` (`-drillGaps`) |
 | #413: after the answer, the full sentence, the tense and the person show, as today | UI `testGapQuestion`: then `drill_prompt_tense`, `drill_prompt_person`, `drill_example` |
 | #413: a cell without a sentence is asked as today | Unit `ConjugationRunViewModelTests.testNoSentenceNoGap`. UI `testCellWithoutSentenceShowsNoExample`, unchanged |
-| #432: a run asks 10 words of the chosen language. Each question is an example with a gap and its translation | Unit `SentencesRunTests.testSentencesRunAsksTenWords`, `testRunAsksOnlyAnsweredWords`. UI `SentenceTrainerFlowTests.testOneRun` |
+| #432: a run asks 10 words of the chosen language. Each question is an example with a gap and its translation | Unit `SentencesRunTests`. UI `SentenceTrainerFlowTests.testOneRun` |
 | #432: the trainer does not ask a word with no usable example | Unit `SentenceGapTests.testWordGap` (the four conditions), `SentencesRunTests.testRunSkipsWordsWithoutExamples` |
 | #432: after each answer, the full sentence, its translation and its byline show | UI `SentenceTrainerFlowTests.testOneRun`: `example_1` in `exercise_feedback` |
 | #432: answers go into the answer log and count toward the daily goal | Unit `SentencesRunTests.testSentencesAnswersAreHeld` |
 | #432: Greek and English work. A language without examples shows no Sentences row | Unit `GapOptionsTests`, `SentenceOrderTests`, `SentenceStoreTests`, `SentencesRunTests`, `SentencesRealDataTests` (real packs). UI `LearnTabTests.testSentencesRowOnlyWithExamples` (a Spanish tab has none) |
-| #443: a run speaks 10 sentences in the voice of the chosen language. Replay and Slower work | Unit `DictationRunViewModelTests` (a recording sink: text, voice, both rates, VoiceOver), `DictationSpeechTests`. UI `DictationFlowTests.testOneSentence` |
+| #443: a run speaks 10 sentences in the voice of the chosen language. Replay and Slower work | Unit `DictationRunViewModelTests`, `DictationSpeechTests`. UI `DictationFlowTests.testOneSentence` |
 | #443: the trainer grades a typed sentence word by word. Case and punctuation do not count. Accents follow the answer mode | Unit `DictationGraderTests`: Greek accents in three modes, final σ, apostrophes, hyphens, missing, extra and slip words |
-| #443: after each answer, the sentence shows with wrong words marked, and its translation | Unit `DictationGraderTests.testMarks`. UI `DictationFlowTests.testOneSentence`, `testWrongWordsAreMarked` |
+| #443: after each answer, the sentence shows with wrong words marked, and its translation | Unit `DictationGraderTests.testMarks`. UI `DictationFlowTests` |
 | #443: the trainer is hidden when there is no voice for the language. It works offline | Unit `LearnViewModelTests.testDictationNeedsAVoice`, `NetworkAuditTests` |
-| #472: `Ρωμαίος και Ιουλιέτα` is right for `«Ρωμαίος και Ιουλιέτα»`, and `am` for `a.m.`. An answer with the marks is right too. This holds in Production, the drill and Sentences | Unit `TypedPunctuationTests`: `ό,τι`, `«…»`, `a.m.`, `Mr.`, the Greek question mark, apostrophes, hyphens, the slip rule, the typed line, the other rules. `TypedPunctuationCallersTests`: Arabic, Spanish, Russian, digits, marks alone, the distractors, Match the pairs, the options of Sentences, the store read, the gender forms. UI `TypedAnswerFlowTests.testPunctuationAroundTheAnswerDoesNotCount` |
+| #472: `Ρωμαίος και Ιουλιέτα` is right for `«Ρωμαίος και Ιουλιέτα»`, and `am` for `a.m.`, with or without the marks | Unit `TypedPunctuationTests`, `TypedPunctuationCallersTests`. UI `TypedAnswerFlowTests.testPunctuationAroundTheAnswerDoesNotCount` |
 | #443: dictation rows stay out of the error statistics | Unit `DictationLogTests` (the four reads) |
-| VoiceOver, Arabic, iPad, large text | UI `ArabicLocalizationTests.testGapRightToLeft`, `testSentencesRightToLeft`, `GapLocalizationTests.testSentencesInGreek`, `iPadSpecificTests.testSentencesOnIPad`, `TypedAnswerFlowTests.testLargestTextSize`, `SentenceTrainerFlowTests.testLargestTextSize`, `testDictationRightToLeft`, `testDictationOnIPad`, `DictationFlowTests.testLargestTextSize` |
+| VoiceOver, Arabic, iPad, large text | UI `ArabicLocalizationTests`, `GapLocalizationTests`, `iPadSpecificTests`, `TypedAnswerFlowTests`, `SentenceTrainerFlowTests`, `DictationFlowTests` |
 
 ## Tickets
 
@@ -331,4 +332,5 @@ Sizes are pipeline days: development, QA on the four simulators, review and the 
 - 2026-12-19 (#413, QA): A form that repeats gives no gap. 1,811 cells give none.
 - 2026-12-21: #408 as built. The field moved from `ProductionTypedQuestion` into `TypedAnswerField`. `ExerciseKind` gains `conjugation_typed` and `conjugation_gap_typed`.
 - 2026-12-27: #443 as built, QA's apostrophe rule.
-- 2026-12-28 (kyukhin, #472): every typed answer follows the Dictation rule. A punctuation mark or an apostrophe does not count, in either text. A hyphen is a space.
+- 2026-12-28 (kyukhin, #472): every typed answer follows the Dictation rule.
+- 2026-12-28 (kyukhin, #473): synonyms, see 0131.

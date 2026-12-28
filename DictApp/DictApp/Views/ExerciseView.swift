@@ -57,10 +57,15 @@ struct ExerciseRunView: View {
                 } else if let almost = vm.almost, !almostInline {
                     AlmostBar(line: almost, maxHeight: height / 2)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
+                } else if vm.synonym, !almostInline {
+                    // #473: another word with the asked meaning: one more try, as after a slip.
+                    AlmostBar(line: nil, maxHeight: height / 2)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
             .animation(.easeOut(duration: 0.2), value: vm.feedback)
             .animation(.easeOut(duration: 0.2), value: vm.almost)
+            .animation(.easeOut(duration: 0.2), value: vm.synonym)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         .sheet(isPresented: $vm.showsExampleSheet) {
@@ -86,6 +91,14 @@ struct ExerciseRunView: View {
         .onChange(of: vm.almost) { _, almost in
             guard let almost else { return }
             AccessibilityNotification.Announcement(AlmostBar.spoken(almost, locale: locale)).post()
+        }
+        // #473: "Another word with this meaning", with the slip's haptic.
+        .sensoryFeedback(trigger: vm.synonym) { _, synonym in
+            synonym ? vm.slipHaptic() : nil
+        }
+        .onChange(of: vm.synonym) { _, synonym in
+            guard synonym else { return }
+            AccessibilityNotification.Announcement(AlmostBar.spoken(nil, locale: locale)).post()
         }
         .task {
             await vm.start()
@@ -127,6 +140,10 @@ struct ExerciseRunView: View {
                         guard almost != nil, almostInline else { return }
                         withAnimation { proxy.scrollTo(AlmostInline.typedLineID, anchor: .bottom) }
                     }
+                    .onChange(of: vm.synonym) { _, synonym in
+                        guard synonym, almostInline else { return }
+                        withAnimation { proxy.scrollTo(AlmostInline.typedLineID, anchor: .bottom) }
+                    }
                 }
             } else {
                 ProgressView()
@@ -164,7 +181,7 @@ struct ExerciseRunView: View {
             }
         } else {
             ProductionTypedQuestion(question: question, feedback: vm.feedback,
-                                    almost: almostInline ? vm.almost : nil,
+                                    almost: almostInline ? vm.almost : nil, synonym: almostInline && vm.synonym,
                                     expected: vm.answerHints ? question.expected : nil, typed: $vm.typed,
                                     onCheck: { Task { await vm.check() } },
                                     onDontKnow: { Task { await vm.dontKnow() } })
@@ -317,6 +334,8 @@ struct ProductionTypedQuestion: View {
     let feedback: AnswerFeedback?
     /// 0408, #442: "Almost" under the field (accessibility sizes only).
     var almost: TypedDiff.Line?
+    /// #473: "Another word with this meaning" under the field (accessibility sizes only).
+    var synonym = false
     /// `-learningAnswerHints`: the right word, for UI tests.
     var expected: String?
     @Binding var typed: String
@@ -332,7 +351,7 @@ struct ProductionTypedQuestion: View {
                 MeaningPrompt(question: question)
             }
             TypedAnswerField(text: $typed, prompt: placeholder, feedback: feedback, almost: almost,
-                             expected: expected, onCheck: onCheck, onDontKnow: onDontKnow)
+                             synonym: synonym, expected: expected, onCheck: onCheck, onDontKnow: onDontKnow)
         }
     }
 
@@ -355,6 +374,8 @@ struct TypedAnswerField: View {
     let feedback: AnswerFeedback?
     /// "Almost" under the field (accessibility sizes only).
     var almost: TypedDiff.Line?
+    /// #473: "Another word with this meaning" under the field (accessibility sizes only).
+    var synonym = false
     /// `-learningAnswerHints`: the right answer as a hidden element `exercise_expected`.
     var expected: String?
     let onCheck: () -> Void
@@ -383,6 +404,8 @@ struct TypedAnswerField: View {
 
             if let almost {
                 AlmostInline(line: almost)
+            } else if synonym {
+                AlmostInline(line: nil)
             }
 
             if feedback == nil {
@@ -979,25 +1002,22 @@ struct TypedDiffLine: View {
 }
 
 /// "Almost": the first try was a slip. Its bar has no Continue: the field
-/// stays above it, with Check and "Don't know".
+/// stays above it, with Check and "Don't know". #473: with no typed line, the
+/// first try named another word with the asked meaning: "Another word with this
+/// meaning" (`SecondTryText`).
 struct AlmostBar: View {
-    let line: TypedDiff.Line
+    /// The typed answer with its marks; nil for a synonym (#473).
+    let line: TypedDiff.Line?
     let maxHeight: CGFloat
     @State private var contentHeight: CGFloat = 0
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Image(systemName: "exclamationmark.circle.fill")
-                        .font(.title2)
-                        .foregroundStyle(Color.orange)
-                        .accessibilityHidden(true)
-                    Text("exercise.almost")
-                        .font(.headline)
-                        .fixedSize(horizontal: false, vertical: true)
+                SecondTryText(isSynonym: line == nil)
+                if let line {
+                    TypedDiffLine(line: line)
                 }
-                TypedDiffLine(line: line)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
@@ -1014,40 +1034,61 @@ struct AlmostBar: View {
                 .ignoresSafeArea(edges: .bottom)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("exercise_almost")
+        .accessibilityIdentifier(line == nil ? "exercise_synonym" : "exercise_almost")
     }
 
     /// What VoiceOver announces: the line, then the typed answer and the count.
-    static func spoken(_ line: TypedDiff.Line, locale: Locale) -> String {
+    /// #473: for a synonym, "Another word with this meaning".
+    static func spoken(_ line: TypedDiff.Line?, locale: Locale) -> String {
         let bundle = SettingsViewModel.localizedBundle(for: locale)
+        guard let line else {
+            return bundle.localizedString(forKey: "exercise.synonym", value: "exercise.synonym", table: nil)
+        }
         let almost = bundle.localizedString(forKey: "exercise.almost", value: "exercise.almost", table: nil)
         return almost + " " + TypedLineText.spoken(line, locale: locale)
     }
 }
 
+/// The headline of a second try (0408): "Almost" after a slip, or (#473) "Another
+/// word with this meaning" after a synonym, with an orange mark.
+struct SecondTryText: View {
+    let isSynonym: Bool
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: "exclamationmark.circle.fill")
+                .font(.title2)
+                .foregroundStyle(Color.orange)
+                .accessibilityHidden(true)
+            Text(isSynonym ? LocalizedStringKey("exercise.synonym") : LocalizedStringKey("exercise.almost"))
+                .font(.headline)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 /// "Almost" inside the scrolling content, under the answer field: the typed line first, so
 /// it stays in view with the field above it, then the headline (accessibility sizes).
+/// #473: a synonym has no typed line: the headline alone, scrolled into view.
 struct AlmostInline: View {
     static let typedLineID = "almost_typed_line"
-    let line: TypedDiff.Line
+    /// The typed answer with its marks; nil for a synonym (#473).
+    let line: TypedDiff.Line?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            TypedDiffLine(line: line)
-                .id(Self.typedLineID)
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Image(systemName: "exclamationmark.circle.fill")
-                    .font(.title2)
-                    .foregroundStyle(Color.orange)
-                    .accessibilityHidden(true)
-                Text("exercise.almost")
-                    .font(.headline)
-                    .fixedSize(horizontal: false, vertical: true)
+            if let line {
+                TypedDiffLine(line: line)
+                    .id(Self.typedLineID)
+                SecondTryText(isSynonym: false)
+            } else {
+                SecondTryText(isSynonym: true)
+                    .id(Self.typedLineID)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("exercise_almost")
+        .accessibilityIdentifier(line == nil ? "exercise_synonym" : "exercise_almost")
     }
 }
 
