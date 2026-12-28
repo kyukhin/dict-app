@@ -2915,6 +2915,27 @@ enum DistractorPicker {
     }
 }
 
+/// #473: a typed answer that names another word with the asked meaning (0408, "Typed answers").
+/// Pure.
+enum SynonymRule {
+    /// Whether `typed` names one of `candidates` (the words in learning, or the
+    /// list words the store found for it) that is a synonym of `word`: another
+    /// word of its language whose meaning shares a comma- or semicolon-separated
+    /// part with `word`'s (`DistractorPicker.meaningParts`). The answer names a
+    /// word when the checker takes it for the word's term in Lenient mode: case,
+    /// a leading article, a part in parentheses and the accents do not count.
+    static func isSynonym(_ typed: String, of word: WordChoice, among candidates: [WordChoice]) -> Bool {
+        let parts = DistractorPicker.meaningParts(word.meaning)
+        guard !parts.isEmpty else { return false }
+        let lang = word.key.lang
+        return candidates.contains { candidate in
+            candidate.key != word.key && candidate.key.lang == lang
+                && !DistractorPicker.meaningParts(candidate.meaning).isDisjoint(with: parts)
+                && AnswerChecker.grade(typed, expected: candidate.term, lang: lang, mode: .lenient).outcome.isRight
+        }
+    }
+}
+
 /// One question of a run.
 struct Question: Hashable, Sendable {
     enum Input: Hashable, Sendable {
@@ -3084,7 +3105,10 @@ enum GapOptions {
     ///   primary part of speech first, each group shuffled by `rng`;
     /// - no two options fold alike, the answer included;
     /// - no option folds like a form of the asked word's own examples
-    ///   (`forbidden`): it could be right too.
+    ///   (`forbidden`): it could be right too;
+    /// - #473: no option is a form of a word that shares a comma- or
+    ///   semicolon-separated part of its meaning with the asked word
+    ///   (`DistractorPicker.meaningParts`): μπαμπάς fits the gap of πατέρας.
     static func pick(answer: String, word: WordChoice, candidates: [Candidate], forbidden: [String] = [],
                      count: Int = DistractorPicker.defaultCount, rng: inout some RandomNumberGenerator) -> [String] {
         let lang = word.key.lang
@@ -3092,7 +3116,10 @@ enum GapOptions {
         func fold(_ text: String) -> String { AnswerChecker.fold(text, lang: lang) }
         var taken: Set<String> = [fold(SentenceGap.optionText(answer, word: word.term))]
         let blocked = Set(forbidden.map(fold))
-        let others = candidates.filter { $0.word.key != word.key }
+        let parts = DistractorPicker.meaningParts(word.meaning)
+        let others = candidates.filter {
+            $0.word.key != word.key && DistractorPicker.meaningParts($0.word.meaning).isDisjoint(with: parts)
+        }
         let samePOS = !pos.isEmpty ? others.filter { DistractorPicker.primaryPOS($0.word.partOfSpeech) == pos } : []
         let rest = !pos.isEmpty ? others.filter { DistractorPicker.primaryPOS($0.word.partOfSpeech) != pos } : others
         var picked: [String] = []

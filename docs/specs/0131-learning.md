@@ -197,6 +197,7 @@ The bookmark star becomes a Learn button in the same place.
 
 - **Spelling variants** (#355, kyukhin 2026-11-20): a list word whose endings hold another spelling of it takes it as a form too: Greek εννέα, εννιά; επτά, εφτά; οκτώ, οχτώ; ξαφνικά, ξάφνου; χωριστά, χώρια; κοιτώ, κοιτάζω; English a.m., "A.M., am, AM". A variant is a whole word: not an article (ο, η, το, οι, τα, ο/η), not gender endings, nothing with a dash or after "&" (κοιτάω, "& -ώ / κοιτάζω" has none). Graded as the other genders are (`isOtherForm`); gender endings win when a word has them. A merged English row splits at " / " too (#361). So check-in takes "check-in counter" and "check-in desk". A variant that is only part of the term counts: "modal" is right for "modal verb" (Open question 15).
 - **A one-letter slip** (#442): a typed answer with one letter off gets one more try, and a wrong answer shows where its letters differ. The rules are in [0408](0408-sentence-trainer.md).
+- **A synonym** (#473): another word of the language, in learning or a list, whose meaning shares a comma- or semicolon-separated part with the asked one. On the first try in Production or Sentences, its term, as the checker reads a typed answer, gets one more try, as a slip does. So the accents, the case and a leading article (typed or not) do not count. A hyphen is a space. "eat" names "to eat", and "e mail" names "e-mail". It is never right.
 - **Forms of be, do and have** (#418, kyukhin 2026-12-05): Recognition shows the verb with its forms line and asks its meaning. Production asks the verb for its meaning. A typed answer is the verb: be, or to be (the checker drops the leading to). A form is wrong, as γράφεις is for γράφω: am, I am, was or he's for be. A forms line is no list of spellings: English endings that hold a semicolon give no variant.
 
 ### Instant feedback (#159; #299)
@@ -231,7 +232,7 @@ kyukhin, 2026-11-09/10: learning should sound playful, in the spirit of ICQ in i
 | Lesson started (#340) | a daily lesson's first question appears; not when a lesson continues (#296), nor in a trainer, mistakes, the drill or match the pairs. Only Mellstroy has it: the other themes play nothing | none |
 
 - Each plays once, at its moment. A run closed before its summary plays no end sound.
-- A new sound stops the one still playing, and closing a run (or leaving its screen) stops it (#340, kyukhin 2026-11-16: Mellstroy's clips last up to 7.5 s).
+- A new sound stops the one still playing, and closing a run (or leaving its screen) stops it (#340, kyukhin 2026-11-16: Mellstroy's clips last up to 7.5 s). A lookup (a slip's or a synonym's) can end after the close. The check then plays no sound. In Production and Sentences, it also writes nothing (#473): the learner never saw its feedback. Dictation and the drill still write the answer.
 - While a Lesson started clip plays, the first question's word (Speak words) waits for its end (at most 2.44 s), so the two never overlap; a question answered meanwhile speaks no word. Without a clip, the word is spoken as the question appears (#340).
 - One Sounds setting (Settings → Learning) covers them all, on by default. The ring/silent switch mutes them and other audio keeps playing, as today.
 - Each sound is the variant kyukhin picks from the candidates (Open question 10).
@@ -675,6 +676,7 @@ All in `DatabaseService`; every method takes `today` from the caller, so the sto
 | `startedCount(on:, lang:)`, `answeredCount(on:)` | The daily limit, per language; the reminder's "goal met", every language |
 | `mistakeCards(since:, lang:) -> [CardState]` | #161: cards of `lang` with a wrong answer since the day and no right answer after it, latest first. Dictation rows do not count (0408, #443) |
 | `distractorCandidates(lang:, meaningsLang:, source:, pos:) -> [Candidate]` | #159: the enrolled words of the language with their meanings in the meanings language, plus a sample of 30 headwords with the same part of speech, read through `read`. The sample comes from the pair dictionary that gave the word's meaning, else from the pair's first dictionary in Dictionary Order; for Other, from the word's own source |
+| `listWords(named:lang:meaningsLang:sourceOrder:) -> [WordChoice]` | #473: the words of the built-in and imported lists that a typed answer names, with their meanings. A failed read finds none |
 | `clearLearning()` | `-resetData` (DEBUG) |
 
 The records are `LearnDay`, `CardKind`, `CardKey (WordKey, kind, facet)`, `CardState`, `Outcome (right, accent, wrong)`, `LearnWord`, `AnswerRecord (card, exercise, mode, runID, outcome, durationMs, detail)`, `WordLearningState`, `WordStatus`, `LearningPair`, `MeaningQuery`, and, from #296, `KeptLesson (lang, day, runID, answered, items: [LessonItem])` with `LessonItem (card: CardKey, isRetry)`, whose JSON coding is pure (`Models/Learning.swift`). `WordKey`, `WordListID`, `WordListItem` and `NewWordOrder` are E3's (0130).
@@ -757,6 +759,7 @@ Rule 2 for a headword with no hyphen (#463): `Gloss.withoutAffixSections` first 
     - its option text folds equal to the answer or to an option already taken;
     - for meanings, one of its comma- or semicolon-separated parts folds equal to a part of the right meaning or of a meaning already taken.
   - Fewer than 3 left: the question shows what there is. None: a production card is typed, and a recognition card is skipped without a log row.
+- **`SynonymRule.isSynonym(_:of:among:)`**, pure (#473): the synonym rule (Exercises). The run looks among the words in learning, then among `listWords`. `listWords` bounds its rows by `sort_key`, read without spaces (`DatabaseService.listKeys`): the answer as typed and as the checker reads it, with each article of the language before it. `AnswerChecker.grade` decides.
 - **`QuestionBuilder`**, pure: card + meaning + candidates + answer mode + generator → `Question` (prompt, prompt language, options, right index, input `choice` or `typed`, `isNew`). The language of a meaning, as prompt or option, is the pair's meanings language.
 - Production on rung 0 (new or learning) is always a choice. On rung 1 or higher it is typed, unless the mode is Multiple choice.
 
@@ -969,6 +972,7 @@ Rule 2 for a headword with no hyphen (#463): `Gloss.withoutAffixSections` first 
 | `settings.learning.languages`, `.addLanguage`, `.stopLanguage`, `.via` | Languages · Add a language · Stop learning · Via |
 | `settings.learning.stopLanguage.title`, `.message` | Stop learning %@? · Your progress is kept. |
 | `definition.a11y.removeFromMyWords` | Remove from My words |
+- #473: `exercise.synonym`, "Another word with this meaning", the bar of a synonym.
 - `testEveryCatalogKeyIsTranslatedInEveryShippedLanguage` covers them. The keys listed under "Removed" go.
 
 ### Code map and the Xcode step
@@ -1162,6 +1166,11 @@ Unit classes go in `DictAppTests.swift`. Async tests, and classes that are mostl
 | #465: a word that no list has keeps rule 2. | Unit `LearningStoreTests.testWordNoListHasKeepsRuleTwo`. |
 | #465: a word added from a list keeps its own translation. | Unit `LearningStoreTests.testWordFromAListKeepsItsOwnTranslation`. |
 | #465: an enrolled affix is never an option of another word's question. | Unit `GlossTests.testSenseCarriesTheAffixClassOfTheSenseItTook` and `DistractorPickerTests.testEnrolledAffixIsNoOptionOfAnotherWord`. `LearningStoreTests.testEnrolledAffixWithAnyPartOfSpeechIsNoOption`: an empty part of speech and `adjective, suffix`. `testTranslatedAffixIsNoOption`: an affix whose meaning is its own or a list's translation. Its part of speech can be `adjective, suffix`. A hyphenated term with no part of speech stays an option. `testSampledAffixSenseIsNoOption`: a sampled headword whose sense is in a later suffix section. |
+| #473: A Sentences question on πατέρας never offers μπαμπάς. | Unit `GapOptionsTests`, `SynonymRunTests`, `SynonymRealDataTests` (the shipped packs) |
+| #473: πατέρας typed for "father", when the run asks μπαμπάς, gives one more try. | Unit `SynonymRunTests`, `SynonymRuleTests`, `SynonymStoreTests`. UI `TypedAnswerFlowTests`, `TypedAnswerLocalizationTests` (each UI language, the largest text) |
+| #473 (CodeRabbit on PR #478): a typed spelling that the checker takes names the list term. "eat" and "to eat" name "to eat". "e mail" and "e-mail" name "e-mail". "email", which the checker rejects, names none. | Unit `SynonymStoreTests.testASpellingTheCheckerTakesNamesTheTerm`, `testASpellingTheCheckerRejectsNamesNothing`, `testTheListKeys`. `SynonymRunTests.testAListTermWithItsArticleIsNamedWithout` |
+| #473 (CodeRabbit on PR #478): a run closed during the synonym lookup writes nothing and plays no sound. A run that stays plays its sound. | Unit `SynonymRunTests.testACheckThatEndsAfterTheRunClosedWritesNothing`, `testASynonymFoundAfterTheRunClosedChangesNothing`, `testAWrongAnswerInARunThatStaysMakesItsSound` |
+| #473 (CodeRabbit on PR #478): a term with an Arabic tatweel is named by its spelling with or without it. | Unit `SynonymStoreTests.testTheTatweelDoesNotHideATerm` |
 
 ## Open questions
 
@@ -1272,3 +1281,5 @@ Unit classes go in `DictAppTests.swift`. Async tests, and classes that are mostl
 - 2026-12-28 (#465, kyukhin's issue): a word with no translation of its own takes the list translation of the same word (rule 1). The app reads it with each meaning. On `ell-5e80d988c313` this changes the meaning of 2,693 Greek words in Greek via English and Greek via Russian. No word of another pair changes. The affix class of the chosen sense goes into `WordChoice` (CodeRabbit on PR #466).
 - 2026-12-29 (#465, CodeRabbit on PR #475): a meaning from a translation keeps the affix rule of #463. A hyphenated term with `prefix` or `suffix` in any label of its part of speech is an affix. So an imported affix is no option of another word's question. A sampled headword whose sense is in a later prefix or suffix section is no option either.
 - 2026-12-28 (kyukhin, #472): `normalize` follows the Dictation rule. It dropped `. ! ? ;` at the end only. Now it drops every mark, in both texts. A hyphen is a space. `fold` and the distractor rule take the same change.
+- 2026-12-28 (kyukhin, #473): the synonym rule (Exercises). With all ky-ell words in learning, 805 of 2,820 Greek words with a sentence could get a synonym option (`ell-5e80d988c313`).
+- 2026-12-29 (#473, CodeRabbit on PR #478): the list read for a synonym takes the spellings of the checker. A term's leading article may be left out. A hyphen is a space. The list key drops the Arabic tatweel, as the checker's fold does. A check that ends after the run closed writes nothing and plays no sound: a reopened lesson may have answered meanwhile.

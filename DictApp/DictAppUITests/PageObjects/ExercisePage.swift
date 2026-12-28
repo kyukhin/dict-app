@@ -23,6 +23,8 @@ class ExercisePage: BasePage {
     var youChose: XCUIElement { element(IDs.youChose) }
     /// 0408, #442: the bar of a slip, the typed line and the retype field.
     var almost: XCUIElement { element(IDs.almost) }
+    /// #473: the bar of a synonym, "Another word with this meaning".
+    var synonym: XCUIElement { element(IDs.synonym) }
     var typedDiff: XCUIElement { element(IDs.typedDiff) }
     var retypeField: XCUIElement { app.textFields[IDs.retypeField].firstMatch }
     /// 0408, #408: the right answer of a typed question (`-learningAnswerHints`); "" before it shows.

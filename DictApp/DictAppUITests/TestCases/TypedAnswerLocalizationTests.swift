@@ -131,7 +131,69 @@ final class TypedAnswerLocalizationTests: XCTestCase {
         attachScreenshot("Accent answer, \(language)")
     }
 
+    /// #473: answers right until the run asks σπίτι ("house, home, habitation"), then types
+    /// οίκος ("house", a word of the Greek list): the synonym bar.
+    private func typeASynonym(_ run: ExercisePage) throws {
+        var word = try askedWord(run)
+        for _ in 0..<6 where word != "σπίτι" {
+            let previous = run.prompt.label
+            run.type(word)
+            XCTAssertEqual(run.waitForFeedback(), "right", word)
+            run.tapContinue()
+            word = try askedWord(run, after: previous)
+        }
+        XCTAssertEqual(word, "σπίτι", "the run asks σπίτι")
+        run.type("οίκος")
+        XCTAssertTrue(run.synonym.waitForExistence(timeout: TestData.Timeouts.medium), "the synonym bar")
+    }
+
+    /// #473: "Another word with this meaning" in the UI language, as a text VoiceOver reads. Arabic
+    /// reads right to left: the line starts at the right edge.
+    private func runTheSynonym(_ language: String, _ text: String) throws {
+        let run = try openRun()
+        try typeASynonym(run)
+        let line = run.synonym.staticTexts[text]
+        XCTAssertTrue(line.exists, "\(language): \(run.synonym.staticTexts.allElementsBoundByIndex.map(\.label))")
+        XCTAssertFalse(run.typedDiff.exists, "no typed line")
+        if language == "ar" {
+            let bar = run.synonym.frame
+            XCTAssertGreaterThan(line.frame.midX, bar.midX, "right to left: the line is on the right, \(line.frame) in \(bar)")
+        }
+        attachScreenshot("Synonym, \(language)")
+    }
+
     // MARK: - Tests
+
+    func testSynonymInEl() throws { try runTheSynonym("el", "Άλλη λέξη με αυτή τη σημασία") }
+    func testSynonymInRu() throws { try runTheSynonym("ru", "Другое слово с этим значением") }
+    func testSynonymInEs() throws { try runTheSynonym("es", "Otra palabra con este significado") }
+    func testSynonymInAr() throws { try runTheSynonym("ar", "كلمة أخرى بهذا المعنى") }
+
+    /// #473: at the largest accessibility size the synonym line shows under the field, on the screen
+    /// and above the keyboard, and Check stays reachable.
+    func testSynonymAtLargestTextSize() throws {
+        let run = try openRun()
+        try typeASynonym(run)
+        let line = run.synonym.staticTexts["Another word with this meaning"]
+        XCTAssertTrue(line.exists, "the text")
+        let screen = app.windows.firstMatch.frame
+        let keyboard = app.keyboards.firstMatch
+        // The view scrolls the line to the foot of the room above the keyboard (animated).
+        let deadline = Date().addingTimeInterval(TestData.Timeouts.short)
+        while Date() < deadline, line.frame.maxY > (keyboard.exists ? keyboard.frame.minY : screen.maxY) {
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+        attachScreenshot("Synonym, accessibility XXXL")
+        XCTAssertTrue(screen.contains(line.frame), "the line is on the screen: \(line.frame) in \(screen)")
+        XCTAssertGreaterThan(line.frame.height, 20, "the line has a height")
+        XCTAssertLessThanOrEqual(run.answerField.frame.maxY, run.synonym.frame.minY + 1,
+                                 "the field is above the line: \(run.answerField.frame) / \(run.synonym.frame)")
+        if keyboard.exists {
+            XCTAssertLessThanOrEqual(line.frame.maxY, keyboard.frame.minY,
+                                     "the line is not under the keyboard: \(line.frame) / \(keyboard.frame)")
+        }
+        XCTAssertTrue(app.scrollToElement(run.checkButton), "Check is reachable")
+    }
 
     func testMarksInEl() throws { try runTheMarks("el") }
     func testMarksInRu() throws { try runTheMarks("ru") }

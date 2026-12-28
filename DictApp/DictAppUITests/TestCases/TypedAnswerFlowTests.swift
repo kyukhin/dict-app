@@ -140,6 +140,39 @@ final class TypedAnswerFlowTests: XCTestCase {
         XCTAssertFalse(run.typedDiff.exists, "a right answer has no typed line")
     }
 
+    /// #473: a word of the Greek list with the asked meaning gets one more try. σπίτι asks
+    /// "house, home, habitation", and οίκος ("house", a B1 list word, not in learning) shares
+    /// "house": "Another word with this meaning", which VoiceOver reads, no typed line, the field
+    /// keeps the text, Check and "Don't know" stay, no Continue. The right word then is right.
+    func testSynonymThenSecondTry() throws {
+        let run = learnPage.openTrainer(production: true)
+        var word = try askedWord(run)
+        for _ in 0..<6 where word != "σπίτι" {
+            let previous = run.prompt.label
+            run.type(word)
+            XCTAssertEqual(run.waitForFeedback(), "right", word)
+            run.tapContinue()
+            word = try askedWord(run, after: previous)
+        }
+        XCTAssertEqual(word, "σπίτι", "the run asks σπίτι")
+        let synonym = "οίκος"
+        run.type(synonym)
+        XCTAssertTrue(run.synonym.waitForExistence(timeout: TestData.Timeouts.medium), "Another word with this meaning")
+        XCTAssertTrue(run.synonym.staticTexts["Another word with this meaning"].exists, "the bar's text")
+        XCTAssertFalse(run.almost.exists, "no slip")
+        XCTAssertFalse(run.typedDiff.exists, "no typed line")
+        XCTAssertFalse(run.feedback.exists, "no answer yet")
+        XCTAssertFalse(run.continueButton.exists, "no Continue")
+        XCTAssertTrue(run.checkButton.exists && run.dontKnowButton.exists, "Check and Don't know stay")
+        XCTAssertEqual(run.answerField.value as? String, synonym, "the field keeps the text")
+
+        run.replaceAnswer(with: word, current: synonym)
+        XCTAssertTrue(run.checkButton.waitForExistence(timeout: TestData.Timeouts.short), "Check")
+        run.checkButton.tap()
+        XCTAssertEqual(run.waitForFeedback(), "right", "the second try")
+        XCTAssertFalse(run.synonym.exists)
+    }
+
     /// The setting on: after a wrong answer the field "Type the right answer
     /// once to go on." shows and Continue waits for the right word.
     func testRetypeBeforeContinue() throws {

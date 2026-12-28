@@ -332,6 +332,8 @@ struct AccessibilityIdentifiers {
         /// 0408, #442: "Almost" after a slip, "You typed: …" with its marks (label: with the
         /// number of letters that differ), and the field of the retype step.
         static let almost = "exercise_almost"
+        /// #473: "Another word with this meaning" after a synonym of the asked word.
+        static let synonym = "exercise_synonym"
         static let typedDiff = "exercise_typed_diff"
         static let retypeField = "exercise_retype_field"
         /// 0408, #408: with `-learningAnswerHints`, a hidden element whose label is the right

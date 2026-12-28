@@ -9901,6 +9901,42 @@
         }
       }
     },
+    "exercise.synonym": {
+      "comment": "Exercise: the first typed answer is another word with the asked meaning (a synonym). One more try, as after a slip.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another word with this meaning"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другое слово с этим значением"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra palabra con este significado"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كلمة أخرى بهذا المعنى"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Άλλη λέξη με αυτή τη σημασία"
+          }
+        }
+      }
+    },
     "exercise.youTyped %@": {
       "comment": "Exercise feedback bar: the typed answer, with its differing letters marked; the argument is the answer.",
       "extractionState": "manual",
