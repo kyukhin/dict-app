@@ -11,9 +11,10 @@ final class MatchPairsFlowTests: XCTestCase {
     var tabBarPage: TabBarPage!
     var learnPage: LearnPage!
 
-    /// The `due` fixture's round: each word and its meaning from El–En · FD.
-    static let meanings = ["γράφω": "write", "σπίτι": "house, home, habitation", "νερό": "water",
-                           "καλός": "good", "είμαι": "be, exist"]
+    /// The `due` fixture's round: each word and its meaning, the translation
+    /// of the same word in Greek A1 (#465).
+    static let meanings = ["γράφω": "to write", "σπίτι": "house, residence; (family) home", "νερό": "water",
+                           "καλός": "good", "είμαι": "to be; I am"]
 
     override func setUpWithError() throws {
         continueAfterFailure = false

@@ -20590,7 +20590,8 @@ extension LearningStoreTests {
 
     /// #396: Δεκέμβριος learned from My words (El–En · FD), in Greek via
     /// English, means "December", without the Old English "ærra geola". The
-    /// meaning is the prompt of its typed question.
+    /// meaning is the prompt of its typed question. #465: the question shows
+    /// Greek A1's translation, "December" too; El–En · FD alone gives it.
     @MainActor
     func testDecemberMeaningIsDecember() async throws {
         try await openShipped()
@@ -20603,7 +20604,11 @@ extension LearningStoreTests {
                                                sourceOrder: greek.order)
         let december = try XCTUnwrap(choices.first { $0.term == "Δεκέμβριος" }, "Δεκέμβριος is in learning")
         XCTAssertEqual(december.meaning, "December")
-        XCTAssertEqual(december.meaningSource, "freedict-ell-eng")
+        XCTAssertNil(december.meaningSource, "#465: Greek A1's translation")
+        let dictionary = try await db.meanings(of: [MeaningQuery(key: december.key, lookup: december.term)], lang: "ell",
+                                               meaningsLang: greek.pair.meaningsLang, sourceOrder: greek.order,
+                                               listTranslations: false)
+        XCTAssertEqual(dictionary[december.key], "December", "El–En · FD, without the Old English")
 
         var rng = SplitMix64(seed: 1)
         let question = try XCTUnwrap(QuestionBuilder.build(
@@ -24101,13 +24106,15 @@ final class GrammarTopicViewModelTests: GrammarTestCase {
     }
 
     /// The Words rows read their meaning in the meanings language of the
-    /// pair, 0131's `meanings`: English for both Greek pairs.
+    /// pair, 0131's `meanings` without a list translation (#465): English
+    /// for both Greek pairs.
     func testWordMeaningsInTheVia() async throws {
         settings.learningLanguages = ["ell"]
         let service = languages()
         let order = try await service.sourceOrder(lang: "ell", meaningsLang: "eng")
         let expected = try await db.meanings(of: [MeaningQuery(key: WordKey(lang: "ell", word: "γράφω"), lookup: "γράφω")],
-                                             lang: "ell", meaningsLang: "eng", sourceOrder: order)
+                                             lang: "ell", meaningsLang: "eng", sourceOrder: order,
+                                             listTranslations: false)
         for via in ["eng", "rus"] {
             settings.learningVia = ["ell": via]
             let vm = await topic(aorist)
@@ -30169,6 +30176,35 @@ final class GlossTests: XCTestCase {
         XCTAssertFalse(Gloss.startsWithAffixSection(""))
     }
 
+    /// #465 (CodeRabbit, PR #466): the affix class is the class of the sense
+    /// the meaning took, whatever the part of speech says. Only a headword
+    /// with a hyphen keeps an affix section, so only its sense can be one.
+    func testSenseCarriesTheAffixClassOfTheSenseItTook() {
+        let ferno = "**suffix**\n1. ish\n\n**verb**\n1. bring"
+        func sense(_ definition: String, _ headword: String?, source: String = "freedict-ell-eng",
+                   pos: String = "") -> Gloss.Sense {
+            Gloss.sense(definition: definition, source: source, partOfSpeech: pos, headword: headword)
+        }
+        XCTAssertEqual(sense(ferno, "-φέρνω"), Gloss.Sense(text: "ish", isAffix: true))
+        XCTAssertEqual(sense(ferno, "-φέρνω", pos: "verb, suffix"), Gloss.Sense(text: "ish", isAffix: true),
+                       "a label list that starts with another label")
+        XCTAssertEqual(sense(ferno, "φέρνω"), Gloss.Sense(text: "bring", isAffix: false), "no hyphen: no affix section")
+        XCTAssertEqual(sense(ferno, nil), Gloss.Sense(text: "ish", isAffix: true), "no headword: the whole entry")
+        XCTAssertEqual(sense("**adjective**\n1. civic\n\n**suffix**\n1. -ic", "-ικός", pos: "adjective, suffix"),
+                       Gloss.Sense(text: "civic", isAffix: false), "the sense is the adjective's")
+        XCTAssertEqual(sense("**Suffix**\n1. little, small", "-άκι"), Gloss.Sense(text: "little, small", isAffix: true),
+                       "an empty part of speech")
+        XCTAssertEqual(sense("**suffix**\n\n1. ah", "-α"), Gloss.Sense(text: "ah", isAffix: false),
+                       "a blank line ends the section")
+        XCTAssertEqual(sense("a note\n**suffix**\n1. ly", "-ly"), Gloss.Sense(text: "ly", isAffix: true),
+                       "the first numbered sense, in a suffix section")
+        XCTAssertEqual(sense("**noun**\n1. a dwelling", "house", source: "wordnet", pos: "noun"),
+                       Gloss.Sense(text: "a dwelling", isAffix: false), "a WordNet section")
+        XCTAssertEqual(Gloss.sense(definition: ""), Gloss.Sense(text: "", isAffix: false))
+        XCTAssertEqual(Gloss.short(definition: ferno, source: "freedict-ell-eng", partOfSpeech: "", headword: "-φέρνω"),
+                       sense(ferno, "-φέρνω").text, "short is the sense's text")
+    }
+
     /// #463: on every entry of every shipped source with a prefix or suffix
     /// section, the meaning of a headword with no hyphen is the first sense of
     /// the first other block (the sections are blocks split by a blank line),
@@ -30860,9 +30896,9 @@ final class DistractorPickerTests: XCTestCase {
     private let a1 = "ky-ell-a1"
 
     private func choice(_ word: String, _ meaning: String, pos: String = "verb", list: String? = nil,
-                        enrolled: Bool = true, lang: String = "ell") -> WordChoice {
+                        enrolled: Bool = true, lang: String = "ell", affix: Bool = false) -> WordChoice {
         WordChoice(key: WordKey(lang: lang, word: word), term: word, meaning: meaning, partOfSpeech: pos, listID: list,
-                   isEnrolled: enrolled)
+                   isEnrolled: enrolled, meaningIsAffix: affix)
     }
 
     private func pick(_ word: WordChoice, _ candidates: [WordChoice], count: Int = 3, seed: UInt64) -> [WordChoice] {
@@ -30872,13 +30908,14 @@ final class DistractorPickerTests: XCTestCase {
 
     /// #463 (CodeRabbit): an enrolled hyphenated affix, saved from Definition
     /// (-able, "able, ible"), is no option of a question on another word, in
-    /// any seed. A question on the affix itself keeps its meaning. A hyphenated
-    /// word that is no affix (check-in), or an affix label after another first
-    /// (noun, suffix), stays a candidate.
+    /// any seed. A question on the affix itself keeps its meaning. #465: the
+    /// affix is the meaning's sense (`meaningIsAffix`), not the part of speech.
+    /// A hyphenated word that is no affix (check-in), or a suffix label on a
+    /// word whose meaning is another sense, stays a candidate.
     func testEnrolledAffixIsNoOptionOfAnotherWord() throws {
         let word = choice("σπίτι", "house", pos: "noun")
-        let able = choice("-able", "able, ible", pos: "suffix", lang: "eng")
-        let ish = choice("-ish", "ish", pos: "Suffix, noun")
+        let able = choice("-able", "able, ible", pos: "", lang: "eng", affix: true)
+        let ish = choice("-ish", "ish", pos: "adjective, suffix", affix: true)
         let others = [choice("νερό", "water", pos: "noun"), choice("τρώω", "eat"), choice("πίνω", "drink"),
                       choice("κρασί", "wine", pos: "noun")]
         let card = LearningFixture.card(.recognition, word: word.key, step: 0)
@@ -30902,15 +30939,14 @@ final class DistractorPickerTests: XCTestCase {
                                                       word: able, candidates: others, mode: .lenient,
                                                       meaningsLang: "eng", rng: &rng2))
         XCTAssertEqual(own.options[try XCTUnwrap(own.rightIndex)].text, "able, ible")
-        // Not an affix: a hyphenated word of another kind, or a noun first.
+        // Not an affix: a hyphenated word of another kind, or a meaning of another sense.
         let checkIn = choice("check-in", "arrival desk", pos: "noun", lang: "eng")
-        let nounFirst = choice("-ion", "action", pos: "noun, suffix", lang: "eng")
+        let nounSense = choice("-ion", "action", pos: "suffix, noun", lang: "eng")
         XCTAssertFalse(DistractorPicker.isAffix(checkIn))
-        XCTAssertFalse(DistractorPicker.isAffix(nounFirst))
-        XCTAssertFalse(DistractorPicker.isAffix(choice("γράφω", "write", pos: "suffix")), "no hyphen")
-        XCTAssertTrue(DistractorPicker.isAffix(able))
-        XCTAssertTrue(DistractorPicker.isAffix(ish))
-        XCTAssertEqual(Set(pick(word, [checkIn, nounFirst], count: 3, seed: 1).map(\.term)), ["check-in", "-ion"])
+        XCTAssertFalse(DistractorPicker.isAffix(nounSense), "the label says suffix, the sense is the noun's")
+        XCTAssertTrue(DistractorPicker.isAffix(able), "an empty part of speech")
+        XCTAssertTrue(DistractorPicker.isAffix(ish), "adjective, suffix")
+        XCTAssertEqual(Set(pick(word, [checkIn, nounSense], count: 3, seed: 1).map(\.term)), ["check-in", "-ion"])
     }
 
     /// The word's own list first, then the other enrolled words, then the
@@ -33192,10 +33228,9 @@ extension LearningStoreTests {
     }
 
     /// #463: φέρνω is "to bring" from the A1 list (rule 1: the pick stores the
-    /// list's translation, so the cause of "ish" is not in this path) and, as a
-    /// word of My words, "bring" (rule 2), never FreeDict's suffix -φέρνω
-    /// "ish". The line under it reads "verb", not "suffix, verb". On the real
-    /// Greek pack.
+    /// list's translation, so the cause of "ish" is not in this path), never
+    /// FreeDict's suffix -φέρνω "ish". The line under it reads "verb", not
+    /// "suffix, verb". On the real Greek pack.
     func testFernoIsToBringNeverIsh() async throws {
         try await openShipped()
         let order = ["freedict-ell-eng", "wordnet-ell-eng"]
@@ -33209,20 +33244,47 @@ extension LearningStoreTests {
         XCTAssertEqual(listed.map(\.partOfSpeech), ["verb"], "the entry's, without its suffix")
     }
 
-    func testFernoOfMyWordsIsBring() async throws {
+    /// #465: φέρνω, learned on Definition (El–En · FD), shows "to bring" in
+    /// English, the translation of Greek A1's φέρνω (rule 1), in Greek via
+    /// English and in the limited Greek via Russian. Nothing is stored: the
+    /// word keeps an empty translation, and the meaning is read each time.
+    /// Rule 2 alone still gives FreeDict's verb, "bring", never "ish" (#463).
+    /// On the real Greek pack.
+    func testFernoOfMyWordsIsToBring() async throws {
         try await openShipped()
         let order = ["freedict-ell-eng", "wordnet-ell-eng"]
+        let ferno = WordKey(lang: "ell", word: "φέρνω")
         try await db.learnWord(EntryKey(source: "freedict-ell-eng", word: "φέρνω"), today: today)
         let choices = try await db.wordChoices(lang: "ell", meaningsLang: "eng", sourceOrder: order)
-        XCTAssertEqual(choices.map(\.meaning), ["bring"], "rule 2: the verb, not the suffix")
+        XCTAssertEqual(choices.map(\.meaning), ["to bring"], "rule 1: Greek A1's translation")
+        XCTAssertEqual(choices.map(\.meaningSource), [nil], "a translation has no source")
         XCTAssertEqual(choices.map(\.partOfSpeech), ["verb"])
-        let state = try await state(WordKey(lang: "ell", word: "φέρνω"))
-        XCTAssertEqual(state.word.translation, "", "a word of My words has no list translation")
+        let state = try await state(ferno)
+        XCTAssertEqual(state.word.translation, "", "nothing is stored")
+        XCTAssertNil(state.word.listID)
+        let asked = try await db.wordsWithMeaning([ferno], lang: "ell", meaningsLang: "eng", sourceOrder: order)
+        XCTAssertEqual(asked, [ferno])
+        let dictionary = try await db.meanings(of: [MeaningQuery(state.word)], lang: "ell", meaningsLang: "eng",
+                                               sourceOrder: order, listTranslations: false)
+        XCTAssertEqual(dictionary[ferno], "bring", "rule 2: the verb, not the suffix")
+    }
+
+    /// #465: φέρνω saved to My words while Greek was not learned is enrolled
+    /// when Greek is chosen, and shows "to bring" too. On the real Greek pack.
+    func testFernoEnrolledFromMyWordsIsToBring() async throws {
+        try await openShipped()
+        try await WordListFixture.addMyWord(source: "freedict-ell-eng", word: "φέρνω", addedAt: "2026-11-01 10:00:00")
+        try await db.enrolMyWords(lang: "ell", today: today)
+        let choices = try await db.wordChoices(lang: "ell", meaningsLang: "eng",
+                                               sourceOrder: ["freedict-ell-eng", "wordnet-ell-eng"])
+        XCTAssertEqual(choices.map(\.key.word), ["φέρνω"])
+        XCTAssertEqual(choices.map(\.meaning), ["to bring"])
     }
 
     /// #463: the nine FreeDict ell-eng headwords with no hyphen that put a
-    /// suffix first give the sense of their other part of speech, and the line
-    /// under them its label.
+    /// suffix first give the sense of their other part of speech (rule 2),
+    /// and the line under them its label. #465: θεραπεία, τόμος and φέρνω
+    /// are list words, so a question shows their list translation (rule 1).
     func testNineSuffixFirstWordsGiveTheirOtherSense() async throws {
         try await openShipped()
         let order = ["freedict-ell-eng", "wordnet-ell-eng"]
@@ -33232,14 +33294,18 @@ extension LearningStoreTests {
             "ποιώ": ("create", "verb"), "τόμος": ("volume", "noun"), "φέρνω": ("bring", "verb"),
             "φοβία": ("phobia", "noun"),
         ]
+        let listed = ["θεραπεία": "treatment", "τόμος": "volume", "φέρνω": "to bring"]
         for word in expected.keys.sorted() {
             try await db.learnWord(EntryKey(source: "freedict-ell-eng", word: word), today: today)
         }
         let choices = try await db.wordChoices(lang: "ell", meaningsLang: "eng", sourceOrder: order)
         XCTAssertEqual(Set(choices.map(\.key.word)), Set(expected.keys))
+        let ruleTwo = try await db.meanings(of: choices.map { MeaningQuery(key: $0.key, lookup: $0.term) }, lang: "ell",
+                                            meaningsLang: "eng", sourceOrder: order, listTranslations: false)
         for choice in choices {
             let want = try XCTUnwrap(expected[choice.key.word])
-            XCTAssertEqual(choice.meaning, want.meaning, choice.key.word)
+            XCTAssertEqual(ruleTwo[choice.key], want.meaning, choice.key.word)
+            XCTAssertEqual(choice.meaning, listed[choice.key.word] ?? want.meaning, choice.key.word)
             XCTAssertEqual(choice.partOfSpeech, want.pos, choice.key.word)
         }
         // The Definition screen still has every section.
@@ -33261,7 +33327,11 @@ extension LearningStoreTests {
         let choices = try await db.wordChoices(lang: "ell", meaningsLang: "eng", sourceOrder: order)
         let byWord = Dictionary(uniqueKeysWithValues: choices.map { ($0.key.word, $0) })
         XCTAssertEqual(byWord["ισμός"]?.meaning, "", "FreeDict's only section is the suffix -ism, WordNet has no entry: none (rule 4)")
-        XCTAssertEqual(byWord["κρατικός"]?.meaning, "national", "WordNet answers, not FreeDict's suffix -cratic")
+        XCTAssertEqual(byWord["κρατικός"]?.meaning, "national, of state", "#465: Greek A2's translation (rule 1)")
+        let kratikos = WordKey(lang: "ell", word: "κρατικός")
+        let ruleTwo = try await db.meanings(of: [MeaningQuery(key: kratikos, lookup: "κρατικός")], lang: "ell",
+                                            meaningsLang: "eng", sourceOrder: order, listTranslations: false)
+        XCTAssertEqual(ruleTwo[kratikos], "national", "WordNet answers, not FreeDict's suffix -cratic")
         for choice in choices {
             XCTAssertFalse(choice.partOfSpeech.contains("suffix"), choice.key.word)
         }
@@ -33295,6 +33365,349 @@ extension LearningStoreTests {
             }
         }
         XCTAssertGreaterThan(drawn, 3_000, "the samples are not empty")
+    }
+
+    // MARK: #465: the list translation of the same word
+
+    private var fd: String { ExerciseFixture.fd }
+    private var wn: String { ExerciseFixture.wn }
+    private func greek(_ word: String) -> EntryKey { EntryKey(source: fd, word: word) }
+
+    /// Greek lists in two series, with English translations, and one with
+    /// Russian ones. καλός is in two English ones (A2 and A1), βιβλίο too,
+    /// with an empty translation at A1. σπίτι is in none.
+    private static let greekLists: [WordListFixture.List] = [
+        .init(id: "ky-ell-a1", lang: "ell", series: "ky-ell", level: "A1", levelOrd: 1, translationLang: "eng"),
+        .init(id: "ky-ell-a2", lang: "ell", series: "ky-ell", level: "A2", levelOrd: 2, translationLang: "eng"),
+        .init(id: "other-ell-a1", lang: "ell", series: "other-ell", level: "A1", levelOrd: 1, translationLang: "eng"),
+        .init(id: "ru-ell-a1", lang: "ell", series: "ru-ell", level: "A1", levelOrd: 1, translationLang: "rus"),
+    ]
+
+    private static let greekItems: [WordListFixture.Item] = [
+        .init(series: "ky-ell", term: "γράφω", headword: "γράφω", translation: "to write", level: "A1", levelOrd: 1, seq: 0),
+        .init(series: "ky-ell", term: "είμαι", headword: "είμαι", translation: "to be", level: "A1", levelOrd: 1, seq: 1),
+        .init(series: "ky-ell", term: "καλός", headword: "καλός", translation: "good, fine", level: "A2", levelOrd: 2, seq: 2),
+        .init(series: "ky-ell", term: "βιβλίο", headword: "βιβλίο", translation: "a book", level: "A2", levelOrd: 2, seq: 3),
+        .init(series: "other-ell", term: "καλός", headword: "καλός", translation: "good", level: "A1", levelOrd: 1, seq: 0),
+        .init(series: "other-ell", term: "βιβλίο", headword: "βιβλίο", translation: " ", level: "A1", levelOrd: 1, seq: 1),
+        .init(series: "ru-ell", term: "νερό", headword: "νερό", translation: "вода", level: "A1", levelOrd: 1, seq: 0),
+    ]
+
+    /// `ExerciseFixture`'s dictionary, with `extra` rows and the sources of
+    /// `metadata`, and a Greek pack of `greekLists` with `greekItems` and
+    /// `items` (nil: the stub, no list).
+    @discardableResult
+    private func openWithGreekLists(attached: Bool = true, extra: [TestDictionary.Row] = [],
+                                    metadata: [TestDictionary.Metadata] = [],
+                                    items: [WordListFixture.Item] = []) async throws -> URL {
+        let pack = try WordListFixture.make(rows: [], lists: Self.greekLists, items: Self.greekItems + items,
+                                            at: tempDir.appendingPathComponent("ell-lists.sqlite"))
+        let url = try TestDictionary.make(rows: ExerciseFixture.rows + extra, metadata: ExerciseFixture.metadata + metadata,
+                                          at: tempDir.appendingPathComponent("exercises.sqlite"))
+        try await openExercises(url, packFiles: attached ? [.ell: pack] : [:])
+        return pack
+    }
+
+    private func meanings(_ order: [String] = [ExerciseFixture.fd, ExerciseFixture.wn],
+                          meaningsLang: String = "eng") async throws -> [String: String] {
+        let choices = try await db.wordChoices(lang: "ell", meaningsLang: meaningsLang, sourceOrder: order)
+        return Dictionary(uniqueKeysWithValues: choices.map { ($0.key.word, $0.meaning) })
+    }
+
+    /// #465 (0131, "Meanings", rule 1): a word with no translation of its own,
+    /// learned on Definition or enrolled from My words, takes the translation
+    /// of the same word in a built-in list of its language whose translations
+    /// are in the meanings language. Of more lists the lowest level wins, and
+    /// an empty translation is none. A list in another language gives none.
+    /// The list screen and the hardest words read the same meaning.
+    func testWordWithoutItsOwnTranslationTakesTheListTranslation() async throws {
+        try await openWithGreekLists()
+        for word in ["γράφω", "καλός", "βιβλίο", "νερό"] {
+            try await db.learnWord(greek(word), today: today)
+        }
+        try await WordListFixture.addMyWord(source: fd, word: "είμαι", addedAt: "2026-11-01 10:00:00")
+        try await db.enrolMyWords(lang: "ell", today: today)
+
+        let found = try await meanings()
+        XCTAssertEqual(found["γράφω"], "to write", "Greek A1's, not El–En · FD's write")
+        XCTAssertEqual(found["είμαι"], "to be", "enrolled from My words")
+        XCTAssertEqual(found["καλός"], "good", "the lowest level: other-ell A1, not ky-ell A2")
+        XCTAssertEqual(found["βιβλίο"], "a book", "A1's translation is empty: A2's")
+        XCTAssertEqual(found["νερό"], "water", "a Russian translation is no English meaning: rule 2")
+        let wnFirst = try await meanings([ExerciseFixture.wn, ExerciseFixture.fd])
+        XCTAssertEqual(wnFirst["γράφω"], "to write", "the list wins over any dictionary order")
+
+        let stored = try await rows("SELECT word, translation, translation_lang, list_id FROM learn_word ORDER BY word")
+        XCTAssertEqual(stored, ["βιβλίο|||∅", "γράφω|||∅", "είμαι|||∅", "καλός|||∅", "νερό|||∅"], "nothing is stored")
+
+        let grafo = WordKey(lang: "ell", word: "γράφω")
+        let row = try await db.meanings(of: [MeaningQuery(key: grafo, lookup: "γράφω")], lang: "ell", meaningsLang: "eng",
+                                        sourceOrder: [fd, wn])
+        XCTAssertEqual(row[grafo], "to write", "a list row or a hardest word without a translation reads the same")
+        let other = try await db.meanings(of: [MeaningQuery(key: grafo, lookup: "γράφω", entry: greek("γράφω"))],
+                                          lang: "ell", meaningsLang: nil, sourceOrder: [fd, wn])
+        XCTAssertEqual(other[grafo], "write", "no pair (Other, rule 3): its own entry")
+    }
+
+    /// #465: a word that no list has keeps rule 2: σπίτι is El–En · FD's
+    /// first sense, while γράφω, beside it, takes Greek A1's translation.
+    func testWordNoListHasKeepsRuleTwo() async throws {
+        try await openWithGreekLists()
+        try await db.learnWord(greek("σπίτι"), today: today)
+        try await db.learnWord(greek("γράφω"), today: today)
+        let choices = try await db.wordChoices(lang: "ell", meaningsLang: "eng", sourceOrder: [fd, wn])
+        let byWord = Dictionary(uniqueKeysWithValues: choices.map { ($0.key.word, $0) })
+        XCTAssertEqual(byWord["σπίτι"]?.meaning, "house, home, habitation")
+        XCTAssertEqual(byWord["σπίτι"]?.meaningSource, fd)
+        XCTAssertEqual(byWord["γράφω"]?.meaning, "to write")
+        XCTAssertNil(byWord["γράφω"]?.meaningSource)
+    }
+
+    /// #465: a word added from a list keeps its own translation: καλός from
+    /// Greek A2 keeps "good, fine", though another list has it at A1, and
+    /// γράφω from an imported list keeps the user's "to scribble". A word of an
+    /// imported list without a translation has none of its own, so βιβλίο
+    /// takes the built-in list's.
+    func testWordFromAListKeepsItsOwnTranslation() async throws {
+        try await openWithGreekLists()
+        let a2 = try await db.wordListItems("ky-ell-a2")
+        let kalos = try XCTUnwrap(a2.first { $0.term == "καλός" })
+        try await WordListFixture.saveUserList("user-1", title: "Lesson", lang: "ell", createdAt: "2026-11-01 10:00:00",
+                                               items: [.init(term: "γράφω", headword: "γράφω", translation: "to scribble",
+                                                             seq: 0),
+                                                       .init(term: "βιβλίο", headword: "βιβλίο", seq: 1)])
+        let imported = try await db.wordListItems("user-1")
+        try await db.introduce([kalos] + imported, sourceOrder: [fd, wn], today: today)
+
+        let found = try await meanings()
+        XCTAssertEqual(found["καλός"], "good, fine", "its own list's, not other-ell A1's")
+        XCTAssertEqual(found["γράφω"], "to scribble", "the user's own translation, not Greek A1's")
+        XCTAssertEqual(found["βιβλίο"], "a book", "no translation of its own: the built-in list's")
+    }
+
+    /// #465: the meaning is read when the app asks for it, so a word already in
+    /// learning takes the list translation once the lists are there, and
+    /// loses it with them; its row does not change.
+    func testWordAlreadyInLearningTakesTheListTranslation() async throws {
+        let pack = try await openWithGreekLists(attached: false)
+        try await db.learnWord(greek("γράφω"), today: today)
+        let before = try await meanings()
+        XCTAssertEqual(before["γράφω"], "write", "no lists: rule 2")
+        let row = try await rows("SELECT * FROM learn_word")
+
+        try await db.attachPacks([.ell: pack])
+        let after = try await meanings()
+        XCTAssertEqual(after["γράφω"], "to write")
+        let rowAfter = try await rows("SELECT * FROM learn_word")
+        XCTAssertEqual(rowAfter, row)
+
+        try await db.attachPacks([.ell: nil])
+        let removed = try await meanings()
+        XCTAssertEqual(removed["γράφω"], "write")
+    }
+
+    /// #465 (CodeRabbit, PR #466): an enrolled hyphenated affix is never an
+    /// option of another word's question, also with an empty part of speech
+    /// (-άκι) or with `adjective, suffix` (-ικός, whose suffix section comes
+    /// first). The affix class is the one of the sense its meaning took. A
+    /// question on the affix itself keeps its meaning.
+    func testEnrolledAffixWithAnyPartOfSpeechIsNoOption() async throws {
+        typealias R = TestDictionary.Row
+        try await openWithGreekLists(extra: [
+            R(word: "-άκι", normalized: "-ακι", definition: "**suffix**\n1. little, small (diminutive)", pos: "", source: fd),
+            R(word: "-ικός", normalized: "-ικος", definition: "**suffix**\n1. -ic, -ical\n\n**adjective**\n1. typical",
+              pos: "adjective, suffix", source: fd),
+        ])
+        for word in ["σπίτι", "νερό", "γράφω", "καλός", "-άκι", "-ικός"] {
+            try await db.learnWord(greek(word), today: today)
+        }
+        let choices = try await db.wordChoices(lang: "ell", meaningsLang: "eng", sourceOrder: [fd, wn])
+        let byWord = Dictionary(uniqueKeysWithValues: choices.map { ($0.key.word, $0) })
+        let aki = try XCTUnwrap(byWord["-άκι"]), ikos = try XCTUnwrap(byWord["-ικός"])
+        XCTAssertEqual(aki.meaning, "little, small (diminutive)")
+        XCTAssertEqual(aki.partOfSpeech, "")
+        XCTAssertEqual(ikos.meaning, "-ic, -ical")
+        XCTAssertEqual(ikos.partOfSpeech, "adjective, suffix")
+        let spiti = try XCTUnwrap(byWord["σπίτι"])
+        let card = LearningFixture.card(.recognition, word: spiti.key, step: 0)
+        for seed in UInt64(0)..<40 {
+            var rng = SplitMix64(seed: seed)
+            let question = try XCTUnwrap(QuestionBuilder.build(card: card, word: spiti, candidates: choices, mode: .lenient,
+                                                               meaningsLang: "eng", rng: &rng))
+            let options = Set(question.options.map(\.text))
+            XCTAssertTrue(options.isDisjoint(with: [aki.meaning, ikos.meaning]), "seed \(seed): \(options)")
+            XCTAssertEqual(options, ["house, home, habitation", "water", "to write", "good"], "seed \(seed)")
+        }
+        var rng = SplitMix64(seed: 1)
+        let own = try XCTUnwrap(QuestionBuilder.build(card: LearningFixture.card(.recognition, word: aki.key, step: 0),
+                                                      word: aki, candidates: choices, mode: .lenient,
+                                                      meaningsLang: "eng", rng: &rng))
+        XCTAssertEqual(own.options[try XCTUnwrap(own.rightIndex)].text, "little, small (diminutive)")
+    }
+
+    /// #465 (CodeRabbit, PR #475): an affix whose meaning is a translation
+    /// is no option of another word's question either. A translation has no
+    /// sense to class, so the rule of #463 decides: a hyphenated term with a
+    /// prefix or suffix label anywhere in its part of speech. -άρα comes from
+    /// an imported list with its own translation and `suffix`, -ούλης with
+    /// `adjective, suffix`; -ούλα, learned on Definition (FreeDict's
+    /// `suffix`), takes Greek A1's translation. An imported hyphenated
+    /// adjective (αντι-ιικός) and a hyphenated term with no part of speech
+    /// (ξε-) stay options. A question on the affix itself keeps its meaning.
+    func testTranslatedAffixIsNoOption() async throws {
+        typealias R = TestDictionary.Row
+        try await openWithGreekLists(
+            extra: [R(word: "-ούλα", normalized: "-ουλα", definition: "**suffix**\n1. diminutive ending", pos: "suffix",
+                      source: fd)],
+            items: [.init(series: "ky-ell", term: "-ούλα", headword: "-ούλα", translation: "little (feminine)", level: "A1",
+                          levelOrd: 1, seq: 9)])
+        for word in ["σπίτι", "νερό", "γράφω", "καλός", "-ούλα"] {
+            try await db.learnWord(greek(word), today: today)
+        }
+        try await WordListFixture.saveUserList("user-affix", title: "Endings", lang: "ell", createdAt: "2026-11-01 10:00:00",
+                                               items: [.init(term: "-άρα", translation: "big (augmentative)", seq: 0,
+                                                             pos: "suffix"),
+                                                       .init(term: "αντι-ιικός", translation: "antiviral", seq: 1,
+                                                             pos: "adjective"),
+                                                       .init(term: "-ούλης", translation: "little (masculine)", seq: 2,
+                                                             pos: "adjective, suffix"),
+                                                       .init(term: "ξε-", translation: "out, un", seq: 3, pos: "")])
+        try await db.introduce(try await db.wordListItems("user-affix"), sourceOrder: [fd, wn], today: today)
+
+        let choices = try await db.wordChoices(lang: "ell", meaningsLang: "eng", sourceOrder: [fd, wn])
+        let byWord = Dictionary(uniqueKeysWithValues: choices.map { ($0.key.word, $0) })
+        let oula = try XCTUnwrap(byWord["-ούλα"]), ara = try XCTUnwrap(byWord["-άρα"])
+        let antiviral = try XCTUnwrap(byWord["αντι-ιικός"])
+        let oulis = try XCTUnwrap(byWord["-ούλης"]), kse = try XCTUnwrap(byWord["ξε-"])
+        XCTAssertEqual(oula.meaning, "little (feminine)", "Greek A1's translation")
+        XCTAssertNil(oula.meaningSource)
+        XCTAssertEqual(ara.meaning, "big (augmentative)", "its own translation")
+        XCTAssertTrue(oula.meaningIsAffix, "a list translation, the entry's suffix")
+        XCTAssertTrue(ara.meaningIsAffix, "its own translation, the list's suffix")
+        XCTAssertFalse(antiviral.meaningIsAffix, "a hyphenated adjective")
+        XCTAssertTrue(oulis.meaningIsAffix, "suffix after another label (CodeRabbit, PR #475)")
+        XCTAssertFalse(kse.meaningIsAffix, "no part of speech")
+
+        let spiti = try XCTUnwrap(byWord["σπίτι"])
+        let allowed: Set<String> = ["house, home, habitation", "water", "to write", "good", "antiviral", "out, un"]
+        for seed in UInt64(0)..<40 {
+            var rng = SplitMix64(seed: seed)
+            let question = try XCTUnwrap(QuestionBuilder.build(
+                card: LearningFixture.card(.recognition, word: spiti.key, step: 0), word: spiti, candidates: choices,
+                mode: .lenient, meaningsLang: "eng", rng: &rng))
+            let options = Set(question.options.map(\.text))
+            XCTAssertTrue(options.isDisjoint(with: [oula.meaning, ara.meaning, oulis.meaning]), "seed \(seed): \(options)")
+            XCTAssertTrue(options.isSubset(of: allowed), "seed \(seed): \(options)")
+        }
+        var rng = SplitMix64(seed: 1)
+        let own = try XCTUnwrap(QuestionBuilder.build(card: LearningFixture.card(.recognition, word: ara.key, step: 0),
+                                                      word: ara, candidates: choices, mode: .lenient,
+                                                      meaningsLang: "eng", rng: &rng))
+        XCTAssertEqual(own.options[try XCTUnwrap(own.rightIndex)].text, "big (augmentative)")
+    }
+
+    /// #465 (CodeRabbit, PR #475): a sampled headword whose sense comes from
+    /// a later suffix section (-ξ: a note, then **suffix**) has the affix
+    /// flag, so it is no option of another word. A hyphenated headword with
+    /// no affix section (-ζ) stays an option.
+    func testSampledAffixSenseIsNoOption() async throws {
+        typealias R = TestDictionary.Row
+        try await openWithGreekLists(extra: [
+            R(word: "-ξ", normalized: "-ξ", definition: "a note\n**suffix**\n1. ending", pos: "suffix", source: fd),
+            R(word: "-ζ", normalized: "-ζ", definition: "1. a mark", pos: "suffix", source: fd),
+        ])
+        let ara = WordChoice(key: WordKey(lang: "ell", word: "-άρα"), term: "-άρα", meaning: "big (augmentative)",
+                             partOfSpeech: "suffix", isEnrolled: true)
+        var drawnXi = 0, offeredZeta = 0
+        for seed in UInt64(0)..<20 {
+            let sample = try await db.distractorSample(lang: "ell", meaningsLang: "eng", source: fd, sourceOrder: [fd, wn],
+                                                       pos: "suffix", near: "-ξ", seed: seed, count: 100)
+            let byTerm = Dictionary(uniqueKeysWithValues: sample.map { ($0.term, $0) })
+            if let xi = byTerm["-ξ"] {
+                drawnXi += 1
+                XCTAssertEqual(xi.meaning, "ending", "seed \(seed)")
+                XCTAssertTrue(xi.meaningIsAffix, "seed \(seed): the sense is in the suffix section")
+            }
+            if let zeta = byTerm["-ζ"] {
+                XCTAssertEqual(zeta.meaning, "a mark", "seed \(seed)")
+                XCTAssertFalse(zeta.meaningIsAffix, "seed \(seed): no affix section")
+            }
+            var rng = SplitMix64(seed: seed)
+            let options = DistractorPicker.pick(for: ara, candidates: sample, rng: &rng).map(\.meaning)
+            XCTAssertFalse(options.contains("ending"), "seed \(seed): \(options)")
+            if options.contains("a mark") { offeredZeta += 1 }
+        }
+        XCTAssertGreaterThan(drawnXi, 10, "the sample draws -ξ")
+        XCTAssertGreaterThan(offeredZeta, 10, "-ζ stays an option")
+    }
+
+    /// #465, QA: the list translation never crosses the meanings language.
+    /// A full Greek via Russian (a test El–Ru dictionary) shows the Russian
+    /// sense of γράφω, never Greek A1's English "to write", and νερό the
+    /// translation of a list into Russian. καλός and βιβλίο, which only
+    /// lists into English have, get none (rule 4), so the runs skip them.
+    /// Greek via Spanish or via Arabic (only an import could give one)
+    /// shows no meaning: no list translates into Spanish or Arabic.
+    func testListTranslationNeverCrossesTheMeaningsLanguage() async throws {
+        let elRu = "test-ell-rus"
+        try await openWithGreekLists(
+            extra: [TestDictionary.Row(word: "γράφω", normalized: "γραφω", definition: "**verb**\n1. писать",
+                                       pos: "verb", source: elRu)],
+            metadata: [TestDictionary.Metadata(source: elRu, displayName: "El–Ru · Test", fromLang: "ell", toLang: "rus")])
+        let words = ["γράφω", "καλός", "βιβλίο", "νερό"]
+        for word in words {
+            try await db.learnWord(greek(word), today: today)
+        }
+        let keys = Set(words.map { WordKey(lang: "ell", word: $0) })
+        let pairs = try await db.learningPairs()
+        XCTAssertEqual(pairs[LearningPair(lang: "ell", via: "rus")], [elRu], "a full pair, with Russian meanings")
+
+        let order = [elRu, fd, wn]
+        let russian = try await meanings(order, meaningsLang: "rus")
+        XCTAssertEqual(russian["γράφω"], "писать", "the Russian dictionary, never Greek A1's English")
+        XCTAssertEqual(russian["νερό"], "вода", "a list into Russian")
+        XCTAssertEqual(russian["καλός"], "", "only lists into English have it: none")
+        XCTAssertEqual(russian["βιβλίο"], "", "only lists into English have it: none")
+        let askedInRussian = try await db.wordsWithMeaning(keys, lang: "ell", meaningsLang: "rus", sourceOrder: order)
+        XCTAssertEqual(askedInRussian, [WordKey(lang: "ell", word: "γράφω"), WordKey(lang: "ell", word: "νερό")])
+
+        for meaningsLang in ["spa", "arb"] {
+            let found = try await meanings(order, meaningsLang: meaningsLang)
+            XCTAssertEqual(Set(found.keys), Set(words), meaningsLang)
+            XCTAssertTrue(found.values.allSatisfy(\.isEmpty), "\(meaningsLang): \(found)")
+            let asked = try await db.wordsWithMeaning(keys, lang: "ell", meaningsLang: meaningsLang, sourceOrder: order)
+            XCTAssertTrue(asked.isEmpty, "\(meaningsLang): \(asked)")
+        }
+        let english = try await meanings(order, meaningsLang: "eng")
+        XCTAssertEqual(english["γράφω"], "to write", "via English: Greek A1's")
+        XCTAssertEqual(english["νερό"], "water", "a translation into Russian is no English meaning: rule 2")
+    }
+
+    /// #465, QA: the limited Greek via Russian has English meanings (0131,
+    /// "Languages and pairs"), so γράφω learned on Definition shows Greek
+    /// A1's English translation there, as via English. It was English
+    /// before too (El–En · FD's "write"). A via change changes no meaning.
+    func testLimitedGreekViaRussianTakesTheEnglishListTranslation() async throws {
+        try await openWithGreekLists()
+        try await db.learnWord(greek("γράφω"), today: today)
+        let settings = SettingsService(store: InMemoryKeyValueStore())
+        let languages = LearningLanguageService(settings: settings, packs: FakePairPacks(languagesWithLists: ["ell"]),
+                                                uiLanguage: { "ru" })
+        settings.learningLanguages = ["ell"]
+        func grafo() async throws -> (LearningPair, String?) {
+            let found = try await languages.pair(for: "ell")
+            let pair = try XCTUnwrap(found)
+            let order = try await languages.sourceOrder(lang: "ell", meaningsLang: pair.meaningsLang)
+            let choices = try await db.wordChoices(lang: "ell", meaningsLang: pair.meaningsLang, sourceOrder: order)
+            return (pair, choices.first { $0.key.word == "γράφω" }?.meaning)
+        }
+        let (limited, viaRussian) = try await grafo()
+        XCTAssertEqual(limited, LearningPair(lang: "ell", via: "rus", meaningsLang: "eng"), "a Russian UI's default")
+        XCTAssertEqual(viaRussian, "to write")
+        settings.learningVia = ["ell": "eng"]
+        let (full, viaEnglish) = try await grafo()
+        XCTAssertEqual(full, LearningPair(lang: "ell", via: "eng"))
+        XCTAssertEqual(viaEnglish, "to write")
     }
 
     /// #320, QA: Match the pairs shows the checked lists' words that are not
@@ -33426,8 +33839,9 @@ extension LearningStoreTests {
     /// distractor sample come from the pack that holds the pair's
     /// dictionaries. Greek via English on the bundle alone: γράφω has no
     /// meaning and no sample (the runs skip it). With the Greek pack
-    /// installed: El–En · FD's "write", its verb, and a sample from El–En ·
-    /// FD; no card changed.
+    /// installed: Greek A1's "to write" (#465, the pack's list), El–En · FD's
+    /// "write" without it, its verb, and a sample from El–En · FD; no card
+    /// changed.
     func testMeaningsComeFromTheInstalledPack() async throws {
         try await openExercises(try TestDictionary.bundledURL())
         try await db.learnWord(grafoFD, today: today)
@@ -33442,8 +33856,11 @@ extension LearningStoreTests {
         try await openShipped()
         let withPack = try await db.wordChoices(lang: "ell", meaningsLang: "eng", sourceOrder: order)
         let grafoChoice = try XCTUnwrap(withPack.first { $0.key == grafo })
-        XCTAssertEqual(grafoChoice.meaning, "write")
-        XCTAssertEqual(grafoChoice.meaningSource, "freedict-ell-eng")
+        XCTAssertEqual(grafoChoice.meaning, "to write")
+        XCTAssertNil(grafoChoice.meaningSource)
+        let ruleTwo = try await db.meanings(of: [MeaningQuery(key: grafo, lookup: "γράφω")], lang: "ell",
+                                            meaningsLang: "eng", sourceOrder: order, listTranslations: false)
+        XCTAssertEqual(ruleTwo[grafo], "write")
         XCTAssertEqual(grafoChoice.partOfSpeech, "verb", "the entry's part of speech, from the pack")
         let sample = try await db.distractorSample(lang: "ell", meaningsLang: "eng", source: grafoChoice.meaningSource,
                                                    sourceOrder: order, pos: grafoChoice.partOfSpeech, near: "γράφω",

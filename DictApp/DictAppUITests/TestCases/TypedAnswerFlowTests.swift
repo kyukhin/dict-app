@@ -14,9 +14,9 @@ final class TypedAnswerFlowTests: XCTestCase {
     var tabBarPage: TabBarPage!
     var learnPage: LearnPage!
 
-    /// The fixture's words by meaning (El–En · FD).
-    private static let meanings = ["write": "γράφω", "house, home, habitation": "σπίτι", "water": "νερό",
-                                   "good": "καλός", "be, exist": "είμαι", "book": "βιβλίο"]
+    /// The fixture's words by meaning (Greek A1's translations, #465).
+    private static let meanings = ["to write": "γράφω", "house, residence; (family) home": "σπίτι", "water": "νερό",
+                                   "good": "καλός", "to be; I am": "είμαι", "book": "βιβλίο"]
 
     private var extraArguments: [String] {
         if name.contains("testRetypeBeforeContinue") { return ["-learning_retype", "1"] }

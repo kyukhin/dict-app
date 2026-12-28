@@ -14,9 +14,9 @@ final class ExerciseFlowTests: XCTestCase {
     var learnPage: LearnPage!
 
     /// `-learningFixture due` through Greek via English: each word's meaning
-    /// from El–En · FD, first of the pair in the default Dictionary Order.
-    static let greekMeanings = ["γράφω": "write", "σπίτι": "house, home, habitation", "νερό": "water",
-                                "καλός": "good", "είμαι": "be, exist", "βιβλίο": "book"]
+    /// is the translation of the same word in Greek A1 (#465, rule 1).
+    static let greekMeanings = ["γράφω": "to write", "σπίτι": "house, residence; (family) home", "νερό": "water",
+                                "καλός": "good", "είμαι": "to be; I am", "βιβλίο": "book"]
 
     /// Launch arguments after `-resetData`, per test.
     private var learningArguments: [String] {

@@ -2159,7 +2159,9 @@ struct MatchWordPicker {
         let lists = newWords.lists.compactMap { item in
             newWords.listMeanings[item.key].map {
                 WordChoice(key: item.key, term: item.term, endings: item.endings, meaning: $0,
-                           partOfSpeech: item.partOfSpeech, listID: item.listID.rawValue, isEnrolled: false)
+                           partOfSpeech: item.partOfSpeech, listID: item.listID.rawValue, isEnrolled: false,
+                           meaningIsAffix: DistractorPicker.translationIsAffix(term: item.term,
+                                                                               partOfSpeech: item.partOfSpeech))
             }
         }
         guard let words = MatchRound.pick(learning + pool + lists + rungs) else { return nil }
@@ -2838,7 +2840,8 @@ final class GrammarTopicViewModel: ObservableObject {
         }
     }
 
-    /// Each word with its short meaning in `meaningsLang` and its entry in
+    /// Each word with its short meaning in `meaningsLang`, from the pair's
+    /// dictionaries (no list translation, #465), and its entry in
     /// the language's dictionaries, Dictionary Order first, enabled first,
     /// as a list word opens (E3).
     private func wordRows(_ words: [String], meaningsLang: String?) async throws -> [WordRow] {
@@ -2846,7 +2849,7 @@ final class GrammarTopicViewModel: ObservableObject {
         let sourceOrder = try await languages.sourceOrder(lang: lang, meaningsLang: meaningsLang)
         let queries = words.map { MeaningQuery(key: WordKey(lang: lang, word: $0), lookup: $0) }
         let meanings = try await db.meanings(of: queries, lang: lang, meaningsLang: meaningsLang,
-                                             sourceOrder: sourceOrder)
+                                             sourceOrder: sourceOrder, listTranslations: false)
         var rows: [WordRow] = []
         for query in queries {
             let entry = try await db.entry(headword: query.lookup, lang: lang, sourceOrder: sourceOrder)

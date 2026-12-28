@@ -2013,12 +2013,27 @@ enum Gloss {
     /// is left out first (`withoutAffixSections`): FreeDict files the suffix
     /// -φέρνω ("ish") in φέρνω, before its verb. "" when nothing else is left.
     static func short(definition: String, source: String, partOfSpeech: String, headword: String? = nil) -> String {
+        sense(definition: definition, source: source, partOfSpeech: partOfSpeech, headword: headword).text
+    }
+
+    /// A meaning and the affix class of the sense it took (#465).
+    struct Sense: Hashable, Sendable {
+        let text: String
+        /// The sense is in a prefix or suffix section: the sense of a word
+        /// part (-able). Only a headword with a hyphen keeps such sections
+        /// (#463), so its meaning is no option of another word's question.
+        var isAffix = false
+    }
+
+    /// `short(definition:source:partOfSpeech:headword:)` with the affix class
+    /// of the sense it takes. A WordNet section is never an affix one.
+    static func sense(definition: String, source: String, partOfSpeech: String, headword: String? = nil) -> Sense {
         let definition = headword.map { withoutAffixSections(definition, headword: $0) } ?? definition
         guard partOfSpeechSources.contains(source),
               let section = section(of: definition, partOfSpeech: partOfSpeech) else {
-            return short(definition: definition)
+            return sense(definition: definition)
         }
-        return short(definition: section)
+        return Sense(text: short(definition: section))
     }
 
     /// `short(definition:)` of an entry of `headword`, without its prefix and
@@ -2123,20 +2138,35 @@ enum Gloss {
     /// 4. a WordNet-style sense `X — Y` keeps X;
     /// 5. cut at 80 characters, at a space or comma, with "…".
     static func short(definition: String) -> String {
-        var lines: [String] = []
-        for raw in definition.split(whereSeparator: \.isNewline) {
+        sense(definition: definition).text
+    }
+
+    /// `short(definition:)` with the affix class of its sense (#465): the
+    /// header of the section that holds the line it takes is `prefix` or
+    /// `suffix`. A section ends at the next header or blank line, as in
+    /// `withoutAffixSections`.
+    static func sense(definition: String) -> Sense {
+        var lines: [(text: String, header: String?)] = []
+        var header: String?
+        for raw in definition.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
             let line = raw.trimmingCharacters(in: .whitespaces)
-            guard !isHeader(line), !isExample(line) else { continue }
-            let text = line.replacingOccurrences(of: "*", with: "").trimmingCharacters(in: .whitespaces)
-            if !text.isEmpty { lines.append(text) }
+            if line.isEmpty {
+                header = nil
+            } else if isHeader(line) {
+                header = line.dropFirst(2).dropLast(2).trimmingCharacters(in: .whitespaces).lowercased()
+            } else if !isExample(line) {
+                let text = line.replacingOccurrences(of: "*", with: "").trimmingCharacters(in: .whitespaces)
+                if !text.isEmpty { lines.append((text, header)) }
+            }
         }
-        var sense = lines.first { $0.hasPrefix("1. ") }.map { String($0.dropFirst(3)) } ?? lines.first ?? ""
-        sense = dropExamples(sense.trimmingCharacters(in: .whitespaces))
+        let first = lines.first { $0.text.hasPrefix("1. ") }.map { (text: String($0.text.dropFirst(3)), header: $0.header) }
+            ?? lines.first ?? (text: "", header: nil)
+        var sense = dropExamples(first.text.trimmingCharacters(in: .whitespaces))
         if let dash = sense.range(of: " — ") {
             let head = sense[..<dash.lowerBound].trimmingCharacters(in: .whitespaces)
             if !head.isEmpty { sense = head }
         }
-        return cut(sense)
+        return Sense(text: cut(sense), isAffix: first.header.map { affixHeaders.contains($0) } ?? false)
     }
 
     /// What the dictionary build left in a WordNet gloss when it took its
@@ -2745,6 +2775,10 @@ struct WordChoice: Hashable, Sendable {
     /// The pair dictionary that gave `meaning`, where the source sample is
     /// drawn from; nil for a list translation.
     var meaningSource: String?
+    /// #465: `meaning` is the sense of a prefix or suffix section of a
+    /// hyphenated headword (-able), as `Gloss.sense` classed the sense it took;
+    /// for a translation, `DistractorPicker.translationIsAffix`.
+    var meaningIsAffix = false
 }
 
 /// Chooses the other options of a question (0131, "Questions and answers").
@@ -2764,7 +2798,7 @@ enum DistractorPicker {
     /// preference: the word's own list, then the enrolled words, then the
     /// source sample; within each, the same primary part of speech first,
     /// in an order shuffled by `rng`. A candidate is dropped if it is the
-    /// word itself, is an enrolled affix (#463), has no meaning, folds like an option already taken
+    /// word itself, is an affix (#463), has no meaning, folds like an option already taken
     /// (term or meaning), or shares a comma- or semicolon-separated part of
     /// its meaning with one: no two options read alike. The caller gives every
     /// candidate its meaning in the word's meanings language, so the four
@@ -2796,14 +2830,25 @@ enum DistractorPicker {
         return taken
     }
 
-    /// #463: an enrolled hyphenated affix (-able, from Definition) whose first
-    /// section is a prefix or suffix: its meaning is the sense of a word part,
-    /// so it is no option for another word. A question on the affix itself keeps it.
+    /// #463: an enrolled or sampled hyphenated affix (-able): its meaning
+    /// is the sense of a word part, so it is no option for another word. A
+    /// question on the affix itself keeps it. #465: the class of the sense the
+    /// meaning took (`WordChoice.meaningIsAffix`), not the part of speech, which
+    /// can be empty or list another label first (`adjective, suffix`). A
+    /// translation's flag comes from `translationIsAffix`.
     static func isAffix(_ candidate: WordChoice) -> Bool {
-        guard candidate.term.contains("-"),
-              let first = candidate.partOfSpeech.split(separator: ",").first?.trimmingCharacters(in: .whitespaces).lowercased()
-        else { return false }
-        return Gloss.affixHeaders.contains(first)
+        candidate.meaningIsAffix
+    }
+
+    /// #465 (CodeRabbit, PR #475): the affix class of a meaning that a
+    /// translation gives (the word's own or a list's), which has no sense to
+    /// class. The rule of #463: a hyphenated term with a prefix or suffix
+    /// label anywhere in its part of speech (an imported -able, "suffix" or
+    /// "adjective, suffix").
+    static func translationIsAffix(term: String, partOfSpeech: String) -> Bool {
+        term.contains("-") && partOfSpeech.split(separator: ",").contains {
+            Gloss.affixHeaders.contains($0.trimmingCharacters(in: .whitespaces).lowercased())
+        }
     }
 
     /// The comma- or semicolon-separated parts of a meaning, folded; a

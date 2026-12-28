@@ -258,7 +258,8 @@ final class DefinitionViewModel: ObservableObject {
     /// The drilled word's meaning (πηγαίνω for πάω) in the meanings language
     /// of Greek's pair, its stored via or else its default: 0131's
     /// `meanings`, the first of the pair's dictionaries in Dictionary Order
-    /// that has it. "" when none has.
+    /// that has it, never a list translation (0132: Practise on Definition
+    /// has no list word). "" when none has.
     private func drillTranslation(of verb: DrillVerb) async -> String {
         let lang = ConjugationPlanner.lang
         do {
@@ -267,7 +268,8 @@ final class DefinitionViewModel: ObservableObject {
             let sourceOrder = try await languages.sourceOrder(lang: lang, meaningsLang: meaningsLang)
             let key = WordKey(lang: lang, word: verb.word)
             let meanings = try await db.meanings(of: [MeaningQuery(key: key, lookup: verb.word)], lang: lang,
-                                                 meaningsLang: meaningsLang, sourceOrder: sourceOrder)
+                                                 meaningsLang: meaningsLang, sourceOrder: sourceOrder,
+                                                 listTranslations: false)
             return meanings[key] ?? ""
         } catch {
             return ""
