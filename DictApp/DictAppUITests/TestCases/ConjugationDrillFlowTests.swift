@@ -278,6 +278,7 @@ final class ConjugationDrillFlowTests: XCTestCase {
         app.terminate()
         app.launchArguments.removeAll { $0 == "-resetData" }
         app.launch()
+        XCTAssertTrue(app.waitForDictionariesReady(), "Search screen after the relaunch")
         let learnPage = tabBarPage.tapLearnTab()
         XCTAssertTrue(learnPage.waitForHome(timeout: TestData.Timeouts.long), "the Learn home")
         XCTAssertTrue(app.scrollToElement(learnPage.trainerConjugation), "the Conjugation row")

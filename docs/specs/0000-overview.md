@@ -1,6 +1,6 @@
 # LibreDict overview
 
-> Status: Approved by kyukhin on 2026-10-27 · Epic: — · Tickets: — · Updated: 2026-12-27
+> Status: Approved by kyukhin on 2026-10-27 · Epic: — · Tickets: — · Updated: 2026-12-28
 
 This spec describes the app as shipped in 1.4.0 (tag `v1.4.0`, master `f0f806e`), plus the v2.0.0 changes merged since (see History). Read it before any design, development, testing or review task, then read the spec of your epic. It describes the code as it is now. The last sections list what v2.0.0 will change. Paths are relative to the repo root. Links work from this folder.
 
@@ -259,7 +259,7 @@ The unit tests do not run in parallel, and test timeouts are on (see [DictApp.xc
   | `-AppleLanguages` / `-AppleLocale` | Set the language in the language suites |
 
   Seven log-heavy suites set `OS_ACTIVITY_MODE=disable` so XCTest logging cannot crash the app on iOS 17.5 (#125): DictionaryInfo, DictionaryPairGrouping, DictionaryOrderRefresh, the two Greek suites, DictionaryFilter (its chip tests, #145) and InflectionTable (#144).
-- Every suite creates `TabBarPage` right after launch. Its initialiser calls `waitForDictionariesReady()`. The call waits for the Search screen for 120 s at most (#446). The 120 s is a ceiling, not a target: every dictionary is searchable from the first frame (#138). A launch over 30 s (the time in `launch()` and the first wait after it) passes and shows as a "Slow launch" activity. A timeout attaches the accessibility tree and a screenshot. `FreshInstallTests` times the launch itself instead: 2 s with English alone, 5 s with every pack installed (#140).
+- Every suite creates `TabBarPage` right after launch. Its initialiser calls `waitForDictionariesReady()`. The call waits for the Search screen for 120 s at most (#446). The 120 s is a ceiling, not a target: every dictionary is searchable from the first frame (#138). A launch over 30 s (the time in `launch()` and the first wait after it) passes and shows as a "Slow launch" activity. A timeout attaches the accessibility tree and a screenshot. The first wait after every launch is that call, also after a relaunch in the middle of a test. A test that does not create `TabBarPage` calls `waitForDictionariesReady()` itself first (#469). `FreshInstallTests` times the launch itself instead: 2 s with English alone, 5 s with every pack installed (#140).
 - Switch tabs only through `TabBarPage.tap(_:)` / `XCUIApplication.tabButton(_:)`. With a `UITabBar` (iPhone, iPad 17.x) the button is found by index. On the iPadOS 26 strip it is found by the SF Symbol identifier: `magnifyingglass`, `clock`, `bookmark` or `gearshape`. The helper dismisses the keyboard first, checks that the tab got selected and pops a pushed Definition (#76, #102, #104).
 - `scrollToElement` decides reachability by geometry and never reads `isHittable`, which can throw on slow simulators.
 
@@ -336,3 +336,4 @@ The specs of these epics will replace parts of this overview:
 - 2026-12-20 (#456): the Bookmarks row links `LearnView` and `LearnViewModel`, the renamed files (found by `check_repo.py`).
 - 2026-12-22 (kyukhin): the North Star, under Why.
 - 2026-12-27 (#443): Dictation's rate, under Rules worth knowing.
+- 2026-12-28 (#469): the first wait after every launch is `waitForDictionariesReady()`. Five tests waited only 5 s or 10 s. They are the two iPad launch tests, Report a Bug, and one relaunch each in the Grammar and Conjugation drill suites (Test plan).

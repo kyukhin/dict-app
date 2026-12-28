@@ -62,6 +62,7 @@ final class ReportBugFlowTests: XCTestCase {
 
         // 1. Navigate to Settings. The `settings_tab` id is on the tab
         //    content, not the button, so go through the shared tab lookup.
+        XCTAssertTrue(app.waitForDictionariesReady(), "Search screen after launch")
         let settingsTab = app.tabButton(.settings)
         XCTAssertTrue(settingsTab.waitForExistence(timeout: TestData.Timeouts.long),
                       "Settings tab button not found")
