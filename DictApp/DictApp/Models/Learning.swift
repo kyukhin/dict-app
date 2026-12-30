@@ -2977,6 +2977,8 @@ enum SynonymRule {
     /// part with `word`'s (`DistractorPicker.meaningParts`). The answer names a
     /// word when the checker takes it for the word's term in Lenient mode: case,
     /// a leading article, a part in parentheses and the accents do not count.
+    /// A candidate with another key that the checker takes for the word's own term ("the dad" for
+    /// dad) is the word itself, not another word (#476).
     static func isSynonym(_ typed: String, of word: WordChoice, among candidates: [WordChoice]) -> Bool {
         let parts = DistractorPicker.meaningParts(word.meaning)
         guard !parts.isEmpty else { return false }
@@ -2984,6 +2986,10 @@ enum SynonymRule {
         return candidates.contains { candidate in
             candidate.key != word.key && candidate.key.lang == lang
                 && !DistractorPicker.meaningParts(candidate.meaning).isDisjoint(with: parts)
+                // #476: another key for the asked word itself ("the dad", "(my) dad" for dad) is no synonym:
+                // each term is right for the other, with its optional parts and article.
+                && !AnswerChecker.grade(candidate.term, expected: word.term, lang: lang, mode: .lenient).outcome.isRight
+                && !AnswerChecker.grade(word.term, expected: candidate.term, lang: lang, mode: .lenient).outcome.isRight
                 && AnswerChecker.grade(typed, expected: candidate.term, lang: lang, mode: .lenient).outcome.isRight
         }
     }

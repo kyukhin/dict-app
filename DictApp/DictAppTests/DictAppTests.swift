@@ -48953,6 +48953,27 @@ final class SynonymRuleTests: XCTestCase {
         XCTAssertTrue(SynonymRule.isSynonym("Dad", of: father, among: [word("dad", "dad, father", lang: "eng")]))
     }
 
+    /// #476: another key for the asked word itself (an imported list term "the dad" for dad) is no synonym, for
+    /// any answer that names it. A real synonym with the same meaning stays one.
+    func testAnotherKeyForTheAskedWordIsNoSynonym() {
+        let dad = word("dad", "father", lang: "eng")
+        let alias = word("the dad", "father", lang: "eng")
+        let papa = word("papa", "father", lang: "eng")
+        XCTAssertFalse(SynonymRule.isSynonym("dad", of: dad, among: [alias]))
+        XCTAssertFalse(SynonymRule.isSynonym("the dad", of: dad, among: [alias]))
+        XCTAssertFalse(SynonymRule.isSynonym("Dad", of: dad, among: [alias]), "case does not count")
+        XCTAssertTrue(SynonymRule.isSynonym("papa", of: dad, among: [alias, papa]))
+        // An optional part: "(my) dad" is dad, in both directions.
+        let optional = word("(my) dad", "father", lang: "eng")
+        XCTAssertFalse(SynonymRule.isSynonym("dad", of: dad, among: [optional]))
+        XCTAssertFalse(SynonymRule.isSynonym("my dad", of: dad, among: [optional]))
+        XCTAssertFalse(SynonymRule.isSynonym("dad", of: optional, among: [dad]), "the asked word has the optional part")
+        XCTAssertTrue(SynonymRule.isSynonym("papa", of: optional, among: [papa]))
+        let accented = word("πατερας", "father")
+        XCTAssertFalse(SynonymRule.isSynonym("πατέρας", of: word("πατέρας", "father"), among: [accented]),
+                       "an accent does not make another word")
+    }
+
     /// A word of another language, or a meaning that is empty, is never a synonym.
     func testOtherLanguagesAndEmptyMeaningsAreNot() {
         let baba = word("μπαμπάς", "father")
@@ -49024,11 +49045,11 @@ final class SynonymStoreTests: XCTestCase {
 
     /// The terms of the list words `typed` names, as the checker (Lenient) takes them.
     private func terms(_ typed: String, lang: String = "eng") async throws -> [String] {
-        try await db.listWords(named: typed, lang: lang, meaningsLang: "eng", sourceOrder: []).map(\.term)
+        try await db.listWords(named: [typed], lang: lang, meaningsLang: "eng", sourceOrder: []).map(\.term)
     }
 
     private func named(_ typed: String, lang: String = "ell", meaningsLang: String? = "eng") async throws -> [String] {
-        try await db.listWords(named: typed, lang: lang, meaningsLang: meaningsLang, sourceOrder: [])
+        try await db.listWords(named: [typed], lang: lang, meaningsLang: meaningsLang, sourceOrder: [])
             .map { "\($0.term): \($0.meaning)" }
     }
 
@@ -49046,7 +49067,7 @@ final class SynonymStoreTests: XCTestCase {
         XCTAssertEqual(dad, ["dad: father"], "an English list word, its meaning from the dictionary")
         let russian = try await named("πατέρας", meaningsLang: "rus")
         XCTAssertEqual(russian, ["πατέρας: "], "an English translation is no Russian meaning")
-        let words = try await db.listWords(named: "πατέρας", lang: "ell", meaningsLang: "eng", sourceOrder: [])
+        let words = try await db.listWords(named: ["πατέρας"], lang: "ell", meaningsLang: "eng", sourceOrder: [])
         XCTAssertEqual(words.first?.key, WordKey(lang: "ell", word: "πατέρας"))
         XCTAssertEqual(words.first?.isEnrolled, false)
     }
@@ -49329,10 +49350,10 @@ final class SynonymRunTests: ExerciseTestCase {
         let (entered, enteredIn) = AsyncStream.makeStream(of: Void.self)
         let (gate, open) = AsyncStream.makeStream(of: Void.self)
         let db = self.db
-        vm.listWords = { typed, lang in
+        vm.listWords = { names, lang in
             enteredIn.yield()
             for await _ in gate { break }
-            return try await db.listWords(named: typed, lang: lang, meaningsLang: "eng", sourceOrder: [])
+            return try await db.listWords(named: names, lang: lang, meaningsLang: "eng", sourceOrder: [])
         }
         vm.typed = "πατέρας"
         let check = Task { await vm.check() }
@@ -49428,6 +49449,396 @@ final class SynonymRunTests: ExerciseTestCase {
             SELECT exercise, outcome FROM learn_review WHERE word = 'πατέρας' AND exercise LIKE 'gap_%'
             """)
         XCTAssertEqual(log, ["gap_typed|right"])
+    }
+
+    // MARK: #476: a form of a synonym in a typed gap
+
+    /// The reads of a check, as the run makes them.
+    private final class Reads {
+        var lemmas: [String] = []
+        var lists: [[String]] = []
+    }
+
+    private struct ReadFailure: Error {}
+
+    /// Waits until a held read has started. A read that never starts (the code under test does not make it)
+    /// fails the test after `seconds`: a test never hangs on a stream that nobody feeds.
+    private func readStarted(_ entered: AsyncStream<Void>, within seconds: Double = 20) async -> Bool {
+        await withTaskGroup(of: Bool.self) { group in
+            group.addTask {
+                for await _ in entered { return true }
+                return false
+            }
+            group.addTask {
+                try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+                return false
+            }
+            let first = await group.next() ?? false
+            group.cancelAll()
+            return first
+        }
+    }
+
+    /// The sentence of πατέρας: its form is πατέρα.
+    private static let fatherSentence = TestDictionary.Example(
+        word: "πατέρας", ord: 1, id: 476, text: "Βλέπω πατέρα εδώ.", form: 6..<12,
+        translations: [ExampleFixture.translation("eng", "I see father here.", "CK")])
+
+    /// A typed Sentences run (rung 2) on `words`, at the question of πατέρας, whose gap asks πατέρα. The
+    /// words of `fathers` mean "father". Every typed word counts as a real word, so none is a slip.
+    private func gapRun(words: [String] = ["πατέρας", "μπαμπάς", "σπίτι", "νερό"],
+                        fathers: Set<String> = ["πατέρας", "μπαμπάς"]) async throws -> ExerciseRunViewModel {
+        try await attachSentences(words.enumerated().map { index, word in
+            word == "πατέρας" ? Self.fatherSentence : SentenceFixture.greek(word, id: Int64(300 + index))
+        })
+        try await startWords(words, step: { _ in 2 }, meaning: { fathers.contains($0) ? "father" : "meaning of \($0)" })
+        settings.learningAnswerMode = .lenient
+        let vm = sessionRun(.sentences)
+        await vm.start()
+        XCTAssertNil(vm.errorMessage)
+        try await askFatherGap(vm)
+        vm.knownWords = { words, _ in Set(words) }
+        return vm
+    }
+
+    /// Answers the questions before the one of πατέρας, and checks that it is a typed gap that asks πατέρα.
+    private func askFatherGap(_ vm: ExerciseRunViewModel) async throws {
+        while let question = vm.question, question.card.key.word.word != "πατέρας" {
+            vm.typed = try XCTUnwrap(question.gap).answer
+            await vm.check()
+            await vm.next()
+        }
+        XCTAssertEqual(vm.question?.input, .typed)
+        XCTAssertEqual(vm.question?.gap?.answer, "πατέρα")
+    }
+
+    /// Replaces the two reads of the run with ones that count: `lemmas` gives `forms`, the lists are the store's.
+    private func counting(_ vm: ExerciseRunViewModel, forms: [String] = []) -> Reads {
+        let reads = Reads()
+        let db = self.db
+        vm.lemmas = { typed, _ in
+            reads.lemmas.append(typed)
+            return forms
+        }
+        vm.listWords = { names, lang in
+            reads.lists.append(names)
+            return try await db.listWords(named: names, lang: lang, meaningsLang: "eng", sourceOrder: [])
+        }
+        return reads
+    }
+
+    private func gapLog() async throws -> [String] {
+        try await rows("SELECT exercise, outcome FROM learn_review WHERE word = 'πατέρας' AND exercise LIKE 'gap_%'")
+    }
+
+    /// Acceptance: μπαμπά typed in the gap of πατέρα names μπαμπάς, a word in learning that means "father": one
+    /// more try, no sound, no log row. The dictionary form is read once, and the lists are not read.
+    func testAFormOfASynonymInAGapGetsOneMoreTry() async throws {
+        let vm = try await gapRun()
+        let reads = counting(vm, forms: ["μπαμπάς"])
+        vm.typed = "μπαμπά"
+        await vm.check()
+        XCTAssertTrue(vm.synonym, "Another word with this meaning")
+        XCTAssertNil(vm.almost)
+        XCTAssertNil(vm.feedback)
+        XCTAssertEqual(vm.typed, "μπαμπά", "the field keeps the text")
+        XCTAssertEqual(reads.lemmas, ["μπαμπά"])
+        XCTAssertEqual(reads.lists, [], "a word in learning ends the check")
+        let none = try await gapLog()
+        XCTAssertEqual(none, [], "no log row")
+
+        vm.typed = "πατέρα"
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.outcome, .right)
+        let log = try await gapLog()
+        XCTAssertEqual(log, ["gap_typed|right"], "one row for the question")
+    }
+
+    /// The dictionary form is a list word that is not in learning: the typed word and the form are read in one
+    /// list read.
+    func testAFormOfAListedSynonymNeedsOneListRead() async throws {
+        let vm = try await gapRun(words: ["πατέρας", "σπίτι", "νερό", "ψωμί"], fathers: ["πατέρας"])
+        try await WordListFixture.saveUserList("user-476", title: "Family", lang: "ell", createdAt: "2026-12-01 10:00:00",
+                                               items: [WordListFixture.Item(term: "μπαμπάς", translation: "father",
+                                                                            seq: 1)])
+        let reads = counting(vm, forms: ["μπαμπάς"])
+        vm.typed = "μπαμπά"
+        await vm.check()
+        XCTAssertTrue(vm.synonym)
+        XCTAssertNil(vm.feedback)
+        XCTAssertEqual(reads.lemmas, ["μπαμπά"])
+        XCTAssertEqual(reads.lists, [["μπαμπά", "μπαμπάς"]], "one list read for the typed word and its forms")
+    }
+
+    /// The typed word is tried first: a synonym in learning makes no read at all.
+    func testASynonymTypedAsItIsMakesNoRead() async throws {
+        let vm = try await gapRun()
+        let reads = counting(vm, forms: ["μπαμπάς"])
+        vm.typed = "μπαμπάς"
+        await vm.check()
+        XCTAssertTrue(vm.synonym)
+        XCTAssertEqual(reads.lemmas, [])
+        XCTAssertEqual(reads.lists, [])
+    }
+
+    /// A form of a word with another meaning stays wrong at once. The check made two reads, no more.
+    func testAFormOfAnotherWordIsWrongAtOnce() async throws {
+        let vm = try await gapRun()
+        let reads = counting(vm, forms: ["σπίτι"])
+        vm.typed = "σπίτια"
+        await vm.check()
+        XCTAssertFalse(vm.synonym)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        XCTAssertEqual(reads.lemmas, ["σπίτια"])
+        XCTAssertEqual(reads.lists, [["σπίτια", "σπίτι"]])
+        let log = try await gapLog()
+        XCTAssertEqual(log, ["gap_typed|wrong"])
+    }
+
+    /// Another form of the asked word stays wrong: its dictionary form is the asked word, which is no synonym of
+    /// itself, though μπαμπάς (also "father") is in learning.
+    func testAnotherFormOfTheAskedWordStaysWrong() async throws {
+        let vm = try await gapRun()
+        let reads = counting(vm, forms: ["πατέρας"])
+        vm.typed = "πατέρων"
+        await vm.check()
+        XCTAssertFalse(vm.synonym)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        XCTAssertEqual(reads.lemmas, ["πατέρων"])
+        XCTAssertEqual(reads.lists.count, 1)
+    }
+
+    /// Production asks the dictionary form: it reads no dictionary forms. μπαμπάς is asked, and πατέρα is a form of
+    /// πατέρας, a word in learning that means "father" too.
+    func testProductionReadsNoDictionaryForms() async throws {
+        let vm = try await productionRun()
+        let reads = Reads()
+        vm.lemmas = { typed, _ in
+            reads.lemmas.append(typed)
+            return ["πατέρας"]
+        }
+        vm.typed = "πατέρα"
+        await vm.check()
+        XCTAssertFalse(vm.synonym)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        XCTAssertEqual(reads.lemmas, [], "no dictionary form in Production")
+    }
+
+    /// A failed read of the dictionary forms finds none, and the check goes on: the typed word is still
+    /// read in the lists.
+    func testAFailedFormReadDoesNotBlockTheListRead() async throws {
+        let vm = try await gapRun(words: ["πατέρας", "σπίτι", "νερό", "ψωμί"], fathers: ["πατέρας"])
+        try await WordListFixture.saveUserList("user-476", title: "Family", lang: "ell", createdAt: "2026-12-01 10:00:00",
+                                               items: [WordListFixture.Item(term: "μπαμπάς", translation: "father",
+                                                                            seq: 1)])
+        let reads = counting(vm)
+        vm.lemmas = { typed, _ in
+            reads.lemmas.append(typed)
+            throw ReadFailure()
+        }
+        vm.typed = "μπαμπάς"
+        await vm.check()
+        XCTAssertEqual(reads.lemmas, ["μπαμπάς"], "the forms were read, and the read failed")
+        XCTAssertTrue(vm.synonym, "the list read still names μπαμπάς")
+        XCTAssertEqual(reads.lists, [["μπαμπάς"]])
+    }
+
+    /// Both reads fail: nothing is found, and the answer is wrong at once, with one row.
+    func testFailedReadsFindNothing() async throws {
+        let vm = try await gapRun()
+        let reads = Reads()
+        vm.lemmas = { typed, _ in
+            reads.lemmas.append(typed)
+            throw ReadFailure()
+        }
+        vm.listWords = { names, _ in
+            reads.lists.append(names)
+            throw ReadFailure()
+        }
+        vm.typed = "μπαμπά"
+        await vm.check()
+        XCTAssertEqual(reads.lemmas, ["μπαμπά"])
+        XCTAssertEqual(reads.lists, [["μπαμπά"]], "the list read goes on without the forms")
+        XCTAssertFalse(vm.synonym)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        let log = try await gapLog()
+        XCTAssertEqual(log, ["gap_typed|wrong"])
+    }
+
+    /// The run closes while the dictionary forms are read: the check ends there, reads no list and writes
+    /// nothing (`isLeft` after each read). The form is no word in learning, so without the guard the list
+    /// read would follow.
+    func testARunThatClosesDuringTheFormReadReadsNoMore() async throws {
+        let vm = try await gapRun()
+        let reads = counting(vm)
+        let (entered, enteredIn) = AsyncStream.makeStream(of: Void.self)
+        let (gate, open) = AsyncStream.makeStream(of: Void.self)
+        vm.lemmas = { _, _ in
+            enteredIn.yield()
+            for await _ in gate { break }
+            return ["σπίτι"]
+        }
+        vm.typed = "μπαμπά"
+        let check = Task { await vm.check() }
+        let started = await readStarted(entered)
+        XCTAssertTrue(started, "the check reads the dictionary forms of the typed word")
+        vm.leave()
+        open.yield()
+        await check.value
+        XCTAssertNil(vm.feedback)
+        XCTAssertFalse(vm.synonym, "a closed run does not turn to the second try")
+        XCTAssertEqual(reads.lists, [], "no list read after the run closed")
+        let log = try await gapLog()
+        XCTAssertEqual(log, [], "nothing is written")
+    }
+
+    /// The same, when the run closes during the list read.
+    func testARunThatClosesDuringTheListReadChangesNothing() async throws {
+        let vm = try await gapRun(words: ["πατέρας", "σπίτι", "νερό", "ψωμί"], fathers: ["πατέρας"])
+        try await WordListFixture.saveUserList("user-476", title: "Family", lang: "ell", createdAt: "2026-12-01 10:00:00",
+                                               items: [WordListFixture.Item(term: "μπαμπάς", translation: "father",
+                                                                            seq: 1)])
+        let reads = Reads()
+        vm.lemmas = { typed, _ in
+            reads.lemmas.append(typed)
+            return ["μπαμπάς"]
+        }
+        let (entered, enteredIn) = AsyncStream.makeStream(of: Void.self)
+        let (gate, open) = AsyncStream.makeStream(of: Void.self)
+        let db = self.db
+        vm.listWords = { names, lang in
+            enteredIn.yield()
+            for await _ in gate { break }
+            return try await db.listWords(named: names, lang: lang, meaningsLang: "eng", sourceOrder: [])
+        }
+        vm.typed = "μπαμπά"
+        let check = Task { await vm.check() }
+        let started = await readStarted(entered)
+        XCTAssertTrue(started, "the check reads the lists")
+        vm.leave()
+        open.yield()
+        await check.value
+        XCTAssertEqual(reads.lemmas, ["μπαμπά"])
+        XCTAssertNil(vm.feedback)
+        XCTAssertFalse(vm.synonym)
+        let log = try await gapLog()
+        XCTAssertEqual(log, [])
+    }
+
+    /// A form with two lemmas, one a synonym and one not: the synonym is enough, found in learning at once.
+    func testOneSynonymAmongTheLemmasOfAFormIsEnough() async throws {
+        let vm = try await gapRun()
+        let reads = counting(vm, forms: ["σπίτι", "μπαμπάς"])
+        vm.typed = "μπαμπά"
+        await vm.check()
+        XCTAssertTrue(vm.synonym)
+        XCTAssertNil(vm.feedback)
+        XCTAssertEqual(reads.lists, [], "a lemma in learning ends the check")
+    }
+
+    /// Two lemmas, none a synonym: wrong, after one list read for the typed word and both lemmas.
+    func testNoSynonymAmongTheLemmasOfAFormIsWrong() async throws {
+        let vm = try await gapRun()
+        let reads = counting(vm, forms: ["σπίτι", "νερό"])
+        vm.typed = "μπαμπά"
+        await vm.check()
+        XCTAssertFalse(vm.synonym)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        XCTAssertEqual(reads.lists, [["μπαμπά", "σπίτι", "νερό"]])
+    }
+
+    /// Almost wins: a typed word that no dictionary knows, one letter off the asked form, is a slip. The check
+    /// makes no read of the forms or the lists.
+    func testAnAlmostAnswerMakesNoSynonymRead() async throws {
+        let vm = try await gapRun()
+        let reads = counting(vm, forms: ["μπαμπάς"])
+        vm.knownWords = { _, _ in [] }
+        vm.typed = "πατέρρα"
+        await vm.check()
+        XCTAssertNotNil(vm.almost)
+        XCTAssertFalse(vm.synonym)
+        XCTAssertNil(vm.feedback)
+        XCTAssertEqual(reads.lemmas, [])
+        XCTAssertEqual(reads.lists, [])
+    }
+
+    /// A one-letter neighbour of the asked form that is a real word is no slip: it goes to the synonym check, and a
+    /// form of a synonym gets the try.
+    func testARealWordNextToTheAnswerIsNoSlipAndCanBeASynonymForm() async throws {
+        let vm = try await gapRun()
+        _ = counting(vm, forms: ["μπαμπάς"])
+        vm.typed = "πατέρρα"
+        await vm.check()
+        XCTAssertNil(vm.almost, "a real word is never a slip")
+        XCTAssertTrue(vm.synonym)
+    }
+
+    /// #476 (CR): a word in learning with another key for the asked word ("ο πατέρας" for πατέρας) is the asked word
+    /// itself. A form whose dictionary form it takes (πατέρων: πατέρας) stays wrong.
+    func testAnAliasInLearningOfTheAskedWordIsNoSynonym() async throws {
+        let vm = try await gapRun(words: ["πατέρας", "ο πατέρας", "σπίτι", "νερό"], fathers: ["πατέρας", "ο πατέρας"])
+        let reads = counting(vm, forms: ["πατέρας"])
+        vm.typed = "πατέρων"
+        await vm.check()
+        XCTAssertFalse(vm.synonym)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+        XCTAssertEqual(reads.lemmas, ["πατέρων"])
+    }
+
+    /// The same for an imported list term: it has its own key, and the list read finds it.
+    func testAListAliasOfTheAskedWordIsNoSynonym() async throws {
+        let vm = try await gapRun(words: ["πατέρας", "σπίτι", "νερό", "ψωμί"], fathers: ["πατέρας"])
+        try await WordListFixture.saveUserList("user-476", title: "Family", lang: "ell", createdAt: "2026-12-01 10:00:00",
+                                               items: [WordListFixture.Item(term: "ο πατέρας", translation: "father",
+                                                                            seq: 1)])
+        let reads = counting(vm, forms: ["πατέρας"])
+        vm.typed = "πατέρων"
+        await vm.check()
+        XCTAssertEqual(reads.lists, [["πατέρων", "πατέρας"]], "the list read found the alias")
+        XCTAssertFalse(vm.synonym)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+    }
+
+    /// An imported term with an optional part, "(καλός) πατέρας", is the asked word too.
+    func testAListAliasWithAnOptionalPartIsNoSynonym() async throws {
+        let vm = try await gapRun(words: ["πατέρας", "σπίτι", "νερό", "ψωμί"], fathers: ["πατέρας"])
+        try await WordListFixture.saveUserList("user-476", title: "Family", lang: "ell", createdAt: "2026-12-01 10:00:00",
+                                               items: [WordListFixture.Item(term: "(καλός) πατέρας", translation: "father",
+                                                                            seq: 1)])
+        let reads = counting(vm, forms: ["πατέρας"])
+        vm.typed = "πατέρων"
+        await vm.check()
+        XCTAssertEqual(reads.lists, [["πατέρων", "πατέρας"]], "the list read found the alias")
+        XCTAssertFalse(vm.synonym)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+    }
+
+    /// An English gap works the same: dads is a form of dad, a word in learning that means "father".
+    func testAnEnglishFormOfASynonymGetsOneMoreTry() async throws {
+        let words = ["father", "dad", "house", "water"]
+        try await attachSentences(words.enumerated().map { SentenceFixture.english($1, id: Int64(400 + $0)) })
+        try await startWords(words, lang: "eng", step: { _ in 2 },
+                             meaning: { ["father", "dad"].contains($0) ? "father" : "meaning of \($0)" })
+        let vm = sessionRun(.sentences, lang: "eng", meaningsLang: "eng")
+        await vm.start()
+        XCTAssertNil(vm.errorMessage)
+        while let question = vm.question, question.card.key.word.word != "father" {
+            vm.typed = try XCTUnwrap(question.gap).answer
+            await vm.check()
+            await vm.next()
+        }
+        XCTAssertEqual(vm.question?.input, .typed)
+        vm.knownWords = { words, _ in Set(words) }
+        let reads = Reads()
+        vm.lemmas = { typed, lang in
+            reads.lemmas.append("\(typed) \(lang)")
+            return ["dad"]
+        }
+        vm.typed = "dads"
+        await vm.check()
+        XCTAssertTrue(vm.synonym)
+        XCTAssertNil(vm.feedback)
+        XCTAssertEqual(reads.lemmas, ["dads eng"], "the gap's language")
     }
 
     // MARK: QA
@@ -49558,7 +49969,7 @@ final class SynonymRunTests: ExerciseTestCase {
         let vm = try await productionRun(["νονός": "godfather"])
         try await execute("DROP TABLE user_list_item")
         do {
-            _ = try await db.listWords(named: "πατέρας", lang: "ell", meaningsLang: "eng", sourceOrder: [])
+            _ = try await db.listWords(named: ["πατέρας"], lang: "ell", meaningsLang: "eng", sourceOrder: [])
             XCTFail("the read fails")
         } catch {}
         vm.typed = "πατέρας"
@@ -49708,6 +50119,216 @@ final class SynonymRealDataTests: ExerciseTestCase {
         let (before, after) = try await measure(lang: "eng", via: "spa", lists: ["cefr-eng-a1", "cefr-eng-a2"])
         XCTAssertEqual(after.typed, before.typed)
         XCTAssertLessThan(after.fewer - before.fewer, max(1, after.asked / 200))
+    }
+
+    // MARK: #476: a form of a synonym in a typed gap, on the shipped packs
+
+    /// The bundle and the installed packs, with `ell` replaced by `patched` when given.
+    private func openShippedPacks(ell patched: URL? = nil) async throws {
+        var files = try PackFixtures.all()
+        if let patched { files[.ell] = patched }
+        try await db.setup(userPath: tempDir.appendingPathComponent("user.sqlite").path,
+                           dictionaryURL: try TestDictionary.bundledURL(), packFiles: files)
+    }
+
+    /// The Greek pack with its own sentence for πατέρας: "Βλέπω τον πατέρα μου.", the form πατέρα. The shipped
+    /// sentences of πατέρας all show πατέρας.
+    private func packWithFatherSentence() throws -> URL {
+        let url = tempDir.appendingPathComponent("ell-476.sqlite")
+        try FileManager.default.copyItem(at: try PackFixtures.file(.ell), to: url)
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: url.path)
+        let queue = try DatabaseQueue(path: url.path)
+        try queue.write { db in
+            try db.execute(sql: "INSERT INTO example_sentence(id, lang, text, author) VALUES (990476, 'ell', 'Βλέπω τον πατέρα μου.', 'test')")
+            try db.execute(sql: "INSERT INTO example_translation(sentence_id, lang, id, text, author) VALUES (990476, 'eng', 990477, 'I see my father.', 'test')")
+            try db.execute(sql: "DELETE FROM example_word WHERE lang = 'ell' AND word = 'πατέρας'")
+            try db.execute(sql: "INSERT INTO example_word(lang, word, ord, sentence_id, form_start, form_length) VALUES ('ell', 'πατέρας', 1, 990476, 10, 6)")
+        }
+        return url
+    }
+
+    /// `lemmas(of:lang:)` as Search finds them: μπαμπά is a form of μπαμπάς, dads of dad. Any case or number, with
+    /// or without accents. Only the gap's language, and one word.
+    func testTheShippedPacksGiveTheDictionaryForms() async throws {
+        try await openShippedPacks()
+        for typed in ["μπαμπά", "Μπαμπά", "μπαμπα", "ΜΠΑΜΠΑ", "μπαμπάδες", "μπαμπά."] {
+            let forms = try await db.lemmas(of: typed, lang: "ell")
+            XCTAssertEqual(forms, ["μπαμπάς"], typed)
+        }
+        for typed in ["dads", "Dads", "dads."] {
+            let forms = try await db.lemmas(of: typed, lang: "eng")
+            XCTAssertEqual(forms, ["dad"], typed)
+        }
+        let spelling = try await db.lemmas(of: "ξεκινώ", lang: "ell")
+        XCTAssertEqual(spelling, ["ξεκινάω", "ξεκινώ"], "the lemma and its other spelling (#314)")
+        let known = try await db.knownWords(["μπαμπά", "μπαμπάδες"], lang: "ell")
+        XCTAssertEqual(known, ["μπαμπά", "μπαμπάδες"], "a form is a real word, never a slip")
+    }
+
+    func testTheDictionaryFormsOfAnotherLanguageOrOfNoWordAreNone() async throws {
+        try await openShippedPacks()
+        for (typed, lang) in [("dads", "ell"), ("μπαμπά", "eng"), ("μπαμπά", "spa"), ("μπαμπά", "rus"), ("ο μπαμπάς", "ell"),
+                              ("μ", "ell"), ("d", "eng"), ("", "ell"), ("...", "eng"), ("μπαμπάς", "ell"), ("dad", "eng"),
+                              ("λάθοσ λάθος", "ell"), ("كتب", "ara"), ("كتب", "ell")] {
+            let forms = try await db.lemmas(of: typed, lang: lang)
+            XCTAssertEqual(forms, [], "\(typed) in \(lang)")
+        }
+    }
+
+    /// A Greek Sentences run on the shipped packs, at the gap of πατέρα (the form in its own sentence). The words in
+    /// learning are πατέρας and μπαμπάς (both "father" in the lists), σπίτι and νερό.
+    private func fatherGapRun(_ mode: AnswerMode) async throws -> ExerciseRunViewModel {
+        try await openShippedPacks(ell: try packWithFatherSentence())
+        let words = ["πατέρας", "μπαμπάς", "σπίτι", "νερό"]
+        try await startWords(words, step: { _ in 2 },
+                             meaning: { ["πατέρας": "father", "μπαμπάς": "father"][$0] ?? "meaning of \($0)" })
+        settings.learningAnswerMode = mode
+        let vm = sessionRun(.sentences)
+        await vm.start()
+        XCTAssertNil(vm.errorMessage)
+        while let question = vm.question, question.card.key.word.word != "πατέρας" {
+            if question.input == .choice {
+                await vm.choose(try XCTUnwrap(question.rightIndex))
+            } else {
+                vm.typed = try XCTUnwrap(question.gap).answer
+                await vm.check()
+            }
+            await vm.next()
+        }
+        XCTAssertEqual(vm.question?.input, .typed)
+        XCTAssertEqual(vm.question?.gap?.answer, "πατέρα")
+        return vm
+    }
+
+    /// Acceptance (#476): μπαμπά typed in the gap of πατέρα gives one more try. The right answer then is one row.
+    func testBabaInTheGapOfPateraGetsOneMoreTry() async throws {
+        let vm = try await fatherGapRun(.lenient)
+        vm.typed = "μπαμπά"
+        await vm.check()
+        XCTAssertTrue(vm.synonym, "μπαμπά is a form of μπαμπάς")
+        XCTAssertNil(vm.almost, "a real word is no slip")
+        XCTAssertNil(vm.feedback)
+        vm.typed = "πατέρα"
+        await vm.check()
+        XCTAssertEqual(vm.feedback?.outcome, .right)
+        let log = try await rows("SELECT exercise, outcome FROM learn_review WHERE word = 'πατέρας' AND exercise LIKE 'gap_%'")
+        XCTAssertEqual(log, ["gap_typed|right"])
+    }
+
+    /// kyukhin: any case or number gets the try (μπαμπάδες), and accents do not count, also in Strict.
+    func testAPluralWithoutAccentsInStrictGetsTheTry() async throws {
+        let vm = try await fatherGapRun(.strict)
+        vm.typed = "μπαμπαδες"
+        await vm.check()
+        XCTAssertTrue(vm.synonym)
+        XCTAssertNil(vm.feedback)
+    }
+
+    /// Lenient: no accents, in lower case, with a point behind.
+    func testAFormWithoutAccentsInLenientGetsTheTry() async throws {
+        let vm = try await fatherGapRun(.lenient)
+        vm.typed = "Μπαμπα."
+        await vm.check()
+        XCTAssertTrue(vm.synonym)
+        XCTAssertNil(vm.feedback)
+    }
+
+    /// #476 (CR): a hyphen or a dash breaks words, as in the checker: dad-s and μπαμπά-δες are two words, so no
+    /// form step, as with a space. Only a dash at the edge changes nothing.
+    func testADashBreaksWordsBeforeTheFormStep() async throws {
+        try await openShippedPacks()
+        for (typed, lang) in [("dad-s", "eng"), ("dad\u{2013}s", "eng"), ("dad s", "eng"), ("μπαμπά-δες", "ell"),
+                              ("μπαμπά\u{2014}δες", "ell"), ("μπαμπά δες", "ell")] {
+            let forms = try await db.lemmas(of: typed, lang: lang)
+            XCTAssertEqual(forms, [], "\(typed) is two words")
+        }
+        for (typed, lang, expected) in [("-dads", "eng", "dad"), ("dads-", "eng", "dad"), ("μπαμπάδες-", "ell", "μπαμπάς"),
+                                        ("\u{2013}μπαμπάδες", "ell", "μπαμπάς")] {
+            let forms = try await db.lemmas(of: typed, lang: lang)
+            XCTAssertEqual(forms, [expected], typed)
+        }
+    }
+
+    /// #476 (CR): the modifier apostrophe U+02BC does not count, in the form step as in the checker. It does not
+    /// join or split words.
+    func testAModifierApostropheDoesNotCountBeforeTheFormStep() async throws {
+        try await openShippedPacks()
+        for (typed, lang, expected) in [("μπαμπά\u{02BC}", "ell", "μπαμπάς"), ("\u{02BC}μπαμπάδες", "ell", "μπαμπάς"),
+                                        ("μπαμπά\u{02BC}δες", "ell", "μπαμπάς"), ("dads\u{02BC}", "eng", "dad"),
+                                        ("dad\u{02BC}s", "eng", "dad"), ("dad's", "eng", "dad")] {
+            let forms = try await db.lemmas(of: typed, lang: lang)
+            XCTAssertEqual(forms, [expected], typed)
+        }
+    }
+
+    func testAFormWithAModifierApostropheInTheGapGetsTheTry() async throws {
+        let vm = try await fatherGapRun(.lenient)
+        vm.typed = "μπαμπά\u{02BC}"
+        await vm.check()
+        XCTAssertTrue(vm.synonym)
+        XCTAssertNil(vm.feedback)
+    }
+
+    /// In the gap of πατέρα, μπαμπά-δες has no form step: wrong at once, while μπαμπάδες gets the try.
+    func testADashedFormInTheGapIsWrongAtOnce() async throws {
+        let vm = try await fatherGapRun(.lenient)
+        vm.typed = "μπαμπά-δες"
+        await vm.check()
+        XCTAssertFalse(vm.synonym)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+    }
+
+    /// A multi-word answer has no lemma step: "μπαμπά μου" is wrong at once, and so is "το μπαμπά".
+    func testAMultiWordAnswerHasNoFormStep() async throws {
+        let vm = try await fatherGapRun(.lenient)
+        vm.typed = "μπαμπά μου"
+        await vm.check()
+        XCTAssertFalse(vm.synonym)
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+    }
+
+    /// The time of one check on the shipped packs: #473's list read of the typed word, and #476's two reads
+    /// (the dictionary forms, then the lists once for the word and its forms). Printed, and bounded loosely.
+    func testTheTimeOfTheCheckOnTheShippedPacks() async throws {
+        try await openShippedPacks()
+        let clock = ContinuousClock()
+        func median(_ body: () async throws -> Void) async throws -> Double {
+            try await body()
+            var times: [Double] = []
+            for _ in 0..<15 {
+                let spent = try await clock.measure { try await body() }
+                times.append(Double(spent.components.seconds) + Double(spent.components.attoseconds) / 1e18)
+            }
+            return times.sorted()[times.count / 2] * 1000
+        }
+        let db = self.db
+        let before = try await median {
+            _ = try await db.listWords(named: ["μπαμπά"], lang: "ell", meaningsLang: "eng", sourceOrder: [])
+        }
+        let forms = try await median { _ = try await db.lemmas(of: "μπαμπά", lang: "ell") }
+        let after = try await median {
+            let forms = try await db.lemmas(of: "μπαμπά", lang: "ell")
+            _ = try await db.listWords(named: ["μπαμπά"] + forms, lang: "ell", meaningsLang: "eng", sourceOrder: [])
+        }
+        print("QA #476 time of one check, median of 15 (ms): #473 list read \(before), forms read \(forms), #476 both reads \(after)")
+        XCTAssertLessThan(after, 500, "the check stays far below a second")
+    }
+
+    /// A form of another word and another form of the asked word stay wrong at once.
+    func testAFormOfAnotherWordStaysWrong() async throws {
+        let vm = try await fatherGapRun(.lenient)
+        vm.typed = "σπίτια"
+        await vm.check()
+        XCTAssertFalse(vm.synonym, "σπίτια is a form of σπίτι, which means something else")
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
+    }
+
+    func testAnotherFormOfTheAskedWordStaysWrong() async throws {
+        let vm = try await fatherGapRun(.lenient)
+        vm.typed = "πατέρων"
+        await vm.check()
+        XCTAssertFalse(vm.synonym, "πατέρων is a form of πατέρας")
+        XCTAssertEqual(vm.feedback?.outcome, .wrong)
     }
 }
 

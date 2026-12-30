@@ -596,8 +596,11 @@ final class ExerciseRunViewModel: ObservableObject {
     private var isSubmitting = false
     /// The read of the real words of a slip; tests replace it to hold the lookup.
     var knownWords: (([String], String) async throws -> Set<String>)?
-    /// The read of the list words a typed answer names (#473); tests replace it to hold the lookup.
-    var listWords: ((String, String) async throws -> [WordChoice])?
+    /// The read of the list words a typed answer names, by the answer and its dictionary forms (#473, #476);
+    /// tests replace it to hold the lookup.
+    var listWords: (([String], String) async throws -> [WordChoice])?
+    /// The read of the dictionary forms of a typed answer in a gap (#476); tests replace it to hold the lookup.
+    var lemmas: ((String, String) async throws -> [String])?
     private var shownAt = Date()
     /// The words of `lang` in learning: the questions' words and the first options.
     private var enrolled: [WordChoice] = []
@@ -900,18 +903,36 @@ final class ExerciseRunViewModel: ObservableObject {
 
     /// #473: whether `typed` names a synonym of the question's word (`SynonymRule`): a word
     /// in learning, else a word of the language's lists (`DatabaseService.listWords`), with
-    /// its meaning in the pair. A failed read finds none: the answer is wrong, as before.
+    /// its meaning in the pair. #476: in a gap, a form of a synonym names it too: the check
+    /// tries the typed word, then each of its dictionary forms (`lemmas`, one read), among
+    /// the words in learning, then reads the lists once for all of them. The first synonym
+    /// ends it, so a check makes at most two reads. A failed read finds none: the answer is
+    /// wrong, as before. `isLeft` is checked after each read: a closed run finds none.
     private func namesSynonym(_ typed: String, of question: Question) async -> Bool {
         let word = question.word
         guard !DistractorPicker.meaningParts(word.meaning).isEmpty else { return false }
         if SynonymRule.isSynonym(typed, of: word, among: enrolled) { return true }
-        let listed = (try? await listWordsRead(typed, lang: word.key.lang)) ?? []
-        return SynonymRule.isSynonym(typed, of: word, among: listed)
+        var names = [typed]
+        // Production asks the dictionary form: it gets no dictionary forms (0408, Choices).
+        if question.gap != nil {
+            let forms = (try? await lemmasRead(typed, lang: word.key.lang)) ?? []
+            guard !isLeft else { return false }
+            if forms.contains(where: { SynonymRule.isSynonym($0, of: word, among: enrolled) }) { return true }
+            names += forms
+        }
+        let listed = (try? await listWordsRead(names, lang: word.key.lang)) ?? []
+        guard !isLeft else { return false }
+        return names.contains { SynonymRule.isSynonym($0, of: word, among: listed) }
     }
 
-    private func listWordsRead(_ typed: String, lang: String) async throws -> [WordChoice] {
-        if let listWords { return try await listWords(typed, lang) }
-        return try await db.listWords(named: typed, lang: lang, meaningsLang: meaningsLang, sourceOrder: sourceOrder)
+    private func lemmasRead(_ typed: String, lang: String) async throws -> [String] {
+        if let lemmas { return try await lemmas(typed, lang) }
+        return try await db.lemmas(of: typed, lang: lang)
+    }
+
+    private func listWordsRead(_ names: [String], lang: String) async throws -> [WordChoice] {
+        if let listWords { return try await listWords(names, lang) }
+        return try await db.listWords(named: names, lang: lang, meaningsLang: meaningsLang, sourceOrder: sourceOrder)
     }
 
     /// 0408, #442: the retyped text is right by the answer mode.

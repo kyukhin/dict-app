@@ -2131,7 +2131,37 @@ actor DatabaseService {
         }
     }
 
-    /// #473: the words of `lang`'s lists that `typed` names, each with its meaning in
+    /// #476: the dictionary forms of a one-word answer, as Search finds them (`lemmaCandidates`): in the gap's
+    /// language only, the Greek step (`form_lookup`) for `ell` and the English step (`Morphy`) for `eng`.
+    /// Each lemma comes with its other spellings (#314). Empty for any other language, for more than
+    /// one word, for a word of fewer than 2 letters and for a word that is no form. A hyphen or a dash breaks
+    /// words, as the checker's `normalize` has it: dad-s is two words, no form (`sanitizeFTS` alone would join them).
+    /// The modifier apostrophe U+02BC is no letter of a word, as in `normalize`. One read, and none when
+    /// the answer has no form step.
+    func lemmas(of typed: String, lang: String) async throws -> [String] {
+        let spaced = String(typed.compactMap { character -> Character? in
+            if character == "\u{02BC}" { return nil }
+            return AnswerChecker.isDash(character) ? " " : character
+        })
+        guard let step = Search.formStep(for: sanitizeFTS(spaced)) else { return [] }
+        switch (step, lang) {
+        case (.greek, "ell"), (.english, "eng"): break
+        default: return []
+        }
+        let pool = try await userPool()
+        return try await read(pool) { db in
+            var seen = Set<String>()
+            var words: [String] = []
+            for candidate in try Self.lemmaCandidates(db, step: step) {
+                for word in [candidate.word] + candidate.alternatives where seen.insert(word).inserted {
+                    words.append(word)
+                }
+            }
+            return words
+        }
+    }
+
+    /// #473: the words of `lang`'s lists that the answer (`names`) names, each with its meaning in
     /// `meaningsLang`, as `meanings(of:)` gives it: what a synonym of the asked word
     /// can be besides the words in learning (0408, "Typed answers"). The lists are the
     /// language's built-in lists and the imported lists of `lang`. `sort_key` narrows the
@@ -2142,9 +2172,11 @@ actor DatabaseService {
     /// which the answer may leave out: "e mail" names e-mail, and "eat" names "to eat". Then
     /// the checker decides in Lenient mode, as `SynonymRule` does.
     /// One read; a scan of the lists' items, as `knownWords` makes.
-    func listWords(named typed: String, lang: String, meaningsLang: String?,
+    /// #476: several names read in one read: the word as typed and its dictionary forms
+    /// (`lemmas(of:lang:)`). A list word is named when any of them names it.
+    func listWords(named names: [String], lang: String, meaningsLang: String?,
                    sourceOrder: [String]) async throws -> [WordChoice] {
-        let keys = Self.listKeys(named: typed, lang: lang)
+        let keys = Array(Set(names.flatMap { Self.listKeys(named: $0, lang: lang) })).sorted()
         guard !keys.isEmpty else { return [] }
         let pool = try await userPool()
         let schemas = schemas
@@ -2173,7 +2205,7 @@ actor DatabaseService {
                 let term: String = row["term"]
                 let key = WordKey(lang: lang, word: term)
                 guard terms[key] == nil,
-                      AnswerChecker.grade(typed, expected: term, lang: lang, mode: .lenient).outcome.isRight
+                      names.contains(where: { AnswerChecker.grade($0, expected: term, lang: lang, mode: .lenient).outcome.isRight })
                 else { continue }
                 let headword: String? = row["headword"]
                 terms[key] = term
