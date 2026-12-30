@@ -28,6 +28,8 @@ PBXPROJ = "DictApp/DictApp.xcodeproj/project.pbxproj"
 # sha256 of each file that the runner executes: every workflow and Scripts/ci.sh. A change to one of
 # them fails the check until a reviewer reads it against "What CI never does" and updates its pin.
 PINS = {
+    "Scripts/ci.sh": "833a2cdba1b414205c81620a9341ae0e1587c41fe9f10b5c3fa663579512cc1b",
+    ".github/workflows/ci.yml": "d9848aa2241576797db3a4d5f7665376e4bf76e2d8373f67202cd6778eb144e5",
     ".github/workflows/pages.yml": "586a897cf43e8b5240b84226b000fef6204d4f67034aeca53dd9ffb47a85d333",
 }
 
@@ -65,7 +67,9 @@ def check_links(root: Path, path: Path) -> list[str]:
     text = re.sub(r"```.*?```", "", text, flags=re.S)
     text = re.sub(r"`[^`\n]*`", "", text)
     errors = []
-    for target in re.findall(r"\]\(([^)\s]+)", text):
+    targets = re.findall(r"\]\(([^)\s]+)", text)
+    targets += re.findall(r"^ {0,3}\[[^\]^][^\]]*\]:[ \t]*<?([^\s>]+)", text, flags=re.M)  # reference definitions
+    for target in targets:
         if re.match(r"^([a-z][a-z0-9+.-]*:|#)", target, re.I):
             continue
         local = target.split("#", 1)[0]
@@ -162,6 +166,8 @@ def selftest() -> int:
         ("a missing status line", {"docs/specs/0002-b.md": "# B\n\nno status\n"}),
         ("a bad status word", {"docs/specs/0002-b.md": "# B\n\n> Status: Maybe\n"}),
         ("a broken relative link", {"docs/specs/0002-b.md": "# B\n\n> Status: Draft\n\n[x](missing.md)\n"}),
+        ("a reference definition to a missing file", {"docs/specs/0002-b.md": "# B\n\n> Status: Draft\n\n[x][r]\n\n[r]: missing.md#a\n"}),
+        ("an angle-bracket reference definition to a missing file", {"docs/specs/0002-b.md": "# B\n\n> Status: Draft\n\n[r]: <missing.md> \"t\"\n"}),
         ("a wrong display name", {PBXPROJ: GOOD_PBX.replace("= LibreDict;", "= appdict;", 1)}),
         ("a missing display name", {PBXPROJ: GOOD_PBX.replace("\t\t\t\tINFOPLIST_KEY_CFBundleDisplayName = LibreDict;\n", "", 1)}),
         ("an unpinned .yml workflow", {".github/workflows/new.yml": "name: New\n"}),
@@ -169,7 +175,12 @@ def selftest() -> int:
         ("a changed pinned workflow", {WORKFLOW: "name: CI\n# x\n"}),
         ("a changed pinned ci.sh", {CI_SH: "#!/bin/bash\necho ci\ncodesign -s - A\n"}),
     ]
-    passes: list[tuple[str, dict[str, str]]] = [("the good tree", {}), ("a file outside the runner's set", {"Scripts/other.sh": "x\n"})]
+    ref = "# B\n\n> Status: Draft\n\n[x][r]\n\n[r]: 0001-a.md#why \"t\"\n[w]: https://example.com\n"
+    passes: list[tuple[str, dict[str, str]]] = [
+        ("the good tree", {}), ("a file outside the runner's set", {"Scripts/other.sh": "x\n"}),
+        ("valid reference definitions", {"docs/specs/0002-b.md": ref}),
+        ("a reference definition in a code block", {"docs/specs/0002-b.md": "# B\n\n> Status: Draft\n\n```\n[r]: missing.md\n```\n"}),
+    ]
     failed = 0
     for what, files in passes:
         with tempfile.TemporaryDirectory() as tmp:

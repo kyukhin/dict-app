@@ -1,0 +1,72 @@
+# CI on the self-hosted runner (docs/specs/0017-ci.md).
+# Only push and workflow_dispatch start it: the runner is a personal Mac, so code from
+# a fork must never reach it. The job has read access only and publishes nothing.
+name: CI
+
+on:
+  push:
+    branches: [master, "release/*"]
+  workflow_dispatch:
+    inputs:
+      release_check:
+        description: "Also check that every catalog pack asset on GitHub Releases matches (step 7)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: CI
+    if: github.repository == 'kyukhin/dict-app' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/release/'))
+    runs-on: [self-hosted, macOS, ARM64, xcode27]
+    timeout-minutes: 330
+    steps:
+      - name: 1. Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          lfs: true
+
+      - name: 2. Preflight
+        id: preflight
+        timeout-minutes: 15
+        run: bash Scripts/ci.sh preflight
+
+      - name: 3. Repository checks
+        if: ${{ !cancelled() && steps.preflight.outcome == 'success' }}
+        timeout-minutes: 15
+        run: bash Scripts/ci.sh repo
+
+      - name: 4. Pack assets
+        if: ${{ !cancelled() && steps.preflight.outcome == 'success' }}
+        timeout-minutes: 15
+        run: bash Scripts/ci.sh assets
+
+      - name: 5. Build
+        id: build
+        if: ${{ !cancelled() && steps.preflight.outcome == 'success' }}
+        timeout-minutes: 45
+        run: bash Scripts/ci.sh build
+
+      - name: 6. Tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 255
+        run: bash Scripts/ci.sh test
+
+      - name: 7. Release assets
+        if: ${{ !cancelled() && steps.preflight.outcome == 'success' && github.event_name == 'workflow_dispatch' && inputs.release_check }}
+        timeout-minutes: 30
+        run: bash Scripts/ci.sh release
+
+      - name: 8. Summary
+        if: ${{ always() && steps.checkout.outcome == 'success' }}
+        timeout-minutes: 5
+        run: bash Scripts/ci.sh summary
