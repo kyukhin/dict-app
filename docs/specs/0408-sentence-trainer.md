@@ -1,6 +1,6 @@
 # Trainer by sentences
 
-> Status: Approved by kyukhin on 2026-12-19, with Open questions 1 to 3 resolved. Epic: none (milestone v2.2.0). The file takes the number of its first ticket. Tickets: #408, #413, #432, #442, #443, #472, #473. Updated: 2026-12-28
+> Status: Approved by kyukhin on 2026-12-19, with Open questions 1 to 3 resolved. #476 approved 2026-12-30. Epic: none (milestone v2.2.0). The file takes the number of its first ticket. Tickets: #408, #413, #432, #442, #443, #472, #473, #476. Updated: 2026-12-30
 
 Read [0000](0000-overview.md), [0131](0131-learning.md), [0132](0132-conjugation-drill.md), [0130](0130-word-lists.md) and the example sections of [0134](0134-example-sentences.md) first. "Measured" numbers come from the packs `ell-9c720f2666bb` and `eng-lists-3a7a91d8cc9d` of master `803efcf` (2026-12-19).
 
@@ -45,7 +45,7 @@ The checker grades a typed answer in the steps below. As in Dictation, case, pun
 
 - **A real word** is a key of `form_lookup` (Greek), a dictionary headword, a list term, or an English word with a WordNet lemma (morphy, #143). Headwords match by the fold of the answer's word: camion finds camión, легкий finds лёгкий, and a tatweel is no letter. So "goes" for go and γράφε for γράφω are wrong: another form is never a slip. A failed read counts the word as real: the answer is wrong.
 - **Almost.** No sound plays. A warning haptic plays with Haptics on. A bar reads "Almost. Check the marked letters and try once more." It shows the typed answer with the differing places marked, not the right letters. The field keeps the text. Check and "Don't know" stay, and Continue does not show. At accessibility sizes, "Almost" shows inline under the field, and the typed line scrolls into view.
-- **A synonym** (0131, #473) gets one more try before step 5. It is never a Sentences option.
+- **A synonym** (0131, #473) gets one more try before step 5. It is never a Sentences option. In a typed gap, a synonym's form gets it too (#476): μπαμπά in the gap of πατέρα names μπαμπάς. The check takes each dictionary form of a one-word answer, as Search does (0136). A dash breaks words. Accents do not count, also in Strict. Such a form is a real word and never a slip. Another form of the asked word stays wrong, also under another key ("the dad" for dad).
 - **The second try** follows steps 1, 2, 3 and 5. A right or accent answer leaves the card on its rung: it does not move (kyukhin, 2026-12-11). A wrong answer or "Don't know" is wrong, as today. The log gets one row for the question: the final outcome, and the time to the final answer. Check and "Don't know" run one at a time. The typed line shows the submitted text.
 - **The typed line.** After a wrong or accent answer, and in the Almost bar, the bar shows "You typed: beautifull". The diff compares the answer with the nearest accepted form after `normalize`, so an accent counts as a letter. A mark is never colour alone:
 
@@ -142,14 +142,17 @@ The checker grades a typed answer in the steps below. As in Dictation, case, pun
 - 2026-12-19 (kyukhin, Open question 2): a Sentences answer goes on the production card, which does not move.
 - 2026-12-19 (kyukhin, Open question 3): the silent switch mutes Dictation. A hint names the switch.
 - 2026-12-28 (kyukhin, #443): a Lenient accent word does not block Almost. "Don't know" shows no marks. Slower hides after the answer.
+- 2026-12-29 (kyukhin, #476): in a typed Sentences gap, the synonym check uses the dictionary form of the typed word, as Search finds it.
+- 2026-12-30 (kyukhin, #476): μπαμπάδες in the gap of πατέρα also gets the try. Production gets no dictionary forms.
 
 Choices of this spec, for review:
-- a gap only from rung 1, with no setting (#413 left it to the spec)
+- a gap only from rung 1, with no setting
 - every drill question typed, new cards too
 - no new word in Sentences and Dictation
 - Dictation: 3 to 8 words, no card moves
 - Almost marks places, never letters
 - the order from `word_rank` at run time, with no pack change
+- no dictionary forms in Production (#476)
 
 ### Out of scope
 
@@ -203,12 +206,14 @@ No new pack, format, table, column or migration. The app reads:
 | `answeredWords(lang:words:) -> Set<WordKey>` | Words with an answer | #432 |
 | `lastSentences(lang:words:exercises:) -> [WordKey: Int64]` | The newest `detail` per word, on `learn_review_word` | #432 |
 | `exampleForms(lang:words:) -> [WordKey: String]` | The form of each word's first example (`ord` 1), one read per run | #432 |
+| `lemmas(of:lang:) -> [String]` | Search's lemmas of a one-word answer in `lang` (`lemmaCandidates`): Greek `form_lookup`, English `Morphy`. Each with its other spellings (#314) | #476 |
 
 The runs read examples with `examples(for keys:limit:)`, in pages of 50 words, until they have 10 usable words.
 
 ### Runs and views
 
 - `ExerciseRunViewModel` (`LearnViewModel.swift`) gains the Almost state (`almost`), the retype state (`retyped`, `requiresRetype`, `canContinue`) and `Run.sentences`. `FeedbackBar` shows the typed line and the retype field. Continue, also on the example sheet, waits for the field. That run plans with `SessionPlanner.trainer(kind: .production, …)` without new words, reads the examples and builds gap questions. It shows no Example button and does not requeue a wrong answer.
+- **The synonym check of a gap** (#476) tries the typed word, then each of its dictionary forms (`lemmas`, one read), among the words in learning. Then it reads the lists once for all of them (`listWords`). The first synonym ends it. A check makes at most two reads, one more than #473. A failed read finds nothing and does not block the answer.
 - `ConjugationRunViewModel` gains `typed`, `check()`, `dontKnow()`, Almost and retype. `show()` reads the cell's example first, then applies the gap rule, then builds the question with the left-out slots.
 - `DictationRunViewModel`, a new class in `LearnViewModel.swift`: the plan, the speech, the grade, the log.
 - `ExerciseView.swift`: `ProductionTypedQuestion` keeps the field (#408 moves it into a shared `TypedAnswerField`), `AlmostBar`, `AlmostInline`, `TypedDiffLine`, `RetypeField`, `GapSentenceView`, `GapQuestionView`, the gap and typed modes of `ConjugationQuestionView`, `DictationRunView`.
@@ -263,17 +268,6 @@ DEBUG `-drillGaps` asks a gap for every drill item whose cell gives one and has 
 
 No new Swift file, so no Xcode step. The sections above name the files, with `SettingsService.swift`, `SettingsViewModel.swift`, `SettingsView.swift` and `Localizable.xcstrings`. UI suites go into the synchronized folder. The app name stays LibreDict (`INFOPLIST_KEY_CFBundleDisplayName`). No dependency, entitlement or Info.plist key.
 
-### Changes to other specs, in each ticket's PR
-
-| Spec | Change | Ticket |
-|---|---|---|
-| 0131 | Out of scope loses "Typo tolerance in typed answers". Typed answers, Settings and Settings keys point here | #442 |
-| 0131 | Trainers lists Sentences and Dictation. Mistakes practice skips dictation rows | #432, #443 |
-| 0132 | Out of scope loses "Typed answers in the drill". "A question" points here | #408, #413 |
-| 0134 | Out of scope: "Exercises built from sentences" and "speaking a sentence aloud" point here (or to the files of #448's split) | #432, #443 |
-| 0166 | The four error reads skip dictation rows | #443 |
-| 0000 | Rules worth knowing: Dictation's rate. Preferences: `learning_retype` | #443, #442 |
-
 ## Test plan
 
 Unit classes go in `DictAppTests.swift`, `@MainActor` when async (#229). UI suites run one per `xcodebuild` run on the four-simulator matrix, after `-resetData`.
@@ -302,25 +296,16 @@ Unit classes go in `DictAppTests.swift`, `@MainActor` when async (#229). UI suit
 | #443: the trainer is hidden when there is no voice for the language. It works offline | Unit `LearnViewModelTests.testDictationNeedsAVoice`, `NetworkAuditTests` |
 | #472: `Ρωμαίος και Ιουλιέτα` is right for `«Ρωμαίος και Ιουλιέτα»`, and `am` for `a.m.`, with or without the marks | Unit `TypedPunctuationTests`, `TypedPunctuationCallersTests`. UI `TypedAnswerFlowTests.testPunctuationAroundTheAnswerDoesNotCount` |
 | #443: dictation rows stay out of the error statistics | Unit `DictationLogTests` (the four reads) |
+| #476: μπαμπά typed in the gap of πατέρα gives one more try. | Unit `SynonymRunTests`, `SynonymRealDataTests` (μπαμπά, dads) |
+| #476: A typed word that is not a synonym stays wrong. | Unit `SynonymRunTests`: another word's form, another form of the asked word, Production, a failed read, one list read |
 | VoiceOver, Arabic, iPad, large text | UI `ArabicLocalizationTests`, `GapLocalizationTests`, `iPadSpecificTests`, `TypedAnswerFlowTests`, `SentenceTrainerFlowTests`, `DictationFlowTests` |
-
-## Tickets
-
-Sizes are pipeline days: development, QA on the four simulators, review and the daily merge.
-
-| Ticket | Scope | Needs | Size |
-|---|---|---|---|
-| #442 | `TypedDiff`, `SlipRule`, `knownWords`, Almost, the typed line, held answers, the retype setting, in Production | Approval | L, 2.5 |
-| #413 | `SentenceGap` and `GapSentenceView` (shared), the gap rule, the left-out options, the hidden tense, `-drillGaps` | Approval | M, 1.75 |
-| #408 | The shared field in the drill, typed feedback, the exercise values, the slip | Approval. +0.25 if it merges after #442 | M, 1.25 |
-| #432 | The row, the run, the order, the rotation, the options, the hint line | #413's gap, #442's held answer | L, 2.5 |
-| #443 | The row, the run, the grader, the rate, the error reads, the sound hint | #442's held answer and slip | L, 3 |
 
 ## Open questions
 
-1. **The gap fits another tense or person (#413).** English does not reliably mark the aspect, or the number of "you". Resolved 2026-12-19 (kyukhin): see Decisions.
-2. **The card of a Sentences answer (#432).** Resolved 2026-12-19 (kyukhin): see Decisions.
-3. **Dictation and the silent switch (#443).** Resolved 2026-12-19 (kyukhin): see Decisions.
+1. **The gap fits another tense or person (#413).** English does not reliably mark the aspect, or the number of "you". Resolved: see Decisions.
+2. **The card of a Sentences answer (#432).** Resolved: see Decisions.
+3. **Dictation and the silent switch (#443).** Resolved: see Decisions.
+4. **The case and number of the typed form (#476).** Resolved: see Decisions.
 
 ## History
 
@@ -335,3 +320,4 @@ Sizes are pipeline days: development, QA on the four simulators, review and the 
 - 2026-12-28 (kyukhin, #472): every typed answer follows the Dictation rule.
 - 2026-12-28 (kyukhin, #473): synonyms, see 0131.
 - 2026-12-28 (#464): as 0131.
+- 2026-12-30 (#476): a form of a synonym in a typed gap gets one more try. Finished planning tables go.

@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#362] The Greek conjugation drill no longer asks the imperative of 83 verbs Greeks hardly give orders with (θέλω, μπορώ, πεινάω), and the imperative cells lose the past forms Wiktionary put there; βλέπω shows δες, σερβίρω its regular passive, and έρχομαι's imperative links to its grammar rule.
 
 ### Fixed
+- [#476] A form of a synonym in a typed Sentences gap gets one more try. For example, μπαμπά in the gap of πατέρα is no longer wrong at once.
 - [#465] A word that you learn from Definition or My words shows its word list translation, such as "to bring" for φέρνω, not "bring".
 - [#472] A typed answer ignores punctuation marks and apostrophes, in your text and in the right answer. So "am" is right for "a.m." and "Ρωμαίος και Ιουλιέτα" for "«Ρωμαίος και Ιουλιέτα»". A hyphen counts as a space.
 - [#473] A Sentences question no longer offers a synonym of the asked word, and a typed synonym gets one more try.
