@@ -31353,6 +31353,18 @@ final class TypedPunctuationTests: XCTestCase {
         XCTAssertEqual(AnswerChecker.normalize("?!", lang: "eng"), "", "marks alone are nothing")
     }
 
+    /// An invisible character (a zero-width space, a direction mark, a soft hyphen, a byte order mark)
+    /// is no letter, in the typed answer and in the expected one: μεχρι stays an accent slip for μέχρι.
+    func testInvisibleCharactersDoNotCount() {
+        for mark in ["\u{200B}", "\u{200E}", "\u{00AD}", "\u{FEFF}"] {
+            for (typed, expected) in [(mark + "μεχρι", "μέχρι"), ("μεχρι" + mark, "μέχρι"), ("μεχρι", "μέ" + mark + "χρι")] {
+                let label = "\(typed.unicodeScalars.map { String($0.value, radix: 16) }) for \(expected)"
+                XCTAssertEqual(grade(typed, expected, .strict), TypedGrade(outcome: .wrong, mindTheAccent: true), label)
+                XCTAssertEqual(grade(typed, expected, .lenient), TypedGrade(outcome: .accent, mindTheAccent: true), label)
+            }
+        }
+    }
+
     /// Acceptance: the text without the marks is right for the text with them, in every mode.
     func testAnswerWithoutTheMarksIsRight() {
         let cases: [(typed: String, expected: String, lang: String)] = [
